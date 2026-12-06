@@ -2,10 +2,10 @@
 
 namespace SilverStripe\Admin\Api;
 
+use SilverStripe\Core\Extensible;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Forms\Form;
 use SilverStripe\Forms\GridField\GridField;
-use SilverStripe\LinkField\Api\LinkReferencer;
 use SilverStripe\ORM\DB;
 use Throwable;
 
@@ -14,6 +14,7 @@ use Throwable;
  */
 class RecordWriter
 {
+    use Extensible;
     use Injectable;
 
     private const NEVER_WRITABLE = ['ID', 'SecurityID', 'ClassName'];
@@ -36,7 +37,7 @@ class RecordWriter
             $this->assertValid($form, $names);
             $form->saveInto($record, $names);
             $record->write();
-            LinkReferencer::singleton()->claimLinks($record, $names);
+            $this->extend('onAfterWriteInTransaction', $record, $names);
             $conn->transactionEnd();
         } catch (Throwable $e) {
             $conn->transactionRollback();

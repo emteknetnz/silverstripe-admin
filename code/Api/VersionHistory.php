@@ -3,25 +3,26 @@
 namespace SilverStripe\Admin\Api;
 
 use SilverStripe\Control\HTTPRequest;
-use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\Control\RequestHandler;
+use SilverStripe\ORM\DataObject;
 use SilverStripe\Versioned\Versioned;
 
 /**
  * Lists the versions of a record, newest first.
  */
-class VersionHistory
+class VersionHistory implements SubResourceListHandler
 {
-    use Injectable;
+    public function appliesTo(DataObject $record): bool
+    {
+        return $record->hasExtension(Versioned::class);
+    }
 
     /**
      * @return array{items: array, total: int, limit: int, offset: int}
      */
-    public function list(HTTPRequest $request, ApiContext $context): array
+    public function listSubResource(HTTPRequest $request, ApiContext $context, RequestHandler $controller): array
     {
         $record = $context->getRecord();
-        if (!$record->hasExtension(Versioned::class)) {
-            throw RecordResolver::singleton()->createNotFound();
-        }
         // Old drafts show content that a reader never saw
         if (!$context->canEdit()) {
             throw new ApiException(403, 'forbidden', 'You cannot read the versions of this record.');

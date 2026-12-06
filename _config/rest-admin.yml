@@ -11,3 +11,7 @@ SilverStripe\Admin\Api\MenuBuilder:
   component_sections:
     SilverStripe\Admin\SecurityAdmin:
       component: SecurityScreen
+SilverStripe\Admin\Api\ApiController:
+  sub_resources:
+    - name: versions
+      list: SilverStripe\Admin\Api\VersionHistory

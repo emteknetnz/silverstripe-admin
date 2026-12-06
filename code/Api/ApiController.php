@@ -4,22 +4,18 @@ namespace SilverStripe\Admin\Api;
 
 use SilverStripe\Admin\AdminController;
 use SilverStripe\Admin\AdminRootController;
-use SilverStripe\AssetAdmin\Api\UsageHandler;
-use SilverStripe\CMS\Api\AnchorsHandler;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Control\HTTPResponse_Exception;
 use SilverStripe\Core\Config\Config;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Core\Manifest\VersionProvider;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorConfig;
-use SilverStripe\Reports\Api\ReportHandler;
 use SilverStripe\ORM\DataObject;
-use SilverStripe\SessionManager\Api\LoginSessionHandler;
 use SilverStripe\Security\Security;
 use SilverStripe\Security\SecurityToken;
-use SilverStripe\VersionedAdmin\Api\VersionReader;
 use stdClass;
 
 /**
@@ -41,19 +37,11 @@ class ApiController extends AdminController
         'GET admin/menu' => 'getMenu',
         'GET admin/forms/$Name!/schema' => 'getFormSchema',
         'POST admin/forms/$Name!' => 'validateForm',
-        'GET reports/reports/$Name!/rows' => 'listReportRows',
-        'GET reports/reports/$Name!' => 'getReport',
-        'POST reports/reports/$Name!' => 'exportReport',
-        'GET reports/reports' => 'listReports',
-        'GET session-manager/login-sessions' => 'listLoginSessions',
-        'DELETE session-manager/login-sessions/$ID!' => 'removeLoginSession',
         'GET $Module!/$Resource!/new/schema' => 'getNewSchema',
         'GET $Module!/$Resource!/$ID!/schema' => 'getSchema',
         'GET $Module!/$Resource!/$ID!/children' => 'getChildren',
-        'GET $Module!/$Resource!/$ID!/versions/$Version!' => 'getVersion',
-        'GET $Module!/$Resource!/$ID!/versions' => 'getVersions',
-        'GET $Module!/$Resource!/$ID!/usage' => 'getUsage',
-        'GET $Module!/$Resource!/$ID!/anchors' => 'getAnchors',
+        'GET $Module!/$Resource!/$ID!/$SubResource!/$Item!' => 'getSubResourceItem',
+        'GET $Module!/$Resource!/$ID!/$SubResource!' => 'getSubResourceList',
         'GET $Module!/$Resource!/schema' => 'getSchema',
         'GET $Module!/$Resource!/$ID!' => 'getRecord',
         'PATCH $Module!/$Resource!/$ID!' => 'updateRecord',
@@ -63,30 +51,40 @@ class ApiController extends AdminController
         'GET $Module!/$Resource!' => 'listRecords',
     ];
 
+    /**
+     * Record sub-resources that modules register. An entry has a name and a list and/or item handler class.
+     *
+     * @see SubResourceListHandler
+     * @see SubResourceItemHandler
+     */
+    private static array $sub_resources = [];
+
+    /**
+     * Resources that are not served classes. An entry has a module, a name and a handler class.
+     *
+     * @see ResourceHandler
+     */
+    private static array $resource_handlers = [];
+
     private static array $allowed_actions = [
         'getRoot' => true,
         'getMenu' => true,
         'getFormSchema' => true,
         'validateForm' => true,
-        'getAnchors' => true,
         'getSchema' => true,
         'getRecord' => true,
         'updateRecord' => true,
         'createRecord' => true,
         'getNewSchema' => true,
         'getChildren' => true,
-        'getVersions' => true,
-        'getVersion' => true,
-        'getUsage' => true,
+        'getSubResourceList' => true,
+        'getSubResourceItem' => true,
+        'callResourceHandler' => true,
         'runAction' => true,
         'listRecords' => true,
-        'listReports' => true,
-        'listReportRows' => true,
-        'getReport' => true,
-        'exportReport' => true,
-        'listLoginSessions' => true,
-        'removeLoginSession' => true,
     ];
+
+    private string $resourceRest = '';
 
     public function Link($action = null)
     {
@@ -124,6 +122,15 @@ class ApiController extends AdminController
      */
     protected function findAction($request)
     {
+        $segments = explode('/', $request->remaining());
+        if (count($segments) >= 2 && ModuleRouteRegistry::singleton()->findResourceHandler($segments[0], $segments[1])) {
+            $request->match('$Module!/$Resource!', true);
+            $this->resourceRest = $request->remaining();
+            if ($this->resourceRest !== '') {
+                $request->shift(substr_count($this->resourceRest, '/') + 1);
+            }
+            return ['rule' => 'resource_handlers', 'action' => 'callResourceHandler'];
+        }
         foreach (static::config()->get('url_handlers', Config::UNINHERITED) as $rule => $action) {
             if ($request->match($rule, true)) {
                 return ['rule' => $rule, 'action' => $action];
@@ -194,12 +201,6 @@ class ApiController extends AdminController
         }
         $body = RecordlessFormHandler::singleton()->validate($request, $name, $this->parseJsonBody($request), $this);
         return $this->jsonSuccess(200, $body);
-    }
-
-    public function getAnchors(HTTPRequest $request): HTTPResponse
-    {
-        $body = AnchorsHandler::singleton()->list($this->resolveContext($request));
-        return $this->jsonSuccess(200, $body)->addHeader('Cache-Control', 'private');
     }
 
     public function getRecord(HTTPRequest $request): HTTPResponse
@@ -276,51 +277,6 @@ class ApiController extends AdminController
         return $this->jsonSuccess(200, $body)->addHeader('Cache-Control', 'private');
     }
 
-    public function listReports(): HTTPResponse
-    {
-        return $this->jsonSuccess(200, ReportHandler::singleton()->list())->addHeader('Cache-Control', 'private');
-    }
-
-    public function getReport(HTTPRequest $request): HTTPResponse
-    {
-        $body = ReportHandler::singleton()->read((string) $request->latestParam('Name'), $this);
-        return $this->jsonSuccess(200, $body)->addHeader('Cache-Control', 'private');
-    }
-
-    public function listReportRows(HTTPRequest $request): HTTPResponse
-    {
-        $body = ReportHandler::singleton()->listRows($request, (string) $request->latestParam('Name'));
-        return $this->jsonSuccess(200, $body)->addHeader('Cache-Control', 'private');
-    }
-
-    /**
-     * The one answer that is a file instead of JSON. The URL segment is <name>:export.
-     */
-    public function exportReport(HTTPRequest $request): HTTPResponse
-    {
-        [$name, $action] = array_pad(explode(':', (string) $request->latestParam('Name'), 2), 2, '');
-        if ($action !== 'export') {
-            throw RecordResolver::singleton()->createNotFound();
-        }
-        [$fileName, $csv] = ReportHandler::singleton()->createExport($this->parseJsonBody($request, true), $name);
-        return $this->getResponse()
-            ->addHeader('Content-Type', 'text/csv; charset=utf-8')
-            ->addHeader('Content-Disposition', 'attachment; filename="' . $fileName . '"')
-            ->addHeader('Cache-Control', 'private')
-            ->setBody($csv);
-    }
-
-    public function listLoginSessions(HTTPRequest $request): HTTPResponse
-    {
-        return $this->jsonSuccess(200, LoginSessionHandler::singleton()->list($request))->addHeader('Cache-Control', 'private');
-    }
-
-    public function removeLoginSession(HTTPRequest $request): HTTPResponse
-    {
-        LoginSessionHandler::singleton()->remove((string) $request->latestParam('ID'));
-        return $this->jsonSuccess(204);
-    }
-
     public function getChildren(HTTPRequest $request): HTTPResponse
     {
         $context = $this->resolveContext($request);
@@ -333,24 +289,25 @@ class ApiController extends AdminController
         return $this->jsonSuccess(200, $body)->addHeader('Cache-Control', 'private');
     }
 
-    public function getVersions(HTTPRequest $request): HTTPResponse
+    public function getSubResourceList(HTTPRequest $request): HTTPResponse
     {
-        $body = VersionHistory::singleton()->list($request, $this->resolveContext($request));
+        $context = $this->resolveContext($request);
+        $handler = $this->findSubResourceHandler($request, $context, 'list');
+        return $this->jsonSuccess(200, $handler->listSubResource($request, $context, $this))->addHeader('Cache-Control', 'private');
+    }
+
+    public function getSubResourceItem(HTTPRequest $request): HTTPResponse
+    {
+        $context = $this->resolveContext($request);
+        $handler = $this->findSubResourceHandler($request, $context, 'item');
+        $body = $handler->readSubResource($request, $context, (string) $request->latestParam('Item'), $this);
         return $this->jsonSuccess(200, $body)->addHeader('Cache-Control', 'private');
     }
 
-    public function getVersion(HTTPRequest $request): HTTPResponse
+    public function callResourceHandler(HTTPRequest $request): HTTPResponse
     {
-        // The history code lives in versioned-admin, which admin now requires (see 09-history.md)
-        $reader = VersionReader::singleton();
-        $body = $reader->read($request, $this->resolveContext($request), $this);
-        return $this->jsonSuccess(200, $body)->addHeader('Cache-Control', 'private');
-    }
-
-    public function getUsage(HTTPRequest $request): HTTPResponse
-    {
-        $body = UsageHandler::singleton()->list($this->resolveContext($request));
-        return $this->jsonSuccess(200, $body)->addHeader('Cache-Control', 'private');
+        $class = ModuleRouteRegistry::singleton()->findResourceHandler($request->latestParam('Module'), $request->latestParam('Resource'));
+        return Injector::inst()->get($class)->handleApiRequest($request, $this->resourceRest, $this);
     }
 
     /**
@@ -399,7 +356,12 @@ class ApiController extends AdminController
         return $this->jsonSuccess(200, ServedSchemaFactory::singleton()->createSchema($form, $parts, $schemaID));
     }
 
-    private function parseJsonBody(HTTPRequest $request, bool $isEmptyAllowed = false): array
+    public function jsonSuccess(int $statusCode, ?array $data = null): HTTPResponse
+    {
+        return parent::jsonSuccess($statusCode, $data);
+    }
+
+    public function parseJsonBody(HTTPRequest $request, bool $isEmptyAllowed = false): array
     {
         if ($isEmptyAllowed && trim($request->getBody()) === '') {
             return [];
@@ -419,6 +381,16 @@ class ApiController extends AdminController
     {
         // FunctionalTest swaps SecurityToken::inst() for a null token, so the API owns its instance
         return SecurityToken::create();
+    }
+
+    private function findSubResourceHandler(HTTPRequest $request, ApiContext $context, string $role): SubResourceListHandler|SubResourceItemHandler
+    {
+        $class = ModuleRouteRegistry::singleton()->getSubResources()[(string) $request->latestParam('SubResource')][$role] ?? null;
+        $handler = $class ? Injector::inst()->get($class) : null;
+        if (!$handler || !$handler->appliesTo($context->getRecord())) {
+            throw RecordResolver::singleton()->createNotFound();
+        }
+        return $handler;
     }
 
     private function resolveContext(HTTPRequest $request): ApiContext
