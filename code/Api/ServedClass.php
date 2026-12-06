@@ -5,8 +5,11 @@ namespace SilverStripe\Admin\Api;
 use SilverStripe\Admin\AdminRootController;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
+use ReflectionClass;
+use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\ORM\DataObject;
+use SilverStripe\ORM\HiddenClass;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Permission;
 
@@ -52,6 +55,27 @@ class ServedClass
             }
         }
         return true;
+    }
+
+    /**
+     * The served classes after the updateAllowedSubClasses() hook of the listed class, less hidden and abstract classes.
+     *
+     * @return string[]
+     */
+    public function getCreatableClasses(): array
+    {
+        $classes = array_values(array_filter(
+            ClassInfo::subclassesFor($this->getClassName()),
+            fn (string $className) => $this->isServedClassName($className)
+        ));
+        $singleton = $this->getClassName()::singleton();
+        if ($singleton->hasMethod('updateAllowedSubClasses')) {
+            $singleton->updateAllowedSubClasses($classes);
+        }
+        return array_values(array_filter(
+            $classes,
+            fn (string $className) => !(new ReflectionClass($className))->isAbstract() && !is_a($className, HiddenClass::class, true)
+        ));
     }
 
     public function isContextOnly(): bool

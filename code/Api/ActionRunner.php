@@ -2,7 +2,10 @@
 
 namespace SilverStripe\Admin\Api;
 
+use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\Injector\Injector;
+use SilverStripe\Core\Validation\ValidationException;
+use SilverStripe\ORM\DataObject;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\ORM\DB;
 use Throwable;
@@ -52,5 +55,37 @@ class ActionRunner
             $conn->transactionRollback();
             throw $e;
         }
+    }
+
+    /**
+     * Runs the action on each ID in its own transaction. Every ID ends up in exactly one of items, removed and errors.
+     *
+     * @param int[] $ids
+     * @return array{items: array, removed: int[], errors: array}
+     */
+    public function runBatch(HTTPRequest $request, string $module, string $resource, string $name, array $ids, array $data): array
+    {
+        $result = ['items' => [], 'removed' => [], 'errors' => []];
+        foreach ($ids as $id) {
+            try {
+                $context = RecordResolver::singleton()->resolveRecord($request, $module, $resource, (string) $id);
+                $entry = $this->assertAllowed($context, $name);
+                $this->run($context, $entry, $data);
+                $fresh = DataObject::get($context->getEntry()->getClassName())->byID($id);
+                if ($fresh) {
+                    $result['items'][] = RecordRepresenter::singleton()->representListItem($context->getEntry(), $fresh);
+                } else {
+                    $result['removed'][] = $id;
+                }
+            } catch (ApiException $e) {
+                $error = json_decode($e->getResponse()->getBody(), true)['errors'][0];
+                $result['errors'][] = $error + ['id' => $id];
+            } catch (ValidationException $e) {
+                $result['errors'][] = ['type' => 'error', 'code' => 'validation_failed', 'value' => strip_tags($e->getMessage()), 'id' => $id];
+            } catch (Throwable) {
+                $result['errors'][] = ['type' => 'error', 'code' => 'action_failed', 'value' => 'The action failed.', 'id' => $id];
+            }
+        }
+        return $result;
     }
 }

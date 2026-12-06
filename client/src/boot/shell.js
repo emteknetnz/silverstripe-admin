@@ -2,21 +2,54 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import Injector from 'lib/Injector';
+import Config from 'lib/Config';
 import registerComponents from 'boot/registerComponents';
 import AdminShell from 'containers/AdminShell/AdminShell';
-import { callApi } from 'containers/AdminShell/api';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { callApi, ApiError } from 'containers/AdminShell/api';
+import { useFormState, useField, useFieldValue } from 'containers/AdminShell/FormContext';
+import { normaliseFields, buildDefaultValues } from 'containers/AdminShell/schemaFields';
+import fieldHolder from 'components/FieldHolder/FieldHolder';
+import { lazyComponent } from 'containers/AdminShell/moduleLoader';
+import SchemaForm from 'containers/AdminShell/SchemaForm';
+import RhfAdapter from 'containers/AdminShell/RhfAdapter';
+import ErrorList from 'containers/AdminShell/ErrorList';
 import PageScreen from 'containers/AdminShell/PageScreen/PageScreen';
 import ReportScreen from 'containers/AdminShell/ReportScreen';
 import FileScreen from 'containers/AdminShell/FileScreen';
 import TreePicker from 'containers/AdminShell/fields/TreePicker';
 import SearchPicker from 'containers/AdminShell/fields/SearchPicker';
-import LinkField from 'containers/AdminShell/fields/LinkField';
 import UnsupportedField from 'containers/AdminShell/fields/UnsupportedField';
 
 window.ss = window.ss || {};
-window.ss.shell = window.ss.shell || { sectionComponents: {}, fieldComponents: {}, api: { callApi } };
+window.ss.shell = window.ss.shell || { sectionComponents: {}, fieldComponents: {} };
+Object.assign(window.ss.shell, {
+  api: { callApi, ApiError },
+  hooks: {
+    useQuery,
+    useQueryClient,
+    useFormState,
+    useField,
+    useFieldValue,
+  },
+  components: {
+    SchemaForm,
+    RhfAdapter,
+    ErrorList,
+    UnsupportedField,
+  },
+  lib: {
+    fieldHolder,
+    normaliseFields,
+    buildDefaultValues,
+    lazyComponent,
+    injector: (name) => Injector.component.get(name),
+  },
+});
 
-const bootShell = () => {
+const bootShell = async () => {
+  const root = await callApi('GET', Config.get('apiUrl'));
+  Object.assign(window.ss.config, root.config);
   window.ss.shell.sectionComponents.PageScreen = PageScreen;
   window.ss.shell.sectionComponents.ReportScreen = ReportScreen;
   window.ss.shell.sectionComponents.FileScreen = FileScreen;
@@ -25,7 +58,6 @@ const bootShell = () => {
     ApiTreePicker: TreePicker,
     ApiSinglePicker: SearchPicker,
     ApiMultiPicker: SearchPicker,
-    LinkField,
     ApiUnsupportedField: UnsupportedField,
     ...window.ss.shell.fieldComponents,
   });

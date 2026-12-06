@@ -7,6 +7,7 @@ import { callApi } from '../api';
 import FormEditScreen from '../FormEditScreen';
 import HistoryView from '../HistoryView';
 import PageActions from './PageActions';
+import { applyExtensions, useExtensions } from '../extensions';
 
 const PageEditor = ({ id, variant, sectionPath }) => {
   const queryClient = useQueryClient();
@@ -17,12 +18,14 @@ const PageEditor = ({ id, variant, sectionPath }) => {
     queryFn: () => callApi('GET', recordUrl),
   });
 
+  const extensions = useExtensions(data ? data.meta.extensions : undefined);
+
   const refetch = () => {
     queryClient.invalidateQueries({ queryKey: ['page'] });
     queryClient.invalidateQueries({ queryKey: ['pagetree'] });
   };
 
-  if (isLoading) {
+  if (isLoading || (data && !extensions)) {
     return <p>Loading</p>;
   }
   if (error) {
@@ -30,17 +33,20 @@ const PageEditor = ({ id, variant, sectionPath }) => {
   }
   return (
     <div className="page-editor">
-      <h2>{data.Title}</h2>
+      <h2>{applyExtensions(extensions, 'updateTitle', data.Title, data)}</h2>
       <p>{`${data.meta.className} - ${data.meta.status || 'unknown'}`}</p>
       <nav aria-label="Page forms">
         <Link to={`${sectionPath}/edit/${id}`}>Content</Link>
         {' '}
         <Link to={`${sectionPath}/settings/${id}`}>Settings</Link>
       </nav>
-      <PageActions record={data} onChanged={() => {
-        queryClient.invalidateQueries({ queryKey: ['schema'] });
-        refetch();
-      }}
+      <PageActions
+        record={data}
+        extensions={extensions}
+        onChanged={() => {
+          queryClient.invalidateQueries({ queryKey: ['schema'] });
+          refetch();
+        }}
       />
       <button type="button" onClick={() => setIsHistoryShown(!isHistoryShown)}>
         {isHistoryShown ? 'Hide history' : 'History'}

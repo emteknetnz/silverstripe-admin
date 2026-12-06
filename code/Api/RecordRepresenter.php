@@ -2,6 +2,7 @@
 
 namespace SilverStripe\Admin\Api;
 
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Forms\Form;
 use SilverStripe\Security\Member;
@@ -35,6 +36,8 @@ class RecordRepresenter
         $link = $context->getEntry()->getRecordLink($record);
         $query = $context->getVariant() ? '?variant=' . $context->getVariant() : '';
         $data['meta'] = $this->representMeta($context->getEntry(), $record, $context->getMember());
+        $data['meta']['extensions'] = ComponentRegistry::singleton()->resolveExtensions(get_class($record));
+        $data['meta']['slots'] = ComponentRegistry::singleton()->resolveSlots(get_class($record));
         $data['meta']['can']['edit'] = $context->canEdit();
         $data['meta']['can']['delete'] = $context->canDelete();
         $data['links'] = ['self' => $link . $query, 'schema' => $link . '/schema' . $query];

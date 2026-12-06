@@ -6,19 +6,42 @@ import RhfAdapter from './RhfAdapter';
 import SchemaForm from './SchemaForm';
 import ErrorList from './ErrorList';
 import LayoutEntries from './LayoutEntries';
-import { useFormState } from './FormContext';
+import Slot from './Slot';
+import { useFormState, useFormValues } from './FormContext';
+import { applyExtensions, useExtensions } from './extensions';
 import { normaliseFields, buildDefaultValues } from './schemaFields';
 
-const FormStatus = () => {
+const FormSlot = ({ name, record }) => {
+  const values = useFormValues();
+  const { isDirty } = useFormState();
+  return <Slot urls={record.meta.slots[name] || []} slotProps={{ record, values, dirty: isDirty }} />;
+};
+
+FormSlot.propTypes = {
+  name: PropTypes.string.isRequired,
+  record: PropTypes.object.isRequired,
+};
+
+const FormStatus = ({ record, extensions }) => {
   const { errors, isDirty, isSubmitting, submit } = useFormState();
+  const coreActions = [{ name: 'save', label: 'Save', onClick: () => submit(), disabled: !isDirty || isSubmitting }];
+  const actions = applyExtensions(extensions, 'updateRecordActions', coreActions, record);
   return (
     <>
       <ErrorList errors={errors} />
-      <button type="button" className="btn btn-primary" disabled={!isDirty || isSubmitting} onClick={() => submit()}>
-        Save
-      </button>
+      {actions.map(({ name, label, onClick, disabled }) => (
+        <button key={name} type="button" className="btn btn-primary" disabled={disabled} onClick={onClick}>
+          {label}
+        </button>
+      ))}
+      <FormSlot name="actions" record={record} />
     </>
   );
+};
+
+FormStatus.propTypes = {
+  record: PropTypes.object,
+  extensions: PropTypes.arrayOf(PropTypes.object).isRequired,
 };
 
 const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
@@ -34,6 +57,13 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
+  const { data: record, isLoading: isRecordLoading } = useQuery({
+    queryKey: ['record', patchUrl],
+    queryFn: () => callApi('GET', patchUrl),
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  const extensions = useExtensions(record ? record.meta.extensions : undefined);
   const defaultValues = useMemo(
     () => (data ? buildDefaultValues(normaliseFields(data.schema.fields, data.state && data.state.fields)) : {}),
     [data]
@@ -62,7 +92,7 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
     return {};
   };
 
-  if (isLoading) {
+  if (isLoading || isRecordLoading || (record && !extensions)) {
     return <p>Loading</p>;
   }
   if (error) {
@@ -70,9 +100,11 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
   }
   return (
     <RhfAdapter defaultValues={defaultValues} onSubmit={submit}>
+      <FormSlot name="form-top" record={record} />
       <SchemaForm schema={data.schema} state={data.state} />
+      <FormSlot name="form-bottom" record={record} />
       {notice && <p role="status">{notice}</p>}
-      <FormStatus />
+      <FormStatus record={record} extensions={extensions || []} />
       <LayoutEntries fields={data.schema.fields} />
     </RhfAdapter>
   );

@@ -16,6 +16,7 @@ use SilverStripe\Forms\HTMLEditor\HTMLEditorConfig;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Security;
 use SilverStripe\Security\SecurityToken;
+use SilverStripe\Security\SudoMode\SudoModeServiceInterface;
 use stdClass;
 
 /**
@@ -40,9 +41,11 @@ class ApiController extends AdminController
         'GET $Module!/$Resource!/new/schema' => 'getNewSchema',
         'GET $Module!/$Resource!/$ID!/schema' => 'getSchema',
         'GET $Module!/$Resource!/$ID!/children' => 'getChildren',
+        'GET $Module!/$Resource!/$ID!/types' => 'getTypes',
         'GET $Module!/$Resource!/$ID!/$SubResource!/$Item!' => 'getSubResourceItem',
         'GET $Module!/$Resource!/$ID!/$SubResource!' => 'getSubResourceList',
         'GET $Module!/$Resource!/schema' => 'getSchema',
+        'GET $Module!/$Resource!/types' => 'getTypes',
         'GET $Module!/$Resource!/$ID!' => 'getRecord',
         'PATCH $Module!/$Resource!/$ID!' => 'updateRecord',
         'PATCH $Module!/$Resource!' => 'updateRecord',
@@ -77,6 +80,7 @@ class ApiController extends AdminController
         'createRecord' => true,
         'getNewSchema' => true,
         'getChildren' => true,
+        'getTypes' => true,
         'getSubResourceList' => true,
         'getSubResourceItem' => true,
         'callResourceHandler' => true,
@@ -150,6 +154,18 @@ class ApiController extends AdminController
         return parent::handleAction($request, $action);
     }
 
+    /**
+     * A write to a model with require_sudo_mode needs active sudo mode. Sudo mode belongs to a session.
+     */
+    private function assertSudoMode(HTTPRequest $request, DataObject $record): void
+    {
+        if ($record->getRequireSudoMode()
+            && !Injector::inst()->get(SudoModeServiceInterface::class)->check($request->getSession())
+        ) {
+            throw new ApiException(403, 'sudo_required', 'Sudo mode must be active for this change.');
+        }
+    }
+
     private function assertValidCsrfToken(HTTPRequest $request): void
     {
         if (!Security::getCurrentUser()) {
@@ -175,6 +191,14 @@ class ApiController extends AdminController
         return $this->jsonSuccess(200, [
             'securityID' => $this->createSecurityToken()->getValue(),
             'version' => VersionProvider::singleton()->getModuleVersion('silverstripe/admin'),
+            'config' => [
+                'baseUrl' => Director::baseURL(),
+                'absoluteBaseUrl' => Director::absoluteBaseURL(),
+                'adminUrl' => AdminRootController::admin_url(),
+                'routerBase' => rtrim(Controller::join_links(Director::baseURL(), AdminRootController::get_admin_route()), '/'),
+                'environment' => Director::get_environment_type(),
+                'debugging' => Director::isDev(),
+            ],
             'modules' => $modules ?: new stdClass(),
         ]);
     }
@@ -216,6 +240,7 @@ class ApiController extends AdminController
         if (!$context->canEdit()) {
             throw new ApiException(403, 'forbidden', 'You cannot edit this record.');
         }
+        $this->assertSudoMode($request, $context->getRecord());
         $data = $this->parseJsonBody($request);
         $form = ServedFormFactory::singleton()->createForm($context, $this);
         RecordWriter::singleton()->write($context, $form, $data);
@@ -227,6 +252,10 @@ class ApiController extends AdminController
      */
     public function createRecord(HTTPRequest $request): HTTPResponse
     {
+        $resource = (string) $request->latestParam('Resource');
+        if (str_contains($resource, ':')) {
+            return $this->runBatch($request);
+        }
         $data = $this->parseJsonBody($request);
         $context = RecordResolver::singleton()->resolveNew(
             $request,
@@ -235,6 +264,7 @@ class ApiController extends AdminController
             $data['ClassName'] ?? null
         );
         unset($data['ClassName']);
+        $this->assertSudoMode($request, $context->getRecord());
         $form = ServedFormFactory::singleton()->createForm($context, $this);
         RecordWriter::singleton()->write($context, $form, $data);
         $entry = $context->getEntry();
@@ -289,6 +319,40 @@ class ApiController extends AdminController
         return $this->jsonSuccess(200, $body)->addHeader('Cache-Control', 'private');
     }
 
+    /**
+     * The creatable classes at the root, or below the record in the URL, as {items, total}.
+     */
+    public function getTypes(HTTPRequest $request): HTTPResponse
+    {
+        $id = $request->latestParam('ID');
+        if ($id === null) {
+            $entry = RecordResolver::singleton()->resolveCollection($request, $request->latestParam('Module'), $request->latestParam('Resource'));
+            $parent = null;
+            $member = Security::getCurrentUser();
+        } else {
+            $context = $this->resolveContext($request);
+            $entry = $context->getEntry();
+            $parent = $context->getRecord();
+            $member = $context->getMember();
+        }
+        if (!$entry->isHierarchy()) {
+            throw RecordResolver::singleton()->createNotFound();
+        }
+        $items = [];
+        $canAdd = !$parent || !$parent->hasMethod('canAddChildren') || $parent->canAddChildren($member);
+        $allowed = $parent && $parent->hasMethod('allowedChildren') ? $parent->allowedChildren() : null;
+        foreach ($canAdd ? $entry->getCreatableClasses() : [] as $className) {
+            if (($allowed !== null && !in_array($className, $allowed, true))
+                || (!$parent && Config::inst()->get($className, 'can_be_root') === false)
+                || !$className::singleton()->canCreate($member, $parent ? ['Parent' => $parent] : [])
+            ) {
+                continue;
+            }
+            $items[] = ['className' => $className, 'title' => $className::singleton()->i18n_singular_name()];
+        }
+        return $this->jsonSuccess(200, ['items' => $items, 'total' => count($items)])->addHeader('Cache-Control', 'private');
+    }
+
     public function getSubResourceList(HTTPRequest $request): HTTPResponse
     {
         $context = $this->resolveContext($request);
@@ -326,8 +390,36 @@ class ApiController extends AdminController
             throw RecordResolver::singleton()->createNotFound();
         }
         $entry = ActionRunner::singleton()->assertAllowed($context, $name);
+        $this->assertSudoMode($request, $context->getRecord());
         ActionRunner::singleton()->run($context, $entry, $this->parseJsonBody($request, true));
         return $this->createRecordResponse($context);
+    }
+
+    /**
+     * POST /<resource>:<action> with {"ids": [...]}. A malformed request fails whole, a record fails alone.
+     */
+    private function runBatch(HTTPRequest $request): HTTPResponse
+    {
+        [$resource, $name] = explode(':', (string) $request->latestParam('Resource'), 2);
+        $module = (string) $request->latestParam('Module');
+        $entry = ResourceRegistry::singleton()->findByAddress($module, $resource);
+        $member = Security::getCurrentUser();
+        if (!$entry || $entry->isContextOnly() || $entry->isSingleton() || !$member || !$entry->hasPermission($member)
+            || !ActionRegistry::singleton()->findByName($name)
+        ) {
+            throw RecordResolver::singleton()->createNotFound();
+        }
+        $this->assertSudoMode($request, $entry->getClassName()::singleton());
+        $data = $this->parseJsonBody($request);
+        $ids = $data['ids'] ?? null;
+        unset($data['ids']);
+        $isValid = is_array($ids) && array_is_list($ids) && count($ids) >= 1 && count($ids) <= 100
+            && count(array_unique($ids)) === count($ids)
+            && count(array_filter($ids, fn ($id) => is_int($id) && $id > 0)) === count($ids);
+        if (!$isValid) {
+            throw new ApiException(422, 'validation_failed', 'ids must hold 1 to 100 different positive whole numbers.', 'ids');
+        }
+        return $this->jsonSuccess(200, ActionRunner::singleton()->runBatch($request, $module, $resource, $name, $ids, $data));
     }
 
     /**

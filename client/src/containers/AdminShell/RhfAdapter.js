@@ -37,6 +37,11 @@ const useRhfField = (name) => {
 
 const useRhfFieldValue = (name) => useWatch({ name: encodeName(name), control: useInternal().methods.control });
 
+const useRhfFormValues = () => {
+  const { methods } = useInternal();
+  return mapKeys(useWatch({ control: methods.control }), decodeName);
+};
+
 const useRhfFormState = () => {
   const { isDirty, dirtyNames, isSubmitting, formErrors, submit, reset } = useInternal();
   return { isDirty, dirtyNames, isSubmitting, errors: formErrors, submit, reset };
@@ -46,6 +51,7 @@ const adapter = {
   useField: useRhfField,
   useFieldValue: useRhfFieldValue,
   useFormState: useRhfFormState,
+  useFormValues: useRhfFormValues,
 };
 
 const RhfAdapter = ({ defaultValues, onSubmit, children }) => {

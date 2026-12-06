@@ -3,10 +3,12 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use SilverStripe\Control\HTTPResponse;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Dev\FunctionalTest;
 use SilverStripe\Security\Group;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Permission;
+use SilverStripe\Security\SudoMode\SudoModeServiceInterface;
 use SilverStripe\SiteConfig\SiteConfig;
 
 abstract class ApiTestCase extends FunctionalTest
@@ -57,6 +59,11 @@ abstract class ApiTestCase extends FunctionalTest
     protected function actAs(string $role): void
     {
         $this->logInAs($this->members[$role]);
+    }
+
+    protected function activateSudoMode(): void
+    {
+        Injector::inst()->get(SudoModeServiceInterface::class)->activate($this->session());
     }
 
     protected function loginAnonymously(): void

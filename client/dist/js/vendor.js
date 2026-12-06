@@ -10575,10 +10575,10 @@ function persistAppliedTransitions(_window, transitions) {
 
 /***/ }),
 
-/***/ "./client/src/.modernizrrc":
-/*!*********************************!*\
-  !*** ./client/src/.modernizrrc ***!
-  \*********************************/
+/***/ "./node_modules/@sect/modernizr-loader/dist/index.js!./node_modules/json-loader/index.js!./client/src/.modernizrrc":
+/*!*************************************************************************************************************************!*\
+  !*** ./node_modules/@sect/modernizr-loader/dist/index.js!./node_modules/json-loader/index.js!./client/src/.modernizrrc ***!
+  \*************************************************************************************************************************/
 /***/ (function(module) {
 
 ;(function(window){
@@ -22025,7 +22025,7 @@ module.exports = ___EXPOSE_LOADER_IMPORT___;
   \****************************************************************************************************/
 /***/ (function(module, __unused_webpack_exports, __webpack_require__) {
 
-var ___EXPOSE_LOADER_IMPORT___ = __webpack_require__(/*! -!../../node_modules/@sect/modernizr-loader/dist/index.js!../../node_modules/json-loader/index.js!./.modernizrrc */ "./client/src/.modernizrrc");
+var ___EXPOSE_LOADER_IMPORT___ = __webpack_require__(/*! -!../../node_modules/@sect/modernizr-loader/dist/index.js!../../node_modules/json-loader/index.js!./.modernizrrc */ "./node_modules/@sect/modernizr-loader/dist/index.js!./node_modules/json-loader/index.js!./client/src/.modernizrrc");
 var ___EXPOSE_LOADER_GET_GLOBAL_THIS___ = __webpack_require__(/*! ../../node_modules/expose-loader/dist/runtime/getGlobalThis.js */ "./node_modules/expose-loader/dist/runtime/getGlobalThis.js");
 var ___EXPOSE_LOADER_GLOBAL_THIS___ = ___EXPOSE_LOADER_GET_GLOBAL_THIS___;
 if (typeof ___EXPOSE_LOADER_GLOBAL_THIS___["modernizr"] === 'undefined') ___EXPOSE_LOADER_GLOBAL_THIS___["modernizr"] = ___EXPOSE_LOADER_IMPORT___;

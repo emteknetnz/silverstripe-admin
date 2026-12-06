@@ -1,0 +1,26 @@
+export const { callApi, ApiError } = window.ss.shell.api;
+export const {
+  useQuery,
+  useQueryClient,
+  useFormState,
+  useField,
+  useFieldValue,
+} = window.ss.shell.hooks;
+export const {
+  SchemaForm,
+  RhfAdapter,
+  ErrorList,
+  UnsupportedField,
+} = window.ss.shell.components;
+export const {
+  fieldHolder,
+  normaliseFields,
+  buildDefaultValues,
+  lazyComponent,
+  injector,
+} = window.ss.shell.lib;
+
+export const resolveComponent = (className) => {
+  const registry = JSON.parse(document.getElementById('ss-boot').textContent).registry || {};
+  return registry[className] ? window.ss.shell.lib.lazyComponent(registry[className]) : null;
+};

@@ -125,6 +125,15 @@ class FilesApiTest extends ApiTestCase
         $this->assertSame((string) $this->folderID, (string) $row['ParentID']);
     }
 
+    public function testFileEditorPatchOfParentIDIsRefused(): void
+    {
+        $imageID = $this->imageIDs[0];
+        $this->actAs('admin');
+        $response = $this->apiPatch("assets/files/$imageID?variant=file-editor", ['ParentID' => 0]);
+        $this->assertApiError($response, 422, 'field_not_writable', 'ParentID');
+        $this->assertSame((string) $this->folderID, (string) $this->readRow($imageID)['ParentID']);
+    }
+
     public function testViewerGetIsNotFound(): void
     {
         $imageID = $this->imageIDs[0];

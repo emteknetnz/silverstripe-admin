@@ -21,8 +21,10 @@ const useFieldValue = (name) => useAdapter().useFieldValue(name);
 
 const useFormState = () => useAdapter().useFormState();
 
+const useFormValues = () => useAdapter().useFormValues();
+
 const FormContextProvider = ({ adapter, children }) => (
   <AdapterContext.Provider value={adapter}>{children}</AdapterContext.Provider>
 );
 
-export { FormContextProvider, FieldSchemaContext, useField, useFieldValue, useFormState };
+export { FormContextProvider, FieldSchemaContext, useField, useFieldValue, useFormState, useFormValues };

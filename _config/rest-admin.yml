@@ -15,3 +15,6 @@ SilverStripe\Admin\Api\ApiController:
   sub_resources:
     - name: versions
       list: SilverStripe\Admin\Api\VersionHistory
+SilverStripe\ORM\DataObject:
+  extensions:
+    - SilverStripe\Admin\Api\WritableFieldsExtension

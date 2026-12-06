@@ -5,12 +5,11 @@ namespace SilverStripe\Admin\Api;
 use SilverStripe\Core\Extensible;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Forms\Form;
-use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\ORM\DB;
 use Throwable;
 
 /**
- * Writes the sent keys of a PATCH through the record's own form. The form decides what is writable.
+ * Writes the sent keys of a PATCH through the record's own form. The record's getApiWritableFields() decides what is writable.
  */
 class RecordWriter
 {
@@ -26,7 +25,7 @@ class RecordWriter
     public function write(ApiContext $context, Form $form, array $data): void
     {
         $names = array_map('strval', array_keys($data));
-        $this->assertWritable($context, $form, $names);
+        $this->assertWritable($context, $names);
         OptionsResolver::singleton()->assertWithinCandidates($context, $form, $data);
         $record = $context->getRecord();
         $conn = DB::get_conn();
@@ -45,17 +44,20 @@ class RecordWriter
         }
     }
 
-    private function assertWritable(ApiContext $context, Form $form, array $names): void
+    /**
+     * Writability comes only from the record's getApiWritableFields(). A hierarchy entry also refuses its sort and group
+     * keys in a PATCH, because a plain write skips the parent checks and the renumbering that its move action does.
+     */
+    private function assertWritable(ApiContext $context, array $names): void
     {
-        $schema = $context->getRecord()::getSchema();
+        $record = $context->getRecord();
+        $entry = $context->getEntry();
+        $writable = $record->getApiWritableFields($context->getMember(), $context->getVariant(), $entry);
+        $position = $entry->isHierarchy() && $record->exists() ? [$entry->getSortField(), $entry->getGroupField()] : [];
         foreach ($names as $name) {
-            $field = $form->Fields()->dataFieldByName($name);
             if (in_array($name, RecordWriter::NEVER_WRITABLE, true)
-                || !$field
-                || $field instanceof GridField
-                || $field->isReadonly()
-                || $field->isDisabled()
-                || !($schema->fieldSpec($context->getRecord(), $name) || $schema->manyManyComponent($context->getRecord()::class, $name))
+                || in_array($name, $position, true)
+                || !in_array($name, $writable, true)
             ) {
                 throw new ApiException(422, 'field_not_writable', 'This field cannot be written.', $name);
             }

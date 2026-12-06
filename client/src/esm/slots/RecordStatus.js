@@ -1,0 +1,8 @@
+import { createElement } from 'react';
+
+const RecordStatus = ({ record }) => {
+  const { status, className } = record.meta;
+  return createElement('span', { className: 'badge badge-secondary record-status' }, status || className.split('\\').pop());
+};
+
+export default RecordStatus;

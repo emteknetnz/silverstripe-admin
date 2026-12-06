@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import PropTypes from 'prop-types';
 import Injector from 'lib/Injector';
 import { FieldSchemaContext, useField, useFormState } from './FormContext';
 import { normaliseFields, flattenLeaves, isStructural, isStoreComponent } from './schemaFields';
 import UnsupportedField from './fields/UnsupportedField';
+import ComponentBoundary from './ComponentBoundary';
+import { lazyComponent } from './moduleLoader';
 
 const escapeHtml = (text) => text
   .replace(/&/g, '&amp;')
@@ -47,7 +49,6 @@ const getInjectedComponent = (componentName) => {
 
 const LeafField = ({ field, getFieldComponent }) => {
   const { value, onChange, onBlur, error } = useField(field.name);
-  const Component = getFieldComponent(getComponentName(field), field);
   const props = {
     ...field,
     value,
@@ -55,6 +56,17 @@ const LeafField = ({ field, getFieldComponent }) => {
     message: error ? { type: 'error', value: escapeHtml(error) } : null,
     onChange: (event, payload) => onChange(payload ? payload.value : event),
   };
+  if (field.componentFile) {
+    const FileComponent = lazyComponent(field.componentFile);
+    return (
+      <ComponentBoundary url={field.componentFile} fallback={<UnsupportedField {...props} />}>
+        <Suspense fallback="Loading...">
+          <FileComponent {...props} />
+        </Suspense>
+      </ComponentBoundary>
+    );
+  }
+  const Component = getFieldComponent(getComponentName(field), field);
   return <Component {...props} />;
 };
 

@@ -2,11 +2,13 @@
 
 namespace SilverStripe\Admin\Api;
 
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Forms\Form;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\Schema\FormSchema;
 use SilverStripe\Forms\TreeDropdownField;
+use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Security;
 
 /**
@@ -28,6 +30,7 @@ class ServedSchemaFactory
         if (isset($schema['schema']['fields'])) {
             $schema['schema']['fields'] = $this->stripFieldUrls($schema['schema']['fields'], $layouts);
             $schema['schema']['fields'] = $this->applyPickers($schema['schema']['fields'], $pickers);
+            $schema['schema']['fields'] = $this->applyComponentFiles($schema['schema']['fields'], $form);
         }
         return $schema;
     }
@@ -94,6 +97,35 @@ class ServedSchemaFactory
             }
             if (isset($field['children'])) {
                 $field['children'] = $this->applyPickers($field['children'], $pickers);
+            }
+            $fields[$index] = $field;
+        }
+        return $fields;
+    }
+
+    /**
+     * Adds componentFile to each field the component registry resolves, and leaves component as it is.
+     */
+    private function applyComponentFiles(array $fields, Form $form): array
+    {
+        $formFields = [];
+        $form->Fields()->recursiveWalk(function (FormField $field) use (&$formFields) {
+            $formFields[$field->getName()] ??= $field;
+        });
+        $record = $form->getRecord();
+        return $this->addComponentFiles($fields, $formFields, $record instanceof DataObject ? $record : null);
+    }
+
+    private function addComponentFiles(array $fields, array $formFields, ?DataObject $record): array
+    {
+        foreach ($fields as $index => $field) {
+            $formField = $formFields[$field['name'] ?? ''] ?? null;
+            $url = $formField ? ComponentRegistry::singleton()->resolveField($formField, $record) : null;
+            if ($url) {
+                $field['componentFile'] = $url;
+            }
+            if (isset($field['children'])) {
+                $field['children'] = $this->addComponentFiles($field['children'], $formFields, $record);
             }
             $fields[$index] = $field;
         }

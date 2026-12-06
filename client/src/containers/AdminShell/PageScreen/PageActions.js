@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import Config from 'lib/Config';
 import { callApi } from '../api';
+import { applyExtensions } from '../extensions';
 
-const PageActions = ({ record, onChanged }) => {
+const PageActions = ({ record, onChanged, extensions = [] }) => {
   const [message, setMessage] = useState('');
   const [isBusy, setIsBusy] = useState(false);
   const can = (record.meta && record.meta.can) || {};
@@ -23,18 +24,28 @@ const PageActions = ({ record, onChanged }) => {
     onChanged();
   };
 
+  const coreActions = [];
+  if (can.publish) {
+    coreActions.push({ name: 'publish', label: 'Publish', onClick: () => run('publish') });
+  }
+  if (can.unpublish && status !== 'draft') {
+    coreActions.push({ name: 'unpublish', label: 'Unpublish', onClick: () => run('unpublish') });
+  }
+  const actions = applyExtensions(extensions, 'updateRecordActions', coreActions, record);
+
   return (
     <div className="page-actions">
-      {can.publish && (
-        <button type="button" className="btn btn-success" disabled={isBusy} onClick={() => run('publish')}>
-          Publish
+      {actions.map(({ name, label, onClick }) => (
+        <button
+          key={name}
+          type="button"
+          className={name === 'publish' ? 'btn btn-success' : 'btn btn-outline-secondary'}
+          disabled={isBusy}
+          onClick={onClick}
+        >
+          {label}
         </button>
-      )}
-      {can.unpublish && status !== 'draft' && (
-        <button type="button" className="btn btn-outline-secondary" disabled={isBusy} onClick={() => run('unpublish')}>
-          Unpublish
-        </button>
-      )}
+      ))}
       {message && <p role="alert">{message}</p>}
     </div>
   );
@@ -49,6 +60,7 @@ PageActions.propTypes = {
     }),
   }).isRequired,
   onChanged: PropTypes.func.isRequired,
+  extensions: PropTypes.arrayOf(PropTypes.object),
 };
 
 export default PageActions;

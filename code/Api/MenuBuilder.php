@@ -3,6 +3,7 @@
 namespace SilverStripe\Admin\Api;
 
 use SilverStripe\Admin\CMSMenu;
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Configurable;
@@ -44,6 +45,10 @@ class MenuBuilder
                 $item['resources'] = $this->createResources($section['resources'] ?? []);
             } else {
                 $item['type'] = 'placeholder';
+            }
+            $componentFile = $menuItem->controller ? ComponentRegistry::singleton()->resolveClass($menuItem->controller) : null;
+            if ($componentFile) {
+                $item['componentFile'] = $componentFile;
             }
             $items[] = $item;
         }

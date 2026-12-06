@@ -64,6 +64,7 @@ class SessionManagerApiTest extends ApiTestCase
     public function testPatchNamingLayoutEntryIsRefused(): void
     {
         $this->actAs('admin');
+        $this->activateSudoMode();
         $response = $this->apiPatch("framework/members/{$this->adminID}", ['FirstName' => 'Changed', 'LoginSessions' => []]);
         $this->assertApiError($response, 422, 'field_not_writable', 'LoginSessions');
         $this->assertSame('admin', Member::get()->byID($this->adminID)->FirstName);
@@ -74,6 +75,7 @@ class SessionManagerApiTest extends ApiTestCase
     public function testMemberRecordNeverCarriesPasswordHash(): void
     {
         $this->actAs('admin');
+        $this->activateSudoMode();
         $record = $this->apiGet("framework/members/{$this->adminID}");
         $this->assertSame(200, $record->getStatusCode());
         $this->assertArrayNotHasKey('Password', $this->decode($record));

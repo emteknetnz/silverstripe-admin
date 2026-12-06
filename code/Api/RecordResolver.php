@@ -3,10 +3,9 @@
 namespace SilverStripe\Admin\Api;
 
 use SilverStripe\Control\HTTPRequest;
+use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Injector\Injectable;
-use ReflectionClass;
 use SilverStripe\ORM\DataObject;
-use SilverStripe\ORM\HiddenClass;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Security;
 use SilverStripe\Versioned\Versioned;
@@ -116,7 +115,7 @@ class RecordResolver
         if (!is_string($className) || !class_exists($className) || !$entry->isServedClassName($className)) {
             throw new ApiException(422, 'class_not_served', 'The class is not served by this resource.');
         }
-        if ((new ReflectionClass($className))->isAbstract() || is_a($className, HiddenClass::class, true)) {
+        if (!in_array(ClassInfo::class_name($className), $entry->getCreatableClasses(), true)) {
             throw new ApiException(422, 'class_not_allowed', 'The class cannot be created.');
         }
         $record = $className::create();

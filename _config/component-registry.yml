@@ -1,0 +1,28 @@
+---
+Name: admin-component-registry
+---
+SilverStripe\Admin\ComponentRegistry:
+  declared_slots:
+    SilverStripe\ORM\DataObject: [form-top, form-bottom, actions]
+  SilverStripe\Forms\TextField:
+    component: 'silverstripe/admin:client/dist/esm/fields/TextField.js'
+    exact: true
+  SilverStripe\Forms\TextareaField:
+    component: 'silverstripe/admin:client/dist/esm/fields/TextareaField.js'
+    exact: true
+  SilverStripe\Forms\CheckboxField:
+    component: 'silverstripe/admin:client/dist/esm/fields/CheckboxField.js'
+    exact: true
+  SilverStripe\Forms\NumericField:
+    component: 'silverstripe/admin:client/dist/esm/fields/NumericField.js'
+    exact: true
+  SilverStripe\Forms\DropdownField:
+    component: 'silverstripe/admin:client/dist/esm/fields/DropdownField.js'
+    exact: true
+  SilverStripe\Forms\DateField:
+    component: 'silverstripe/admin:client/dist/esm/fields/DateField.js'
+    exact: true
+  SilverStripe\ORM\DataObject:
+    slots:
+      form-top:
+        admin-record-status: 'silverstripe/admin:client/dist/esm/slots/RecordStatus.js'

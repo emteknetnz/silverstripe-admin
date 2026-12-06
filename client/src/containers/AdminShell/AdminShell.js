@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { createBrowserRouter, RouterProvider, NavLink, useLocation, useSearchParams } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import Config from 'lib/Config';
@@ -6,6 +6,8 @@ import { callApi } from './api';
 import ListScreen from './ListScreen';
 import EditScreen from './EditScreen';
 import FormEditScreen from './FormEditScreen';
+import ComponentBoundary from './ComponentBoundary';
+import { lazyComponent } from './moduleLoader';
 
 const getSectionPath = (url) => {
   const basename = Config.get('routerBase');
@@ -48,6 +50,20 @@ const ModelSection = ({ section, sectionPath, view, id }) => {
 const renderSection = (section, pathname) => {
   const sectionPath = getSectionPath(section.url);
   const [view, id] = pathname.slice(sectionPath.length).split('/').filter(Boolean);
+  if (section.componentFile) {
+    const FileComponent = lazyComponent(section.componentFile);
+    return (
+      <ComponentBoundary
+        key={section.code}
+        url={section.componentFile}
+        fallback={<p role="alert">{`${section.title}: the component failed to load`}</p>}
+      >
+        <Suspense fallback="Loading...">
+          <FileComponent section={section} resources={section.resources} sectionPath={sectionPath} view={view} id={id} />
+        </Suspense>
+      </ComponentBoundary>
+    );
+  }
   const Registered = window.ss.shell.sectionComponents[section.component];
   if (section.type === 'component' && Registered) {
     return <Registered section={section} resources={section.resources} sectionPath={sectionPath} view={view} id={id} />;

@@ -1,0 +1,25 @@
+const source = window.PropTypes;
+
+export default source;
+export const PropTypes = source.PropTypes;
+export const any = source.any;
+export const array = source.array;
+export const arrayOf = source.arrayOf;
+export const bigint = source.bigint;
+export const bool = source.bool;
+export const checkPropTypes = source.checkPropTypes;
+export const element = source.element;
+export const elementType = source.elementType;
+export const exact = source.exact;
+export const func = source.func;
+export const instanceOf = source.instanceOf;
+export const node = source.node;
+export const number = source.number;
+export const object = source.object;
+export const objectOf = source.objectOf;
+export const oneOf = source.oneOf;
+export const oneOfType = source.oneOfType;
+export const resetWarningCache = source.resetWarningCache;
+export const shape = source.shape;
+export const string = source.string;
+export const symbol = source.symbol;
