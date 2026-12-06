@@ -58,6 +58,7 @@ const config = [
     .setEntry({
       vendor: `${PATHS.SRC}/bundles/vendor.js`,
       bundle: `${PATHS.SRC}/bundles/bundle.js`,
+      shell: `${PATHS.SRC}/bundles/shell.js`,
       'LeftAndMain.Ping': `${PATHS.LEGACY_SRC}/LeftAndMain.Ping.js`,
     })
     .splitVendor()

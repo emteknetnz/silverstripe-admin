@@ -1,0 +1,13 @@
+---
+Name: admin-rest-admin
+---
+SilverStripe\Admin\Api\ActionRegistry:
+  actions:
+    - name: rollback
+      classes: [SilverStripe\CMS\Model\SiteTree]
+      can: canEdit
+      handler: SilverStripe\Admin\Api\RollbackHandler
+SilverStripe\Admin\Api\MenuBuilder:
+  component_sections:
+    SilverStripe\Admin\SecurityAdmin:
+      component: SecurityScreen
