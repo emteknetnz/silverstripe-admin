@@ -52,7 +52,7 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
   const patchUrl = `${recordUrl}${query}`;
   const { data, isLoading, error } = useQuery({
     queryKey: ['schema', schemaUrl],
-    queryFn: () => callApi('GET', schemaUrl, undefined, { 'X-Formschema-Request': 'schema,state' }),
+    queryFn: () => callApi('GET', schemaUrl),
     structuralSharing: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
@@ -75,21 +75,36 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
       return {};
     }
     setNotice('');
+    let saved;
     try {
-      await callApi('PATCH', patchUrl, body);
+      saved = await callApi('PATCH', patchUrl, body);
     } catch (caught) {
       if (caught instanceof ApiError) {
         return { errors: caught.errors };
       }
       throw caught;
     }
-    await queryClient.invalidateQueries({ queryKey: ['schema', schemaUrl] });
+    queryClient.setQueryData(['record', patchUrl], saved);
     queryClient.invalidateQueries({ queryKey: ['list'] });
+    if (Object.keys(body).includes('ClassName')) {
+      // A new class has a different form, so only a new schema describes it
+      await queryClient.invalidateQueries({ queryKey: ['schema', schemaUrl] });
+    }
     setNotice('Saved');
     if (onSaved) {
       onSaved();
     }
-    return {};
+    const resolveResetValue = (name) => {
+      if (saved[name] === null) {
+        return '';
+      }
+      return name in saved ? saved[name] : defaultValues[name];
+    };
+    const resetValues = Object.keys(defaultValues).reduce(
+      (result, name) => ({ ...result, [name]: resolveResetValue(name) }),
+      {}
+    );
+    return { resetValues };
   };
 
   if (isLoading || isRecordLoading || (record && !extensions)) {

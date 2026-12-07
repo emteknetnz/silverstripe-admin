@@ -12,7 +12,7 @@ class ModuleRouteRegistry
 {
     use Injectable;
 
-    private const RESERVED_NAMES = ['schema', 'children', 'new', 'types', 'archive'];
+    public const RESERVED_NAMES = ['schema', 'children', 'new', 'types', 'archive'];
 
     private const ROLES = ['list', 'item'];
 

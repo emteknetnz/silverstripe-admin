@@ -135,14 +135,14 @@ class PagesReadTest extends ApiTestCase
         $this->assertStringNotContainsString('TinyMce', $response->getBody());
     }
 
-    public function testSchemaWithoutHeaderReturnsSchemaPartOnly(): void
+    public function testSchemaWithoutHeaderReturnsSchemaAndState(): void
     {
         $this->actAs('editor');
         $response = $this->apiGet("cms/pages/{$this->pageID}/schema");
         $body = $this->decode($response);
         $this->assertSame(200, $response->getStatusCode());
         $this->assertArrayHasKey('schema', $body);
-        $this->assertArrayNotHasKey('state', $body);
+        $this->assertArrayHasKey('state', $body);
     }
 
     public function testSettingsSchemaHasParentIDAndNoFieldUrls(): void

@@ -4,7 +4,10 @@ namespace SilverStripe\Admin\Api;
 
 use SilverStripe\Core\Extensible;
 use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\Forms\CheckboxField;
+use SilverStripe\Forms\FileHandleField;
 use SilverStripe\Forms\Form;
+use SilverStripe\Forms\FormField;
 use SilverStripe\ORM\DB;
 use Throwable;
 
@@ -24,16 +27,24 @@ class RecordWriter
      */
     public function write(ApiContext $context, Form $form, array $data): void
     {
-        $names = array_map('strval', array_keys($data));
-        $this->assertWritable($context, $names);
+        $keys = array_map('strval', array_keys($data));
+        $this->assertWritable($context, $keys);
         OptionsResolver::singleton()->assertWithinCandidates($context, $form, $data);
+        $map = ApiFieldNames::singleton()->map($form);
+        $formData = [];
+        foreach ($data as $key => $value) {
+            $name = array_search((string) $key, $map, true);
+            $name = $name === false ? (string) $key : (string) $name;
+            $formData[$name] = $this->toFormValue($form->Fields()->dataFieldByName($name), $value);
+        }
+        $names = array_keys($formData);
         $record = $context->getRecord();
         $conn = DB::get_conn();
         // withTransaction() catches only Exception, so a PHP Error would leave the transaction open
         $conn->transactionStart();
         try {
-            $form->loadDataFrom($data, Form::MERGE_DEFAULT, $names);
-            $this->assertValid($form, $names);
+            $form->loadDataFrom($formData, Form::MERGE_DEFAULT, $names);
+            $this->assertValid($form, $names, $map);
             $form->saveInto($record, $names);
             $record->write();
             $this->extend('onAfterWriteInTransaction', $record, $names);
@@ -65,16 +76,35 @@ class RecordWriter
     }
 
     /**
-     * A stored value can fail its own validator, so an error on a field that was not sent is ignored.
+     * An upload field takes its IDs as {"Files": [...]}, which the API does not use.
      */
-    private function assertValid(Form $form, array $names): void
+    private function toFormValue(?FormField $field, mixed $value): mixed
+    {
+        if (is_bool($value) && !$field instanceof CheckboxField) {
+            // a choice field lists its options as 0 and 1
+            return $value ? '1' : '0';
+        }
+        if (!$field instanceof FileHandleField) {
+            return $value;
+        }
+        $ids = array_values(array_filter(is_array($value) ? $value : [$value]));
+        return ['Files' => $ids];
+    }
+
+    /**
+     * A stored value can fail its own validator, so an error on a field that was not sent is ignored.
+     *
+     * @param string[] $names Form names of the sent fields
+     * @param array<string, string> $map API key by form name
+     */
+    private function assertValid(Form $form, array $names, array $map): void
     {
         foreach ($form->validate()->getMessages() as $message) {
             $field = $message['fieldName'] ?? null;
             if ($field && !in_array($field, $names, true)) {
                 continue;
             }
-            throw new ApiException(422, 'validation_failed', strip_tags((string) $message['message']), $field ?: null);
+            throw new ApiException(422, 'validation_failed', strip_tags((string) $message['message']), $field ? ($map[$field] ?? $field) : null);
         }
     }
 }

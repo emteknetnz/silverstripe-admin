@@ -20,6 +20,17 @@ class ServedFormFactory
 
     public function createForm(ApiContext $context, RequestHandler $controller): Form
     {
+        return $this->createFormWithFieldNames($context, $controller)[0];
+    }
+
+    /**
+     * The form and the names of every field it was built with, GridFields included, which the served form removes.
+     * A relation route needs those names to know which relations the parent's form offers.
+     *
+     * @return array{Form, string[]}
+     */
+    public function createFormWithFieldNames(ApiContext $context, RequestHandler $controller): array
+    {
         $record = $context->getRecord();
         $entry = $context->getEntry();
         $variant = $entry->getVariant($context->getVariant());
@@ -31,7 +42,8 @@ class ServedFormFactory
                 ['Record' => $record]
             );
             $form->setActions(FieldList::create());
-            return $this->finishForm($form, $context);
+            $names = $this->collectFieldNames($form->Fields());
+            return [$this->finishForm($form, $context), $names];
         }
         $fields = $variant ? $record->{$variant['method']}() : $record->getCMSFields();
         $form = Form::create(
@@ -41,7 +53,22 @@ class ServedFormFactory
             FieldList::create(),
             $record->getCMSCompositeValidator()
         );
-        return $this->finishForm($form, $context);
+        $names = $this->collectFieldNames($fields);
+        return [$this->finishForm($form, $context), $names];
+    }
+
+    /**
+     * Must run before finishForm(), which removes the GridFields.
+     *
+     * @return string[]
+     */
+    private function collectFieldNames(FieldList $fields): array
+    {
+        $names = [];
+        $fields->recursiveWalk(function ($field) use (&$names) {
+            $names[] = preg_replace('/\[\]$/', '', $field->getName());
+        });
+        return $names;
     }
 
     private function finishForm(Form $form, ApiContext $context): Form

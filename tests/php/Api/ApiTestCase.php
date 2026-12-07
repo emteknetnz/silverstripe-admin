@@ -82,6 +82,11 @@ abstract class ApiTestCase extends FunctionalTest
         return $this->sendApiRequest('POST', $path, $body, $withToken);
     }
 
+    protected function apiPut(string $path, array|object|null $body = null, bool $withToken = true): HTTPResponse
+    {
+        return $this->sendApiRequest('PUT', $path, $body, $withToken);
+    }
+
     protected function apiPatch(string $path, array|object $body, bool $withToken = true): HTTPResponse
     {
         return $this->sendApiRequest('PATCH', $path, $body, $withToken);

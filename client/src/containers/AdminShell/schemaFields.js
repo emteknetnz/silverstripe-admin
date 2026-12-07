@@ -4,12 +4,10 @@ const STORE_COMPONENTS = ['TreeDropdownField', 'GridField', 'SearchableDropdownF
 const isStructural = (field) => Array.isArray(field.children) && field.children.length > 0;
 
 /**
- * Merges the state of each field into its schema entry. The state can list a composite and its data
- * field under one ID: the composite takes the first entry and the data field the last.
+ * Merges the state of each field into its schema entry. Field IDs are unique, so each field has one state entry.
  */
 const normaliseFields = (fields = [], stateFields = []) => fields.map((field) => {
-  const entries = (stateFields || []).filter((entry) => entry.id === field.id);
-  const entry = isStructural(field) ? entries[0] : entries[entries.length - 1];
+  const entry = (stateFields || []).find(({ id }) => id === field.id);
   const merged = { ...field };
   if (entry) {
     merged.value = entry.value;

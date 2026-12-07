@@ -10,6 +10,7 @@ use SilverStripe\Security\Security;
 use SilverStripe\Versioned\Versioned;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\FieldType\DBBoolean;
+use SilverStripe\ORM\FieldType\DBForeignKey;
 use SilverStripe\ORM\FieldType\DBInt;
 
 /**
@@ -22,17 +23,7 @@ class RecordRepresenter
     public function represent(ApiContext $context, Form $form): array
     {
         $record = $context->getRecord();
-        $schema = DataObject::getSchema();
-        $data = ['ID' => (int) $record->ID];
-        foreach (array_keys($form->Fields()->dataFields()) as $name) {
-            $field = $form->Fields()->dataFieldByName($name);
-            if ($name === 'ID' || !$schema->fieldSpec($record, $name)
-                || ($field instanceof UnsupportedField && $field->isSecret())
-            ) {
-                continue;
-            }
-            $data[$name] = $this->readTypedValue($record, $name);
-        }
+        $data = ['ID' => (int) $record->ID] + $this->representValues($record, $form);
         $link = $context->getEntry()->getRecordLink($record);
         $query = $context->getVariant() ? '?variant=' . $context->getVariant() : '';
         $data['meta'] = $this->representMeta($context->getEntry(), $record, $context->getMember());
@@ -42,6 +33,30 @@ class RecordRepresenter
         $data['meta']['can']['delete'] = $context->canDelete();
         $data['links'] = ['self' => $link . $query, 'schema' => $link . '/schema' . $query];
         return $data;
+    }
+
+    /**
+     * The typed value of each form field that carries a value of the record, by API key. A has_one is its ID (0 when unset),
+     * a many_many a list of IDs. A has_many is left out.
+     *
+     * @return array<string, mixed>
+     */
+    public function representValues(DataObject $record, Form $form): array
+    {
+        $schema = DataObject::getSchema();
+        $class = get_class($record);
+        $values = [];
+        foreach (ApiFieldNames::singleton()->map($form) as $name => $key) {
+            if ($key === 'ID') {
+                continue;
+            }
+            if ($schema->fieldSpec($record, $key)) {
+                $values[$key] = $this->readTypedValue($record, $key);
+            } elseif ($schema->manyManyComponent($class, $name)) {
+                $values[$key] = array_map('intval', $record->$name()->column('ID'));
+            }
+        }
+        return $values;
     }
 
     /**
@@ -78,6 +93,9 @@ class RecordRepresenter
             $meta['hasChildren'] = DataObject::get($entry->getClassName())->filter($entry->getGroupField(), $record->ID)->exists();
         }
         foreach (ActionRegistry::singleton()->config()->get('actions') as $action) {
+            if ($action['collection'] ?? false) {
+                continue;
+            }
             foreach ($action['classes'] as $className) {
                 if ($record instanceof $className) {
                     $meta['can'][$action['name']] = (bool) $record->{$action['can']}($member);
@@ -91,6 +109,9 @@ class RecordRepresenter
     {
         $dbField = $record->dbObject($name);
         $value = $record->getField($name);
+        if ($dbField instanceof DBForeignKey) {
+            return (int) $value;
+        }
         if ($dbField instanceof DBBoolean) {
             return (bool) $value;
         }

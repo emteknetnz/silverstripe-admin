@@ -25,7 +25,6 @@ class RecordlessFormHandler
         $form = $this->createForm($request, $name, $controller);
         return ServedSchemaFactory::singleton()->createSchema(
             $form,
-            (string) $request->getHeader('X-Formschema-Request'),
             $this->createLink($name),
             true
         );

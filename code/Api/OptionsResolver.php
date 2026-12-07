@@ -80,7 +80,7 @@ class OptionsResolver
             if (!$ids) {
                 continue;
             }
-            $field = $form->Fields()->dataFieldByName((string) $key);
+            $field = $form->Fields()->dataFieldByName(ApiFieldNames::singleton()->toFormName($form, (string) $key) ?? (string) $key);
             $targetClass = $this->findRelationTarget($record::class, $relation);
             $source = $field && $targetClass ? $this->findOptionSource($field, $targetClass) : null;
             if (!$source) {

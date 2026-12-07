@@ -78,6 +78,16 @@ class ServedClass
         ));
     }
 
+    /**
+     * Fixed column values that every record of the entry has, so a record without them is left out of lists and is a 404
+     *
+     * @return array<string, scalar>
+     */
+    public function getFilter(): array
+    {
+        return $this->config['filter'] ?? [];
+    }
+
     public function isContextOnly(): bool
     {
         return (bool) ($this->config['context_only'] ?? false);
@@ -109,6 +119,14 @@ class ServedClass
     public function getSortField(): string
     {
         return $this->config['sort'] ?? 'ID';
+    }
+
+    /**
+     * The sort field of a many_many join, from the relations config of the entry. A column of the join, not of the child.
+     */
+    public function getRelationSort(string $relation): string
+    {
+        return $this->config['relations'][$relation]['sort'] ?? '';
     }
 
     /**

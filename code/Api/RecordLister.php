@@ -38,13 +38,17 @@ class RecordLister
     /**
      * @return array{items: array, total: int, limit: int, offset: int, can: array}
      */
-    public function list(HTTPRequest $request, ServedClass $entry, Member $member, ?DataList $base = null): array
+    public function list(HTTPRequest $request, ServedClass $entry, Member $member, ?DataList $base = null, bool $keepBaseOrder = false): array
     {
         [$limit, $offset] = $this->readPaging($request);
         $className = $entry->getClassName();
-        $list = $this->applyFilter($base ?? DataObject::get($className), $request, $className);
+        $list = $base ?? DataObject::get($className);
+        if ($entry->getFilter()) {
+            $list = $list->filter($entry->getFilter());
+        }
+        $list = $this->applyFilter($list, $request, $className);
         $list = $this->applySearch($list, $request, $className);
-        $list = $this->applySort($list, $request, $entry);
+        $list = $this->applySort($list, $request, $entry, $keepBaseOrder);
         $items = [];
         $total = 0;
         // total counts the visible records of the whole list, so every batch is read
@@ -135,9 +139,12 @@ class RecordLister
         return $list->filterAny(array_fill_keys($searchFields, $q));
     }
 
-    private function applySort(DataList $list, HTTPRequest $request, ServedClass $entry): DataList
+    private function applySort(DataList $list, HTTPRequest $request, ServedClass $entry, bool $keepBaseOrder): DataList
     {
         $sort = $request->getVar('sort');
+        if ($sort === null && $keepBaseOrder) {
+            return $list;
+        }
         $fields = DataObject::getSchema()->databaseFields($entry->getClassName());
         $items = [$entry->getSortField()];
         if ($sort !== null) {

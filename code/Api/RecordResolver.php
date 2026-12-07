@@ -39,7 +39,9 @@ class RecordResolver
         if ($entry->isSingleton()) {
             $record = $this->resolveSingleton($entry, $member, $id);
         } else {
-            $record = preg_match('/^[1-9][0-9]*$/', $id) ? DataObject::get($entry->getClassName())->byID($id) : null;
+            $record = preg_match('/^[1-9][0-9]*$/', $id)
+                ? DataObject::get($entry->getClassName())->filter($entry->getFilter())->byID($id)
+                : null;
             if (!$record || !$entry->isServedClassName($record->ClassName) || !$record->canView($member)) {
                 throw $this->createNotFound();
             }

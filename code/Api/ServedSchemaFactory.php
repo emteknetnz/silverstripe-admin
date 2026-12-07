@@ -21,18 +21,89 @@ class ServedSchemaFactory
     /**
      * @param bool $isMarkingPickers Names ApiTreePicker for each tree field over a served class. Off for record
      * forms until the shell client renders the picker.
+     * @param bool $isTypingValues Replaces each state value of a field that carries a record value with the value the
+     * representation holds. Off for version forms, which hold diff HTML, and for forms with no record of their own.
      */
-    public function createSchema(Form $form, string $schemaParts, string $schemaID, bool $isMarkingPickers = false): array
+    public function createSchema(Form $form, string $schemaID, bool $isMarkingPickers = false, bool $isTypingValues = false): array
     {
         $layouts = $this->readLayoutEntries($form);
         $pickers = $isMarkingPickers ? $this->readTreePickers($form) : [];
-        $schema = FormSchema::singleton()->getMultipartSchema($schemaParts ?: 'schema', $schemaID, $form);
+        $schema = FormSchema::singleton()->getMultipartSchema('schema,state', $schemaID, $form);
         if (isset($schema['schema']['fields'])) {
             $schema['schema']['fields'] = $this->stripFieldUrls($schema['schema']['fields'], $layouts);
             $schema['schema']['fields'] = $this->applyPickers($schema['schema']['fields'], $pickers);
             $schema['schema']['fields'] = $this->applyComponentFiles($schema['schema']['fields'], $form);
+            $schema = $this->applyApiNames($schema, $form, $isTypingValues);
         }
         return $schema;
+    }
+
+    /**
+     * Runs last, because layouts, pickers and component files look fields up by form name.
+     */
+    private function applyApiNames(array $schema, Form $form, bool $isTypingValues): array
+    {
+        $record = $form->getRecord();
+        $values = $isTypingValues && $record instanceof DataObject ? RecordRepresenter::singleton()->representValues($record, $form) : [];
+        $map = ApiFieldNames::singleton()->map($form);
+        $clashes = $this->findClashingGroupIDs($schema['schema']['fields']);
+        $keysByID = [];
+        $schema['schema']['fields'] = $this->renameSchemaFields($schema['schema']['fields'], $map, $clashes, $keysByID);
+        if (isset($schema['state']['fields'])) {
+            $seen = [];
+            foreach ($schema['state']['fields'] as $index => $entry) {
+                $id = $entry['id'] ?? '';
+                if (isset($clashes[$id]) && !isset($seen[$id])) {
+                    $seen[$id] = true;
+                    $schema['state']['fields'][$index]['id'] = $id . '_Group';
+                } elseif (isset($keysByID[$id])) {
+                    $schema['state']['fields'][$index]['name'] = $keysByID[$id];
+                    if (array_key_exists($keysByID[$id], $values)) {
+                        $schema['state']['fields'][$index]['value'] = $values[$keysByID[$id]];
+                    }
+                }
+            }
+        }
+        return $schema;
+    }
+
+    /**
+     * @return array<string, true> The IDs a structural entry shares with a field of its own children
+     */
+    private function findClashingGroupIDs(array $fields, array $ancestorIDs = []): array
+    {
+        $clashes = [];
+        foreach ($fields as $field) {
+            $id = $field['id'] ?? '';
+            if (in_array($id, $ancestorIDs, true)) {
+                $clashes[$id] = true;
+            }
+            if (isset($field['children'])) {
+                $clashes += $this->findClashingGroupIDs($field['children'], [...$ancestorIDs, $id]);
+            }
+        }
+        return $clashes;
+    }
+
+    private function renameSchemaFields(array $fields, array $map, array $clashes, array &$keysByID): array
+    {
+        foreach ($fields as $index => $field) {
+            $name = preg_replace('/\[\]$/', '', $field['name'] ?? '');
+            if (isset($field['children'])) {
+                $field['children'] = $this->renameSchemaFields($field['children'], $map, $clashes, $keysByID);
+                if (isset($clashes[$field['id'] ?? ''])) {
+                    $field['id'] .= '_Group';
+                }
+            } elseif (isset($map[$name])) {
+                $name = $map[$name];
+                $keysByID[$field['id'] ?? ''] = $name;
+            }
+            if (isset($field['name'])) {
+                $field['name'] = $name;
+            }
+            $fields[$index] = $field;
+        }
+        return $fields;
     }
 
     /**

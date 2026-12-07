@@ -29,6 +29,9 @@ class ActionRunner
         }
         $record = $context->getRecord();
         foreach ($entries as $entry) {
+            if ($entry['collection'] ?? false) {
+                continue;
+            }
             foreach ($entry['classes'] as $className) {
                 if (!$record instanceof $className) {
                     continue;
@@ -42,19 +45,23 @@ class ActionRunner
         throw new ApiException(422, 'action_not_available', 'The action does not apply to this record.');
     }
 
-    public function run(ApiContext $context, array $entry, array $data): void
+    /**
+     * @return array|DataObject|null What the handler returned: null, an array answer or a new record
+     */
+    public function run(ApiContext $context, array $entry, array $data): array|DataObject|null
     {
         $handler = Injector::inst()->get($entry['handler']);
         $conn = DB::get_conn();
         // withTransaction() catches only Exception, so a PHP Error would leave the transaction open
         $conn->transactionStart();
         try {
-            $handler->handle($context, $data);
+            $result = $handler->handle($context, $data);
             $conn->transactionEnd();
         } catch (Throwable $e) {
             $conn->transactionRollback();
             throw $e;
         }
+        return $result;
     }
 
     /**

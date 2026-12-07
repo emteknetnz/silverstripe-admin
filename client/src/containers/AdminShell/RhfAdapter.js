@@ -86,6 +86,9 @@ const RhfAdapter = ({ defaultValues, onSubmit, children }) => {
       const names = Object.keys(methods.formState.dirtyFields).map(decodeName);
       const result = await onSubmit({ values, dirtyNames: names });
       const errors = (result && result.errors) || [];
+      if (result && result.resetValues) {
+        methods.reset(mapKeys(result.resetValues, encodeName));
+      }
       const unmatched = errors.filter((error) => {
         const isKnown = error.field
           && (mountedNames.current.has(error.field) || Object.keys(defaultValues || {}).includes(error.field));

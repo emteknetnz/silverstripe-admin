@@ -163,6 +163,7 @@ class ModuleRoutesTest extends ApiTestCase
             'numeric id' => ['method' => 'GET', 'path' => 'test-module/things/17', 'rest' => '17'],
             'id and schema' => ['method' => 'GET', 'path' => 'test-module/things/5/schema', 'rest' => '5/schema'],
             'new and schema' => ['method' => 'GET', 'path' => 'test-module/things/new/schema', 'rest' => 'new/schema'],
+            'collection action' => ['method' => 'POST', 'path' => 'test-module/things:export', 'rest' => ':export'],
             'post export' => ['method' => 'POST', 'path' => 'test-module/things/abc:export', 'rest' => 'abc:export'],
             'patch' => ['method' => 'PATCH', 'path' => 'test-module/things/17', 'rest' => '17'],
             'delete' => ['method' => 'DELETE', 'path' => 'test-module/things/17', 'rest' => '17'],

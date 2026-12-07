@@ -9898,6 +9898,7 @@ Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
 exports["default"] = void 0;
+__webpack_require__(/*! core-js/modules/es.array.includes.js */ "./node_modules/core-js/modules/es.array.includes.js");
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 var _reactQuery = __webpack_require__(/*! @tanstack/react-query */ "./node_modules/@tanstack/react-query/build/modern/index.cjs");
@@ -9988,9 +9989,7 @@ const FormEditScreen = ({
     error
   } = (0, _reactQuery.useQuery)({
     queryKey: ['schema', schemaUrl],
-    queryFn: () => (0, _api.callApi)('GET', schemaUrl, undefined, {
-      'X-Formschema-Request': 'schema,state'
-    }),
+    queryFn: () => (0, _api.callApi)('GET', schemaUrl),
     structuralSharing: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false
@@ -10018,8 +10017,9 @@ const FormEditScreen = ({
       return {};
     }
     setNotice('');
+    let saved;
     try {
-      await (0, _api.callApi)('PATCH', patchUrl, body);
+      saved = await (0, _api.callApi)('PATCH', patchUrl, body);
     } catch (caught) {
       if (caught instanceof _api.ApiError) {
         return {
@@ -10028,17 +10028,32 @@ const FormEditScreen = ({
       }
       throw caught;
     }
-    await queryClient.invalidateQueries({
-      queryKey: ['schema', schemaUrl]
-    });
+    queryClient.setQueryData(['record', patchUrl], saved);
     queryClient.invalidateQueries({
       queryKey: ['list']
     });
+    if (Object.keys(body).includes('ClassName')) {
+      await queryClient.invalidateQueries({
+        queryKey: ['schema', schemaUrl]
+      });
+    }
     setNotice('Saved');
     if (onSaved) {
       onSaved();
     }
-    return {};
+    const resolveResetValue = name => {
+      if (saved[name] === null) {
+        return '';
+      }
+      return name in saved ? saved[name] : defaultValues[name];
+    };
+    const resetValues = Object.keys(defaultValues).reduce((result, name) => ({
+      ...result,
+      [name]: resolveResetValue(name)
+    }), {});
+    return {
+      resetValues
+    };
   };
   if (isLoading || isRecordLoading || record && !extensions) {
     return _react.default.createElement("p", null, "Loading");
@@ -11044,6 +11059,9 @@ const RhfAdapter = ({
         dirtyNames: names
       });
       const errors = result && result.errors || [];
+      if (result && result.resetValues) {
+        methods.reset(mapKeys(result.resetValues, encodeName));
+      }
       const unmatched = errors.filter(error => {
         const isKnown = error.field && (mountedNames.current.has(error.field) || Object.keys(defaultValues || {}).includes(error.field));
         if (isKnown) {
@@ -11721,8 +11739,9 @@ const STORE_COMPONENTS = ['TreeDropdownField', 'GridField', 'SearchableDropdownF
 const isStructural = field => Array.isArray(field.children) && field.children.length > 0;
 exports.isStructural = isStructural;
 const normaliseFields = (fields = [], stateFields = []) => fields.map(field => {
-  const entries = (stateFields || []).filter(entry => entry.id === field.id);
-  const entry = isStructural(field) ? entries[0] : entries[entries.length - 1];
+  const entry = (stateFields || []).find(({
+    id
+  }) => id === field.id);
   const merged = {
     ...field
   };
