@@ -3,6 +3,7 @@
 namespace SilverStripe\Admin\Api;
 
 use SilverStripe\Admin\ComponentRegistry;
+use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Forms\Form;
 use SilverStripe\Security\Member;
@@ -18,7 +19,11 @@ use SilverStripe\ORM\FieldType\DBInt;
  */
 class RecordRepresenter
 {
+    use Configurable;
     use Injectable;
+
+    /** Set to false to leave meta.ownedChanges out, because it costs queries per record. */
+    private static bool $owned_changes = true;
 
     public function represent(ApiContext $context, Form $form): array
     {
@@ -31,13 +36,21 @@ class RecordRepresenter
         $data['meta']['slots'] = ComponentRegistry::singleton()->resolveSlots(get_class($record));
         $data['meta']['can']['edit'] = $context->canEdit();
         $data['meta']['can']['delete'] = $context->canDelete();
+        $data['meta']['etag'] = $this->createEtag($context, $form);
         $data['links'] = ['self' => $link . $query, 'schema' => $link . '/schema' . $query];
         return $data;
     }
 
+    /** Version is not used because it misses many_many saves, LastEdited because it has one-second resolution. */
+    public function createEtag(ApiContext $context, Form $form): string
+    {
+        $record = $context->getRecord();
+        return '"' . sha1(json_encode([$record->ClassName, (string) $record->ID, $this->representValues($record, $form)])) . '"';
+    }
+
     /**
      * The typed value of each form field that carries a value of the record, by API key. A has_one is its ID (0 when unset),
-     * a many_many a list of IDs. A has_many is left out.
+     * a many_many a list of IDs. A has_many is left out, unless its field has getApiValue().
      *
      * @return array<string, mixed>
      */
@@ -52,6 +65,11 @@ class RecordRepresenter
             }
             if ($schema->fieldSpec($record, $key)) {
                 $values[$key] = $this->readTypedValue($record, $key);
+            } elseif ($schema->hasManyComponent($class, $name)) {
+                $field = $form->Fields()->dataFieldByName($name);
+                if ($field?->hasMethod('getApiValue')) {
+                    $values[$key] = $field->getApiValue();
+                }
             } elseif ($schema->manyManyComponent($class, $name)) {
                 $values[$key] = array_map('intval', $record->$name()->column('ID'));
             }
@@ -81,13 +99,17 @@ class RecordRepresenter
     }
 
     /**
-     * className, status (Versioned records), hasChildren (hierarchy resources) and a can flag per registered action.
+     * className, status (Versioned records), ownedChanges (Versioned records that own others), hasChildren (hierarchy resources) and a can flag per registered action.
+     * A record's extensions add their own keys through updateApiMeta().
      */
     private function representMeta(ServedClass $entry, DataObject $record, ?Member $member): array
     {
         $meta = ['className' => $record->ClassName, 'can' => []];
         if ($record->hasExtension(Versioned::class)) {
             $meta['status'] = $record->isOnDraftOnly() ? 'draft' : ($record->isModifiedOnDraft() ? 'modified' : 'published');
+        }
+        if ($record->hasExtension(Versioned::class) && $this->config()->get('owned_changes') && $record->config()->get('owns')) {
+            $meta['ownedChanges'] = (bool) $record->stagesDifferRecursive();
         }
         if ($entry->isHierarchy()) {
             $meta['hasChildren'] = DataObject::get($entry->getClassName())->filter($entry->getGroupField(), $record->ID)->exists();
@@ -102,6 +124,7 @@ class RecordRepresenter
                 }
             }
         }
+        $record->extend('updateApiMeta', $meta, $member);
         return $meta;
     }
 

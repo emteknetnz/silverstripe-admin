@@ -32,6 +32,11 @@ class ApiController extends AdminController
 
     private static int $url_priority = 60;
 
+    /**
+     * When true, a write without an If-Match header is refused with 428.
+     */
+    private static bool $require_if_match = false;
+
     private static string|array|false $required_permission_codes = false;
 
     /**
@@ -114,7 +119,10 @@ class ApiController extends AdminController
     public function handleRequest(HTTPRequest $request): HTTPResponse
     {
         try {
-            return parent::handleRequest($request);
+            $handle = fn (): HTTPResponse => parent::handleRequest($request);
+            // An extension replaces $handle with a callable that wraps it, to run the request inside some state
+            $this->extend('updateRequestHandling', $request, $handle);
+            return $handle();
         } catch (HTTPResponse_Exception $e) {
             // An exception from init() skips afterHandleRequest(), which would pop this controller
             if (Controller::curr() === $this) {
@@ -206,7 +214,7 @@ class ApiController extends AdminController
                 $modules[$entry->getModule()]['resources'][$entry->getResourceName()] = [
                     'link' => $entry->getLink(),
                     'can' => ['view' => true, 'create' => $entry->getClassName()::singleton()->canCreate($member)],
-                    'collectionActions' => ActionRegistry::singleton()->getCollectionNames($entry->getClassName()),
+                    'collectionActions' => ActionRegistry::singleton()->getCollectionNames($entry),
                 ];
             }
         }
@@ -253,7 +261,7 @@ class ApiController extends AdminController
     {
         $context = $this->resolveContext($request);
         $form = ServedFormFactory::singleton()->createForm($context, $this);
-        return $this->jsonSuccess(200, RecordRepresenter::singleton()->represent($context, $form));
+        return $this->createRecordJson(200, RecordRepresenter::singleton()->represent($context, $form));
     }
 
     public function updateRecord(HTTPRequest $request): HTTPResponse
@@ -269,6 +277,9 @@ class ApiController extends AdminController
             throw new ApiException(403, 'forbidden', 'You cannot edit this record.');
         }
         $this->assertSudoMode($request, $context->getRecord());
+        $operation = 'update';
+        $context->getRecord()->extend('onBeforeApiWrite', $context, $operation);
+        $this->assertIfMatch($request, $context);
         $data = $this->parseJsonBody($request);
         $form = ServedFormFactory::singleton()->createForm($context, $this);
         RecordWriter::singleton()->write($context, $form, $data);
@@ -302,11 +313,15 @@ class ApiController extends AdminController
         $result = ['items' => [], 'errors' => []];
         foreach ($items as $index => $item) {
             $id = $item['ID'];
-            unset($item['ID']);
+            $ifMatch = $item['ifMatch'] ?? null;
+            unset($item['ID'], $item['ifMatch']);
             try {
                 $context = RecordResolver::singleton()->resolveRecord($request, $entry->getModule(), $entry->getResourceName(), (string) $id);
                 if (!$context->canEdit()) {
                     throw new ApiException(403, 'forbidden', 'You cannot edit this record.');
+                }
+                if ($ifMatch !== null) {
+                    $this->assertEtagMatches(is_string($ifMatch) ? $ifMatch : '', $context);
                 }
                 $form = ServedFormFactory::singleton()->createForm($context, $this);
                 RecordWriter::singleton()->write($context, $form, $item);
@@ -360,7 +375,9 @@ class ApiController extends AdminController
         );
         $form = ServedFormFactory::singleton()->createForm($context, $this);
         $schemaID = $context->getEntry()->getLink('new');
-        return $this->jsonSuccess(200, ServedSchemaFactory::singleton()->createSchema($form, $schemaID, false, true));
+        $etag = RecordRepresenter::singleton()->createEtag($context, $form);
+        $schema = ServedSchemaFactory::singleton()->createSchema($form, $schemaID, false, true, $context);
+        return $this->jsonSuccess(200, $schema + ['etag' => $etag])->addHeader('ETag', $etag);
     }
 
     public function listRecords(HTTPRequest $request): HTTPResponse
@@ -483,6 +500,7 @@ class ApiController extends AdminController
         [$name, $childEntry] = $resolver->resolve($parent, (string) $request->latestParam('Relation'));
         $resolver->assertOffered($parent, $name, $childEntry, $this, true);
         $this->assertSudoMode($request, $parent->getRecord());
+        $this->assertIfMatch($request, $parent);
         $data = $this->parseJsonBody($request);
         $context = $resolver->createChildContext($parent, $name, $childEntry, $data['ClassName'] ?? null);
         unset($data['ClassName']);
@@ -503,6 +521,7 @@ class ApiController extends AdminController
         [$name, $childEntry] = $resolver->resolve($parent, (string) $request->latestParam('Relation'));
         $resolver->assertOffered($parent, $name, $childEntry, $this, true);
         $this->assertSudoMode($request, $parent->getRecord());
+        $this->assertIfMatch($request, $parent);
         $items = RelationBatch::singleton()->write($parent, $name, $childEntry, $this->parseJsonBody($request), $this);
         return $this->jsonSuccess(200, ['items' => $items]);
     }
@@ -517,6 +536,7 @@ class ApiController extends AdminController
         [$name, $childEntry] = $resolver->resolve($parent, (string) $request->latestParam('Relation'));
         $resolver->assertOffered($parent, $name, $childEntry, $this, true);
         $this->assertSudoMode($request, $parent->getRecord());
+        $this->assertIfMatch($request, $parent);
         $data = $this->parseJsonBody($request, true);
         $child = $resolver->findChild($parent, $name, $childEntry, (string) $request->latestParam('ChildID'), false);
         RelationJoin::singleton()->link($resolver->getList($parent, $name), $child, $data, $parent->getMember());
@@ -533,6 +553,7 @@ class ApiController extends AdminController
         [$name, $childEntry] = $resolver->resolve($parent, (string) $request->latestParam('Relation'));
         $resolver->assertOffered($parent, $name, $childEntry, $this, true);
         $this->assertSudoMode($request, $parent->getRecord());
+        $this->assertIfMatch($request, $parent);
         $data = $this->parseJsonBody($request);
         $child = $resolver->findChild($parent, $name, $childEntry, (string) $request->latestParam('ChildID'), true);
         if (!RelationJoin::singleton()->isJoinList($resolver->getList($parent, $name)) || array_key_exists('ID', $data)) {
@@ -552,6 +573,7 @@ class ApiController extends AdminController
         [$name, $childEntry] = $resolver->resolve($parent, (string) $request->latestParam('Relation'));
         $resolver->assertOffered($parent, $name, $childEntry, $this, true);
         $this->assertSudoMode($request, $parent->getRecord());
+        $this->assertIfMatch($request, $parent);
         $child = $resolver->findChild($parent, $name, $childEntry, (string) $request->latestParam('ChildID'), true);
         $list = $resolver->getList($parent, $name);
         $join = RelationJoin::singleton();
@@ -588,7 +610,13 @@ class ApiController extends AdminController
         }
         $entry = ActionRunner::singleton()->assertAllowed($context, $name);
         $this->assertSudoMode($request, $context->getRecord());
+        $operation = 'action:' . $name;
+        $context->getRecord()->extend('onBeforeApiWrite', $context, $operation);
+        $this->assertIfMatch($request, $context);
         $result = ActionRunner::singleton()->run($context, $entry, $this->parseJsonBody($request, true));
+        if ($result instanceof HTTPResponse) {
+            return $result;
+        }
         if (is_array($result)) {
             return $this->jsonSuccess(200, $result);
         }
@@ -611,13 +639,13 @@ class ApiController extends AdminController
         $entry = ResourceRegistry::singleton()->findByAddress($module, $resource);
         $member = Security::getCurrentUser();
         $collectionAction = $entry && $member && !$entry->isContextOnly() && !$entry->isSingleton()
-            ? ActionRegistry::singleton()->findCollection($name, $entry->getClassName())
+            ? ActionRegistry::singleton()->findCollection($name, $entry)
             : null;
         if ($collectionAction) {
             return $this->runCollectionAction($request, $entry, $collectionAction, $member);
         }
         if (!$entry || $entry->isContextOnly() || $entry->isSingleton() || !$member || !$entry->hasPermission($member)
-            || !ActionRegistry::singleton()->findByName($name)
+            || !ActionRegistry::singleton()->hasRecordAction($name)
         ) {
             throw RecordResolver::singleton()->createNotFound();
         }
@@ -664,7 +692,41 @@ class ApiController extends AdminController
      */
     private function createRecordResponse(ApiContext $context): HTTPResponse
     {
-        return $this->jsonSuccess(200, $this->representRecord($context));
+        return $this->createRecordJson(200, $this->representRecord($context));
+    }
+
+    private function createRecordJson(int $statusCode, array $data): HTTPResponse
+    {
+        return $this->jsonSuccess($statusCode, $data)->addHeader('ETag', $data['meta']['etag']);
+    }
+
+    /**
+     * No header passes, unless require_if_match is set. Runs after the access and sudo checks and before the body is read.
+     */
+    private function assertIfMatch(HTTPRequest $request, ApiContext $context): void
+    {
+        $sent = trim((string) $request->getHeader('If-Match'));
+        if ($sent === '') {
+            if ($this->config()->get('require_if_match')) {
+                throw new ApiException(428, 'precondition_required', 'This change needs an If-Match header.');
+            }
+            return;
+        }
+        $this->assertEtagMatches($sent, $context);
+    }
+
+    private function assertEtagMatches(string $sent, ApiContext $context): void
+    {
+        if ($sent === '*') {
+            return;
+        }
+        $form = ServedFormFactory::singleton()->createForm($context, $this);
+        $current = RecordRepresenter::singleton()->createEtag($context, $form);
+        if (!in_array($current, array_map('trim', explode(',', $sent)), true)) {
+            $exception = new ApiException(412, 'edit_conflict', 'The record has changed since it was read.');
+            $exception->getResponse()->addHeader('ETag', $current);
+            throw $exception;
+        }
     }
 
     private function representRecord(ApiContext $context): array
@@ -686,7 +748,9 @@ class ApiController extends AdminController
         $context = $this->resolveContext($request);
         $form = ServedFormFactory::singleton()->createForm($context, $this);
         $schemaID = $context->getEntry()->getRecordLink($context->getRecord());
-        return $this->jsonSuccess(200, ServedSchemaFactory::singleton()->createSchema($form, $schemaID, false, true));
+        $etag = RecordRepresenter::singleton()->createEtag($context, $form);
+        $schema = ServedSchemaFactory::singleton()->createSchema($form, $schemaID, false, true, $context);
+        return $this->jsonSuccess(200, $schema + ['etag' => $etag])->addHeader('ETag', $etag);
     }
 
     public function jsonSuccess(int $statusCode, ?array $data = null): HTTPResponse

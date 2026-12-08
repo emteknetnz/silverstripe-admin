@@ -8,7 +8,9 @@ use SilverStripe\Forms\Form;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\Schema\FormSchema;
 use SilverStripe\Forms\TreeDropdownField;
+use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObject;
+use SilverStripe\ORM\Relation;
 use SilverStripe\Security\Security;
 
 /**
@@ -23,8 +25,10 @@ class ServedSchemaFactory
      * forms until the shell client renders the picker.
      * @param bool $isTypingValues Replaces each state value of a field that carries a record value with the value the
      * representation holds. Off for version forms, which hold diff HTML, and for forms with no record of their own.
+     * @param ApiContext|null $context Names the record and variant that a list picker sends back with its requests.
+     * A record form passes it, and a field with saveApiIDs() over a served class then becomes a list picker.
      */
-    public function createSchema(Form $form, string $schemaID, bool $isMarkingPickers = false, bool $isTypingValues = false): array
+    public function createSchema(Form $form, string $schemaID, bool $isMarkingPickers = false, bool $isTypingValues = false, ?ApiContext $context = null): array
     {
         $layouts = $this->readLayoutEntries($form);
         $pickers = $isMarkingPickers ? $this->readTreePickers($form) : [];
@@ -34,6 +38,9 @@ class ServedSchemaFactory
             $schema['schema']['fields'] = $this->applyPickers($schema['schema']['fields'], $pickers);
             $schema['schema']['fields'] = $this->applyComponentFiles($schema['schema']['fields'], $form);
             $schema = $this->applyApiNames($schema, $form, $isTypingValues);
+            if ($context) {
+                $schema = $this->applyListPickers($schema, $this->readListPickers($form, $context));
+            }
         }
         return $schema;
     }
@@ -147,6 +154,80 @@ class ServedSchemaFactory
             }
         }
         return $pickers;
+    }
+
+    /**
+     * A multi-value field with saveApiIDs() over a served class, such as a TagField, is a picker of IDs.
+     *
+     * @return array<string, array> The data.picker of each such field, by field name
+     */
+    private function readListPickers(Form $form, ApiContext $context): array
+    {
+        $record = $context->getRecord();
+        $entry = $context->getEntry();
+        $address = $entry->getAddress() . ($entry->isSingleton() ? '' : '/' . ($record->exists() ? $record->ID : 'new'));
+        $pickers = [];
+        foreach ($form->Fields()->dataFields() as $field) {
+            if (!$field->hasMethod('saveApiIDs') || !$field->hasMethod('getOptionSource')) {
+                continue;
+            }
+            $source = $field->getOptionSource();
+            $target = $source instanceof DataList ? $this->findEntryForClass($source->dataClass()) : null;
+            if (!$target) {
+                continue;
+            }
+            $name = $field->getName();
+            $relation = $record->exists() && $record->hasMethod($name) ? $record->$name() : null;
+            $selected = [];
+            if ($relation instanceof Relation) {
+                foreach ($relation as $item) {
+                    $selected[] = ['ID' => $item->ID, 'Title' => $item->Title];
+                }
+            }
+            $pickers[$name] = [
+                'kind' => 'list',
+                'multiple' => true,
+                'list' => $target->getLink(),
+                'context' => ['record' => $address, 'variant' => $context->getVariant(), 'relation' => $name],
+                'selected' => $selected,
+                'create' => $target->getClassName()::singleton()->canCreate($context->getMember()),
+            ];
+        }
+        return $pickers;
+    }
+
+    /**
+     * Runs after the renames, so field names are API keys. The picker holds the options, so the field's own
+     * option keys go, from the schema and from the state.
+     */
+    private function applyListPickers(array $schema, array $pickers): array
+    {
+        if (!$pickers) {
+            return $schema;
+        }
+        $schema['schema']['fields'] = $this->markListPickers($schema['schema']['fields'], $pickers);
+        foreach ($schema['state']['fields'] ?? [] as $index => $entry) {
+            if (isset($pickers[$entry['name'] ?? ''])) {
+                unset($schema['state']['fields'][$index]['optionUrl'], $schema['state']['fields'][$index]['creatable']);
+            }
+        }
+        return $schema;
+    }
+
+    private function markListPickers(array $fields, array $pickers): array
+    {
+        foreach ($fields as $index => $field) {
+            if (isset($pickers[$field['name'] ?? ''])) {
+                $field['component'] = 'ApiMultiPicker';
+                unset($field['data']['options'], $field['data']['optionUrl'], $field['data']['creatable'], $field['data']['value']);
+                $field['data']['picker'] = $pickers[$field['name']];
+            }
+            if (isset($field['children'])) {
+                $field['children'] = $this->markListPickers($field['children'], $pickers);
+            }
+            $fields[$index] = $field;
+        }
+        return $fields;
     }
 
     private function findEntryForClass(string $className): ?ServedClass

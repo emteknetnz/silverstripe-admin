@@ -263,6 +263,14 @@ class WorkflowApiTest extends ApiTestCase
         $this->assertSame(['intro'], $this->decode($response)['items']);
     }
 
+    public function testScheduleWithoutEmbargoExtensionIsNotAvailable(): void
+    {
+        $this->actAs('admin');
+        $response = $this->apiPost("cms/pages/{$this->plainPageID}:schedule", ['publishOn' => '2026-02-01T09:00:00']);
+        $this->assertApiError($response, 422, 'action_not_available');
+        $this->assertApiError($this->apiGet("cms/pages/{$this->plainPageID}/schedule"), 404, 'not_found');
+    }
+
     private function createTransition(string $title, int $actionID, int $nextActionID): int
     {
         $transition = WorkflowTransition::create([

@@ -10,6 +10,8 @@ use SilverStripe\Forms\Form;
 use SilverStripe\Forms\ConfirmedPasswordField;
 use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\Forms\PasswordField;
+use SilverStripe\ORM\DataObject;
+use SilverStripe\Security\PermissionCheckboxSetField;
 
 /**
  * Builds the record's own form (content, or a variant such as settings) for the current user.
@@ -77,8 +79,10 @@ class ServedFormFactory
         $entry = $context->getEntry();
         $form->disableSecurityToken();
         $form->setFormAction($record->exists() ? $entry->getRecordLink($record) : $entry->getLink());
+        $this->replacePermissionFields($form->Fields(), $record);
         $this->replaceUnsupportedFields($form->Fields());
         $this->replacePasswordFields($form->Fields());
+        $record->extend('updateServedForm', $form, $context);
         $form->loadDataFrom($record);
         if (!$context->canEdit()) {
             $form->makeReadonly();
@@ -90,6 +94,26 @@ class ServedFormFactory
     {
         $record = $context->getRecord();
         return 'ApiForm_' . $context->getEntry()->getResourceName() . '_' . ($record->exists() ? $record->ID : 'new');
+    }
+
+    /**
+     * A permission field over a has_many of the record, such as a group's Permissions, becomes a checkbox set.
+     * A member's field of the same class holds no relation of the member and stays unsupported.
+     */
+    private function replacePermissionFields(FieldList $fields, DataObject $record): void
+    {
+        $permissionFields = [];
+        $fields->recursiveWalk(function ($field) use (&$permissionFields, $record) {
+            if ($field instanceof PermissionCheckboxSetField
+                && !$field instanceof PermissionCodesField
+                && DataObject::getSchema()->hasManyComponent($record::class, $field->getName())
+            ) {
+                $permissionFields[] = $field;
+            }
+        });
+        foreach ($permissionFields as $field) {
+            $field->getContainerFieldList()?->replaceField($field->getName(), PermissionCodesField::createFrom($field, $record));
+        }
     }
 
     /**

@@ -63,21 +63,21 @@ class UserFormsRowsTest extends ApiTestCase
         $this->assertSame('Email', $body['items'][1]['Title'] ?? null);
     }
 
-    public function testRelationListOnPageWithNoRowsWritesInitialStep(): void
+    public function testRelationListOnPageWithNoRowsWritesNothing(): void
     {
         $this->actAs('admin');
         $empty = UserDefinedForm::create(['Title' => 'Empty', 'URLSegment' => 'rows-empty']);
         $empty->write();
+        foreach (EditableFormField::get()->filter('ParentID', $empty->ID) as $row) {
+            $row->delete();
+        }
         $this->assertSame(0, EditableFormField::get()->filter('ParentID', $empty->ID)->count());
         $response = $this->apiGet("cms/pages/{$empty->ID}/fields");
         $body = $this->decode($response);
         $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame(1, $body['total'] ?? null);
-        $this->assertSame(EditableFormStep::class, $body['items'][0]['meta']['className'] ?? null);
-        $this->assertSame('First Page', $body['items'][0]['Title'] ?? null);
-        $rows = EditableFormField::get()->filter('ParentID', $empty->ID);
-        $this->assertSame(1, $rows->count());
-        $this->assertSame(1, (int) $rows->first()->Sort);
+        $this->assertSame(0, $body['total'] ?? null);
+        $this->assertSame([], $body['items'] ?? null);
+        $this->assertSame(0, EditableFormField::get()->filter('ParentID', $empty->ID)->count());
     }
 
     public function testRelationChildTypesListFieldAndStructuralClasses(): void

@@ -40,7 +40,8 @@ class WritableFieldsExtension extends Extension
                 || $field->isReadonly()
                 || $field->isDisabled()
                 || !isset($map[$name])
-                || !($schema->fieldSpec($record, $name)
+                || !($field instanceof PermissionCodesField
+                    || $schema->fieldSpec($record, $name)
                     || $schema->manyManyComponent($record::class, $name)
                     || $schema->hasOneComponent($record::class, $name))
             ) {

@@ -114,10 +114,14 @@ class RecordResolver
         if (!$entry->hasPermission($member)) {
             throw new ApiException(403, 'forbidden', 'You cannot create in this resource.');
         }
+        $creatable = $entry->getCreatableClasses();
+        if ($className === null && !$entry->isHierarchy() && count($creatable) === 1) {
+            $className = $creatable[0];
+        }
         if (!is_string($className) || !class_exists($className) || !$entry->isServedClassName($className)) {
             throw new ApiException(422, 'class_not_served', 'The class is not served by this resource.');
         }
-        if (!in_array(ClassInfo::class_name($className), $entry->getCreatableClasses(), true)) {
+        if (!in_array(ClassInfo::class_name($className), $creatable, true)) {
             throw new ApiException(422, 'class_not_allowed', 'The class cannot be created.');
         }
         $record = $className::create();

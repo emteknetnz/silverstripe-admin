@@ -7,6 +7,12 @@ SilverStripe\Admin\Api\ActionRegistry:
       classes: [SilverStripe\CMS\Model\SiteTree]
       can: canEdit
       handler: SilverStripe\Admin\Api\RollbackHandler
+    - name: import
+      classes: [SilverStripe\ORM\DataObject]
+      can: canCreate
+      collection: true
+      served_flag: importable
+      handler: SilverStripe\Admin\Api\ImportHandler
 SilverStripe\Admin\Api\MenuBuilder:
   component_sections:
     SilverStripe\Admin\SecurityAdmin:

@@ -162,6 +162,7 @@ var _moduleLoader = __webpack_require__(/*! containers/AdminShell/moduleLoader *
 var _SchemaForm = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/SchemaForm */ "./client/src/containers/AdminShell/SchemaForm.js"));
 var _RhfAdapter = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/RhfAdapter */ "./client/src/containers/AdminShell/RhfAdapter.js"));
 var _ErrorList = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/ErrorList */ "./client/src/containers/AdminShell/ErrorList.js"));
+var _RelationRows = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/RelationRows */ "./client/src/containers/AdminShell/RelationRows.js"));
 var _PageScreen = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/PageScreen/PageScreen */ "./client/src/containers/AdminShell/PageScreen/PageScreen.js"));
 var _ReportScreen = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/ReportScreen */ "./client/src/containers/AdminShell/ReportScreen.js"));
 var _FileScreen = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/FileScreen */ "./client/src/containers/AdminShell/FileScreen.js"));
@@ -190,6 +191,7 @@ Object.assign(window.ss.shell, {
     SchemaForm: _SchemaForm.default,
     RhfAdapter: _RhfAdapter.default,
     ErrorList: _ErrorList.default,
+    RelationRows: _RelationRows.default,
     UnsupportedField: _UnsupportedField.default
   },
   lib: {
@@ -203,6 +205,7 @@ Object.assign(window.ss.shell, {
 const bootShell = async () => {
   const root = await (0, _api.callApi)('GET', _Config.default.get('apiUrl'));
   Object.assign(window.ss.config, root.config);
+  window.ss.shell.root = root;
   window.ss.shell.sectionComponents.PageScreen = _PageScreen.default;
   window.ss.shell.sectionComponents.ReportScreen = _ReportScreen.default;
   window.ss.shell.sectionComponents.FileScreen = _FileScreen.default;
@@ -9563,6 +9566,71 @@ var _default = exports["default"] = AdminShell;
 
 /***/ }),
 
+/***/ "./client/src/containers/AdminShell/CollectionActions.js":
+/*!***************************************************************!*\
+  !*** ./client/src/containers/AdminShell/CollectionActions.js ***!
+  \***************************************************************/
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+
+Object.defineProperty(exports, "__esModule", ({
+  value: true
+}));
+exports["default"] = void 0;
+__webpack_require__(/*! core-js/modules/es.array.includes.js */ "./node_modules/core-js/modules/es.array.includes.js");
+var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
+var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
+var _Config = _interopRequireDefault(__webpack_require__(/*! lib/Config */ "./client/src/lib/Config.js"));
+var _api = __webpack_require__(/*! ./api */ "./client/src/containers/AdminShell/api.js");
+var _JobProgress = _interopRequireDefault(__webpack_require__(/*! ./JobProgress */ "./client/src/containers/AdminShell/JobProgress.js"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
+const ALLOWED_ACTIONS = ['export'];
+const toLabel = name => name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, ' ');
+const CollectionActions = ({
+  module,
+  resource
+}) => {
+  const [job, setJob] = (0, _react.useState)(null);
+  const [message, setMessage] = (0, _react.useState)('');
+  const [isBusy, setIsBusy] = (0, _react.useState)(false);
+  const root = window.ss.shell && window.ss.shell.root || {};
+  const entry = (((root.modules || {})[module] || {}).resources || {})[resource] || {};
+  const names = (entry.collectionActions || []).filter(name => ALLOWED_ACTIONS.includes(name));
+  const run = async name => {
+    setMessage('');
+    setIsBusy(true);
+    try {
+      const body = await (0, _api.callApi)('POST', `${_Config.default.get('apiUrl')}/${module}/${resource}:${name}`, {});
+      setJob(body && body.id && body.links ? body : null);
+    } catch (caught) {
+      setMessage(caught.message);
+    }
+    setIsBusy(false);
+  };
+  return _react.default.createElement("div", {
+    className: "collection-actions"
+  }, names.map(name => _react.default.createElement("button", {
+    key: name,
+    type: "button",
+    className: "btn btn-outline-secondary",
+    disabled: isBusy,
+    onClick: () => run(name)
+  }, toLabel(name))), message && _react.default.createElement("p", {
+    role: "alert"
+  }, message), _react.default.createElement(_JobProgress.default, {
+    job: job
+  }));
+};
+CollectionActions.propTypes = {
+  module: _propTypes.default.string.isRequired,
+  resource: _propTypes.default.string.isRequired
+};
+var _default = exports["default"] = CollectionActions;
+
+/***/ }),
+
 /***/ "./client/src/containers/AdminShell/ComponentBoundary.js":
 /*!***************************************************************!*\
   !*** ./client/src/containers/AdminShell/ComponentBoundary.js ***!
@@ -9973,6 +10041,35 @@ FormStatus.propTypes = {
   record: _propTypes.default.object,
   extensions: _propTypes.default.arrayOf(_propTypes.default.object).isRequired
 };
+const ConflictNotice = ({
+  url,
+  onReload,
+  onFresh
+}) => {
+  const {
+    submit
+  } = (0, _FormContext.useFormState)();
+  const overwrite = async () => {
+    onFresh(await (0, _api.callApi)('GET', url));
+    submit();
+  };
+  return _react.default.createElement("div", {
+    role: "alert"
+  }, _react.default.createElement("p", null, "This record changed since you opened it."), _react.default.createElement("button", {
+    type: "button",
+    className: "btn btn-secondary",
+    onClick: onReload
+  }, "Reload"), _react.default.createElement("button", {
+    type: "button",
+    className: "btn btn-danger",
+    onClick: overwrite
+  }, "Overwrite"));
+};
+ConflictNotice.propTypes = {
+  url: _propTypes.default.string.isRequired,
+  onReload: _propTypes.default.func.isRequired,
+  onFresh: _propTypes.default.func.isRequired
+};
 const FormEditScreen = ({
   recordUrl,
   variant,
@@ -9980,6 +10077,8 @@ const FormEditScreen = ({
 }) => {
   const queryClient = (0, _reactQuery.useQueryClient)();
   const [notice, setNotice] = (0, _react.useState)('');
+  const [conflict, setConflict] = (0, _react.useState)(false);
+  const tokenRef = (0, _react.useRef)(null);
   const query = variant ? `?variant=${encodeURIComponent(variant)}` : '';
   const schemaUrl = `${recordUrl}/schema${query}`;
   const patchUrl = `${recordUrl}${query}`;
@@ -10003,6 +10102,11 @@ const FormEditScreen = ({
     refetchOnWindowFocus: false,
     refetchOnReconnect: false
   });
+  (0, _react.useEffect)(() => {
+    if (data) {
+      tokenRef.current = data.etag || null;
+    }
+  }, [data]);
   const extensions = (0, _extensions.useExtensions)(record ? record.meta.extensions : undefined);
   const defaultValues = (0, _react.useMemo)(() => data ? (0, _schemaFields.buildDefaultValues)((0, _schemaFields.normaliseFields)(data.schema.fields, data.state && data.state.fields)) : {}, [data]);
   const submit = async ({
@@ -10017,17 +10121,26 @@ const FormEditScreen = ({
       return {};
     }
     setNotice('');
+    setConflict(false);
     let saved;
     try {
-      saved = await (0, _api.callApi)('PATCH', patchUrl, body);
+      const headers = tokenRef.current ? {
+        'If-Match': tokenRef.current
+      } : {};
+      saved = await (0, _api.callApi)('PATCH', patchUrl, body, headers);
     } catch (caught) {
       if (caught instanceof _api.ApiError) {
+        if (caught.status === 412) {
+          setConflict(true);
+          return {};
+        }
         return {
           errors: caught.errors
         };
       }
       throw caught;
     }
+    tokenRef.current = saved.meta && saved.meta.etag || null;
     queryClient.setQueryData(['record', patchUrl], saved);
     queryClient.invalidateQueries({
       queryKey: ['list']
@@ -10055,6 +10168,19 @@ const FormEditScreen = ({
       resetValues
     };
   };
+  const takeFresh = fresh => {
+    tokenRef.current = fresh.meta && fresh.meta.etag || null;
+    setConflict(false);
+  };
+  const reload = () => {
+    setConflict(false);
+    queryClient.invalidateQueries({
+      queryKey: ['record', patchUrl]
+    });
+    queryClient.invalidateQueries({
+      queryKey: ['schema', schemaUrl]
+    });
+  };
   if (isLoading || isRecordLoading || record && !extensions) {
     return _react.default.createElement("p", null, "Loading");
   }
@@ -10077,7 +10203,11 @@ const FormEditScreen = ({
     record: record
   }), notice && _react.default.createElement("p", {
     role: "status"
-  }, notice), _react.default.createElement(FormStatus, {
+  }, notice), conflict && _react.default.createElement(ConflictNotice, {
+    onReload: reload,
+    onFresh: takeFresh,
+    url: patchUrl
+  }), _react.default.createElement(FormStatus, {
     record: record,
     extensions: extensions || []
   }), _react.default.createElement(_LayoutEntries.default, {
@@ -10196,6 +10326,96 @@ HistoryView.propTypes = {
   recordUrl: _propTypes.default.string.isRequired
 };
 var _default = exports["default"] = HistoryView;
+
+/***/ }),
+
+/***/ "./client/src/containers/AdminShell/JobProgress.js":
+/*!*********************************************************!*\
+  !*** ./client/src/containers/AdminShell/JobProgress.js ***!
+  \*********************************************************/
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+
+Object.defineProperty(exports, "__esModule", ({
+  value: true
+}));
+exports["default"] = void 0;
+__webpack_require__(/*! core-js/modules/es.array.includes.js */ "./node_modules/core-js/modules/es.array.includes.js");
+var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
+var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
+var _reactRouterDom = __webpack_require__(/*! react-router-dom */ "./node_modules/react-router-dom/dist/index.js");
+var _reactQuery = __webpack_require__(/*! @tanstack/react-query */ "./node_modules/@tanstack/react-query/build/modern/index.cjs");
+var _Config = _interopRequireDefault(__webpack_require__(/*! lib/Config */ "./client/src/lib/Config.js"));
+var _api = __webpack_require__(/*! ./api */ "./client/src/containers/AdminShell/api.js");
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+const ACTIVE_STATUSES = ['queued', 'running'];
+const JobProgress = ({
+  job,
+  interval = 1000
+}) => {
+  const [searchParams] = (0, _reactRouterDom.useSearchParams)();
+  const id = job ? job.id : searchParams.get('job');
+  const url = job ? job.links.self : `${_Config.default.get('apiUrl')}/admin/jobs/${id}`;
+  const {
+    data,
+    error
+  } = (0, _reactQuery.useQuery)({
+    queryKey: ['job', String(id)],
+    queryFn: () => (0, _api.callApi)('GET', url),
+    enabled: Boolean(id),
+    initialData: job || undefined,
+    retry: false,
+    refetchInterval: query => {
+      if (query.state.status === 'error') {
+        return false;
+      }
+      const current = query.state.data;
+      return !current || ACTIVE_STATUSES.includes(current.status) ? interval : false;
+    }
+  });
+  if (!id) {
+    return null;
+  }
+  if (error) {
+    return _react.default.createElement("p", {
+      role: "alert"
+    }, error.message);
+  }
+  if (!data) {
+    return null;
+  }
+  const {
+    status,
+    progress = {},
+    links = {}
+  } = data;
+  return _react.default.createElement("div", {
+    className: "job-progress"
+  }, _react.default.createElement("p", {
+    role: "status"
+  }, `${status}: ${progress.processed} / ${progress.total}`), status === 'complete' && links.result && _react.default.createElement("a", {
+    href: links.result
+  }, "Download"), status === 'failed' && _react.default.createElement("p", {
+    role: "alert"
+  }, "The job failed"));
+};
+JobProgress.propTypes = {
+  job: _propTypes.default.shape({
+    id: _propTypes.default.number.isRequired,
+    status: _propTypes.default.string.isRequired,
+    progress: _propTypes.default.shape({
+      processed: _propTypes.default.number,
+      total: _propTypes.default.number
+    }),
+    links: _propTypes.default.shape({
+      self: _propTypes.default.string.isRequired,
+      result: _propTypes.default.string
+    }).isRequired
+  }),
+  interval: _propTypes.default.number
+};
+var _default = exports["default"] = JobProgress;
 
 /***/ }),
 
@@ -10620,6 +10840,7 @@ var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_mod
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 var _PageTree = _interopRequireDefault(__webpack_require__(/*! ./PageTree */ "./client/src/containers/AdminShell/PageScreen/PageTree.js"));
 var _PageEditor = _interopRequireDefault(__webpack_require__(/*! ./PageEditor */ "./client/src/containers/AdminShell/PageScreen/PageEditor.js"));
+var _CollectionActions = _interopRequireDefault(__webpack_require__(/*! ../CollectionActions */ "./client/src/containers/AdminShell/CollectionActions.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 const PageScreen = ({
   sectionPath,
@@ -10635,7 +10856,10 @@ const PageScreen = ({
   style: {
     flex: '0 0 18rem'
   }
-}, _react.default.createElement(_PageTree.default, {
+}, _react.default.createElement(_CollectionActions.default, {
+  module: "cms",
+  resource: "pages"
+}), _react.default.createElement(_PageTree.default, {
   sectionPath: sectionPath,
   activeId: id
 })), _react.default.createElement("div", {
@@ -10763,6 +10987,188 @@ PageNode.propTypes = {
 };
 PageTree.propTypes = nodeShape;
 var _default = exports["default"] = PageTree;
+
+/***/ }),
+
+/***/ "./client/src/containers/AdminShell/RelationRows.js":
+/*!**********************************************************!*\
+  !*** ./client/src/containers/AdminShell/RelationRows.js ***!
+  \**********************************************************/
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+
+Object.defineProperty(exports, "__esModule", ({
+  value: true
+}));
+exports["default"] = void 0;
+var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
+var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
+var _reactQuery = __webpack_require__(/*! @tanstack/react-query */ "./node_modules/@tanstack/react-query/build/modern/index.cjs");
+var _api = __webpack_require__(/*! ./api */ "./client/src/containers/AdminShell/api.js");
+var _ErrorList = _interopRequireDefault(__webpack_require__(/*! ./ErrorList */ "./client/src/containers/AdminShell/ErrorList.js"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
+const shortName = className => className.split('\\').pop();
+let nextKey = 0;
+const createKey = () => {
+  nextKey += 1;
+  return `row-${nextKey}`;
+};
+const RelationRows = ({
+  listUrl
+}) => {
+  const queryClient = (0, _reactQuery.useQueryClient)();
+  const listQuery = (0, _reactQuery.useQuery)({
+    queryKey: ['relation-rows', listUrl],
+    queryFn: () => (0, _api.callApi)('GET', listUrl)
+  });
+  const typesQuery = (0, _reactQuery.useQuery)({
+    queryKey: ['relation-rows-types', listUrl],
+    queryFn: () => (0, _api.callApi)('GET', `${listUrl}/types`)
+  });
+  const [rows, setRows] = (0, _react.useState)(null);
+  const [removed, setRemoved] = (0, _react.useState)([]);
+  const [newType, setNewType] = (0, _react.useState)('');
+  const [errors, setErrors] = (0, _react.useState)([]);
+  const types = typesQuery.data && typesQuery.data.items || [];
+  (0, _react.useEffect)(() => {
+    if (listQuery.data) {
+      setRows(listQuery.data.items.map(item => ({
+        key: createKey(),
+        ID: item.ID,
+        className: item.meta.className,
+        original: item.Title,
+        Title: item.Title
+      })));
+      setRemoved([]);
+    }
+  }, [listQuery.data]);
+  if (!rows) {
+    return null;
+  }
+  const titleOf = className => {
+    const type = types.find(candidate => candidate.className === className);
+    return type ? type.title : shortName(className);
+  };
+  const updateRow = (key, changes) => {
+    setRows(rows.map(row => row.key === key ? {
+      ...row,
+      ...changes
+    } : row));
+  };
+  const moveRow = (index, step) => {
+    const target = index + step;
+    if (target < 0 || target >= rows.length) {
+      return;
+    }
+    const moved = [...rows];
+    [moved[index], moved[target]] = [moved[target], moved[index]];
+    setRows(moved);
+  };
+  const removeRow = index => {
+    const [gone] = rows.slice(index, index + 1);
+    if (gone.ID) {
+      setRemoved([...removed, gone.ID]);
+    }
+    setRows(rows.filter(row => row !== gone));
+  };
+  const addRow = () => {
+    const className = newType || types[0] && types[0].className;
+    if (!className) {
+      return;
+    }
+    setRows([...rows, {
+      key: createKey(),
+      className,
+      Title: ''
+    }]);
+  };
+  const saveRows = async () => {
+    const items = rows.map((row, index) => {
+      if (!row.ID) {
+        return {
+          ClassName: row.className,
+          ...(row.Title ? {
+            Title: row.Title
+          } : {}),
+          Sort: index + 1
+        };
+      }
+      return {
+        ID: row.ID,
+        ...(row.Title !== row.original ? {
+          Title: row.Title
+        } : {}),
+        Sort: index + 1
+      };
+    });
+    setErrors([]);
+    try {
+      if (items.length > 0) {
+        await (0, _api.callApi)('PATCH', listUrl, {
+          items
+        });
+      }
+      await Promise.all(removed.map(id => (0, _api.callApi)('DELETE', `${listUrl}/${id}`)));
+      await queryClient.invalidateQueries({
+        queryKey: ['relation-rows', listUrl]
+      });
+    } catch (error) {
+      setErrors(error.errors && error.errors.length ? error.errors : [{
+        code: 'error',
+        value: error.message
+      }]);
+    }
+  };
+  const generalErrors = errors.filter(error => typeof error.index !== 'number');
+  return _react.default.createElement("div", {
+    className: "relation-rows"
+  }, _react.default.createElement(_ErrorList.default, {
+    errors: generalErrors
+  }), _react.default.createElement("ol", {
+    className: "list-unstyled"
+  }, rows.map((row, index) => _react.default.createElement("li", {
+    key: row.key,
+    role: "group",
+    "aria-label": `Row ${index + 1}`
+  }, _react.default.createElement("span", null, titleOf(row.className)), ' ', _react.default.createElement("input", {
+    type: "text",
+    "aria-label": "Title",
+    value: row.Title || '',
+    onChange: event => updateRow(row.key, {
+      Title: event.target.value
+    })
+  }), ' ', _react.default.createElement("button", {
+    type: "button",
+    onClick: () => moveRow(index, -1)
+  }, "Move up"), _react.default.createElement("button", {
+    type: "button",
+    onClick: () => moveRow(index, 1)
+  }, "Move down"), _react.default.createElement("button", {
+    type: "button",
+    onClick: () => removeRow(index)
+  }, "Remove"), _react.default.createElement(_ErrorList.default, {
+    errors: errors.filter(error => error.index === index)
+  })))), _react.default.createElement("select", {
+    "aria-label": "Row type",
+    value: newType || (types[0] ? types[0].className : ''),
+    onChange: event => setNewType(event.target.value)
+  }, types.map(type => _react.default.createElement("option", {
+    key: type.className,
+    value: type.className
+  }, type.title))), _react.default.createElement("button", {
+    type: "button",
+    onClick: addRow
+  }, "Add"), _react.default.createElement("button", {
+    type: "button",
+    onClick: saveRows
+  }, "Save rows"));
+};
+RelationRows.propTypes = {
+  listUrl: _propTypes.default.string.isRequired
+};
+var _default = exports["default"] = RelationRows;
 
 /***/ }),
 

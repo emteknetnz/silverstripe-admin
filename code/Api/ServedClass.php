@@ -88,6 +88,14 @@ class ServedClass
         return $this->config['filter'] ?? [];
     }
 
+    /**
+     * Whether the entry sets a boolean key such as importable, which a served_flag action asks for
+     */
+    public function hasFlag(string $key): bool
+    {
+        return (bool) ($this->config[$key] ?? false);
+    }
+
     public function isContextOnly(): bool
     {
         return (bool) ($this->config['context_only'] ?? false);

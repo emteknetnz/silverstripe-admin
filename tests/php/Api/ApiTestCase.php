@@ -77,24 +77,24 @@ abstract class ApiTestCase extends FunctionalTest
         return $this->get($url, null, $headers);
     }
 
-    protected function apiPost(string $path, array|object $body, bool $withToken = true): HTTPResponse
+    protected function apiPost(string $path, array|object $body, bool $withToken = true, array $headers = []): HTTPResponse
     {
-        return $this->sendApiRequest('POST', $path, $body, $withToken);
+        return $this->sendApiRequest('POST', $path, $body, $withToken, $headers);
     }
 
-    protected function apiPut(string $path, array|object|null $body = null, bool $withToken = true): HTTPResponse
+    protected function apiPut(string $path, array|object|null $body = null, bool $withToken = true, array $headers = []): HTTPResponse
     {
-        return $this->sendApiRequest('PUT', $path, $body, $withToken);
+        return $this->sendApiRequest('PUT', $path, $body, $withToken, $headers);
     }
 
-    protected function apiPatch(string $path, array|object $body, bool $withToken = true): HTTPResponse
+    protected function apiPatch(string $path, array|object $body, bool $withToken = true, array $headers = []): HTTPResponse
     {
-        return $this->sendApiRequest('PATCH', $path, $body, $withToken);
+        return $this->sendApiRequest('PATCH', $path, $body, $withToken, $headers);
     }
 
-    protected function apiDelete(string $path, bool $withToken = true): HTTPResponse
+    protected function apiDelete(string $path, bool $withToken = true, array $headers = []): HTTPResponse
     {
-        return $this->sendApiRequest('DELETE', $path, null, $withToken);
+        return $this->sendApiRequest('DELETE', $path, null, $withToken, $headers);
     }
 
     protected function assertApiError(HTTPResponse $response, int $status, string $code, ?string $field = null): void
@@ -116,13 +116,14 @@ abstract class ApiTestCase extends FunctionalTest
         return $query ? $url . '?' . http_build_query($query) : $url;
     }
 
-    private function sendApiRequest(string $method, string $path, array|object|null $body, bool $withToken): HTTPResponse
+    private function sendApiRequest(string $method, string $path, array|object|null $body, bool $withToken, array $extraHeaders = []): HTTPResponse
     {
         $headers = ['Content-Type' => 'application/json', 'Accept' => 'application/json'];
         if ($withToken) {
             $root = json_decode($this->apiGet('')->getBody(), true);
             $headers['X-SecurityID'] = $root['securityID'] ?? '';
         }
+        $headers = array_merge($headers, $extraHeaders);
         $json = $body === null ? null : json_encode($body);
         return $this->mainSession->sendRequest($method, $this->createApiUrl($path, []), [], $headers, null, $json);
     }

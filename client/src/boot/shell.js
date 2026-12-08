@@ -14,6 +14,7 @@ import { lazyComponent } from 'containers/AdminShell/moduleLoader';
 import SchemaForm from 'containers/AdminShell/SchemaForm';
 import RhfAdapter from 'containers/AdminShell/RhfAdapter';
 import ErrorList from 'containers/AdminShell/ErrorList';
+import RelationRows from 'containers/AdminShell/RelationRows';
 import PageScreen from 'containers/AdminShell/PageScreen/PageScreen';
 import ReportScreen from 'containers/AdminShell/ReportScreen';
 import FileScreen from 'containers/AdminShell/FileScreen';
@@ -36,6 +37,7 @@ Object.assign(window.ss.shell, {
     SchemaForm,
     RhfAdapter,
     ErrorList,
+    RelationRows,
     UnsupportedField,
   },
   lib: {
@@ -50,6 +52,7 @@ Object.assign(window.ss.shell, {
 const bootShell = async () => {
   const root = await callApi('GET', Config.get('apiUrl'));
   Object.assign(window.ss.config, root.config);
+  window.ss.shell.root = root;
   window.ss.shell.sectionComponents.PageScreen = PageScreen;
   window.ss.shell.sectionComponents.ReportScreen = ReportScreen;
   window.ss.shell.sectionComponents.FileScreen = FileScreen;

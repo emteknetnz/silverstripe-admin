@@ -3,6 +3,7 @@
 namespace SilverStripe\Admin\Api;
 
 use SilverStripe\Control\HTTPRequest;
+use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Core\Validation\ValidationException;
 use SilverStripe\ORM\DataObject;
@@ -46,9 +47,9 @@ class ActionRunner
     }
 
     /**
-     * @return array|DataObject|null What the handler returned: null, an array answer or a new record
+     * @return array|DataObject|HTTPResponse|null What the handler returned: null, an array answer, a new record or a finished response such as a 202
      */
-    public function run(ApiContext $context, array $entry, array $data): array|DataObject|null
+    public function run(ApiContext $context, array $entry, array $data): array|DataObject|HTTPResponse|null
     {
         $handler = Injector::inst()->get($entry['handler']);
         $conn = DB::get_conn();

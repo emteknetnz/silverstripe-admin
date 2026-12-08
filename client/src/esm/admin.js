@@ -10,6 +10,7 @@ export const {
   SchemaForm,
   RhfAdapter,
   ErrorList,
+  RelationRows,
   UnsupportedField,
 } = window.ss.shell.components;
 export const {

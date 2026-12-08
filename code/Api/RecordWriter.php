@@ -4,6 +4,7 @@ namespace SilverStripe\Admin\Api;
 
 use SilverStripe\Core\Extensible;
 use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\Core\Validation\ValidationException;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\FileHandleField;
 use SilverStripe\Forms\Form;
@@ -38,6 +39,7 @@ class RecordWriter
             $formData[$name] = $this->toFormValue($form->Fields()->dataFieldByName($name), $value);
         }
         $names = array_keys($formData);
+        $this->assertFieldValues($form, $formData);
         $record = $context->getRecord();
         $conn = DB::get_conn();
         // withTransaction() catches only Exception, so a PHP Error would leave the transaction open
@@ -45,14 +47,60 @@ class RecordWriter
         try {
             $form->loadDataFrom($formData, Form::MERGE_DEFAULT, $names);
             $this->assertValid($form, $names, $map);
-            $form->saveInto($record, $names);
+            $idFields = $this->findIDFields($form, $names);
+            $plainNames = array_values(array_diff($names, array_keys($idFields)));
+            // An empty field list means every field to Form::saveInto()
+            if ($plainNames) {
+                $form->saveInto($record, $plainNames);
+            }
+            foreach ($idFields as $name => $field) {
+                $field->saveApiIDs($record, array_values(array_filter((array) $formData[$name])));
+            }
             $record->write();
             $this->extend('onAfterWriteInTransaction', $record, $names);
             $conn->transactionEnd();
         } catch (Throwable $e) {
             $conn->transactionRollback();
+            if ($e instanceof ValidationException) {
+                $field = null;
+                foreach ($e->getResult()->getMessages() as $message) {
+                    $field = $field ?? ($message['fieldName'] ?? null);
+                }
+                throw new ApiException(422, 'validation_failed', strip_tags($e->getMessage()), $field ? ($map[$field] ?? $field) : null);
+            }
             throw $e;
         }
+    }
+
+    /**
+     * A field with assertApiValue() refuses a value it would discard on save. Runs before the transaction opens.
+     */
+    private function assertFieldValues(Form $form, array $formData): void
+    {
+        foreach ($formData as $name => $value) {
+            $field = $form->Fields()->dataFieldByName((string) $name);
+            if ($field?->hasMethod('assertApiValue')) {
+                $field->assertApiValue($value);
+            }
+        }
+    }
+
+    /**
+     * A field with saveApiIDs() takes the sent IDs, because its saveInto() reads each value as a title.
+     *
+     * @param string[] $names Form names of the sent fields
+     * @return array<string, FormField>
+     */
+    private function findIDFields(Form $form, array $names): array
+    {
+        $fields = [];
+        foreach ($names as $name) {
+            $field = $form->Fields()->dataFieldByName($name);
+            if ($field?->hasMethod('saveApiIDs')) {
+                $fields[$name] = $field;
+            }
+        }
+        return $fields;
     }
 
     /**

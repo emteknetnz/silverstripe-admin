@@ -10,6 +10,7 @@ const {
   SchemaForm,
   RhfAdapter,
   ErrorList,
+  RelationRows,
   UnsupportedField
 } = window.ss.shell.components;
 const {
@@ -26,6 +27,7 @@ const resolveComponent = (className) => {
 export {
   ApiError,
   ErrorList,
+  RelationRows,
   RhfAdapter,
   SchemaForm,
   UnsupportedField,
