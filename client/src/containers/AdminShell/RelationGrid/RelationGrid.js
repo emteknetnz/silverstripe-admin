@@ -6,7 +6,6 @@ import { callApi } from '../api';
 import ErrorList from '../ErrorList';
 import RelationDialog from './RelationDialog';
 import FormEditScreen from '../FormEditScreen';
-import RelationForm from './RelationForm';
 import RowActions from './RowActions';
 import LinkExisting from './LinkExisting';
 
@@ -37,7 +36,9 @@ const RelationGrid = ({ data }) => {
   const [dialog, setDialog] = useState(null);
   const [typeName, setTypeName] = useState('');
   const [movedFocus, setMovedFocus] = useState(null);
+  const [status, setStatus] = useState('');
   const moveButtons = useRef({});
+  const captionRef = useRef(null);
 
   const canAdd = relation.canCreate && !relation.readOnly;
   const typesQuery = useQuery({
@@ -94,7 +95,18 @@ const RelationGrid = ({ data }) => {
     return true;
   };
 
-  const removeRow = (item) => write(() => callApi('DELETE', `${relation.list}/${item.ID}`));
+  const announceRemoved = (message) => {
+    setStatus(message);
+    captionRef.current.focus();
+  };
+
+  const removeRow = async (item) => {
+    const ok = await write(() => callApi('DELETE', `${relation.list}/${item.ID}`));
+    if (ok) {
+      announceRemoved(`${removeVerb === 'Unlink' ? 'Unlinked' : 'Deleted'} ${getRowLabel(item, relation)}`);
+    }
+    return ok;
+  };
 
   const linkRow = (item) => write(() => callApi('PUT', `${relation.list}/${item.ID}`));
 
@@ -115,6 +127,9 @@ const RelationGrid = ({ data }) => {
     setSelected((current) => current.filter((id) => !removedIds.includes(id)));
     setWriteErrors(failures);
     await refreshList();
+    if (removedIds.length > 0) {
+      announceRemoved(`${removeVerb === 'Unlink' ? 'Unlinked' : 'Deleted'} ${removedIds.length} items`);
+    }
   };
 
   const toggleSelected = (id) => {
@@ -218,8 +233,9 @@ const RelationGrid = ({ data }) => {
         </div>
       )}
       <ErrorList errors={writeErrors} />
+      <div role="status">{status}</div>
       <table className="relation-grid__table">
-        <caption>{relation.title}</caption>
+        <caption ref={captionRef} tabIndex={-1}>{relation.title}</caption>
         <thead>
           <tr>
             {hasSelection && (
@@ -311,7 +327,7 @@ const RelationGrid = ({ data }) => {
       )}
       {dialog && dialog.mode === 'new' && (
         <RelationDialog title={`Add ${dialog.type.title}`} onClose={closeDialog}>
-          <RelationForm
+          <FormEditScreen
             schemaUrl={`${apiUrl}/${relation.resource}/new/schema?${new URLSearchParams({ 'context[class]': dialog.type.className })}`}
             createUrl={relation.list}
             className={dialog.type.className}

@@ -273,6 +273,9 @@ class ServedSchemaFactory
         foreach ($fields as $index => $field) {
             $formField = $formFields[$field['name'] ?? ''] ?? null;
             $url = $formField ? ComponentRegistry::singleton()->resolveField($formField, $record) : null;
+            if ($formField instanceof RelationGridField && $record) {
+                $url = ComponentRegistry::singleton()->resolveRelation(get_class($record), $formField->getName()) ?? $url;
+            }
             if ($url) {
                 $field['componentFile'] = $url;
             }

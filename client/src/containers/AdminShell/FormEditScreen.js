@@ -11,20 +11,22 @@ import { useFormState, useFormValues } from './FormContext';
 import { applyExtensions, useExtensions } from './extensions';
 import { normaliseFields, buildDefaultValues } from './schemaFields';
 
-const FormSlot = ({ name, record }) => {
+const FormSlot = ({ name, record, meta }) => {
   const values = useFormValues();
   const { isDirty } = useFormState();
-  return <Slot urls={record.meta.slots[name] || []} slotProps={{ record, values, dirty: isDirty }} />;
+  return <Slot urls={(meta && meta.slots[name]) || []} slotProps={{ record, values, dirty: isDirty }} />;
 };
 
 FormSlot.propTypes = {
   name: PropTypes.string.isRequired,
-  record: PropTypes.object.isRequired,
+  record: PropTypes.object,
+  meta: PropTypes.object,
 };
 
-const FormStatus = ({ record, extensions }) => {
+const FormStatus = ({ record, meta, extensions, isCreate }) => {
   const { errors, isDirty, isSubmitting, submit } = useFormState();
-  const coreActions = [{ name: 'save', label: 'Save', onClick: () => submit(), disabled: !isDirty || isSubmitting }];
+  const isSaveDisabled = isSubmitting || (!isCreate && !isDirty);
+  const coreActions = [{ name: 'save', label: 'Save', onClick: () => submit(), disabled: isSaveDisabled }];
   const actions = applyExtensions(extensions, 'updateRecordActions', coreActions, record);
   return (
     <>
@@ -34,13 +36,15 @@ const FormStatus = ({ record, extensions }) => {
           {label}
         </button>
       ))}
-      <FormSlot name="actions" record={record} />
+      <FormSlot name="actions" record={record} meta={meta} />
     </>
   );
 };
 
 FormStatus.propTypes = {
   record: PropTypes.object,
+  meta: PropTypes.object,
+  isCreate: PropTypes.bool.isRequired,
   extensions: PropTypes.arrayOf(PropTypes.object).isRequired,
 };
 
@@ -65,17 +69,22 @@ ConflictNotice.propTypes = {
   onFresh: PropTypes.func.isRequired,
 };
 
-const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
+/**
+ * One record form in two modes. With recordUrl it edits that record (PATCH). Without it, it creates a record of
+ * className from the new-record schema at schemaUrl (POST to createUrl); there is no record, no token and no conflict.
+ */
+const FormEditScreen = ({ recordUrl, variant, schemaUrl, createUrl, className, onSaved }) => {
+  const isCreate = !recordUrl;
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState('');
   const [conflict, setConflict] = useState(false);
   const tokenRef = useRef(null);
   const query = variant ? `?variant=${encodeURIComponent(variant)}` : '';
-  const schemaUrl = `${recordUrl}/schema${query}`;
+  const schemaRequestUrl = isCreate ? schemaUrl : `${recordUrl}/schema${query}`;
   const patchUrl = `${recordUrl}${query}`;
   const { data, isLoading, error } = useQuery({
-    queryKey: ['schema', schemaUrl],
-    queryFn: () => callApi('GET', schemaUrl),
+    queryKey: ['schema', schemaRequestUrl],
+    queryFn: () => callApi('GET', schemaRequestUrl),
     structuralSharing: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
@@ -83,6 +92,7 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
   const { data: record, isLoading: isRecordLoading } = useQuery({
     queryKey: ['record', patchUrl],
     queryFn: () => callApi('GET', patchUrl),
+    enabled: !isCreate,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
@@ -91,7 +101,8 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
       tokenRef.current = data.etag || null;
     }
   }, [data]);
-  const extensions = useExtensions(record ? record.meta.extensions : undefined);
+  const meta = isCreate ? (data && data.meta) : (record && record.meta);
+  const extensions = useExtensions(meta ? meta.extensions : undefined);
   const defaultValues = useMemo(
     () => (data ? buildDefaultValues(normaliseFields(data.schema.fields, data.state && data.state.fields)) : {}),
     [data]
@@ -99,6 +110,20 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
 
   const submit = async ({ values, dirtyNames }) => {
     const body = dirtyNames.reduce((result, name) => ({ ...result, [name]: values[name] }), {});
+    if (isCreate) {
+      try {
+        const created = await callApi('POST', createUrl, { ClassName: className, ...body });
+        if (onSaved) {
+          onSaved(created);
+        }
+        return {};
+      } catch (caught) {
+        if (caught instanceof ApiError) {
+          return { errors: caught.errors };
+        }
+        throw caught;
+      }
+    }
     if (dirtyNames.length === 0) {
       return {};
     }
@@ -123,11 +148,11 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
     queryClient.invalidateQueries({ queryKey: ['list'] });
     if (Object.keys(body).includes('ClassName')) {
       // A new class has a different form, so only a new schema describes it
-      await queryClient.invalidateQueries({ queryKey: ['schema', schemaUrl] });
+      await queryClient.invalidateQueries({ queryKey: ['schema', schemaRequestUrl] });
     }
     setNotice('Saved');
     if (onSaved) {
-      onSaved();
+      onSaved(saved);
     }
     const resolveResetValue = (name) => {
       if (saved[name] === null) {
@@ -150,10 +175,10 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
   const reload = () => {
     setConflict(false);
     queryClient.invalidateQueries({ queryKey: ['record', patchUrl] });
-    queryClient.invalidateQueries({ queryKey: ['schema', schemaUrl] });
+    queryClient.invalidateQueries({ queryKey: ['schema', schemaRequestUrl] });
   };
 
-  if (isLoading || isRecordLoading || (record && !extensions)) {
+  if (isLoading || isRecordLoading || (meta && !extensions)) {
     return <p>Loading</p>;
   }
   if (error) {
@@ -161,20 +186,23 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
   }
   return (
     <RhfAdapter defaultValues={defaultValues} onSubmit={submit}>
-      <FormSlot name="form-top" record={record} />
-      <SchemaForm schema={data.schema} state={data.state} />
-      <FormSlot name="form-bottom" record={record} />
+      <FormSlot name="form-top" record={isCreate ? null : record} meta={meta} />
+      <SchemaForm schema={{ ...data.schema, actions: [] }} state={data.state} />
+      <FormSlot name="form-bottom" record={isCreate ? null : record} meta={meta} />
       {notice && <p role="status">{notice}</p>}
       {conflict && <ConflictNotice onReload={reload} onFresh={takeFresh} url={patchUrl} />}
-      <FormStatus record={record} extensions={extensions || []} />
+      <FormStatus record={isCreate ? null : record} meta={meta} extensions={extensions || []} isCreate={isCreate} />
       <LayoutEntries fields={data.schema.fields} />
     </RhfAdapter>
   );
 };
 
 FormEditScreen.propTypes = {
-  recordUrl: PropTypes.string.isRequired,
+  recordUrl: PropTypes.string,
   variant: PropTypes.string,
+  schemaUrl: PropTypes.string,
+  createUrl: PropTypes.string,
+  className: PropTypes.string,
   onSaved: PropTypes.func,
 };
 

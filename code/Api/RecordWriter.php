@@ -111,7 +111,7 @@ class RecordWriter
     {
         $record = $context->getRecord();
         $entry = $context->getEntry();
-        $writable = $record->getApiWritableFields($context->getMember(), $context->getVariant(), $entry);
+        $writable = $record->getApiWritableFields($context->getMember(), $context->getVariant(), $entry, $context->getParent());
         $position = $entry->isHierarchy() && $record->exists() ? [$entry->getSortField(), $entry->getGroupField()] : [];
         foreach ($names as $name) {
             if (in_array($name, RecordWriter::NEVER_WRITABLE, true)

@@ -4,6 +4,7 @@ namespace SilverStripe\Admin\Api;
 
 use SilverStripe\Admin\AdminController;
 use SilverStripe\Admin\AdminRootController;
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
@@ -377,7 +378,12 @@ class ApiController extends AdminController
         $schemaID = $context->getEntry()->getLink('new');
         $etag = RecordRepresenter::singleton()->createEtag($context, $form);
         $schema = ServedSchemaFactory::singleton()->createSchema($form, $schemaID, false, true, $context);
-        return $this->jsonSuccess(200, $schema + ['etag' => $etag])->addHeader('ETag', $etag);
+        $class = get_class($context->getRecord());
+        $meta = [
+            'extensions' => ComponentRegistry::singleton()->resolveExtensions($class),
+            'slots' => ComponentRegistry::singleton()->resolveSlots($class),
+        ];
+        return $this->jsonSuccess(200, $schema + ['etag' => $etag, 'meta' => $meta])->addHeader('ETag', $etag);
     }
 
     public function listRecords(HTTPRequest $request): HTTPResponse
@@ -750,7 +756,12 @@ class ApiController extends AdminController
         $schemaID = $context->getEntry()->getRecordLink($context->getRecord());
         $etag = RecordRepresenter::singleton()->createEtag($context, $form);
         $schema = ServedSchemaFactory::singleton()->createSchema($form, $schemaID, false, true, $context);
-        return $this->jsonSuccess(200, $schema + ['etag' => $etag])->addHeader('ETag', $etag);
+        $class = get_class($context->getRecord());
+        $meta = [
+            'extensions' => ComponentRegistry::singleton()->resolveExtensions($class),
+            'slots' => ComponentRegistry::singleton()->resolveSlots($class),
+        ];
+        return $this->jsonSuccess(200, $schema + ['etag' => $etag, 'meta' => $meta])->addHeader('ETag', $etag);
     }
 
     public function jsonSuccess(int $statusCode, ?array $data = null): HTTPResponse

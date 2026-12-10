@@ -12,14 +12,14 @@ use SilverStripe\ORM\DataObject;
 
 /**
  * Resolves the ES module file that renders a PHP class (a form field, an admin section) from YAML config keyed by
- * class. The config keys sit directly under this class: class => {component?, exact?, within?, extensions?, slots?}
+ * class. The config keys sit directly under this class: class => {component?, exact?, within?, extensions?, slots?, relations?}
  */
 class ComponentRegistry
 {
     use Injectable;
 
     /**
-     * @var array<string, array{key: string, url: ?string, exact: bool, within: array<string, string>, extensions: array<string, ?string>, slots: array<string, array<string, ?string>>}>|null By class name
+     * @var array<string, array{key: string, url: ?string, exact: bool, within: array<string, string>, extensions: array<string, ?string>, slots: array<string, array<string, ?string>>, relations: array<string, string>}>|null By class name
      */
     private ?array $entries = null;
 
@@ -129,6 +129,21 @@ class ComponentRegistry
             $slots[$slot] = array_values(array_diff_key($slotUrls, $removed[$slot]));
         }
         return $slots;
+    }
+
+    /**
+     * @return string|null The URL of the file that edits the relation in place of the grid, from the nearest class in
+     * the chain that registers one
+     */
+    public function resolveRelation(string $class, string $relation): ?string
+    {
+        $entries = $this->getEntries();
+        foreach ($this->createClassChain($class) as $name) {
+            if (isset($entries[$name]['relations'][$relation])) {
+                return $entries[$name]['relations'][$relation];
+            }
+        }
+        return null;
     }
 
     /**
@@ -243,6 +258,20 @@ class ComponentRegistry
                     $slots[$slot][$slotKey] = $file === null ? null : $builder->urlFor($file);
                 }
             }
+            $relations = [];
+            foreach ($entry['relations'] ?? [] as $relation => $file) {
+                $relations[$relation] = $builder->urlFor($file);
+            }
+            if ($relations && !is_a($key, DataObject::class, true)) {
+                $names = implode(', ', array_keys($relations));
+                throw new LogicException("The component registry key $key has relations ($names) but is not a DataObject");
+            }
+            foreach (array_keys($relations) as $relation) {
+                $schema = DataObject::getSchema();
+                if (!$schema->hasManyComponent($key, $relation) && !$schema->manyManyComponent($key, $relation)) {
+                    throw new LogicException("The component registry key $key has a relation $relation that is not a has_many or many_many of it");
+                }
+            }
             $entries[ClassInfo::class_name($key)] = [
                 'key' => $key,
                 'url' => isset($entry['component']) ? $builder->urlFor($entry['component']) : null,
@@ -250,6 +279,7 @@ class ComponentRegistry
                 'within' => $within,
                 'extensions' => $extensions,
                 'slots' => $slots,
+                'relations' => $relations,
             ];
         }
         $this->entries = $entries;

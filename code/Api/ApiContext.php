@@ -18,8 +18,17 @@ class ApiContext
         private ServedClass $entry,
         private DataObject $record,
         private string $variant,
-        private bool $isLive
+        private bool $isLive,
+        private ?DataObject $parent = null
     ) {
+    }
+
+    /**
+     * The record whose relation a new child is created in, or null for a record that is not a relation child
+     */
+    public function getParent(): ?DataObject
+    {
+        return $this->parent;
     }
 
     public function getMember(): Member
@@ -52,8 +61,12 @@ class ApiContext
         if ($this->isLive) {
             return false;
         }
-        // A record that does not exist yet is held to canCreate(), because canEdit() of a blank record asks for ADMIN
-        return $this->record->exists() ? $this->record->canEdit($this->member) : $this->record->canCreate($this->member);
+        if ($this->record->exists()) {
+            return $this->record->canEdit($this->member);
+        }
+        // A record that does not exist yet is held to canCreate(), because canEdit() of a blank record asks for ADMIN.
+        // A relation child is asked with its parent, as every other canCreate() call of the API asks it.
+        return $this->record->canCreate($this->member, $this->parent ? ['Parent' => $this->parent] : []);
     }
 
     public function canDelete(): bool

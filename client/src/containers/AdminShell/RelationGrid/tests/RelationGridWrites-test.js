@@ -5,6 +5,7 @@ import { render, screen, fireEvent, waitFor, within } from '@testing-library/rea
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import RelationGrid from '../RelationGrid';
+import { loadModule } from '../../moduleLoader';
 
 jest.mock('lib/Injector', () => ({
   __esModule: true,
@@ -64,7 +65,9 @@ const makeSchemaField = (name, title) => ({
 
 const makeStateField = (name, value) => ({ id: `Form_${name}`, name, value, message: null, data: {} });
 
-const makeChildSchema = (address, subject) => ({
+const emptyMeta = { extensions: [], slots: { 'form-top': [], 'form-bottom': [], actions: [] } };
+
+const makeChildSchema = (address, subject, meta) => ({
   body: {
     schema: {
       id: 'ApiForm_child',
@@ -78,6 +81,7 @@ const makeChildSchema = (address, subject) => ({
       messages: [],
     },
     etag: '"e1"',
+    ...(meta ? { meta } : {}),
   },
 });
 
@@ -164,12 +168,12 @@ const typesAnswer = (items) => ({ body: { items, total: items.length } });
 
 const emailType = { className, title: 'Email recipient' };
 
-const newSchemaRoutes = (types) => (parsed, method) => {
+const newSchemaRoutes = (types, meta = emptyMeta) => (parsed, method) => {
   if (method === 'GET' && parsed.pathname === `${listPath}/types`) {
     return typesAnswer(types);
   }
   if (method === 'GET' && parsed.pathname === `${resourcePath}/new/schema`) {
-    return makeChildSchema('', '');
+    return makeChildSchema('', '', meta);
   }
   return undefined;
 };
@@ -292,11 +296,14 @@ test('RelationGrid Add with one creatable class POSTs ClassName and the changed 
   expect(screen.queryByRole('combobox', { name: 'Type' })).toBeNull();
   const input = await within(dialog).findByRole('textbox', { name: 'Email address' });
   expect(callsOf('GET', `${resourcePath}/new/schema`)).toHaveLength(1);
+  expect(within(dialog).getAllByRole('button', { name: 'Save' })).toHaveLength(1);
+  expect(apiCalls().filter((call) => call.method === 'GET' && call.parsed.pathname.startsWith(resourcePath))).toHaveLength(1);
   fireEvent.change(input, { target: { value: 'new@example.com' } });
   const before = listGets().length;
   fireEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(callsOf('POST', listPath)).toHaveLength(1));
   expect(bodyOf(callsOf('POST', listPath)[0])).toEqual({ ClassName: className, EmailAddress: 'new@example.com' });
+  expect(callsOf('POST', listPath)[0].options.headers).not.toHaveProperty('If-Match');
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   await expectRefetchAfter(before);
   await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add' })));
@@ -317,6 +324,22 @@ test('RelationGrid several creatable classes show a Type select and the new sche
   await screen.findByRole('dialog', { name: 'Add Recipient B' });
   await waitFor(() => expect(callsOf('GET', `${resourcePath}/new/schema`)).toHaveLength(1));
   expect(callsOf('GET', `${resourcePath}/new/schema`)[0].parsed.searchParams.get('context[class]')).toBe('App\\RecipientB');
+});
+
+test('RelationGrid Add dialog renders the child class form-top slot with a null record', async () => {
+  await loadModule('/grid-add-top.js', () => Promise.resolve({
+    default: ({ record }) => <p>{record === null ? 'New recipient slot' : 'Saved recipient slot'}</p>,
+  }));
+  mockApi(newSchemaRoutes([emailType], {
+    extensions: [],
+    slots: { 'form-top': ['/grid-add-top.js'], 'form-bottom': [], actions: [] },
+  }));
+  renderGrid({ canCreate: true });
+  await screen.findByText('alpha@example.com');
+  await waitFor(() => expect(callsOf('GET', `${listPath}/types`)).toHaveLength(1));
+  fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Add Email recipient' });
+  expect(await within(dialog).findByText('New recipient slot')).toBeTruthy();
 });
 
 test('RelationGrid Link in the link-existing results sends PUT and refetches', async () => {
@@ -469,4 +492,87 @@ test('RelationGrid readOnly hides every action', async () => {
     expect(cells[cells.length - 1].textContent).toBe('');
   });
   expect(apiCalls().filter((call) => call.parsed.pathname.endsWith('/types'))).toHaveLength(0);
+});
+
+const forbiddenAnswer = {
+  ok: false,
+  status: 403,
+  body: { status: 'error', errors: [{ type: 'error', code: 'forbidden', value: 'You cannot delete this recipient.' }] },
+};
+
+const getCaption = () => screen.getByRole('table', { name: 'Recipients' }).caption;
+
+test('RelationGrid a confirmed single delete moves focus to the caption and announces the row', async () => {
+  mockApi();
+  renderGrid();
+  await screen.findByText('alpha@example.com');
+  const row = rowOf('alpha@example.com');
+  fireEvent.click(buttonIn(row, 'Delete'));
+  fireEvent.click(buttonIn(row, 'Confirm delete'));
+  await waitFor(() => expect(document.activeElement).toBe(getCaption()));
+  expect(getCaption().tabIndex).toBe(-1);
+  expect(screen.getByRole('status').textContent).toBe('Deleted alpha@example.com');
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+test('RelationGrid a confirmed single unlink says Unlinked', async () => {
+  mockApi();
+  renderGrid({ remove: 'unlink', kind: 'many_many' });
+  await screen.findByText('alpha@example.com');
+  const row = rowOf('alpha@example.com');
+  fireEvent.click(buttonIn(row, 'Unlink'));
+  fireEvent.click(buttonIn(row, 'Confirm unlink'));
+  await waitFor(() => expect(document.activeElement).toBe(getCaption()));
+  expect(screen.getByRole('status').textContent).toBe('Unlinked alpha@example.com');
+});
+
+test('RelationGrid a failed single delete keeps the alert and does not move focus', async () => {
+  mockApi((parsed, method) => (method === 'DELETE' && parsed.pathname === `${listPath}/1` ? forbiddenAnswer : undefined));
+  renderGrid();
+  await screen.findByText('alpha@example.com');
+  const row = rowOf('alpha@example.com');
+  fireEvent.click(buttonIn(row, 'Delete'));
+  fireEvent.click(buttonIn(row, 'Confirm delete'));
+  const alert = await screen.findByRole('alert');
+  expect(alert.textContent).toContain('You cannot delete this recipient.');
+  expect(document.activeElement).not.toBe(getCaption());
+  expect(screen.getByRole('status').textContent).toBe('');
+});
+
+test('RelationGrid bulk delete of two rows moves focus to the caption and says Deleted 2 items', async () => {
+  mockApi();
+  renderGrid();
+  await screen.findByText('alpha@example.com');
+  checkRows('alpha@example.com', 'beta@example.com');
+  fireEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
+  await waitFor(() => expect(writeCalls().map((call) => call.parsed.pathname).sort()).toEqual([`${listPath}/1`, `${listPath}/2`]));
+  await waitFor(() => expect(document.activeElement).toBe(getCaption()));
+  expect(screen.getByRole('status').textContent).toBe('Deleted 2 items');
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+test('RelationGrid bulk delete where one row fails says Deleted 1 items and lists the failed row', async () => {
+  mockApi((parsed, method) => (method === 'DELETE' && parsed.pathname === `${listPath}/2` ? forbiddenAnswer : undefined));
+  renderGrid();
+  await screen.findByText('alpha@example.com');
+  checkRows('alpha@example.com', 'beta@example.com');
+  fireEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
+  const alert = await screen.findByRole('alert');
+  expect(alert.textContent).toContain('beta@example.com: You cannot delete this recipient.');
+  expect(alert.textContent).not.toContain('alpha@example.com');
+  await waitFor(() => expect(document.activeElement).toBe(getCaption()));
+  expect(screen.getByRole('status').textContent).toBe('Deleted 1 items');
+});
+
+test('RelationGrid bulk delete where every row fails does not move focus', async () => {
+  mockApi((parsed, method) => (method === 'DELETE' ? forbiddenAnswer : undefined));
+  renderGrid();
+  await screen.findByText('alpha@example.com');
+  checkRows('alpha@example.com', 'beta@example.com');
+  fireEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
+  const alert = await screen.findByRole('alert');
+  expect(alert.textContent).toContain('alpha@example.com: You cannot delete this recipient.');
+  expect(alert.textContent).toContain('beta@example.com: You cannot delete this recipient.');
+  expect(document.activeElement).not.toBe(getCaption());
+  expect(screen.getByRole('status').textContent).toBe('');
 });

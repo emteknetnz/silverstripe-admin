@@ -276,3 +276,37 @@ test('an error answer other than 412 shows as a form error with no conflict noti
   expect(screen.queryByRole('button', { name: 'Overwrite' })).toBeNull();
   expect(getTitle().value).toBe('Typed title');
 });
+
+test('edit mode shows exactly one Save even when the schema has actions', async () => {
+  const body = makeSchemaBody('Hello', '"t1"');
+  mockFetch((url) => (
+    url === SCHEMA_URL
+      ? okAnswer({ ...body, schema: { ...body.schema, actions: [{ name: 'action_save', title: 'Save' }] } })
+      : okAnswer(makeRecord('Hello', '"t1"'))
+  ));
+  renderScreen();
+  await waitForTitle('Hello');
+  expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(1);
+});
+
+test('edit mode calls onSaved with the PATCH response', async () => {
+  const onSaved = jest.fn();
+  mockFetch((url, method) => {
+    if (url === SCHEMA_URL) {
+      return okAnswer(makeSchemaBody('Hello', '"t1"'));
+    }
+    if (method === 'PATCH') {
+      return okAnswer(makeRecord('Typed title', '"t2"'));
+    }
+    return okAnswer(makeRecord('Hello', '"t1"'));
+  });
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <FormEditScreen recordUrl={RECORD_URL} onSaved={onSaved} />
+    </QueryClientProvider>
+  );
+  await typeAndSave();
+  await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Saved'));
+  expect(onSaved).toHaveBeenCalledTimes(1);
+  expect(onSaved.mock.calls[0][0]).toEqual(makeRecord('Typed title', '"t2"'));
+});

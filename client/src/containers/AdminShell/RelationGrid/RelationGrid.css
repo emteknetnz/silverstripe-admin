@@ -109,3 +109,7 @@
   margin: 0;
   font-size: 1.25rem;
 }
+
+.relation-grid__table caption:focus {
+  outline: var(--ss-focus-ring);
+}

@@ -169,6 +169,10 @@ body {
   margin: 0;
   font-size: 1.25rem;
 }
+
+.relation-grid__table caption:focus {
+  outline: var(--ss-focus-ring);
+}
 .admin-shell {
   display: flex;
   min-height: 100vh;

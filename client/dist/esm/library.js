@@ -22976,23 +22976,27 @@ const useExtensions = (urls) => {
   }, [key]);
   return loaded.key === key && key !== null ? loaded.extensions : null;
 };
-const FormSlot = ({ name, record }) => {
+const FormSlot = ({ name, record, meta }) => {
   const values3 = useFormValues();
   const { isDirty: isDirty2 } = useFormState$1();
-  return /* @__PURE__ */ React__default.createElement(Slot, { urls: record.meta.slots[name] || [], slotProps: { record, values: values3, dirty: isDirty2 } });
+  return /* @__PURE__ */ React__default.createElement(Slot, { urls: meta && meta.slots[name] || [], slotProps: { record, values: values3, dirty: isDirty2 } });
 };
 FormSlot.propTypes = {
   name: PropTypes.string.isRequired,
-  record: PropTypes.object.isRequired
+  record: PropTypes.object,
+  meta: PropTypes.object
 };
-const FormStatus = ({ record, extensions }) => {
+const FormStatus = ({ record, meta, extensions, isCreate }) => {
   const { errors, isDirty: isDirty2, isSubmitting: isSubmitting2, submit: submit3 } = useFormState$1();
-  const coreActions = [{ name: "save", label: "Save", onClick: () => submit3(), disabled: !isDirty2 || isSubmitting2 }];
+  const isSaveDisabled = isSubmitting2 || !isCreate && !isDirty2;
+  const coreActions = [{ name: "save", label: "Save", onClick: () => submit3(), disabled: isSaveDisabled }];
   const actions2 = applyExtensions(extensions, "updateRecordActions", coreActions, record);
-  return /* @__PURE__ */ React__default.createElement(React__default.Fragment, null, /* @__PURE__ */ React__default.createElement(ErrorList, { errors }), actions2.map(({ name, label: label2, onClick, disabled }) => /* @__PURE__ */ React__default.createElement("button", { key: name, type: "button", className: "btn btn-primary", disabled, onClick }, label2)), /* @__PURE__ */ React__default.createElement(FormSlot, { name: "actions", record }));
+  return /* @__PURE__ */ React__default.createElement(React__default.Fragment, null, /* @__PURE__ */ React__default.createElement(ErrorList, { errors }), actions2.map(({ name, label: label2, onClick, disabled }) => /* @__PURE__ */ React__default.createElement("button", { key: name, type: "button", className: "btn btn-primary", disabled, onClick }, label2)), /* @__PURE__ */ React__default.createElement(FormSlot, { name: "actions", record, meta }));
 };
 FormStatus.propTypes = {
   record: PropTypes.object,
+  meta: PropTypes.object,
+  isCreate: PropTypes.bool.isRequired,
   extensions: PropTypes.arrayOf(PropTypes.object).isRequired
 };
 const ConflictNotice = ({ url: url2, onReload, onFresh }) => {
@@ -23008,17 +23012,18 @@ ConflictNotice.propTypes = {
   onReload: PropTypes.func.isRequired,
   onFresh: PropTypes.func.isRequired
 };
-const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
+const FormEditScreen = ({ recordUrl, variant, schemaUrl, createUrl, className, onSaved }) => {
+  const isCreate = !recordUrl;
   const queryClient = useQueryClient();
   const [notice, setNotice] = useState("");
   const [conflict, setConflict] = useState(false);
   const tokenRef = useRef(null);
   const query = variant ? `?variant=${encodeURIComponent(variant)}` : "";
-  const schemaUrl = `${recordUrl}/schema${query}`;
+  const schemaRequestUrl = isCreate ? schemaUrl : `${recordUrl}/schema${query}`;
   const patchUrl = `${recordUrl}${query}`;
   const { data, isLoading, error: error2 } = useQuery({
-    queryKey: ["schema", schemaUrl],
-    queryFn: () => callApi("GET", schemaUrl),
+    queryKey: ["schema", schemaRequestUrl],
+    queryFn: () => callApi("GET", schemaRequestUrl),
     structuralSharing: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false
@@ -23026,6 +23031,7 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
   const { data: record, isLoading: isRecordLoading } = useQuery({
     queryKey: ["record", patchUrl],
     queryFn: () => callApi("GET", patchUrl),
+    enabled: !isCreate,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false
   });
@@ -23034,13 +23040,28 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
       tokenRef.current = data.etag || null;
     }
   }, [data]);
-  const extensions = useExtensions(record ? record.meta.extensions : void 0);
+  const meta = isCreate ? data && data.meta : record && record.meta;
+  const extensions = useExtensions(meta ? meta.extensions : void 0);
   const defaultValues = useMemo(
     () => data ? buildDefaultValues(normaliseFields(data.schema.fields, data.state && data.state.fields)) : {},
     [data]
   );
   const submit3 = async ({ values: values3, dirtyNames }) => {
     const body = dirtyNames.reduce((result, name) => ({ ...result, [name]: values3[name] }), {});
+    if (isCreate) {
+      try {
+        const created = await callApi("POST", createUrl, { ClassName: className, ...body });
+        if (onSaved) {
+          onSaved(created);
+        }
+        return {};
+      } catch (caught) {
+        if (caught instanceof ApiError) {
+          return { errors: caught.errors };
+        }
+        throw caught;
+      }
+    }
     if (dirtyNames.length === 0) {
       return {};
     }
@@ -23064,11 +23085,11 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
     queryClient.setQueryData(["record", patchUrl], saved);
     queryClient.invalidateQueries({ queryKey: ["list"] });
     if (Object.keys(body).includes("ClassName")) {
-      await queryClient.invalidateQueries({ queryKey: ["schema", schemaUrl] });
+      await queryClient.invalidateQueries({ queryKey: ["schema", schemaRequestUrl] });
     }
     setNotice("Saved");
     if (onSaved) {
-      onSaved();
+      onSaved(saved);
     }
     const resolveResetValue = (name) => {
       if (saved[name] === null) {
@@ -23089,79 +23110,23 @@ const FormEditScreen = ({ recordUrl, variant, onSaved }) => {
   const reload2 = () => {
     setConflict(false);
     queryClient.invalidateQueries({ queryKey: ["record", patchUrl] });
-    queryClient.invalidateQueries({ queryKey: ["schema", schemaUrl] });
+    queryClient.invalidateQueries({ queryKey: ["schema", schemaRequestUrl] });
   };
-  if (isLoading || isRecordLoading || record && !extensions) {
+  if (isLoading || isRecordLoading || meta && !extensions) {
     return /* @__PURE__ */ React__default.createElement("p", null, "Loading");
   }
   if (error2) {
     return /* @__PURE__ */ React__default.createElement("p", { role: "alert" }, error2.message);
   }
-  return /* @__PURE__ */ React__default.createElement(RhfAdapter, { defaultValues, onSubmit: submit3 }, /* @__PURE__ */ React__default.createElement(FormSlot, { name: "form-top", record }), /* @__PURE__ */ React__default.createElement(SchemaForm, { schema: data.schema, state: data.state }), /* @__PURE__ */ React__default.createElement(FormSlot, { name: "form-bottom", record }), notice && /* @__PURE__ */ React__default.createElement("p", { role: "status" }, notice), conflict && /* @__PURE__ */ React__default.createElement(ConflictNotice, { onReload: reload2, onFresh: takeFresh, url: patchUrl }), /* @__PURE__ */ React__default.createElement(FormStatus, { record, extensions: extensions || [] }), /* @__PURE__ */ React__default.createElement(LayoutEntries, { fields: data.schema.fields }));
+  return /* @__PURE__ */ React__default.createElement(RhfAdapter, { defaultValues, onSubmit: submit3 }, /* @__PURE__ */ React__default.createElement(FormSlot, { name: "form-top", record: isCreate ? null : record, meta }), /* @__PURE__ */ React__default.createElement(SchemaForm, { schema: { ...data.schema, actions: [] }, state: data.state }), /* @__PURE__ */ React__default.createElement(FormSlot, { name: "form-bottom", record: isCreate ? null : record, meta }), notice && /* @__PURE__ */ React__default.createElement("p", { role: "status" }, notice), conflict && /* @__PURE__ */ React__default.createElement(ConflictNotice, { onReload: reload2, onFresh: takeFresh, url: patchUrl }), /* @__PURE__ */ React__default.createElement(FormStatus, { record: isCreate ? null : record, meta, extensions: extensions || [], isCreate }), /* @__PURE__ */ React__default.createElement(LayoutEntries, { fields: data.schema.fields }));
 };
 FormEditScreen.propTypes = {
-  recordUrl: PropTypes.string.isRequired,
-  variant: PropTypes.string,
-  onSaved: PropTypes.func
-};
-const FormErrors = () => /* @__PURE__ */ React__default.createElement(ErrorList, { errors: useFormState$1().errors });
-const FallbackSave = () => {
-  const { submit: submit3, isSubmitting: isSubmitting2 } = useFormState$1();
-  return /* @__PURE__ */ React__default.createElement("button", { type: "button", className: "btn btn-primary", disabled: isSubmitting2, onClick: () => submit3() }, "Save");
-};
-const queryOptions = { gcTime: 0, structuralSharing: false, refetchOnWindowFocus: false, refetchOnReconnect: false };
-const RelationForm = ({ schemaUrl, recordUrl, createUrl, className, onSaved }) => {
-  const { data, error: error2 } = useQuery({
-    queryKey: ["relation-form", "schema", schemaUrl],
-    queryFn: () => callApi("GET", schemaUrl),
-    ...queryOptions
-  });
-  const { data: record, error: recordError } = useQuery({
-    queryKey: ["relation-form", "record", recordUrl],
-    queryFn: () => callApi("GET", recordUrl),
-    enabled: Boolean(recordUrl),
-    ...queryOptions
-  });
-  const defaultValues = useMemo(
-    () => data ? buildDefaultValues(normaliseFields(data.schema.fields, data.state && data.state.fields)) : {},
-    [data]
-  );
-  const submit3 = async ({ values: values3, dirtyNames }) => {
-    if (recordUrl && dirtyNames.length === 0) {
-      return {};
-    }
-    const changed = dirtyNames.reduce((result, name) => ({ ...result, [name]: values3[name] }), {});
-    try {
-      if (recordUrl) {
-        const etag = record.meta && record.meta.etag;
-        await callApi("PATCH", recordUrl, changed, etag ? { "If-Match": etag } : {});
-      } else {
-        await callApi("POST", createUrl, { ClassName: className, ...changed });
-      }
-    } catch (caught) {
-      if (caught instanceof ApiError) {
-        return { errors: caught.errors };
-      }
-      throw caught;
-    }
-    onSaved();
-    return {};
-  };
-  const failure = error2 || recordError;
-  if (failure) {
-    return /* @__PURE__ */ React__default.createElement("p", { role: "alert" }, failure.message);
-  }
-  if (!data || recordUrl && !record) {
-    return /* @__PURE__ */ React__default.createElement("p", null, "Loading");
-  }
-  return /* @__PURE__ */ React__default.createElement(RhfAdapter, { defaultValues, onSubmit: submit3 }, /* @__PURE__ */ React__default.createElement(SchemaForm, { schema: data.schema, state: data.state }), /* @__PURE__ */ React__default.createElement(FormErrors, null), !(data.schema.actions && data.schema.actions.length) && /* @__PURE__ */ React__default.createElement(FallbackSave, null));
-};
-RelationForm.propTypes = {
-  schemaUrl: PropTypes.string.isRequired,
   recordUrl: PropTypes.string,
+  variant: PropTypes.string,
+  schemaUrl: PropTypes.string,
   createUrl: PropTypes.string,
   className: PropTypes.string,
-  onSaved: PropTypes.func.isRequired
+  onSaved: PropTypes.func
 };
 const RowActions = ({ removeVerb, onEdit, onRemove, move }) => {
   const [isConfirming, setIsConfirming] = useState(false);
@@ -23269,7 +23234,9 @@ const RelationGrid = ({ data }) => {
   const [dialog, setDialog] = useState(null);
   const [typeName, setTypeName] = useState("");
   const [movedFocus, setMovedFocus] = useState(null);
+  const [status, setStatus] = useState("");
   const moveButtons = useRef({});
+  const captionRef = useRef(null);
   const canAdd = relation.canCreate && !relation.readOnly;
   const typesQuery = useQuery({
     queryKey: ["types", relation.list],
@@ -23318,7 +23285,17 @@ const RelationGrid = ({ data }) => {
     await refreshList();
     return true;
   };
-  const removeRow = (item) => write2(() => callApi("DELETE", `${relation.list}/${item.ID}`));
+  const announceRemoved = (message) => {
+    setStatus(message);
+    captionRef.current.focus();
+  };
+  const removeRow = async (item) => {
+    const ok = await write2(() => callApi("DELETE", `${relation.list}/${item.ID}`));
+    if (ok) {
+      announceRemoved(`${removeVerb === "Unlink" ? "Unlinked" : "Deleted"} ${getRowLabel(item, relation)}`);
+    }
+    return ok;
+  };
   const linkRow = (item) => write2(() => callApi("PUT", `${relation.list}/${item.ID}`));
   const removeSelected = async () => {
     setWriteErrors([]);
@@ -23337,6 +23314,9 @@ const RelationGrid = ({ data }) => {
     setSelected((current) => current.filter((id) => !removedIds.includes(id)));
     setWriteErrors(failures);
     await refreshList();
+    if (removedIds.length > 0) {
+      announceRemoved(`${removeVerb === "Unlink" ? "Unlinked" : "Deleted"} ${removedIds.length} items`);
+    }
   };
   const toggleSelected = (id) => {
     setSelected((current) => current.includes(id) ? current.filter((other) => other !== id) : [...current, id]);
@@ -23401,7 +23381,7 @@ const RelationGrid = ({ data }) => {
       onClick: removeSelected
     },
     `${removeVerb} selected`
-  )), /* @__PURE__ */ React__default.createElement(ErrorList, { errors: writeErrors }), /* @__PURE__ */ React__default.createElement("table", { className: "relation-grid__table" }, /* @__PURE__ */ React__default.createElement("caption", null, relation.title), /* @__PURE__ */ React__default.createElement("thead", null, /* @__PURE__ */ React__default.createElement("tr", null, hasSelection && /* @__PURE__ */ React__default.createElement("th", { scope: "col" }, /* @__PURE__ */ React__default.createElement("input", { type: "checkbox", "aria-label": "Select all on this page", checked: allSelected, onChange: toggleAll })), relation.columns.map((column2) => {
+  )), /* @__PURE__ */ React__default.createElement(ErrorList, { errors: writeErrors }), /* @__PURE__ */ React__default.createElement("div", { role: "status" }, status), /* @__PURE__ */ React__default.createElement("table", { className: "relation-grid__table" }, /* @__PURE__ */ React__default.createElement("caption", { ref: captionRef, tabIndex: -1 }, relation.title), /* @__PURE__ */ React__default.createElement("thead", null, /* @__PURE__ */ React__default.createElement("tr", null, hasSelection && /* @__PURE__ */ React__default.createElement("th", { scope: "col" }, /* @__PURE__ */ React__default.createElement("input", { type: "checkbox", "aria-label": "Select all on this page", checked: allSelected, onChange: toggleAll })), relation.columns.map((column2) => {
     if (!column2.sortable) {
       return /* @__PURE__ */ React__default.createElement("th", { key: column2.name, scope: "col" }, column2.title);
     }
@@ -23449,7 +23429,7 @@ const RelationGrid = ({ data }) => {
     },
     "Next"
   )), dialog && dialog.mode === "edit" && /* @__PURE__ */ React__default.createElement(RelationDialog, { title: `Edit ${getRowLabel(dialog.item, relation)}`, onClose: closeDialog }, /* @__PURE__ */ React__default.createElement(FormEditScreen, { recordUrl: `${apiUrl}/${relation.resource}/${dialog.item.ID}`, onSaved: saveDialog })), dialog && dialog.mode === "new" && /* @__PURE__ */ React__default.createElement(RelationDialog, { title: `Add ${dialog.type.title}`, onClose: closeDialog }, /* @__PURE__ */ React__default.createElement(
-    RelationForm,
+    FormEditScreen,
     {
       schemaUrl: `${apiUrl}/${relation.resource}/new/schema?${new URLSearchParams({ "context[class]": dialog.type.className })}`,
       createUrl: relation.list,

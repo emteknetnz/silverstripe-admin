@@ -144,7 +144,7 @@ class RelationResolver
                 $child->{$list->getForeignRelationKey()} = $list->getForeignRelation();
             }
         }
-        return ApiContext::create($context->getMember(), $childEntry, $child, '', false);
+        return ApiContext::create($context->getMember(), $childEntry, $child, '', false, $context->getRecord());
     }
 
     public function createSegment(string $name): string

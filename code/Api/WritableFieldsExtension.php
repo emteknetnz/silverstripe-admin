@@ -20,16 +20,18 @@ class WritableFieldsExtension extends Extension
     /**
      * @param string $variant The form variant, '' for the content form
      * @param ServedClass|null $entry The served class, found by the record's class when it is not given
+     * @param DataObject|null $parent The record whose relation a new child is created in, so canCreate() gets it as Parent
      * @return string[] API keys
      */
-    public function getApiWritableFields(Member $member, string $variant = '', ?ServedClass $entry = null): array
+    public function getApiWritableFields(Member $member, string $variant = '', ?ServedClass $entry = null, ?DataObject $parent = null): array
     {
         $record = $this->getOwner();
         $entry ??= $this->findEntry($record);
         if (!$entry) {
             return [];
         }
-        $context = ApiContext::create($member, $entry, $record, $variant, false);
+        // A new relation child is judged with its parent, or its form is read-only for anyone but ADMIN
+        $context = ApiContext::create($member, $entry, $record, $variant, false, $parent);
         $form = ServedFormFactory::singleton()->createForm($context, Controller::curr());
         $schema = DataObject::getSchema();
         $map = ApiFieldNames::singleton()->map($form);
