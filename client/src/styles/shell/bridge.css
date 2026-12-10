@@ -1,0 +1,23 @@
+body {
+  --bs-body-color: var(--ss-color-text);
+  --bs-body-bg: var(--ss-color-bg);
+  --bs-body-font-family: var(--ss-font-family-base);
+  --bs-body-font-size: var(--ss-font-size-base);
+  --bs-body-line-height: var(--ss-line-height-base);
+  --bs-border-color: var(--ss-color-border);
+  --bs-link-color: var(--ss-color-link);
+  --bs-link-hover-color: var(--ss-color-link-hover);
+  --bs-focus-ring-color: color-mix(in srgb, var(--ss-focus-color) 25%, transparent);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--ss-color-primary);
+  --bs-btn-border-color: var(--ss-color-primary);
+  --bs-btn-hover-bg: var(--ss-color-primary-hover);
+  --bs-btn-hover-border-color: var(--ss-color-primary-hover-border);
+  --bs-btn-color: var(--ss-color-primary-contrast);
+  --bs-btn-active-bg: var(--ss-color-primary-hover-border);
+  --bs-btn-active-border-color: var(--ss-color-primary-hover-border);
+  --bs-btn-disabled-bg: var(--ss-color-primary);
+  --bs-btn-disabled-border-color: var(--ss-color-primary);
+}

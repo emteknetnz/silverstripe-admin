@@ -1,3 +1,5 @@
+import '../styles/shell/index.css';
+
 export const { callApi, ApiError } = window.ss.shell.api;
 export const {
   useQuery,
@@ -11,6 +13,7 @@ export const {
   RhfAdapter,
   ErrorList,
   RelationRows,
+  RelationGrid,
   UnsupportedField,
 } = window.ss.shell.components;
 export const {

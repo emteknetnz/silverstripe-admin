@@ -1,0 +1,171 @@
+:root {
+  --ss-color-brand: #005a93;
+  --ss-color-primary: #008a00;
+  --ss-color-primary-hover: color-mix(in srgb, var(--ss-color-primary) 85%, #000);
+  --ss-color-primary-hover-border: color-mix(in srgb, var(--ss-color-primary) 80%, #000);
+  --ss-color-primary-contrast: #fff;
+  --ss-color-success: #008a00;
+  --ss-color-warning: #ffc107;
+  --ss-color-danger: #da273b;
+  --ss-color-link: #0071c4;
+  --ss-color-link-hover: color-mix(in srgb, var(--ss-color-link) 87%, #000);
+  --ss-color-text: #43536d;
+  --ss-color-text-muted: #566b8d;
+  --ss-color-bg: #fafbfc;
+  --ss-color-surface: #fff;
+  --ss-color-border: #ced5e1;
+  --ss-font-family-base: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ss-font-size-base: 1rem;
+  --ss-line-height-base: 1.5384;
+  --ss-space-1: 0.3077rem;
+  --ss-space-2: 0.6154rem;
+  --ss-space-3: 1.2308rem;
+  --ss-space-4: 1.8462rem;
+  --ss-radius: 0.23rem;
+  --ss-focus-color: #2a62bc;
+  --ss-focus-ring: 2px solid var(--ss-focus-color);
+}
+
+:root[data-ss-theme="high-contrast"] {
+  --ss-color-primary: #005200;
+  --ss-color-text: #000;
+  --ss-color-text-muted: #1c232e;
+  --ss-color-bg: #fff;
+  --ss-color-border: #000;
+  --ss-color-link: #003d7a;
+  --ss-focus-color: #000;
+}
+body {
+  --bs-body-color: var(--ss-color-text);
+  --bs-body-bg: var(--ss-color-bg);
+  --bs-body-font-family: var(--ss-font-family-base);
+  --bs-body-font-size: var(--ss-font-size-base);
+  --bs-body-line-height: var(--ss-line-height-base);
+  --bs-border-color: var(--ss-color-border);
+  --bs-link-color: var(--ss-color-link);
+  --bs-link-hover-color: var(--ss-color-link-hover);
+  --bs-focus-ring-color: color-mix(in srgb, var(--ss-focus-color) 25%, transparent);
+}
+
+.btn-primary {
+  --bs-btn-bg: var(--ss-color-primary);
+  --bs-btn-border-color: var(--ss-color-primary);
+  --bs-btn-hover-bg: var(--ss-color-primary-hover);
+  --bs-btn-hover-border-color: var(--ss-color-primary-hover-border);
+  --bs-btn-color: var(--ss-color-primary-contrast);
+  --bs-btn-active-bg: var(--ss-color-primary-hover-border);
+  --bs-btn-active-border-color: var(--ss-color-primary-hover-border);
+  --bs-btn-disabled-bg: var(--ss-color-primary);
+  --bs-btn-disabled-border-color: var(--ss-color-primary);
+}
+.relation-grid__search {
+  display: flex;
+  gap: var(--ss-space-2);
+  align-items: center;
+  margin-bottom: var(--ss-space-2);
+}
+
+.relation-grid__table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ss-color-text);
+  background: var(--ss-color-surface);
+}
+
+.relation-grid__table caption {
+  padding: var(--ss-space-1) 0;
+  color: var(--ss-color-text-muted);
+  text-align: left;
+}
+
+.relation-grid__table th,
+.relation-grid__table td {
+  padding: var(--ss-space-2);
+  border-bottom: 1px solid var(--ss-color-border);
+  text-align: left;
+}
+
+.relation-grid__sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ss-color-link);
+  font-weight: bold;
+}
+
+.relation-grid__sort:focus-visible {
+  outline: var(--ss-focus-ring);
+}
+
+.relation-grid__table th[aria-sort="ascending"] .relation-grid__sort:after {
+  content: " \25B2";
+}
+
+.relation-grid__table th[aria-sort="descending"] .relation-grid__sort:after {
+  content: " \25BC";
+}
+
+.relation-grid__paging {
+  display: flex;
+  gap: var(--ss-space-2);
+  align-items: center;
+  margin-top: var(--ss-space-2);
+}
+
+.relation-grid__add,
+.relation-grid__bulk,
+.relation-grid__link {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ss-space-2);
+  align-items: center;
+  margin-bottom: var(--ss-space-2);
+}
+
+.relation-grid__table td .btn + .btn {
+  margin-left: var(--ss-space-1);
+}
+
+.relation-grid__matches {
+  margin: 0 0 var(--ss-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.relation-grid__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--ss-color-text) 50%, transparent);
+}
+
+.relation-grid__dialog {
+  box-sizing: border-box;
+  width: min(40rem, 90vw);
+  max-height: 90vh;
+  padding: var(--ss-space-3);
+  overflow: auto;
+  border-radius: var(--ss-radius);
+  background: var(--ss-color-surface);
+  color: var(--ss-color-text);
+}
+
+.relation-grid__dialog:focus-visible {
+  outline: var(--ss-focus-ring);
+}
+
+.relation-grid__dialog-header {
+  display: flex;
+  gap: var(--ss-space-2);
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--ss-space-2);
+}
+
+.relation-grid__dialog-title {
+  margin: 0;
+  font-size: 1.25rem;
+}

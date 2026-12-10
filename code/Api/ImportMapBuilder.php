@@ -3,6 +3,7 @@
 namespace SilverStripe\Admin\Api;
 
 use LogicException;
+use SilverStripe\Admin\AdminShellController;
 use SilverStripe\Admin\UserInterface;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
@@ -28,13 +29,23 @@ class ImportMapBuilder
         ImportMapBuilder::ADMIN_SPECIFIER => 'silverstripe/admin:client/dist/esm/admin.js',
     ];
 
+    private const VITE_IMPORTS = [
+        'react' => 'silverstripe/admin:client/dist/esm/vendor/react.js',
+        'react-dom' => 'silverstripe/admin:client/dist/esm/vendor/react-dom.js',
+        'react-dom/client' => 'silverstripe/admin:client/dist/esm/vendor/react-dom-client.js',
+        'react/jsx-runtime' => 'silverstripe/admin:client/dist/esm/vendor/jsx-runtime.js',
+        'prop-types' => 'silverstripe/admin:client/dist/esm/vendor/prop-types.js',
+        'react-router-dom' => 'silverstripe/admin:client/dist/esm/vendor/react-router-dom.js',
+        ImportMapBuilder::ADMIN_SPECIFIER => 'silverstripe/admin:client/dist/esm/library.js',
+    ];
+
     /**
      * @return array{imports: array<string, string>}
      */
     public function build(): array
     {
         $imports = [];
-        foreach (ImportMapBuilder::CORE_IMPORTS as $specifier => $resource) {
+        foreach ($this->getCoreImports() as $specifier => $resource) {
             $imports[$specifier] = $this->urlFor($resource);
         }
         $owners = [];
@@ -78,10 +89,20 @@ class ImportMapBuilder
     }
 
     /**
-     * @return string The URL of the @silverstripe/admin facade
+     * @return string The URL of the @silverstripe/admin module: the facade under webpack, the library under vite
      */
-    public function getAdminFacadeUrl(): string
+    public function getAdminUrl(): string
     {
-        return $this->urlFor(ImportMapBuilder::CORE_IMPORTS[ImportMapBuilder::ADMIN_SPECIFIER]);
+        return $this->urlFor($this->getCoreImports()[ImportMapBuilder::ADMIN_SPECIFIER]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function getCoreImports(): array
+    {
+        return AdminShellController::config()->get('shell_build') === 'vite'
+            ? ImportMapBuilder::VITE_IMPORTS
+            : ImportMapBuilder::CORE_IMPORTS;
     }
 }

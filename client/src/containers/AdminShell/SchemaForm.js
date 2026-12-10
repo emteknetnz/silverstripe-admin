@@ -47,10 +47,24 @@ const getInjectedComponent = (componentName) => {
   return componentCache[componentName];
 };
 
+// React rejects a style string, and the server sends attributes.style as one (min-width: 400px;)
+const normaliseAttributes = (attributes) => {
+  if (!attributes || typeof attributes.style !== 'string') {
+    return attributes;
+  }
+  const style = attributes.style.split(';').filter((rule) => rule.includes(':')).reduce((result, rule) => {
+    const [property, ...rest] = rule.split(':');
+    const key = property.trim().replace(/-([a-z])/g, (match, letter) => letter.toUpperCase());
+    return { ...result, [key]: rest.join(':').trim() };
+  }, {});
+  return { ...attributes, style };
+};
+
 const LeafField = ({ field, getFieldComponent }) => {
   const { value, onChange, onBlur, error } = useField(field.name);
   const props = {
     ...field,
+    attributes: normaliseAttributes(field.attributes),
     value,
     onBlur,
     message: error ? { type: 'error', value: escapeHtml(error) } : null,

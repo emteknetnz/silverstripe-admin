@@ -138,6 +138,22 @@ class ServedClass
     }
 
     /**
+     * The sort key the entry declares, null when it has none. getSortField() falls back to ID, which is not a column a user reorders.
+     */
+    public function getExplicitSort(): ?string
+    {
+        return $this->config['sort'] ?? null;
+    }
+
+    /**
+     * A key of the relation config of the entry, such as link_existing or remove, or the default when it is not set.
+     */
+    public function getRelationConfig(string $relation, string $key, mixed $default): mixed
+    {
+        return $this->config['relations'][$relation][$key] ?? $default;
+    }
+
+    /**
      * @return array{int, int}|null The width and height of the list item thumbnail
      */
     public function getThumbnailSize(): ?array

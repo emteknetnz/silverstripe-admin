@@ -147,7 +147,7 @@ class RelationResolver
         return ApiContext::create($context->getMember(), $childEntry, $child, '', false);
     }
 
-    private function createSegment(string $name): string
+    public function createSegment(string $name): string
     {
         return strtolower(preg_replace('/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/', '-', $name));
     }

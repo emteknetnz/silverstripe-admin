@@ -5,6 +5,7 @@ namespace SilverStripe\Admin\Tests\Api;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\AdminRootController;
+use SilverStripe\Admin\AdminShellController;
 use SilverStripe\Admin\Api\ImportMapBuilder;
 use SilverStripe\Admin\UserInterface;
 use SilverStripe\Control\Controller;
@@ -30,6 +31,12 @@ class ModuleLoadingTest extends ApiTestCase
     ];
 
     protected $autoFollowRedirection = false;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Config::modify()->set(AdminShellController::class, 'shell_build', 'webpack');
+    }
 
     public function testShellPageHasOneImportMapWithCoreSpecifiers(): void
     {

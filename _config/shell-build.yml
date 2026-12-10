@@ -1,0 +1,5 @@
+---
+Name: admin-shell-build
+---
+SilverStripe\Admin\AdminShellController:
+  shell_build: vite

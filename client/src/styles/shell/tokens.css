@@ -1,0 +1,37 @@
+:root {
+  --ss-color-brand: #005a93;
+  --ss-color-primary: #008a00;
+  --ss-color-primary-hover: color-mix(in srgb, var(--ss-color-primary) 85%, #000);
+  --ss-color-primary-hover-border: color-mix(in srgb, var(--ss-color-primary) 80%, #000);
+  --ss-color-primary-contrast: #fff;
+  --ss-color-success: #008a00;
+  --ss-color-warning: #ffc107;
+  --ss-color-danger: #da273b;
+  --ss-color-link: #0071c4;
+  --ss-color-link-hover: color-mix(in srgb, var(--ss-color-link) 87%, #000);
+  --ss-color-text: #43536d;
+  --ss-color-text-muted: #566b8d;
+  --ss-color-bg: #fafbfc;
+  --ss-color-surface: #fff;
+  --ss-color-border: #ced5e1;
+  --ss-font-family-base: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --ss-font-size-base: 1rem;
+  --ss-line-height-base: 1.5384;
+  --ss-space-1: 0.3077rem;
+  --ss-space-2: 0.6154rem;
+  --ss-space-3: 1.2308rem;
+  --ss-space-4: 1.8462rem;
+  --ss-radius: 0.23rem;
+  --ss-focus-color: #2a62bc;
+  --ss-focus-ring: 2px solid var(--ss-focus-color);
+}
+
+:root[data-ss-theme="high-contrast"] {
+  --ss-color-primary: #005200;
+  --ss-color-text: #000;
+  --ss-color-text-muted: #1c232e;
+  --ss-color-bg: #fff;
+  --ss-color-border: #000;
+  --ss-color-link: #003d7a;
+  --ss-focus-color: #000;
+}

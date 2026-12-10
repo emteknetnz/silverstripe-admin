@@ -14,7 +14,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = void 0;
 var _reduxForm = __webpack_require__(/*! redux-form */ "./node_modules/redux-form/es/index.js");
-var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js"));
+var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js"));
 var _ActionMenu = _interopRequireDefault(__webpack_require__(/*! components/ActionMenu/ActionMenu */ "./client/src/components/ActionMenu/ActionMenu.js"));
 var _Badge = _interopRequireDefault(__webpack_require__(/*! components/Badge/Badge */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/Badge/Badge.js"));
 var _Button = _interopRequireDefault(__webpack_require__(/*! components/Button/Button */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/Button/Button.js"));
@@ -143,13 +143,17 @@ exports["default"] = _default;
 /*!**********************************!*\
   !*** ./client/src/boot/shell.js ***!
   \**********************************/
-/***/ (function(__unused_webpack_module, __unused_webpack_exports, __webpack_require__) {
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
 
+Object.defineProperty(exports, "__esModule", ({
+  value: true
+}));
+exports.bootShell = void 0;
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _client = __webpack_require__(/*! react-dom/client */ "./node_modules/react-dom/client.js");
-var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js"));
+var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js"));
 var _Config = _interopRequireDefault(__webpack_require__(/*! lib/Config */ "./client/src/lib/Config.js"));
 var _registerComponents = _interopRequireDefault(__webpack_require__(/*! boot/registerComponents */ "./client/src/boot/registerComponents.js"));
 var _AdminShell = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/AdminShell */ "./client/src/containers/AdminShell/AdminShell.js"));
@@ -163,6 +167,7 @@ var _SchemaForm = _interopRequireDefault(__webpack_require__(/*! containers/Admi
 var _RhfAdapter = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/RhfAdapter */ "./client/src/containers/AdminShell/RhfAdapter.js"));
 var _ErrorList = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/ErrorList */ "./client/src/containers/AdminShell/ErrorList.js"));
 var _RelationRows = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/RelationRows */ "./client/src/containers/AdminShell/RelationRows.js"));
+var _RelationGrid = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/RelationGrid/RelationGrid */ "./client/src/containers/AdminShell/RelationGrid/RelationGrid.js"));
 var _PageScreen = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/PageScreen/PageScreen */ "./client/src/containers/AdminShell/PageScreen/PageScreen.js"));
 var _ReportScreen = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/ReportScreen */ "./client/src/containers/AdminShell/ReportScreen.js"));
 var _FileScreen = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/FileScreen */ "./client/src/containers/AdminShell/FileScreen.js"));
@@ -192,6 +197,7 @@ Object.assign(window.ss.shell, {
     RhfAdapter: _RhfAdapter.default,
     ErrorList: _ErrorList.default,
     RelationRows: _RelationRows.default,
+    RelationGrid: _RelationGrid.default,
     UnsupportedField: _UnsupportedField.default
   },
   lib: {
@@ -215,6 +221,7 @@ const bootShell = async () => {
     ApiSinglePicker: _SearchPicker.default,
     ApiMultiPicker: _SearchPicker.default,
     ApiUnsupportedField: _UnsupportedField.default,
+    RelationGrid: _RelationGrid.default,
     ...window.ss.shell.fieldComponents
   });
   _Injector.default.init(() => {
@@ -222,7 +229,7 @@ const bootShell = async () => {
   });
   window.setTimeout(() => _Injector.default.load(), 0);
 };
-window.onload = bootShell;
+exports.bootShell = bootShell;
 
 /***/ }),
 
@@ -234,7 +241,8 @@ window.onload = bootShell;
 
 
 
-__webpack_require__(/*! boot/shell */ "./client/src/boot/shell.js");
+var _shell = __webpack_require__(/*! boot/shell */ "./client/src/boot/shell.js");
+window.onload = _shell.bootShell;
 
 /***/ }),
 
@@ -641,7 +649,7 @@ Object.defineProperty(exports, "__esModule", ({
 exports.triggerChange = exports.moment = exports.isMultiline = exports.hasNativeSupport = exports.handleChange = exports.getLocalisedValue = exports.getLang = exports.getInputProps = exports["default"] = exports.convertToLocalised = exports.convertToIso = exports.asHTML5 = exports.Component = void 0;
 var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
 var _moment = _interopRequireDefault(__webpack_require__(/*! moment */ "./node_modules/moment/moment.js"));
-var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./node_modules/@sect/modernizr-loader/dist/index.js!./node_modules/json-loader/index.js!./client/src/.modernizrrc"));
+var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./client/src/.modernizrrc"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 var _InputField = __webpack_require__(/*! ../InputField/InputField */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/InputField/InputField.js");
@@ -767,7 +775,7 @@ Object.defineProperty(exports, "__esModule", ({
 exports["default"] = exports.Component = void 0;
 var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
 var _moment = _interopRequireDefault(__webpack_require__(/*! moment */ "./node_modules/moment/moment.js"));
-var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./node_modules/@sect/modernizr-loader/dist/index.js!./node_modules/json-loader/index.js!./client/src/.modernizrrc"));
+var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./client/src/.modernizrrc"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _DateField = __webpack_require__(/*! ../DateField/DateField */ "./client/src/components/DateField/DateField.js");
 var _InputField = __webpack_require__(/*! ../InputField/InputField */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/InputField/InputField.js");
@@ -1651,7 +1659,7 @@ var _merge = _interopRequireDefault(__webpack_require__(/*! merge */ "./node_mod
 var _schemaFieldValues = _interopRequireWildcard(__webpack_require__(/*! lib/schemaFieldValues */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/schemaFieldValues.js"));
 var _createErrorBlock = __webpack_require__(/*! lib/createErrorBlock */ "./client/src/lib/createErrorBlock.js");
 var _Backend = _interopRequireDefault(__webpack_require__(/*! lib/Backend */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Backend.js"));
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
@@ -4157,7 +4165,7 @@ exports["default"] = exports.Component = void 0;
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _classnames = _interopRequireDefault(__webpack_require__(/*! classnames */ "./node_modules/classnames/index.js"));
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 var _ActionMenu = _interopRequireDefault(__webpack_require__(/*! ../ActionMenu/ActionMenu */ "./client/src/components/ActionMenu/ActionMenu.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -6546,7 +6554,7 @@ Object.defineProperty(exports, "__esModule", ({
 exports["default"] = exports.Component = void 0;
 var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
 var _moment = _interopRequireDefault(__webpack_require__(/*! moment */ "./node_modules/moment/moment.js"));
-var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./node_modules/@sect/modernizr-loader/dist/index.js!./node_modules/json-loader/index.js!./client/src/.modernizrrc"));
+var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./client/src/.modernizrrc"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 var _DateField = __webpack_require__(/*! ../DateField/DateField */ "./client/src/components/DateField/DateField.js");
@@ -10990,6 +10998,756 @@ var _default = exports["default"] = PageTree;
 
 /***/ }),
 
+/***/ "./client/src/containers/AdminShell/RelationGrid/LinkExisting.js":
+/*!***********************************************************************!*\
+  !*** ./client/src/containers/AdminShell/RelationGrid/LinkExisting.js ***!
+  \***********************************************************************/
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+
+Object.defineProperty(exports, "__esModule", ({
+  value: true
+}));
+exports["default"] = void 0;
+__webpack_require__(/*! core-js/modules/es.array.includes.js */ "./node_modules/core-js/modules/es.array.includes.js");
+var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
+var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
+var _reactQuery = __webpack_require__(/*! @tanstack/react-query */ "./node_modules/@tanstack/react-query/build/modern/index.cjs");
+var _Config = _interopRequireDefault(__webpack_require__(/*! lib/Config */ "./client/src/lib/Config.js"));
+var _api = __webpack_require__(/*! ../api */ "./client/src/containers/AdminShell/api.js");
+var _ErrorList = _interopRequireDefault(__webpack_require__(/*! ../ErrorList */ "./client/src/containers/AdminShell/ErrorList.js"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
+const LinkExisting = ({
+  relation,
+  linkedIds,
+  onLink
+}) => {
+  const inputId = (0, _react.useId)();
+  const [term, setTerm] = (0, _react.useState)('');
+  const [q, setQ] = (0, _react.useState)('');
+  const resourceUrl = `${_Config.default.get('apiUrl')}/${relation.resource}`;
+  const {
+    data,
+    error
+  } = (0, _reactQuery.useQuery)({
+    queryKey: ['link-search', resourceUrl, q],
+    queryFn: () => (0, _api.callApi)('GET', `${resourceUrl}?${new URLSearchParams({
+      q,
+      limit: '20'
+    })}`),
+    enabled: q !== ''
+  });
+  const matches = (data && data.items || []).filter(item => !linkedIds.includes(item.ID));
+  const firstColumn = relation.columns[0].name;
+  const submit = event => {
+    event.preventDefault();
+    setQ(term);
+  };
+  return _react.default.createElement("div", {
+    className: "relation-grid__link"
+  }, _react.default.createElement("form", {
+    role: "search",
+    className: "relation-grid__search",
+    onSubmit: submit
+  }, _react.default.createElement("label", {
+    htmlFor: inputId
+  }, "Link existing", ' ', _react.default.createElement("input", {
+    id: inputId,
+    type: "search",
+    value: term,
+    onChange: event => setTerm(event.target.value)
+  })), _react.default.createElement("button", {
+    type: "submit",
+    className: "btn btn-secondary"
+  }, "Find")), error && _react.default.createElement(_ErrorList.default, {
+    errors: error.errors && error.errors.length ? error.errors : [{
+      code: 'error',
+      value: error.message
+    }]
+  }), data && matches.length === 0 && _react.default.createElement("p", null, "No matches"), matches.length > 0 && _react.default.createElement("ul", {
+    className: "relation-grid__matches"
+  }, matches.map(item => _react.default.createElement("li", {
+    key: item.ID
+  }, _react.default.createElement("span", {
+    id: `${inputId}-match-${item.ID}`
+  }, item[firstColumn] === null || item[firstColumn] === undefined ? `Item ${item.ID}` : String(item[firstColumn])), ' ', _react.default.createElement("button", {
+    type: "button",
+    className: "btn btn-secondary",
+    "aria-describedby": `${inputId}-match-${item.ID}`,
+    onClick: () => onLink(item)
+  }, "Link")))));
+};
+LinkExisting.propTypes = {
+  relation: _propTypes.default.shape({
+    resource: _propTypes.default.string.isRequired,
+    columns: _propTypes.default.arrayOf(_propTypes.default.shape({
+      name: _propTypes.default.string.isRequired
+    })).isRequired
+  }).isRequired,
+  linkedIds: _propTypes.default.arrayOf(_propTypes.default.number).isRequired,
+  onLink: _propTypes.default.func.isRequired
+};
+var _default = exports["default"] = LinkExisting;
+
+/***/ }),
+
+/***/ "./client/src/containers/AdminShell/RelationGrid/RelationDialog.js":
+/*!*************************************************************************!*\
+  !*** ./client/src/containers/AdminShell/RelationGrid/RelationDialog.js ***!
+  \*************************************************************************/
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+
+Object.defineProperty(exports, "__esModule", ({
+  value: true
+}));
+exports["default"] = void 0;
+var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
+var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
+const FOCUSABLE = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]';
+const RelationDialog = ({
+  title,
+  onClose,
+  children
+}) => {
+  const headingId = (0, _react.useId)();
+  const dialogRef = (0, _react.useRef)(null);
+  (0, _react.useEffect)(() => {
+    dialogRef.current.focus();
+  }, []);
+  const handleKeyDown = event => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+    if (event.key !== 'Tab') {
+      return;
+    }
+    const focusable = dialogRef.current.querySelectorAll(FOCUSABLE);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === dialogRef.current)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+  return _react.default.createElement("div", {
+    className: "relation-grid__backdrop"
+  }, _react.default.createElement("div", {
+    ref: dialogRef,
+    role: "dialog",
+    "aria-modal": "true",
+    "aria-labelledby": headingId,
+    tabIndex: -1,
+    className: "relation-grid__dialog",
+    onKeyDown: handleKeyDown
+  }, _react.default.createElement("div", {
+    className: "relation-grid__dialog-header"
+  }, _react.default.createElement("h2", {
+    id: headingId,
+    className: "relation-grid__dialog-title"
+  }, title), _react.default.createElement("button", {
+    type: "button",
+    className: "btn btn-secondary",
+    onClick: onClose
+  }, "Close")), children));
+};
+RelationDialog.propTypes = {
+  title: _propTypes.default.string.isRequired,
+  onClose: _propTypes.default.func.isRequired,
+  children: _propTypes.default.node
+};
+var _default = exports["default"] = RelationDialog;
+
+/***/ }),
+
+/***/ "./client/src/containers/AdminShell/RelationGrid/RelationForm.js":
+/*!***********************************************************************!*\
+  !*** ./client/src/containers/AdminShell/RelationGrid/RelationForm.js ***!
+  \***********************************************************************/
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+
+Object.defineProperty(exports, "__esModule", ({
+  value: true
+}));
+exports["default"] = void 0;
+var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
+var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
+var _reactQuery = __webpack_require__(/*! @tanstack/react-query */ "./node_modules/@tanstack/react-query/build/modern/index.cjs");
+var _api = __webpack_require__(/*! ../api */ "./client/src/containers/AdminShell/api.js");
+var _RhfAdapter = _interopRequireDefault(__webpack_require__(/*! ../RhfAdapter */ "./client/src/containers/AdminShell/RhfAdapter.js"));
+var _SchemaForm = _interopRequireDefault(__webpack_require__(/*! ../SchemaForm */ "./client/src/containers/AdminShell/SchemaForm.js"));
+var _ErrorList = _interopRequireDefault(__webpack_require__(/*! ../ErrorList */ "./client/src/containers/AdminShell/ErrorList.js"));
+var _FormContext = __webpack_require__(/*! ../FormContext */ "./client/src/containers/AdminShell/FormContext.js");
+var _schemaFields = __webpack_require__(/*! ../schemaFields */ "./client/src/containers/AdminShell/schemaFields.js");
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
+const FormErrors = () => _react.default.createElement(_ErrorList.default, {
+  errors: (0, _FormContext.useFormState)().errors
+});
+const FallbackSave = () => {
+  const {
+    submit,
+    isSubmitting
+  } = (0, _FormContext.useFormState)();
+  return _react.default.createElement("button", {
+    type: "button",
+    className: "btn btn-primary",
+    disabled: isSubmitting,
+    onClick: () => submit()
+  }, "Save");
+};
+const queryOptions = {
+  gcTime: 0,
+  structuralSharing: false,
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: false
+};
+const RelationForm = ({
+  schemaUrl,
+  recordUrl,
+  createUrl,
+  className,
+  onSaved
+}) => {
+  const {
+    data,
+    error
+  } = (0, _reactQuery.useQuery)({
+    queryKey: ['relation-form', 'schema', schemaUrl],
+    queryFn: () => (0, _api.callApi)('GET', schemaUrl),
+    ...queryOptions
+  });
+  const {
+    data: record,
+    error: recordError
+  } = (0, _reactQuery.useQuery)({
+    queryKey: ['relation-form', 'record', recordUrl],
+    queryFn: () => (0, _api.callApi)('GET', recordUrl),
+    enabled: Boolean(recordUrl),
+    ...queryOptions
+  });
+  const defaultValues = (0, _react.useMemo)(() => data ? (0, _schemaFields.buildDefaultValues)((0, _schemaFields.normaliseFields)(data.schema.fields, data.state && data.state.fields)) : {}, [data]);
+  const submit = async ({
+    values,
+    dirtyNames
+  }) => {
+    if (recordUrl && dirtyNames.length === 0) {
+      return {};
+    }
+    const changed = dirtyNames.reduce((result, name) => ({
+      ...result,
+      [name]: values[name]
+    }), {});
+    try {
+      if (recordUrl) {
+        const etag = record.meta && record.meta.etag;
+        await (0, _api.callApi)('PATCH', recordUrl, changed, etag ? {
+          'If-Match': etag
+        } : {});
+      } else {
+        await (0, _api.callApi)('POST', createUrl, {
+          ClassName: className,
+          ...changed
+        });
+      }
+    } catch (caught) {
+      if (caught instanceof _api.ApiError) {
+        return {
+          errors: caught.errors
+        };
+      }
+      throw caught;
+    }
+    onSaved();
+    return {};
+  };
+  const failure = error || recordError;
+  if (failure) {
+    return _react.default.createElement("p", {
+      role: "alert"
+    }, failure.message);
+  }
+  if (!data || recordUrl && !record) {
+    return _react.default.createElement("p", null, "Loading");
+  }
+  return _react.default.createElement(_RhfAdapter.default, {
+    defaultValues: defaultValues,
+    onSubmit: submit
+  }, _react.default.createElement(_SchemaForm.default, {
+    schema: data.schema,
+    state: data.state
+  }), _react.default.createElement(FormErrors, null), !(data.schema.actions && data.schema.actions.length) && _react.default.createElement(FallbackSave, null));
+};
+RelationForm.propTypes = {
+  schemaUrl: _propTypes.default.string.isRequired,
+  recordUrl: _propTypes.default.string,
+  createUrl: _propTypes.default.string,
+  className: _propTypes.default.string,
+  onSaved: _propTypes.default.func.isRequired
+};
+var _default = exports["default"] = RelationForm;
+
+/***/ }),
+
+/***/ "./client/src/containers/AdminShell/RelationGrid/RelationGrid.js":
+/*!***********************************************************************!*\
+  !*** ./client/src/containers/AdminShell/RelationGrid/RelationGrid.js ***!
+  \***********************************************************************/
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+
+Object.defineProperty(exports, "__esModule", ({
+  value: true
+}));
+exports["default"] = void 0;
+__webpack_require__(/*! core-js/modules/es.array.includes.js */ "./node_modules/core-js/modules/es.array.includes.js");
+var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
+var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
+var _reactQuery = __webpack_require__(/*! @tanstack/react-query */ "./node_modules/@tanstack/react-query/build/modern/index.cjs");
+var _Config = _interopRequireDefault(__webpack_require__(/*! lib/Config */ "./client/src/lib/Config.js"));
+var _api = __webpack_require__(/*! ../api */ "./client/src/containers/AdminShell/api.js");
+var _ErrorList = _interopRequireDefault(__webpack_require__(/*! ../ErrorList */ "./client/src/containers/AdminShell/ErrorList.js"));
+var _RelationDialog = _interopRequireDefault(__webpack_require__(/*! ./RelationDialog */ "./client/src/containers/AdminShell/RelationGrid/RelationDialog.js"));
+var _FormEditScreen = _interopRequireDefault(__webpack_require__(/*! ../FormEditScreen */ "./client/src/containers/AdminShell/FormEditScreen.js"));
+var _RelationForm = _interopRequireDefault(__webpack_require__(/*! ./RelationForm */ "./client/src/containers/AdminShell/RelationGrid/RelationForm.js"));
+var _RowActions = _interopRequireDefault(__webpack_require__(/*! ./RowActions */ "./client/src/containers/AdminShell/RelationGrid/RowActions.js"));
+var _LinkExisting = _interopRequireDefault(__webpack_require__(/*! ./LinkExisting */ "./client/src/containers/AdminShell/RelationGrid/LinkExisting.js"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
+const PAGE_SIZE = 20;
+const ARIA_SORT = {
+  asc: 'ascending',
+  desc: 'descending'
+};
+const toErrors = error => error.errors && error.errors.length ? error.errors : [{
+  code: 'error',
+  value: error.message
+}];
+const getRowLabel = (item, relation) => {
+  const value = item[relation.columns[0].name];
+  return value === null || value === undefined || String(value) === '' ? `Item ${item.ID}` : String(value);
+};
+const RelationGrid = ({
+  data
+}) => {
+  const {
+    relation
+  } = data;
+  const queryClient = (0, _reactQuery.useQueryClient)();
+  const searchId = `relation-grid-search-${relation.name}`;
+  const typeId = (0, _react.useId)();
+  const [sort, setSort] = (0, _react.useState)(null);
+  const [offset, setOffset] = (0, _react.useState)(0);
+  const [term, setTerm] = (0, _react.useState)('');
+  const [q, setQ] = (0, _react.useState)('');
+  const [selected, setSelected] = (0, _react.useState)([]);
+  const [writeErrors, setWriteErrors] = (0, _react.useState)([]);
+  const [dialog, setDialog] = (0, _react.useState)(null);
+  const [typeName, setTypeName] = (0, _react.useState)('');
+  const [movedFocus, setMovedFocus] = (0, _react.useState)(null);
+  const moveButtons = (0, _react.useRef)({});
+  const canAdd = relation.canCreate && !relation.readOnly;
+  const typesQuery = (0, _reactQuery.useQuery)({
+    queryKey: ['types', relation.list],
+    queryFn: () => (0, _api.callApi)('GET', `${relation.list}/types`),
+    enabled: Boolean(canAdd)
+  });
+  const params = new URLSearchParams({
+    limit: String(PAGE_SIZE),
+    offset: String(offset)
+  });
+  if (sort) {
+    params.set('sort', sort.direction === 'desc' ? `-${sort.name}` : sort.name);
+  }
+  if (q) {
+    params.set('q', q);
+  }
+  const listQuery = (0, _reactQuery.useQuery)({
+    queryKey: ['list', relation.list, params.toString()],
+    queryFn: () => (0, _api.callApi)('GET', `${relation.list}?${params.toString()}`)
+  });
+  const sortBy = name => {
+    const direction = sort && sort.name === name && sort.direction === 'asc' ? 'desc' : 'asc';
+    setSort({
+      name,
+      direction
+    });
+    setOffset(0);
+  };
+  const submitSearch = event => {
+    event.preventDefault();
+    setQ(term);
+    setOffset(0);
+  };
+  const result = listQuery.data;
+  const items = result && result.items || [];
+  const types = typesQuery.data && typesQuery.data.items || [];
+  const chosenType = types.find(type => type.className === typeName) || types[0];
+  const removeVerb = {
+    delete: 'Delete',
+    unlink: 'Unlink'
+  }[relation.remove];
+  const hasSelection = !relation.readOnly && Boolean(removeVerb) && (relation.bulk || []).includes('remove');
+  const canMove = !relation.readOnly && Boolean(relation.sort) && !sort && !q;
+  const selectedItems = items.filter(item => selected.includes(item.ID));
+  const allSelected = items.length > 0 && selectedItems.length === items.length;
+  const refreshList = () => queryClient.invalidateQueries({
+    queryKey: ['list', relation.list]
+  });
+  const write = async request => {
+    setWriteErrors([]);
+    try {
+      await request();
+    } catch (caught) {
+      setWriteErrors(toErrors(caught));
+      return false;
+    }
+    await refreshList();
+    return true;
+  };
+  const removeRow = item => write(() => (0, _api.callApi)('DELETE', `${relation.list}/${item.ID}`));
+  const linkRow = item => write(() => (0, _api.callApi)('PUT', `${relation.list}/${item.ID}`));
+  const removeSelected = async () => {
+    setWriteErrors([]);
+    const results = await Promise.allSettled(selectedItems.map(item => (0, _api.callApi)('DELETE', `${relation.list}/${item.ID}`)));
+    const failures = [];
+    const removedIds = [];
+    results.forEach((outcome, index) => {
+      if (outcome.status === 'fulfilled') {
+        removedIds.push(selectedItems[index].ID);
+      } else {
+        failures.push({
+          code: 'error',
+          value: `${getRowLabel(selectedItems[index], relation)}: ${toErrors(outcome.reason)[0].value}`
+        });
+      }
+    });
+    setSelected(current => current.filter(id => !removedIds.includes(id)));
+    setWriteErrors(failures);
+    await refreshList();
+  };
+  const toggleSelected = id => {
+    setSelected(current => current.includes(id) ? current.filter(other => other !== id) : [...current, id]);
+  };
+  const toggleAll = () => setSelected(allSelected ? [] : items.map(item => item.ID));
+  const moveRow = async (index, direction) => {
+    const otherIndex = direction === 'up' ? index - 1 : index + 1;
+    const position = at => offset + at + 1;
+    const moved = items[index];
+    const other = items[otherIndex];
+    const ok = await write(() => (0, _api.callApi)('PATCH', relation.list, {
+      items: [{
+        ID: moved.ID,
+        [relation.sort]: position(otherIndex)
+      }, {
+        ID: other.ID,
+        [relation.sort]: position(index)
+      }]
+    }));
+    if (ok) {
+      setMovedFocus({
+        id: moved.ID,
+        direction
+      });
+    }
+  };
+  (0, _react.useEffect)(() => {
+    if (!movedFocus) {
+      return;
+    }
+    const preferred = moveButtons.current[`${movedFocus.id}-${movedFocus.direction}`];
+    const fallback = moveButtons.current[`${movedFocus.id}-${movedFocus.direction === 'up' ? 'down' : 'up'}`];
+    const target = preferred && !preferred.disabled ? preferred : fallback;
+    if (target) {
+      target.focus();
+    }
+    setMovedFocus(null);
+  }, [movedFocus]);
+  const openDialog = (event, details) => setDialog({
+    ...details,
+    trigger: event.currentTarget
+  });
+  const closeDialog = () => {
+    dialog.trigger.focus();
+    setDialog(null);
+  };
+  const saveDialog = () => {
+    closeDialog();
+    refreshList();
+  };
+  const apiUrl = _Config.default.get('apiUrl');
+  const total = result && result.total || 0;
+  const columnCount = relation.columns.length + 1 + (hasSelection ? 1 : 0);
+  const error = listQuery.error;
+  let errors = [];
+  if (error) {
+    errors = error.errors && error.errors.length ? error.errors : [{
+      code: 'error',
+      value: error.message
+    }];
+  }
+  const hasNext = offset + PAGE_SIZE < total;
+  return _react.default.createElement("div", {
+    className: "relation-grid"
+  }, _react.default.createElement("form", {
+    className: "relation-grid__search",
+    role: "search",
+    onSubmit: submitSearch
+  }, _react.default.createElement("label", {
+    htmlFor: searchId
+  }, "Search", ' ', _react.default.createElement("input", {
+    id: searchId,
+    type: "search",
+    value: term,
+    onChange: event => setTerm(event.target.value)
+  })), _react.default.createElement("button", {
+    type: "submit",
+    className: "btn btn-secondary"
+  }, "Search")), _react.default.createElement(_ErrorList.default, {
+    errors: errors
+  }), canAdd && chosenType && _react.default.createElement("div", {
+    className: "relation-grid__add"
+  }, types.length > 1 && _react.default.createElement("label", {
+    htmlFor: typeId
+  }, "Type", ' ', _react.default.createElement("select", {
+    id: typeId,
+    value: chosenType.className,
+    onChange: event => setTypeName(event.target.value)
+  }, types.map(type => _react.default.createElement("option", {
+    key: type.className,
+    value: type.className
+  }, type.title)))), _react.default.createElement("button", {
+    type: "button",
+    className: "btn btn-primary",
+    onClick: event => openDialog(event, {
+      mode: 'new',
+      type: chosenType
+    })
+  }, "Add")), !relation.readOnly && relation.canLink && _react.default.createElement(_LinkExisting.default, {
+    relation: relation,
+    linkedIds: items.map(item => item.ID),
+    onLink: linkRow
+  }), hasSelection && _react.default.createElement("div", {
+    className: "relation-grid__bulk"
+  }, _react.default.createElement("button", {
+    type: "button",
+    className: "btn btn-secondary",
+    disabled: selectedItems.length === 0,
+    onClick: removeSelected
+  }, `${removeVerb} selected`)), _react.default.createElement(_ErrorList.default, {
+    errors: writeErrors
+  }), _react.default.createElement("table", {
+    className: "relation-grid__table"
+  }, _react.default.createElement("caption", null, relation.title), _react.default.createElement("thead", null, _react.default.createElement("tr", null, hasSelection && _react.default.createElement("th", {
+    scope: "col"
+  }, _react.default.createElement("input", {
+    type: "checkbox",
+    "aria-label": "Select all on this page",
+    checked: allSelected,
+    onChange: toggleAll
+  })), relation.columns.map(column => {
+    if (!column.sortable) {
+      return _react.default.createElement("th", {
+        key: column.name,
+        scope: "col"
+      }, column.title);
+    }
+    const active = sort && sort.name === column.name;
+    return _react.default.createElement("th", {
+      key: column.name,
+      scope: "col",
+      "aria-sort": active ? ARIA_SORT[sort.direction] : 'none'
+    }, _react.default.createElement("button", {
+      type: "button",
+      className: "relation-grid__sort",
+      onClick: () => sortBy(column.name)
+    }, column.title));
+  }), _react.default.createElement("th", {
+    scope: "col"
+  }))), _react.default.createElement("tbody", null, result && items.length === 0 && _react.default.createElement("tr", null, _react.default.createElement("td", {
+    colSpan: columnCount
+  }, "No items")), items.map((item, index) => _react.default.createElement("tr", {
+    key: item.ID
+  }, hasSelection && _react.default.createElement("td", null, _react.default.createElement("input", {
+    type: "checkbox",
+    "aria-label": getRowLabel(item, relation),
+    checked: selected.includes(item.ID),
+    onChange: () => toggleSelected(item.ID)
+  })), relation.columns.map(column => _react.default.createElement("td", {
+    key: column.name
+  }, item[column.name] === null || item[column.name] === undefined ? '' : String(item[column.name]))), _react.default.createElement("td", null, !relation.readOnly && _react.default.createElement(_RowActions.default, {
+    removeVerb: removeVerb,
+    onEdit: event => openDialog(event, {
+      mode: 'edit',
+      item
+    }),
+    onRemove: () => removeRow(item),
+    move: canMove ? {
+      isFirst: index === 0,
+      isLast: index === items.length - 1,
+      onMove: direction => moveRow(index, direction),
+      register: (direction, node) => {
+        moveButtons.current[`${item.ID}-${direction}`] = node;
+      }
+    } : null
+  })))))), _react.default.createElement("div", {
+    className: "relation-grid__paging"
+  }, items.length > 0 && _react.default.createElement("span", null, `Showing ${offset + 1} to ${offset + items.length} of ${total}`), _react.default.createElement("button", {
+    type: "button",
+    className: "btn btn-secondary",
+    disabled: offset === 0,
+    onClick: () => setOffset(Math.max(0, offset - PAGE_SIZE))
+  }, "Previous"), _react.default.createElement("button", {
+    type: "button",
+    className: "btn btn-secondary",
+    disabled: !hasNext,
+    onClick: () => setOffset(offset + PAGE_SIZE)
+  }, "Next")), dialog && dialog.mode === 'edit' && _react.default.createElement(_RelationDialog.default, {
+    title: `Edit ${getRowLabel(dialog.item, relation)}`,
+    onClose: closeDialog
+  }, _react.default.createElement(_FormEditScreen.default, {
+    recordUrl: `${apiUrl}/${relation.resource}/${dialog.item.ID}`,
+    onSaved: saveDialog
+  })), dialog && dialog.mode === 'new' && _react.default.createElement(_RelationDialog.default, {
+    title: `Add ${dialog.type.title}`,
+    onClose: closeDialog
+  }, _react.default.createElement(_RelationForm.default, {
+    schemaUrl: `${apiUrl}/${relation.resource}/new/schema?${new URLSearchParams({
+      'context[class]': dialog.type.className
+    })}`,
+    createUrl: relation.list,
+    className: dialog.type.className,
+    onSaved: saveDialog
+  })));
+};
+RelationGrid.propTypes = {
+  data: _propTypes.default.shape({
+    relation: _propTypes.default.shape({
+      name: _propTypes.default.string.isRequired,
+      title: _propTypes.default.string.isRequired,
+      list: _propTypes.default.string.isRequired,
+      columns: _propTypes.default.arrayOf(_propTypes.default.shape({
+        name: _propTypes.default.string.isRequired,
+        title: _propTypes.default.string.isRequired,
+        sortable: _propTypes.default.bool
+      })).isRequired,
+      resource: _propTypes.default.string,
+      sort: _propTypes.default.string,
+      canCreate: _propTypes.default.bool,
+      canLink: _propTypes.default.bool,
+      remove: _propTypes.default.string,
+      readOnly: _propTypes.default.bool,
+      bulk: _propTypes.default.arrayOf(_propTypes.default.string)
+    }).isRequired
+  }).isRequired
+};
+var _default = exports["default"] = RelationGrid;
+
+/***/ }),
+
+/***/ "./client/src/containers/AdminShell/RelationGrid/RowActions.js":
+/*!*********************************************************************!*\
+  !*** ./client/src/containers/AdminShell/RelationGrid/RowActions.js ***!
+  \*********************************************************************/
+/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+
+
+
+Object.defineProperty(exports, "__esModule", ({
+  value: true
+}));
+exports["default"] = void 0;
+var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
+var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
+function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
+const RowActions = ({
+  removeVerb,
+  onEdit,
+  onRemove,
+  move
+}) => {
+  const [isConfirming, setIsConfirming] = (0, _react.useState)(false);
+  const removeRef = (0, _react.useRef)(null);
+  const cancelRef = (0, _react.useRef)(null);
+  const pendingFocus = (0, _react.useRef)(null);
+  (0, _react.useEffect)(() => {
+    const wanted = pendingFocus.current;
+    pendingFocus.current = null;
+    const target = wanted === 'cancel' ? cancelRef.current : removeRef.current;
+    if (wanted && target) {
+      target.focus();
+    }
+  }, [isConfirming]);
+  const ask = () => {
+    pendingFocus.current = 'cancel';
+    setIsConfirming(true);
+  };
+  const cancel = () => {
+    pendingFocus.current = 'remove';
+    setIsConfirming(false);
+  };
+  const confirm = () => {
+    setIsConfirming(false);
+    onRemove();
+  };
+  const verb = removeVerb ? removeVerb.toLowerCase() : '';
+  return _react.default.createElement(_react.default.Fragment, null, _react.default.createElement("button", {
+    type: "button",
+    className: "btn btn-secondary",
+    onClick: onEdit
+  }, "Edit"), removeVerb && !isConfirming && _react.default.createElement("button", {
+    ref: removeRef,
+    type: "button",
+    className: "btn btn-secondary",
+    onClick: ask
+  }, removeVerb), removeVerb && isConfirming && _react.default.createElement(_react.default.Fragment, null, _react.default.createElement("button", {
+    type: "button",
+    className: "btn btn-danger",
+    onClick: confirm
+  }, `Confirm ${verb}`), _react.default.createElement("button", {
+    ref: cancelRef,
+    type: "button",
+    className: "btn btn-secondary",
+    onClick: cancel
+  }, "Cancel")), move && ['up', 'down'].map(direction => _react.default.createElement("button", {
+    key: direction,
+    ref: node => move.register(direction, node),
+    type: "button",
+    className: "btn btn-secondary",
+    disabled: direction === 'up' ? move.isFirst : move.isLast,
+    onClick: () => move.onMove(direction)
+  }, direction === 'up' ? 'Move up' : 'Move down')));
+};
+RowActions.propTypes = {
+  removeVerb: _propTypes.default.string,
+  onEdit: _propTypes.default.func.isRequired,
+  onRemove: _propTypes.default.func.isRequired,
+  move: _propTypes.default.shape({
+    isFirst: _propTypes.default.bool.isRequired,
+    isLast: _propTypes.default.bool.isRequired,
+    onMove: _propTypes.default.func.isRequired,
+    register: _propTypes.default.func.isRequired
+  })
+};
+var _default = exports["default"] = RowActions;
+
+/***/ }),
+
 /***/ "./client/src/containers/AdminShell/RelationRows.js":
 /*!**********************************************************!*\
   !*** ./client/src/containers/AdminShell/RelationRows.js ***!
@@ -11520,9 +12278,10 @@ Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
 exports["default"] = void 0;
+__webpack_require__(/*! core-js/modules/es.array.includes.js */ "./node_modules/core-js/modules/es.array.includes.js");
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
-var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js"));
+var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js"));
 var _FormContext = __webpack_require__(/*! ./FormContext */ "./client/src/containers/AdminShell/FormContext.js");
 var _schemaFields = __webpack_require__(/*! ./schemaFields */ "./client/src/containers/AdminShell/schemaFields.js");
 var _UnsupportedField = _interopRequireDefault(__webpack_require__(/*! ./fields/UnsupportedField */ "./client/src/containers/AdminShell/fields/UnsupportedField.js"));
@@ -11560,6 +12319,23 @@ const getInjectedComponent = componentName => {
   }
   return componentCache[componentName];
 };
+const normaliseAttributes = attributes => {
+  if (!attributes || typeof attributes.style !== 'string') {
+    return attributes;
+  }
+  const style = attributes.style.split(';').filter(rule => rule.includes(':')).reduce((result, rule) => {
+    const [property, ...rest] = rule.split(':');
+    const key = property.trim().replace(/-([a-z])/g, (match, letter) => letter.toUpperCase());
+    return {
+      ...result,
+      [key]: rest.join(':').trim()
+    };
+  }, {});
+  return {
+    ...attributes,
+    style
+  };
+};
 const LeafField = ({
   field,
   getFieldComponent
@@ -11572,6 +12348,7 @@ const LeafField = ({
   } = (0, _FormContext.useField)(field.name);
   const props = {
     ...field,
+    attributes: normaliseAttributes(field.attributes),
     value,
     onBlur,
     message: error ? {
@@ -12224,7 +13001,7 @@ Object.defineProperty(exports, "__esModule", ({
 exports["default"] = void 0;
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _reduxForm = __webpack_require__(/*! redux-form */ "./node_modules/redux-form/es/index.js");
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 var _getFormState = _interopRequireDefault(__webpack_require__(/*! lib/getFormState */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/getFormState.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -12275,7 +13052,7 @@ var schemaActions = _interopRequireWildcard(__webpack_require__(/*! state/schema
 var _merge = _interopRequireDefault(__webpack_require__(/*! merge */ "./node_modules/merge/lib/src/index.js"));
 var _FormBuilder = _interopRequireWildcard(__webpack_require__(/*! components/FormBuilder/FormBuilder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FormBuilder/FormBuilder.js"));
 var _getIn = _interopRequireDefault(__webpack_require__(/*! redux-form/lib/structure/plain/getIn */ "./node_modules/redux-form/lib/structure/plain/getIn.js"));
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 var _getFormState = _interopRequireDefault(__webpack_require__(/*! lib/getFormState */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/getFormState.js"));
 function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -12898,10 +13675,10 @@ var _default = exports["default"] = Config;
 
 /***/ }),
 
-/***/ "./client/src/lib/Injector.js":
-/*!************************************!*\
-  !*** ./client/src/lib/Injector.js ***!
-  \************************************/
+/***/ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js":
+/*!**************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js ***!
+  \**************************************************************************************************/
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 

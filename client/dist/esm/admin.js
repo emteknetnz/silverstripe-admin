@@ -1,3 +1,4 @@
+/* empty css                */
 const { callApi, ApiError } = window.ss.shell.api;
 const {
   useQuery,
@@ -11,6 +12,7 @@ const {
   RhfAdapter,
   ErrorList,
   RelationRows,
+  RelationGrid,
   UnsupportedField
 } = window.ss.shell.components;
 const {
@@ -27,6 +29,7 @@ const resolveComponent = (className) => {
 export {
   ApiError,
   ErrorList,
+  RelationGrid,
   RelationRows,
   RhfAdapter,
   SchemaForm,

@@ -3,13 +3,21 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Admin\AdminShellController;
 use SilverStripe\Control\HTTPResponse;
+use SilverStripe\Core\Config\Config;
 
 class ShellTest extends ApiTestCase
 {
     private const SCRIPT_TAG = '#<script[^>]+src="[^"]*client/dist/js/shell\.js[^"]*"#';
 
     protected $autoFollowRedirection = false;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Config::modify()->set(AdminShellController::class, 'shell_build', 'webpack');
+    }
 
     public function testEditorGetsShellPage(): void
     {

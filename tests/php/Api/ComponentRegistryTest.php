@@ -43,6 +43,12 @@ class ComponentRegistryTest extends ApiTestCase
                 'name' => 'Title',
                 'pattern' => '#/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField\.js' . ComponentRegistryTest::HASH . '#',
             ],
+            'HTMLEditorField gets the TinyMCE file, not the TextareaField file' => [
+                'role' => 'editor',
+                'path' => 'cms/pages/%d/schema',
+                'name' => 'Content',
+                'pattern' => '#/_resources/vendor/silverstripe/htmleditor-tinymce/client/dist/esm/HtmlEditorField\.js' . ComponentRegistryTest::HASH . '#',
+            ],
             'TextField within SiteConfig gets the within file' => [
                 'role' => 'admin',
                 'path' => 'siteconfig/site-config/schema',
@@ -72,7 +78,6 @@ class ComponentRegistryTest extends ApiTestCase
     public static function provideSchemaFieldHasNoComponentFile(): array
     {
         return [
-            'HTMLEditorField does not resolve to the TextareaField file' => ['name' => 'Content'],
             'SiteTreeURLSegmentField does not resolve to the TextField file' => ['name' => 'URLSegment'],
         ];
     }

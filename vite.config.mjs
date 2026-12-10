@@ -10,7 +10,24 @@ const shared = [
   '@silverstripe/admin',
 ];
 
+const src = (dir) => resolve(__dirname, 'client/src', dir);
+
 export default {
+  define: { 'process.env.NODE_ENV': JSON.stringify('development') },
+  esbuild: { loader: 'jsx', include: /client\/src\/.*\.jsx?$/, exclude: [] },
+  resolve: {
+    alias: {
+      lib: src('lib'),
+      components: src('components'),
+      containers: src('containers'),
+      state: src('state'),
+      boot: src('boot'),
+      hooks: src('hooks'),
+      legacy: src('legacy'),
+      i18n: src('i18n'),
+      modernizr: resolve(__dirname, 'node_modules/@silverstripe/webpack-config/js/resolve.js'),
+    },
+  },
   build: {
     outDir: 'client/dist/esm',
     emptyOutDir: true,
@@ -18,6 +35,7 @@ export default {
     lib: {
       entry: {
         admin: resolve(__dirname, 'client/src/esm/admin.js'),
+        library: resolve(__dirname, 'client/src/esm/library.js'),
         'shims/react': resolve(__dirname, 'client/src/esm/shims/react.js'),
         'shims/react-dom': resolve(__dirname, 'client/src/esm/shims/react-dom.js'),
         'shims/react-dom-client': resolve(__dirname, 'client/src/esm/shims/react-dom-client.js'),
@@ -33,6 +51,7 @@ export default {
         'fields/DateField': resolve(__dirname, 'client/src/esm/fields/DateField.js'),
       },
       formats: ['es'],
+      cssFileName: 'shell',
       fileName: (format, entryName) => `${entryName}.js`,
     },
     rollupOptions: { external: shared },

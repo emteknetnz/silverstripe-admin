@@ -80,6 +80,7 @@ class ServedFormFactory
         $form->disableSecurityToken();
         $form->setFormAction($record->exists() ? $entry->getRecordLink($record) : $entry->getLink());
         $this->replacePermissionFields($form->Fields(), $record);
+        $this->replaceRelationGrids($form->Fields(), $context);
         $this->replaceUnsupportedFields($form->Fields());
         $this->replacePasswordFields($form->Fields());
         $record->extend('updateServedForm', $form, $context);
@@ -113,6 +114,42 @@ class ServedFormFactory
         });
         foreach ($permissionFields as $field) {
             $field->getContainerFieldList()?->replaceField($field->getName(), PermissionCodesField::createFrom($field, $record));
+        }
+    }
+
+    /**
+     * A grid over a has_many or many_many whose child class is served becomes a relation grid field in the same
+     * container at the same position. Any other grid is left for replaceUnsupportedFields() to remove.
+     */
+    private function replaceRelationGrids(FieldList $fields, ApiContext $context): void
+    {
+        $record = $context->getRecord();
+        if (!$record->exists()) {
+            return;
+        }
+        $grids = [];
+        $fields->recursiveWalk(function ($field) use (&$grids) {
+            if ($field instanceof GridField) {
+                $grids[] = $field;
+            }
+        });
+        $schema = DataObject::getSchema();
+        $resolver = RelationResolver::singleton();
+        foreach ($grids as $grid) {
+            $name = $grid->getName();
+            $kind = $schema->hasManyComponent($record::class, $name) ? 'has_many'
+                : ($schema->manyManyComponent($record::class, $name) ? 'many_many' : null);
+            $container = $grid->getContainerFieldList();
+            if (!$kind || !$container) {
+                continue;
+            }
+            try {
+                [, $childEntry] = $resolver->resolve($context, $resolver->createSegment($name));
+            } catch (ApiException) {
+                continue;
+            }
+            // By name in the grid's own container, whose same-named sibling would be a pathological form
+            $container->replaceField($name, RelationGridField::createFrom($grid, $context, $childEntry, $kind), false);
         }
     }
 

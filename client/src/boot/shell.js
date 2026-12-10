@@ -15,6 +15,7 @@ import SchemaForm from 'containers/AdminShell/SchemaForm';
 import RhfAdapter from 'containers/AdminShell/RhfAdapter';
 import ErrorList from 'containers/AdminShell/ErrorList';
 import RelationRows from 'containers/AdminShell/RelationRows';
+import RelationGrid from 'containers/AdminShell/RelationGrid/RelationGrid';
 import PageScreen from 'containers/AdminShell/PageScreen/PageScreen';
 import ReportScreen from 'containers/AdminShell/ReportScreen';
 import FileScreen from 'containers/AdminShell/FileScreen';
@@ -38,6 +39,7 @@ Object.assign(window.ss.shell, {
     RhfAdapter,
     ErrorList,
     RelationRows,
+    RelationGrid,
     UnsupportedField,
   },
   lib: {
@@ -49,7 +51,7 @@ Object.assign(window.ss.shell, {
   },
 });
 
-const bootShell = async () => {
+export const bootShell = async () => {
   const root = await callApi('GET', Config.get('apiUrl'));
   Object.assign(window.ss.config, root.config);
   window.ss.shell.root = root;
@@ -62,6 +64,7 @@ const bootShell = async () => {
     ApiSinglePicker: SearchPicker,
     ApiMultiPicker: SearchPicker,
     ApiUnsupportedField: UnsupportedField,
+    RelationGrid,
     ...window.ss.shell.fieldComponents,
   });
   Injector.init(() => {
@@ -69,5 +72,3 @@ const bootShell = async () => {
   });
   window.setTimeout(() => Injector.load(), 0);
 };
-
-window.onload = bootShell;
