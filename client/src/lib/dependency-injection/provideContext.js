@@ -1,25 +1,19 @@
-import React, { Component } from 'react';
-import contextType from './injectorContext';
+import React, { useContext, useMemo } from 'react';
+import { InjectorContext } from './injectorContext';
 
 const provideContext = (context) => (ContextualComponent) => {
-  class ContextProvider extends Component {
-    getChildContext() {
-      return {
-        injector: {
-          ...this.context.injector,
-          context,
-        },
-      };
-    }
-
-    render() {
-      return <ContextualComponent {...this.props} />;
-    }
-  }
-
-  ContextProvider.contextTypes = contextType;
-
-  ContextProvider.childContextTypes = contextType;
+  const ContextProvider = (props) => {
+    const parent = useContext(InjectorContext);
+    const value = useMemo(
+      () => ({ injector: { ...parent.injector, context } }),
+      [parent]
+    );
+    return (
+      <InjectorContext.Provider value={value}>
+        <ContextualComponent {...props} />
+      </InjectorContext.Provider>
+    );
+  };
 
   return ContextProvider;
 };

@@ -1,5 +1,5 @@
-import React, { Component } from 'react';
-import contextType from './injectorContext';
+import React, { useContext, useMemo } from 'react';
+import { InjectorContext } from './injectorContext';
 
 const defaultContext = (props, injectorContext) => injectorContext;
 
@@ -35,66 +35,41 @@ const inject = (dependencies, mapDependenciesToProps, getContext = defaultContex
     `);
     }
 
-    // eslint-disable-next-line react/prefer-stateless-function
-    class Injector extends Component {
-      constructor(props, context) {
-        super(props, context);
+    const Injector = (props) => {
+      const parent = useContext(InjectorContext);
+      const context = getContext(props, parent.injector.context);
+      const value = useMemo(
+        () => ({ injector: { ...parent.injector, context } }),
+        [parent, context]
+      );
 
-        this.state = {
-          context: getContext(props, context.injector.context),
-        };
-      }
+      let injected = {};
+      if (dependencies) {
+        const { get } = parent.injector;
+        const resolved = dependencies.map(dep => get(dep, context));
 
-      getChildContext() {
-        return {
-          injector: {
-            ...this.context.injector,
-            context: this.state.context,
-          },
-        };
-      }
-
-      static getDerivedStateFromProps(props, state) {
-        const newContext = getContext(props, state.context);
-        if (newContext !== state.context) {
-          return { context: newContext };
+        if (mapDependenciesToProps) {
+          injected = mapDependenciesToProps(...resolved);
+        } else {
+          // If no mapping function is given, mirror the prop names and dependency names
+          dependencies.forEach((dep, index) => {
+            injected[dep] = resolved[index];
+          });
         }
-        return null;
-      }
 
-      render() {
-        let props = {};
-        if (dependencies) {
-          const { get } = this.context.injector;
-          const resolved = dependencies.map(dep => get(dep, this.state.context));
-
-          if (mapDependenciesToProps) {
-            props = mapDependenciesToProps(...resolved);
-          } else {
-            // If no mapping function is given, mirror the prop names and dependency names
-            dependencies.forEach((dep, index) => {
-              props[dep] = resolved[index];
-            });
-          }
-
-          if (!props || typeof props !== 'object') {
-            throw new Error(`
+        if (!injected || typeof injected !== 'object') {
+          throw new Error(`
             mapDepedenciesToProps parameter passed to inject()
             should return an object that maps prop names to dependencies
           `);
-          }
         }
-        const newProps = {
-          ...props,
-          ...this.props,
-        };
-        return <InjectingComponent {...newProps} />;
       }
-    }
-
-    Injector.contextTypes = contextType;
-
-    Injector.childContextTypes = contextType;
+      return (
+        <InjectorContext.Provider value={value}>
+          <InjectingComponent {...injected} {...props} />
+        </InjectorContext.Provider>
+      );
+    };
 
     return Injector;
   }

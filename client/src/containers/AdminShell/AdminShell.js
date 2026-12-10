@@ -92,14 +92,14 @@ const ShellLayout = () => {
   const section = findSection(data.items, pathname);
   return (
     <div className="admin-shell">
-      <nav aria-label="Main menu">
-        <ul>
+      <nav aria-label="Main menu" className="admin-shell__menu">
+        <ul className="admin-shell__menu-list">
           {data.items.map((item) => (
             <li key={item.code}><NavLink to={getSectionPath(item.url)}>{item.title}</NavLink></li>
           ))}
         </ul>
       </nav>
-      <main>{section ? renderSection(section, pathname) : <p>Choose a section</p>}</main>
+      <main className="admin-shell__main">{section ? renderSection(section, pathname) : <p>Choose a section</p>}</main>
     </div>
   );
 };

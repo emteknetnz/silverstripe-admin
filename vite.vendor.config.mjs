@@ -1,6 +1,17 @@
 import { resolve } from 'path';
 
+const react19 = resolve(__dirname, 'node_modules/react-19');
+const reactDom19 = resolve(__dirname, 'node_modules/react-dom-19');
+
 export default {
+  resolve: {
+    alias: [
+      { find: /^react$/, replacement: react19 },
+      { find: /^react\/(.*)$/, replacement: `${react19}/$1` },
+      { find: /^react-dom$/, replacement: reactDom19 },
+      { find: /^react-dom\/(.*)$/, replacement: `${reactDom19}/$1` },
+    ],
+  },
   define: { 'process.env.NODE_ENV': JSON.stringify('development') },
   build: {
     outDir: 'client/dist/esm/vendor',

@@ -1,31 +1,22 @@
 /* global jest, test, describe, beforeEach, it, pit, expect, process */
 
-import React, { Component } from 'react';
+import React from 'react';
 import { render } from '@testing-library/react';
 import inject from '../inject';
-import injectorContext from '../injectorContext';
+import provideInjector from '../provideInjector';
+import provideContext from '../provideContext';
 
 const injectorGet = jest.fn(item => item);
 const emptyComponent = () => <div>Empty</div>;
 
-const provideTestInjector = (context) => (Injectable) => {
-  class InjectorProvider extends Component {
-    getChildContext() {
-      return {
-        injector: {
-          get: injectorGet,
-          validate: item => item,
-          context,
-        },
-      };
-    }
+const testContainer = {
+  component: { get: injectorGet },
+  form: { getValidation: item => item },
+};
 
-    render() {
-      return <Injectable {...this.props} />;
-    }
-  }
-  InjectorProvider.childContextTypes = injectorContext;
-  return InjectorProvider;
+const provideTestInjector = (context) => (Injectable) => {
+  const Contextual = context ? provideContext(context)(Injectable) : Injectable;
+  return provideInjector(Contextual, testContainer);
 };
 
 test('inject() The higher-order component should throw for incorrect params', () => {

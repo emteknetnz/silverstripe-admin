@@ -14,7 +14,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = void 0;
 var _reduxForm = __webpack_require__(/*! redux-form */ "./node_modules/redux-form/es/index.js");
-var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js"));
+var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js"));
 var _ActionMenu = _interopRequireDefault(__webpack_require__(/*! components/ActionMenu/ActionMenu */ "./client/src/components/ActionMenu/ActionMenu.js"));
 var _Badge = _interopRequireDefault(__webpack_require__(/*! components/Badge/Badge */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/Badge/Badge.js"));
 var _Button = _interopRequireDefault(__webpack_require__(/*! components/Button/Button */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/Button/Button.js"));
@@ -153,7 +153,7 @@ Object.defineProperty(exports, "__esModule", ({
 exports.bootShell = void 0;
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _client = __webpack_require__(/*! react-dom/client */ "./node_modules/react-dom/client.js");
-var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js"));
+var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js"));
 var _Config = _interopRequireDefault(__webpack_require__(/*! lib/Config */ "./client/src/lib/Config.js"));
 var _registerComponents = _interopRequireDefault(__webpack_require__(/*! boot/registerComponents */ "./client/src/boot/registerComponents.js"));
 var _AdminShell = _interopRequireDefault(__webpack_require__(/*! containers/AdminShell/AdminShell */ "./client/src/containers/AdminShell/AdminShell.js"));
@@ -1659,7 +1659,7 @@ var _merge = _interopRequireDefault(__webpack_require__(/*! merge */ "./node_mod
 var _schemaFieldValues = _interopRequireWildcard(__webpack_require__(/*! lib/schemaFieldValues */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/schemaFieldValues.js"));
 var _createErrorBlock = __webpack_require__(/*! lib/createErrorBlock */ "./client/src/lib/createErrorBlock.js");
 var _Backend = _interopRequireDefault(__webpack_require__(/*! lib/Backend */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Backend.js"));
-var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
@@ -4165,7 +4165,7 @@ exports["default"] = exports.Component = void 0;
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _classnames = _interopRequireDefault(__webpack_require__(/*! classnames */ "./node_modules/classnames/index.js"));
-var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 var _ActionMenu = _interopRequireDefault(__webpack_require__(/*! ../ActionMenu/ActionMenu */ "./client/src/components/ActionMenu/ActionMenu.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -9549,12 +9549,17 @@ const ShellLayout = () => {
   return _react.default.createElement("div", {
     className: "admin-shell"
   }, _react.default.createElement("nav", {
-    "aria-label": "Main menu"
-  }, _react.default.createElement("ul", null, data.items.map(item => _react.default.createElement("li", {
+    "aria-label": "Main menu",
+    className: "admin-shell__menu"
+  }, _react.default.createElement("ul", {
+    className: "admin-shell__menu-list"
+  }, data.items.map(item => _react.default.createElement("li", {
     key: item.code
   }, _react.default.createElement(_reactRouterDom.NavLink, {
     to: getSectionPath(item.url)
-  }, item.title))))), _react.default.createElement("main", null, section ? renderSection(section, pathname) : _react.default.createElement("p", null, "Choose a section")));
+  }, item.title))))), _react.default.createElement("main", {
+    className: "admin-shell__main"
+  }, section ? renderSection(section, pathname) : _react.default.createElement("p", null, "Choose a section")));
 };
 const AdminShell = () => {
   const [queryClient] = (0, _react.useState)(() => new _reactQuery.QueryClient());
@@ -10855,15 +10860,9 @@ const PageScreen = ({
   view,
   id
 }) => _react.default.createElement("div", {
-  className: "page-screen",
-  style: {
-    display: 'flex',
-    gap: '1rem'
-  }
+  className: "page-screen"
 }, _react.default.createElement("div", {
-  style: {
-    flex: '0 0 18rem'
-  }
+  className: "page-screen__tree"
 }, _react.default.createElement(_CollectionActions.default, {
   module: "cms",
   resource: "pages"
@@ -10871,9 +10870,7 @@ const PageScreen = ({
   sectionPath: sectionPath,
   activeId: id
 })), _react.default.createElement("div", {
-  style: {
-    flex: '1 1 auto'
-  }
+  className: "page-screen__editor"
 }, id && (view === 'edit' || view === 'settings') ? _react.default.createElement(_PageEditor.default, {
   id: id,
   variant: view === 'settings' ? 'settings' : '',
@@ -12281,7 +12278,7 @@ exports["default"] = void 0;
 __webpack_require__(/*! core-js/modules/es.array.includes.js */ "./node_modules/core-js/modules/es.array.includes.js");
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
-var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js"));
+var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js"));
 var _FormContext = __webpack_require__(/*! ./FormContext */ "./client/src/containers/AdminShell/FormContext.js");
 var _schemaFields = __webpack_require__(/*! ./schemaFields */ "./client/src/containers/AdminShell/schemaFields.js");
 var _UnsupportedField = _interopRequireDefault(__webpack_require__(/*! ./fields/UnsupportedField */ "./client/src/containers/AdminShell/fields/UnsupportedField.js"));
@@ -13001,7 +12998,7 @@ Object.defineProperty(exports, "__esModule", ({
 exports["default"] = void 0;
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _reduxForm = __webpack_require__(/*! redux-form */ "./node_modules/redux-form/es/index.js");
-var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
 var _getFormState = _interopRequireDefault(__webpack_require__(/*! lib/getFormState */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/getFormState.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -13052,7 +13049,7 @@ var schemaActions = _interopRequireWildcard(__webpack_require__(/*! state/schema
 var _merge = _interopRequireDefault(__webpack_require__(/*! merge */ "./node_modules/merge/lib/src/index.js"));
 var _FormBuilder = _interopRequireWildcard(__webpack_require__(/*! components/FormBuilder/FormBuilder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FormBuilder/FormBuilder.js"));
 var _getIn = _interopRequireDefault(__webpack_require__(/*! redux-form/lib/structure/plain/getIn */ "./node_modules/redux-form/lib/structure/plain/getIn.js"));
-var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
 var _getFormState = _interopRequireDefault(__webpack_require__(/*! lib/getFormState */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/getFormState.js"));
 function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -13675,10 +13672,10 @@ var _default = exports["default"] = Config;
 
 /***/ }),
 
-/***/ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js":
-/*!**************************************************************************************************!*\
-  !*** ./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js ***!
-  \**************************************************************************************************/
+/***/ "./client/src/lib/Injector.js":
+/*!************************************!*\
+  !*** ./client/src/lib/Injector.js ***!
+  \************************************/
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 
@@ -14627,9 +14624,9 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = void 0;
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
-var _injectorContext = _interopRequireDefault(__webpack_require__(/*! ./injectorContext */ "./client/src/lib/dependency-injection/injectorContext.js"));
-function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+var _injectorContext = __webpack_require__(/*! ./injectorContext */ "./client/src/lib/dependency-injection/injectorContext.js");
 function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const defaultContext = (props, injectorContext) => injectorContext;
 const inject = (dependencies, mapDependenciesToProps, getContext = defaultContext) => InjectingComponent => {
   if (dependencies && !Array.isArray(dependencies)) {
@@ -14651,60 +14648,39 @@ const inject = (dependencies, mapDependenciesToProps, getContext = defaultContex
       context to use throughout the component.
     `);
   }
-  class Injector extends _react.Component {
-    constructor(props, context) {
-      super(props, context);
-      this.state = {
-        context: getContext(props, context.injector.context)
-      };
-    }
-    getChildContext() {
-      return {
-        injector: {
-          ...this.context.injector,
-          context: this.state.context
-        }
-      };
-    }
-    static getDerivedStateFromProps(props, state) {
-      const newContext = getContext(props, state.context);
-      if (newContext !== state.context) {
-        return {
-          context: newContext
-        };
+  const Injector = props => {
+    const parent = (0, _react.useContext)(_injectorContext.InjectorContext);
+    const context = getContext(props, parent.injector.context);
+    const value = (0, _react.useMemo)(() => ({
+      injector: {
+        ...parent.injector,
+        context
       }
-      return null;
-    }
-    render() {
-      let props = {};
-      if (dependencies) {
-        const {
-          get
-        } = this.context.injector;
-        const resolved = dependencies.map(dep => get(dep, this.state.context));
-        if (mapDependenciesToProps) {
-          props = mapDependenciesToProps(...resolved);
-        } else {
-          dependencies.forEach((dep, index) => {
-            props[dep] = resolved[index];
-          });
-        }
-        if (!props || typeof props !== 'object') {
-          throw new Error(`
+    }), [parent, context]);
+    let injected = {};
+    if (dependencies) {
+      const {
+        get
+      } = parent.injector;
+      const resolved = dependencies.map(dep => get(dep, context));
+      if (mapDependenciesToProps) {
+        injected = mapDependenciesToProps(...resolved);
+      } else {
+        dependencies.forEach((dep, index) => {
+          injected[dep] = resolved[index];
+        });
+      }
+      if (!injected || typeof injected !== 'object') {
+        throw new Error(`
             mapDepedenciesToProps parameter passed to inject()
             should return an object that maps prop names to dependencies
           `);
-        }
       }
-      const newProps = {
-        ...props,
-        ...this.props
-      };
-      return _react.default.createElement(InjectingComponent, newProps);
     }
-  }
-  Injector.contextTypes = _injectorContext.default;
-  Injector.childContextTypes = _injectorContext.default;
+    return _react.default.createElement(_injectorContext.InjectorContext.Provider, {
+      value: value
+    }, _react.default.createElement(InjectingComponent, _extends({}, injected, props)));
+  };
   return Injector;
 };
 var _default = exports["default"] = inject;
@@ -14722,9 +14698,13 @@ var _default = exports["default"] = inject;
 Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
-exports["default"] = void 0;
+exports["default"] = exports.InjectorContext = void 0;
+var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+const InjectorContext = exports.InjectorContext = _react.default.createContext({
+  injector: {}
+});
 var _default = exports["default"] = {
   injector: _propTypes.default.shape({
     get: _propTypes.default.func,
@@ -14753,7 +14733,7 @@ var _NotFoundComponent = _interopRequireDefault(__webpack_require__(/*! componen
 var _provideInjector = _interopRequireDefault(__webpack_require__(/*! ./provideInjector */ "./client/src/lib/dependency-injection/provideInjector.js"));
 var _withInjector = _interopRequireDefault(__webpack_require__(/*! ./withInjector */ "./client/src/lib/dependency-injection/withInjector.js"));
 var _Container = _interopRequireDefault(__webpack_require__(/*! ./Container */ "./client/src/lib/dependency-injection/Container.js"));
-var _injectorContext = _interopRequireDefault(__webpack_require__(/*! ./injectorContext */ "./client/src/lib/dependency-injection/injectorContext.js"));
+var _injectorContext = __webpack_require__(/*! ./injectorContext */ "./client/src/lib/dependency-injection/injectorContext.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
@@ -14764,18 +14744,6 @@ const loadComponent = (targetName, context = {}, overrideInjector) => {
       this.state = {
         target: null,
         error: false
-      };
-    }
-    getChildContext() {
-      const injectorContext = context && context.context;
-      if (!injectorContext) {
-        return this.context;
-      }
-      return {
-        injector: {
-          ...this.context.injector,
-          context: injectorContext
-        }
       };
     }
     componentDidMount() {
@@ -14816,6 +14784,7 @@ const loadComponent = (targetName, context = {}, overrideInjector) => {
         }));
       }
       if (Target) {
+        let rendered = _react.default.createElement(Target, this.props);
         if (context) {
           const fullContext = {
             ...window.ss,
@@ -14824,16 +14793,26 @@ const loadComponent = (targetName, context = {}, overrideInjector) => {
           const {
             store
           } = fullContext;
-          return _react.default.createElement(_reactRedux.Provider, {
+          rendered = _react.default.createElement(_reactRedux.Provider, {
             store: store
-          }, _react.default.createElement(Target, this.props));
+          }, rendered);
         }
-        return _react.default.createElement(Target, this.props);
+        if (context && context.context) {
+          const value = {
+            injector: {
+              ...this.context.injector,
+              context: context.context
+            }
+          };
+          rendered = _react.default.createElement(_injectorContext.InjectorContext.Provider, {
+            value: value
+          }, rendered);
+        }
+        return rendered;
       }
       return null;
     }
   }
-  LegacyLoader.childContextTypes = _injectorContext.default;
   const contextInjector = overrideInjector || _provideInjector.default;
   return contextInjector((0, _withInjector.default)(LegacyLoader));
 };
@@ -14854,25 +14833,21 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = void 0;
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
-var _injectorContext = _interopRequireDefault(__webpack_require__(/*! ./injectorContext */ "./client/src/lib/dependency-injection/injectorContext.js"));
-function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
+var _injectorContext = __webpack_require__(/*! ./injectorContext */ "./client/src/lib/dependency-injection/injectorContext.js");
 function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
 const provideContext = context => ContextualComponent => {
-  class ContextProvider extends _react.Component {
-    getChildContext() {
-      return {
-        injector: {
-          ...this.context.injector,
-          context
-        }
-      };
-    }
-    render() {
-      return _react.default.createElement(ContextualComponent, this.props);
-    }
-  }
-  ContextProvider.contextTypes = _injectorContext.default;
-  ContextProvider.childContextTypes = _injectorContext.default;
+  const ContextProvider = props => {
+    const parent = (0, _react.useContext)(_injectorContext.InjectorContext);
+    const value = (0, _react.useMemo)(() => ({
+      injector: {
+        ...parent.injector,
+        context
+      }
+    }), [parent]);
+    return _react.default.createElement(_injectorContext.InjectorContext.Provider, {
+      value: value
+    }, _react.default.createElement(ContextualComponent, props));
+  };
   return ContextProvider;
 };
 var _default = exports["default"] = provideContext;
@@ -14893,12 +14868,12 @@ Object.defineProperty(exports, "__esModule", ({
 exports["default"] = void 0;
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _Container = _interopRequireDefault(__webpack_require__(/*! ./Container */ "./client/src/lib/dependency-injection/Container.js"));
-var _injectorContext = _interopRequireDefault(__webpack_require__(/*! ./injectorContext */ "./client/src/lib/dependency-injection/injectorContext.js"));
+var _injectorContext = __webpack_require__(/*! ./injectorContext */ "./client/src/lib/dependency-injection/injectorContext.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
-function provideInjector(Injectable, injectorContainer = _Container.default) {
-  class InjectorProvider extends _react.Component {
-    getChildContext() {
+const provideInjector = (Injectable, injectorContainer = _Container.default) => {
+  const InjectorProvider = props => {
+    const value = (0, _react.useMemo)(() => {
       const {
         component,
         form
@@ -14909,14 +14884,13 @@ function provideInjector(Injectable, injectorContainer = _Container.default) {
           validate: form.getValidation.bind(form)
         }
       };
-    }
-    render() {
-      return _react.default.createElement(Injectable, this.props);
-    }
-  }
-  InjectorProvider.childContextTypes = _injectorContext.default;
+    }, []);
+    return _react.default.createElement(_injectorContext.InjectorContext.Provider, {
+      value: value
+    }, _react.default.createElement(Injectable, props));
+  };
   return InjectorProvider;
-}
+};
 var _default = exports["default"] = provideInjector;
 
 /***/ }),
@@ -14933,17 +14907,21 @@ Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
 exports["default"] = void 0;
-var _injectorContext = _interopRequireDefault(__webpack_require__(/*! ./injectorContext */ "./client/src/lib/dependency-injection/injectorContext.js"));
-function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
-const withInjector = Component => {
-  Component.contextTypes = {
-    ...(Component.contextTypes || {}),
-    ..._injectorContext.default
-  };
-  Component.displayName = `withInjector(
+var _react = __webpack_require__(/*! react */ "./node_modules/react/index.js");
+var _injectorContext = __webpack_require__(/*! ./injectorContext */ "./client/src/lib/dependency-injection/injectorContext.js");
+const getDisplayName = Component => `withInjector(
     ${Component.displayName || Component.name || 'Component'}
   )`;
-  return Component;
+const withInjector = Component => {
+  if (Component.prototype && Component.prototype.isReactComponent) {
+    Component.contextType = _injectorContext.InjectorContext;
+    Component.displayName = getDisplayName(Component);
+    return Component;
+  }
+  const WithInjector = props => Component(props, (0, _react.useContext)(_injectorContext.InjectorContext));
+  WithInjector.propTypes = Component.propTypes;
+  WithInjector.displayName = getDisplayName(Component);
+  return WithInjector;
 };
 var _default = exports["default"] = withInjector;
 

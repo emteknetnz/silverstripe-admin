@@ -3,6 +3,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import schemaFieldValues, { findField, schemaMerge } from 'lib/schemaFieldValues';
+import provideInjector from 'lib/dependency-injection/provideInjector';
 import { Component as FormBuilder } from '../FormBuilder';
 
 const apiMock = jest.fn();
@@ -51,18 +52,10 @@ afterAll(() => {
   console.error = originalError;
 });
 
-class FormBuilderWrapper extends React.Component {
-  getChildContext() {
-    return { injector: mockInjector };
-  }
-
-  render() {
-    return <FormBuilder {...this.props} />;
-  }
-}
-FormBuilderWrapper.childContextTypes = {
-  injector: () => null,
-};
+const FormBuilderWrapper = provideInjector(FormBuilder, {
+  component: { get: mockInjector.get },
+  form: { getValidation: mockInjector.validate },
+});
 
 function makeProps(obj = {}) {
   return {

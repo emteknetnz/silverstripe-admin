@@ -1,5 +1,5 @@
 import { g as getDefaultExportFromCjs } from "./_commonjsHelpers.js";
-import { r as requireReactDom } from "./index2.js";
+import { r as requireReactDom19 } from "./index2.js";
 function _mergeNamespaces(n, m) {
   for (var i = 0; i < m.length; i++) {
     const e = m[i];
@@ -19,12 +19,12 @@ function _mergeNamespaces(n, m) {
   }
   return Object.freeze(Object.defineProperty(n, Symbol.toStringTag, { value: "Module" }));
 }
-var reactDomExports = requireReactDom();
-const Source = /* @__PURE__ */ getDefaultExportFromCjs(reactDomExports);
+var reactDom19Exports = requireReactDom19();
+const Source = /* @__PURE__ */ getDefaultExportFromCjs(reactDom19Exports);
 const ReactDOM = /* @__PURE__ */ _mergeNamespaces({
   __proto__: null,
   default: Source
-}, [reactDomExports]);
+}, [reactDom19Exports]);
 export {
   ReactDOM as R,
   Source as S

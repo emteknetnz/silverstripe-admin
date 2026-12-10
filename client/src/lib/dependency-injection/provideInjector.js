@@ -1,28 +1,27 @@
-import React, { Component } from 'react';
+import React, { useMemo } from 'react';
 import Injector from './Container';
-import injectorContext from './injectorContext';
+import { InjectorContext } from './injectorContext';
 
-function provideInjector(Injectable, injectorContainer = Injector) {
-  class InjectorProvider extends Component {
-    getChildContext() {
+const provideInjector = (Injectable, injectorContainer = Injector) => {
+  const InjectorProvider = (props) => {
+    const value = useMemo(() => {
       const { component, form } = injectorContainer;
-
       return {
         injector: {
           get: component.get.bind(component),
           validate: form.getValidation.bind(form),
         },
       };
-    }
+    }, []);
 
-    render() {
-      return <Injectable {...this.props} />;
-    }
-  }
-
-  InjectorProvider.childContextTypes = injectorContext;
+    return (
+      <InjectorContext.Provider value={value}>
+        <Injectable {...props} />
+      </InjectorContext.Provider>
+    );
+  };
 
   return InjectorProvider;
-}
+};
 
 export default provideInjector;

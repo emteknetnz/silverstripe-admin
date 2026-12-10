@@ -5,12 +5,12 @@ import PageEditor from './PageEditor';
 import CollectionActions from '../CollectionActions';
 
 const PageScreen = ({ sectionPath, view, id }) => (
-  <div className="page-screen" style={{ display: 'flex', gap: '1rem' }}>
-    <div style={{ flex: '0 0 18rem' }}>
+  <div className="page-screen">
+    <div className="page-screen__tree">
       <CollectionActions module="cms" resource="pages" />
       <PageTree sectionPath={sectionPath} activeId={id} />
     </div>
-    <div style={{ flex: '1 1 auto' }}>
+    <div className="page-screen__editor">
       {id && (view === 'edit' || view === 'settings')
         ? <PageEditor id={id} variant={view === 'settings' ? 'settings' : ''} sectionPath={sectionPath} />
         : <p>Choose a page</p>}

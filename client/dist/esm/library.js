@@ -17,7 +17,7 @@ var __privateWrapper = (obj, member, setter, getter) => ({
 var _focused, _cleanup, _setup, _a, _provider, _providerCalled, _b, _gcTimeout, _c, _online, _cleanup2, _setup2, _d, _queryType, _initialState, _revertState, _cache, _client, _retryer, _fetchPromise, _defaultOptions, _abortSignalConsumed, _Query_instances, scheduleGcIfCached_fn, dispatch_fn, _e, _client2, _currentQuery, _currentQueryInitialState, _currentResult, _currentResultOptions, _selectError, _selectFn, _selectInput, _selectResult, _lastQueryWithDefinedData, _staleTimeoutId, _refetchIntervalId, _currentRefetchInterval, _trackedProps, _QueryObserver_instances, executeFetch_fn, shouldScheduleTimer_fn, updateStaleTimeout_fn, computeRefetchInterval_fn, updateRefetchInterval_fn, updateTimers_fn, clearStaleTimeout_fn, clearRefetchInterval_fn, updateQuery_fn, _f, _client3, _observers, _mutationCache, _retryer2, _Mutation_instances, dispatch_fn2, _g, _mutations, _scopes, _mutationId, _h, _client4, _currentResult2, _currentMutation, _mutateOptions, _MutationObserver_instances, updateResult_fn, notify_fn, _i, _queries, _j, _queryCache, _mutationCache2, _defaultOptions2, _queryDefaults, _mutationDefaults, _mountCount, _unsubscribeFocus, _unsubscribeOnline, _k;
 /* empty css                */
 import * as React from "react";
-import React__default, { createElement, Component, useCallback, useRef, useState, createContext, useContext, Suspense, useEffect, useId, useMemo, memo, Children, forwardRef, useLayoutEffect, Fragment, useReducer, useSyncExternalStore, isValidElement, cloneElement, createRef } from "react";
+import React__default, { createElement, Component, useContext, useMemo, useCallback, useRef, useState, createContext, Suspense, useEffect, useId, memo, Children, forwardRef, useLayoutEffect, Fragment, useReducer, useSyncExternalStore, isValidElement, cloneElement, createRef } from "react";
 import { jsx as jsx$1 } from "react/jsx-runtime";
 import PropTypes from "prop-types";
 import * as ReactDOM from "react-dom";
@@ -10206,7 +10206,7 @@ var handleSubmit$1 = function handleSubmit(submit3, props, valid, asyncValidate,
     return errors;
   }
 };
-var getDisplayName$1 = function getDisplayName(Comp) {
+var getDisplayName$2 = function getDisplayName(Comp) {
   return Comp.displayName || Comp.name || "Component";
 };
 var isHotReloading$1 = function isHotReloading() {
@@ -10723,7 +10723,7 @@ function createReduxForm$1(structure$1) {
         };
         return Form3;
       })(React__default.Component);
-      Form2.displayName = "Form(" + getDisplayName$1(WrappedComponent) + ")";
+      Form2.displayName = "Form(" + getDisplayName$2(WrappedComponent) + ")";
       Form2.WrappedComponent = WrappedComponent;
       Form2.propTypes = {
         destroyOnUnmount: PropTypes.bool,
@@ -11486,22 +11486,27 @@ const Injector = buildInjectorContainer();
 Injector.register("component", buildComponentContainer());
 Injector.register("reducer", buildReducerContainer());
 Injector.register("form", buildFormContainer());
-const contextType = {
+const InjectorContext = React__default.createContext({ injector: {} });
+({
   injector: PropTypes.shape({
     get: PropTypes.func,
     context: PropTypes.string,
     validate: PropTypes.func
   })
-};
-const withInjector = (Component2) => {
-  Component2.contextTypes = {
-    ...Component2.contextTypes || {},
-    ...contextType
-  };
-  Component2.displayName = `withInjector(
+});
+const getDisplayName$1 = (Component2) => `withInjector(
     ${Component2.displayName || Component2.name || "Component"}
   )`;
-  return Component2;
+const withInjector = (Component2) => {
+  if (Component2.prototype && Component2.prototype.isReactComponent) {
+    Component2.contextType = InjectorContext;
+    Component2.displayName = getDisplayName$1(Component2);
+    return Component2;
+  }
+  const WithInjector = (props) => Component2(props, useContext(InjectorContext));
+  WithInjector.propTypes = Component2.propTypes;
+  WithInjector.displayName = getDisplayName$1(Component2);
+  return WithInjector;
 };
 const defaultContext = (props, injectorContext) => injectorContext;
 const inject = (dependencies, mapDependenciesToProps, getContext2 = defaultContext) => ((InjectingComponent) => {
@@ -11524,56 +11529,33 @@ const inject = (dependencies, mapDependenciesToProps, getContext2 = defaultConte
       context to use throughout the component.
     `);
   }
-  class Injector2 extends Component {
-    constructor(props, context) {
-      super(props, context);
-      this.state = {
-        context: getContext2(props, context.injector.context)
-      };
-    }
-    getChildContext() {
-      return {
-        injector: {
-          ...this.context.injector,
-          context: this.state.context
-        }
-      };
-    }
-    static getDerivedStateFromProps(props, state) {
-      const newContext = getContext2(props, state.context);
-      if (newContext !== state.context) {
-        return { context: newContext };
+  const Injector2 = (props) => {
+    const parent = useContext(InjectorContext);
+    const context = getContext2(props, parent.injector.context);
+    const value = useMemo(
+      () => ({ injector: { ...parent.injector, context } }),
+      [parent, context]
+    );
+    let injected = {};
+    if (dependencies) {
+      const { get: get11 } = parent.injector;
+      const resolved = dependencies.map((dep) => get11(dep, context));
+      if (mapDependenciesToProps) {
+        injected = mapDependenciesToProps(...resolved);
+      } else {
+        dependencies.forEach((dep, index2) => {
+          injected[dep] = resolved[index2];
+        });
       }
-      return null;
-    }
-    render() {
-      let props = {};
-      if (dependencies) {
-        const { get: get11 } = this.context.injector;
-        const resolved = dependencies.map((dep) => get11(dep, this.state.context));
-        if (mapDependenciesToProps) {
-          props = mapDependenciesToProps(...resolved);
-        } else {
-          dependencies.forEach((dep, index2) => {
-            props[dep] = resolved[index2];
-          });
-        }
-        if (!props || typeof props !== "object") {
-          throw new Error(`
+      if (!injected || typeof injected !== "object") {
+        throw new Error(`
             mapDepedenciesToProps parameter passed to inject()
             should return an object that maps prop names to dependencies
           `);
-        }
       }
-      const newProps = {
-        ...props,
-        ...this.props
-      };
-      return /* @__PURE__ */ React__default.createElement(InjectingComponent, { ...newProps });
     }
-  }
-  Injector2.contextTypes = contextType;
-  Injector2.childContextTypes = contextType;
+    return /* @__PURE__ */ React__default.createElement(InjectorContext.Provider, { value }, /* @__PURE__ */ React__default.createElement(InjectingComponent, { ...injected, ...props }));
+  };
   return Injector2;
 });
 class i18n {
@@ -57804,7 +57786,7 @@ const ShellLayout = () => {
     return /* @__PURE__ */ React__default.createElement("p", { role: "alert" }, error2.message);
   }
   const section = findSection(data.items, pathname);
-  return /* @__PURE__ */ React__default.createElement("div", { className: "admin-shell" }, /* @__PURE__ */ React__default.createElement("nav", { "aria-label": "Main menu" }, /* @__PURE__ */ React__default.createElement("ul", null, data.items.map((item) => /* @__PURE__ */ React__default.createElement("li", { key: item.code }, /* @__PURE__ */ React__default.createElement(NavLink$1, { to: getSectionPath(item.url) }, item.title))))), /* @__PURE__ */ React__default.createElement("main", null, section ? renderSection(section, pathname) : /* @__PURE__ */ React__default.createElement("p", null, "Choose a section")));
+  return /* @__PURE__ */ React__default.createElement("div", { className: "admin-shell" }, /* @__PURE__ */ React__default.createElement("nav", { "aria-label": "Main menu", className: "admin-shell__menu" }, /* @__PURE__ */ React__default.createElement("ul", { className: "admin-shell__menu-list" }, data.items.map((item) => /* @__PURE__ */ React__default.createElement("li", { key: item.code }, /* @__PURE__ */ React__default.createElement(NavLink$1, { to: getSectionPath(item.url) }, item.title))))), /* @__PURE__ */ React__default.createElement("main", { className: "admin-shell__main" }, section ? renderSection(section, pathname) : /* @__PURE__ */ React__default.createElement("p", null, "Choose a section")));
 };
 const AdminShell = () => {
   const [queryClient] = useState(() => new QueryClient());
@@ -58078,7 +58060,7 @@ CollectionActions.propTypes = {
   module: PropTypes.string.isRequired,
   resource: PropTypes.string.isRequired
 };
-const PageScreen = ({ sectionPath, view, id }) => /* @__PURE__ */ React__default.createElement("div", { className: "page-screen", style: { display: "flex", gap: "1rem" } }, /* @__PURE__ */ React__default.createElement("div", { style: { flex: "0 0 18rem" } }, /* @__PURE__ */ React__default.createElement(CollectionActions, { module: "cms", resource: "pages" }), /* @__PURE__ */ React__default.createElement(PageTree, { sectionPath, activeId: id })), /* @__PURE__ */ React__default.createElement("div", { style: { flex: "1 1 auto" } }, id && (view === "edit" || view === "settings") ? /* @__PURE__ */ React__default.createElement(PageEditor, { id, variant: view === "settings" ? "settings" : "", sectionPath }) : /* @__PURE__ */ React__default.createElement("p", null, "Choose a page")));
+const PageScreen = ({ sectionPath, view, id }) => /* @__PURE__ */ React__default.createElement("div", { className: "page-screen" }, /* @__PURE__ */ React__default.createElement("div", { className: "page-screen__tree" }, /* @__PURE__ */ React__default.createElement(CollectionActions, { module: "cms", resource: "pages" }), /* @__PURE__ */ React__default.createElement(PageTree, { sectionPath, activeId: id })), /* @__PURE__ */ React__default.createElement("div", { className: "page-screen__editor" }, id && (view === "edit" || view === "settings") ? /* @__PURE__ */ React__default.createElement(PageEditor, { id, variant: view === "settings" ? "settings" : "", sectionPath }) : /* @__PURE__ */ React__default.createElement("p", null, "Choose a page")));
 PageScreen.propTypes = {
   sectionPath: PropTypes.string.isRequired,
   view: PropTypes.string,

@@ -115,7 +115,7 @@ class PagesReadTest extends ApiTestCase
         $this->assertApiError($this->apiGet(str_replace('{id}', (string) $this->pageID, $path)), 404, 'not_found');
     }
 
-    public function testContentSchemaNamesHtmlEditorAsTextArea(): void
+    public function testContentSchemaNamesTinyMceHtmlEditorField(): void
     {
         $this->actAs('editor');
         $response = $this->apiGet("cms/pages/{$this->pageID}/schema", [], ['X-Formschema-Request' => 'schema,state']);
@@ -126,13 +126,14 @@ class PagesReadTest extends ApiTestCase
         $this->assertSame("ApiForm_pages_{$this->pageID}", $body['schema']['name']);
         $fields = $this->findFields($body['schema']['fields'], 'Content');
         $this->assertCount(1, $fields);
-        $this->assertSame('TextField', $fields[0]['component']);
-        $this->assertIsInt($fields[0]['data']['rows']);
-        $this->assertGreaterThan(1, $fields[0]['data']['rows']);
+        $this->assertSame('TinyMceHtmlEditorField', $fields[0]['component']);
+        $this->assertMatchesRegularExpression(
+            '#/_resources/vendor/silverstripe/htmleditor-tinymce/client/dist/esm/HtmlEditorField\.js\?h=[0-9a-f]{12}$#',
+            $fields[0]['componentFile'] ?? ''
+        );
         $stateFields = $this->findFields($body['state']['fields'], 'Content');
         $this->assertCount(1, $stateFields);
         $this->assertStringContainsString('Hello', $stateFields[0]['value']);
-        $this->assertStringNotContainsString('TinyMce', $response->getBody());
     }
 
     public function testSchemaWithoutHeaderReturnsSchemaAndState(): void

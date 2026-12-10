@@ -5,7 +5,7 @@ import NotFoundComponent from 'components/NotFoundComponent/NotFoundComponent';
 import provideInjector from './provideInjector';
 import withInjector from './withInjector';
 import Injector from './Container';
-import contextType from './injectorContext';
+import { InjectorContext } from './injectorContext';
 
 /**
  * Handles loading SilverStripe-centric providers
@@ -27,19 +27,6 @@ const loadComponent = (targetName, context = {}, overrideInjector) => {
       this.state = {
         target: null,
         error: false,
-      };
-    }
-
-    getChildContext() {
-      const injectorContext = context && context.context;
-      if (!injectorContext) {
-        return this.context;
-      }
-      return {
-        injector: {
-          ...this.context.injector,
-          context: injectorContext,
-        },
       };
     }
 
@@ -79,25 +66,24 @@ const loadComponent = (targetName, context = {}, overrideInjector) => {
       }
 
       if (Target) {
+        let rendered = <Target {...this.props} />;
         if (context) {
           // allows for submitting partial store or client
           const fullContext = { ...window.ss, ...context };
           const {
             store,
           } = fullContext;
-          return (
-            <Provider store={store}>
-              <Target {...this.props} />
-            </Provider>
-          );
+          rendered = <Provider store={store}>{rendered}</Provider>;
         }
-        return <Target {...this.props} />;
+        if (context && context.context) {
+          const value = { injector: { ...this.context.injector, context: context.context } };
+          rendered = <InjectorContext.Provider value={value}>{rendered}</InjectorContext.Provider>;
+        }
+        return rendered;
       }
       return null;
     }
   }
-
-  LegacyLoader.childContextTypes = contextType;
 
   const contextInjector = overrideInjector || provideInjector;
 

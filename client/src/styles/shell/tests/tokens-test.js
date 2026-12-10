@@ -230,3 +230,74 @@ test('every CSS file in RelationGrid is imported by the style index and holds no
     expect(declarations(fs.readFileSync(file, 'utf8')).filter(({ value }) => isLiteralColour(value))).toEqual([]);
   });
 });
+
+const shellCssFiles = ['AdminShell/AdminShell.css', 'AdminShell/PageScreen/PageTree.css'];
+
+const TOKEN_ONLY_PROPERTIES = [
+  'color', 'background', 'background-color', 'border-color',
+  'margin', 'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+  'margin-inline', 'margin-inline-start', 'margin-inline-end', 'margin-block',
+  'padding', 'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+  'padding-inline', 'padding-inline-start', 'padding-inline-end', 'padding-block',
+  'gap', 'row-gap', 'column-gap', 'font-size', 'font-family', 'line-height',
+];
+
+const NEUTRAL_VALUES = ['0', 'auto', 'none', 'inherit', 'initial', 'unset', 'transparent', 'currentcolor'];
+
+const readShellCss = (relative) => fs.readFileSync(path.resolve(containersDir, relative), 'utf8');
+
+test('the style index imports the shell and page tree CSS after the tokens and the bridge', () => {
+  const targets = importTargets();
+  const resolved = targets.map((target) => path.resolve(shellDir, target));
+  shellCssFiles.forEach((relative) => {
+    const file = path.resolve(containersDir, relative);
+    expect(resolved.indexOf(file)).toBeGreaterThan(1);
+    expect(fs.existsSync(file)).toBe(true);
+  });
+});
+
+test('every CSS file under AdminShell is imported by the style index', () => {
+  const files = findCssFiles(path.resolve(containersDir, 'AdminShell'));
+  expect(files.length).toBeGreaterThan(0);
+  const resolved = importTargets().map((target) => path.resolve(shellDir, target));
+  files.forEach((file) => {
+    expect(resolved).toContain(file);
+  });
+});
+
+test.each(shellCssFiles)('%s removes bullets and reads spacing, type and colour only through tokens', (relative) => {
+  const css = stripComments(readShellCss(relative));
+  const decls = declarations(css);
+  expect(decls.some(({ prop, value }) => ['list-style', 'list-style-type'].includes(prop) && value === 'none'))
+    .toBe(true);
+  expect(css).toMatch(/var\(\s*--ss-/);
+  expect(decls.filter(({ value }) => isLiteralColour(value))).toEqual([]);
+  const offenders = decls
+    .filter(({ prop }) => TOKEN_ONLY_PROPERTIES.includes(prop))
+    .filter(({ value }) => !value.includes('var(--ss-')
+      && !value.split(/\s+/).every((part) => NEUTRAL_VALUES.includes(part.toLowerCase())))
+    .map(({ prop, value }) => `${prop}: ${value}`);
+  expect(offenders).toEqual([]);
+});
+
+test('PageTree.css indents each tree level with a space token', () => {
+  const decls = declarations(readShellCss('AdminShell/PageScreen/PageTree.css'));
+  expect(decls.some(({ prop, value }) => (
+    ['padding-left', 'padding-inline-start', 'margin-left', 'margin-inline-start'].includes(prop)
+    && value.includes('var(--ss-space-')
+  ))).toBe(true);
+});
+
+test('AdminShell.css marks the active menu entry', () => {
+  const css = stripComments(readShellCss('AdminShell/AdminShell.css'));
+  const rules = [];
+  const pattern = /([^{}]+)\{([^{}]*)\}/g;
+  let match = pattern.exec(css);
+  while (match) {
+    rules.push({ selector: match[1].trim(), body: match[2] });
+    match = pattern.exec(css);
+  }
+  const marked = rules.filter(({ selector }) => /aria-current|\.active/.test(selector));
+  expect(marked.length).toBeGreaterThan(0);
+  expect(marked.some(({ body }) => declarations(body).length > 0)).toBe(true);
+});

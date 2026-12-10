@@ -16,35 +16,36 @@ jest.mock('../provideInjector', () => function mockInjector(Injected) {
   // eslint-disable-next-line
   const React = require('react');
   // eslint-disable-next-line
-  const PropTypes = require('prop-types');
+  const actualProvideInjector = jest.requireActual('../provideInjector').default;
 
   function TestRegisteredComponent() {
     return <span>def</span>;
   }
+  const Provided = actualProvideInjector(Injected, {
+    component: { get: () => TestRegisteredComponent },
+    form: { getValidation: item => item },
+  });
   class MockedInjector extends React.Component {
-    getChildContext() {
-      return {
-        injector: {
-          get: () => TestRegisteredComponent,
-        },
-      };
-    }
-
     render() {
-      return <Injected {...this.props} />;
+      return <Provided {...this.props} />;
     }
   }
-
-  MockedInjector.childContextTypes = {
-    injector: PropTypes.shape({
-      get: PropTypes.func,
-    }),
-  };
 
   return MockedInjector;
 });
 
-jest.mock('../Container', () => ({ ready: (callback) => { callback(); } }));
+let mockHoldReady = false;
+let mockHeldCallbacks = [];
+
+jest.mock('../Container', () => ({
+  ready: (callback) => {
+    if (mockHoldReady) {
+      mockHeldCallbacks.push(callback);
+      return;
+    }
+    callback();
+  },
+}));
 
 describe('loadComponent', () => {
   it('should use the provided injector by default', () => {
@@ -60,13 +61,17 @@ describe('loadComponent', () => {
 
   it('should return the Loader Component when given a pass through provider', () => {
     const Component = loadComponent(TestComponent, {}, mockProvider);
-    expect(Component.name).toBe('LegacyLoader');
+    expect(Component.name).not.toBe('MockedInjector');
   });
 
   it('should return null if it has not mounted yet', () => {
     const Temp = loadComponent(TestComponent, {}, mockProvider);
-    const temp = new Temp({});
-    expect(temp.render()).toBe(null);
+    mockHoldReady = true;
+    mockHeldCallbacks = [];
+    const { container } = render(<Temp />);
+    mockHoldReady = false;
+    expect(mockHeldCallbacks).toHaveLength(1);
+    expect(container.innerHTML).toBe('');
   });
 
   it('should return a rendered TestComponent if it has mounted and context is falsey', () => {

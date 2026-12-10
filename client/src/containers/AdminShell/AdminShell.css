@@ -1,0 +1,45 @@
+.admin-shell {
+  display: flex;
+  min-height: 100vh;
+  color: var(--ss-color-text);
+  background: var(--ss-color-bg);
+  font-family: var(--ss-font-family-base);
+  font-size: var(--ss-font-size-base);
+  line-height: var(--ss-line-height-base);
+}
+
+.admin-shell__menu {
+  flex: 0 0 13rem;
+  padding: var(--ss-space-3) 0;
+  background: var(--ss-color-brand);
+}
+
+.admin-shell__menu-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-shell__menu-list a {
+  display: block;
+  padding: var(--ss-space-2) var(--ss-space-3);
+  border-left: 4px solid transparent;
+  color: var(--ss-color-primary-contrast);
+  text-decoration: none;
+}
+
+.admin-shell__menu-list a:hover {
+  background: var(--ss-color-text);
+}
+
+.admin-shell__menu-list a[aria-current="page"] {
+  border-left-color: var(--ss-color-primary-contrast);
+  background: var(--ss-color-text);
+  font-weight: bold;
+}
+
+.admin-shell__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--ss-space-3);
+}

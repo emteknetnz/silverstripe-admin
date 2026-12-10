@@ -1,4 +1,4 @@
-import { r as reactExports, R as React } from "./chunks/index4.js";
+import { r as react19Exports, R as React } from "./chunks/index4.js";
 import { R as ReactDOM } from "./chunks/index3.js";
 /**
  * @remix-run/router v1.23.4
@@ -3767,27 +3767,27 @@ function _extends$1() {
     return n;
   }, _extends$1.apply(null, arguments);
 }
-const DataRouterContext = /* @__PURE__ */ reactExports.createContext(null);
+const DataRouterContext = /* @__PURE__ */ react19Exports.createContext(null);
 {
   DataRouterContext.displayName = "DataRouter";
 }
-const DataRouterStateContext = /* @__PURE__ */ reactExports.createContext(null);
+const DataRouterStateContext = /* @__PURE__ */ react19Exports.createContext(null);
 {
   DataRouterStateContext.displayName = "DataRouterState";
 }
-const AwaitContext = /* @__PURE__ */ reactExports.createContext(null);
+const AwaitContext = /* @__PURE__ */ react19Exports.createContext(null);
 {
   AwaitContext.displayName = "Await";
 }
-const NavigationContext = /* @__PURE__ */ reactExports.createContext(null);
+const NavigationContext = /* @__PURE__ */ react19Exports.createContext(null);
 {
   NavigationContext.displayName = "Navigation";
 }
-const LocationContext = /* @__PURE__ */ reactExports.createContext(null);
+const LocationContext = /* @__PURE__ */ react19Exports.createContext(null);
 {
   LocationContext.displayName = "Location";
 }
-const RouteContext = /* @__PURE__ */ reactExports.createContext({
+const RouteContext = /* @__PURE__ */ react19Exports.createContext({
   outlet: null,
   matches: [],
   isDataRoute: false
@@ -3795,7 +3795,7 @@ const RouteContext = /* @__PURE__ */ reactExports.createContext({
 {
   RouteContext.displayName = "Route";
 }
-const RouteErrorContext = /* @__PURE__ */ reactExports.createContext(null);
+const RouteErrorContext = /* @__PURE__ */ react19Exports.createContext(null);
 {
   RouteErrorContext.displayName = "RouteError";
 }
@@ -3812,7 +3812,7 @@ function useHref(to, _temp) {
   let {
     basename,
     navigator
-  } = reactExports.useContext(NavigationContext);
+  } = react19Exports.useContext(NavigationContext);
   let {
     hash,
     pathname,
@@ -3831,7 +3831,7 @@ function useHref(to, _temp) {
   });
 }
 function useInRouterContext() {
-  return reactExports.useContext(LocationContext) != null;
+  return react19Exports.useContext(LocationContext) != null;
 }
 function useLocation() {
   !useInRouterContext() ? invariant(
@@ -3840,10 +3840,10 @@ function useLocation() {
     // router loaded. We can help them understand how to avoid that.
     "useLocation() may be used only in the context of a <Router> component."
   ) : void 0;
-  return reactExports.useContext(LocationContext).location;
+  return react19Exports.useContext(LocationContext).location;
 }
 function useNavigationType() {
-  return reactExports.useContext(LocationContext).navigationType;
+  return react19Exports.useContext(LocationContext).navigationType;
 }
 function useMatch(pattern) {
   !useInRouterContext() ? invariant(
@@ -3855,19 +3855,19 @@ function useMatch(pattern) {
   let {
     pathname
   } = useLocation();
-  return reactExports.useMemo(() => matchPath(pattern, decodePath(pathname)), [pathname, pattern]);
+  return react19Exports.useMemo(() => matchPath(pattern, decodePath(pathname)), [pathname, pattern]);
 }
 const navigateEffectWarning = "You should call navigate() in a React.useEffect(), not when your component is first rendered.";
 function useIsomorphicLayoutEffect(cb) {
-  let isStatic = reactExports.useContext(NavigationContext).static;
+  let isStatic = react19Exports.useContext(NavigationContext).static;
   if (!isStatic) {
-    reactExports.useLayoutEffect(cb);
+    react19Exports.useLayoutEffect(cb);
   }
 }
 function useNavigate() {
   let {
     isDataRoute
-  } = reactExports.useContext(RouteContext);
+  } = react19Exports.useContext(RouteContext);
   return isDataRoute ? useNavigateStable() : useNavigateUnstable();
 }
 function useNavigateUnstable() {
@@ -3877,24 +3877,24 @@ function useNavigateUnstable() {
     // router loaded. We can help them understand how to avoid that.
     "useNavigate() may be used only in the context of a <Router> component."
   ) : void 0;
-  let dataRouterContext = reactExports.useContext(DataRouterContext);
+  let dataRouterContext = react19Exports.useContext(DataRouterContext);
   let {
     basename,
     future,
     navigator
-  } = reactExports.useContext(NavigationContext);
+  } = react19Exports.useContext(NavigationContext);
   let {
     matches
-  } = reactExports.useContext(RouteContext);
+  } = react19Exports.useContext(RouteContext);
   let {
     pathname: locationPathname
   } = useLocation();
   let routePathnamesJson = JSON.stringify(getResolveToMatches(matches, future.v7_relativeSplatPath));
-  let activeRef = reactExports.useRef(false);
+  let activeRef = react19Exports.useRef(false);
   useIsomorphicLayoutEffect(() => {
     activeRef.current = true;
   });
-  let navigate = reactExports.useCallback(function(to, options) {
+  let navigate = react19Exports.useCallback(function(to, options) {
     if (options === void 0) {
       options = {};
     }
@@ -3912,14 +3912,14 @@ function useNavigateUnstable() {
   }, [basename, navigator, routePathnamesJson, locationPathname, dataRouterContext]);
   return navigate;
 }
-const OutletContext = /* @__PURE__ */ reactExports.createContext(null);
+const OutletContext = /* @__PURE__ */ react19Exports.createContext(null);
 function useOutletContext() {
-  return reactExports.useContext(OutletContext);
+  return react19Exports.useContext(OutletContext);
 }
 function useOutlet(context) {
-  let outlet = reactExports.useContext(RouteContext).outlet;
+  let outlet = react19Exports.useContext(RouteContext).outlet;
   if (outlet) {
-    return /* @__PURE__ */ reactExports.createElement(OutletContext.Provider, {
+    return /* @__PURE__ */ react19Exports.createElement(OutletContext.Provider, {
       value: context
     }, outlet);
   }
@@ -3928,7 +3928,7 @@ function useOutlet(context) {
 function useParams() {
   let {
     matches
-  } = reactExports.useContext(RouteContext);
+  } = react19Exports.useContext(RouteContext);
   let routeMatch = matches[matches.length - 1];
   return routeMatch ? routeMatch.params : {};
 }
@@ -3938,15 +3938,15 @@ function useResolvedPath(to, _temp2) {
   } = _temp2 === void 0 ? {} : _temp2;
   let {
     future
-  } = reactExports.useContext(NavigationContext);
+  } = react19Exports.useContext(NavigationContext);
   let {
     matches
-  } = reactExports.useContext(RouteContext);
+  } = react19Exports.useContext(RouteContext);
   let {
     pathname: locationPathname
   } = useLocation();
   let routePathnamesJson = JSON.stringify(getResolveToMatches(matches, future.v7_relativeSplatPath));
-  return reactExports.useMemo(() => resolveTo(to, JSON.parse(routePathnamesJson), locationPathname, relative === "path"), [to, routePathnamesJson, locationPathname, relative]);
+  return react19Exports.useMemo(() => resolveTo(to, JSON.parse(routePathnamesJson), locationPathname, relative === "path"), [to, routePathnamesJson, locationPathname, relative]);
 }
 function useRoutes(routes, locationArg) {
   return useRoutesImpl(routes, locationArg);
@@ -3960,10 +3960,10 @@ function useRoutesImpl(routes, locationArg, dataRouterState, future) {
   ) : void 0;
   let {
     navigator
-  } = reactExports.useContext(NavigationContext);
+  } = react19Exports.useContext(NavigationContext);
   let {
     matches: parentMatches
-  } = reactExports.useContext(RouteContext);
+  } = react19Exports.useContext(RouteContext);
   let routeMatch = parentMatches[parentMatches.length - 1];
   let parentParams = routeMatch ? routeMatch.params : {};
   let parentPathname = routeMatch ? routeMatch.pathname : "/";
@@ -4013,7 +4013,7 @@ function useRoutesImpl(routes, locationArg, dataRouterState, future) {
     ])
   })), parentMatches, dataRouterState, future);
   if (locationArg && renderedMatches) {
-    return /* @__PURE__ */ reactExports.createElement(LocationContext.Provider, {
+    return /* @__PURE__ */ react19Exports.createElement(LocationContext.Provider, {
       value: {
         location: _extends$1({
           pathname: "/",
@@ -4044,22 +4044,22 @@ function DefaultErrorComponent() {
   let devInfo = null;
   {
     console.error("Error handled by React Router default ErrorBoundary:", error);
-    devInfo = /* @__PURE__ */ reactExports.createElement(reactExports.Fragment, null, /* @__PURE__ */ reactExports.createElement("p", null, "💿 Hey developer 👋"), /* @__PURE__ */ reactExports.createElement("p", null, "You can provide a way better UX than this when your app throws errors by providing your own ", /* @__PURE__ */ reactExports.createElement("code", {
+    devInfo = /* @__PURE__ */ react19Exports.createElement(react19Exports.Fragment, null, /* @__PURE__ */ react19Exports.createElement("p", null, "💿 Hey developer 👋"), /* @__PURE__ */ react19Exports.createElement("p", null, "You can provide a way better UX than this when your app throws errors by providing your own ", /* @__PURE__ */ react19Exports.createElement("code", {
       style: codeStyles
-    }, "ErrorBoundary"), " or", " ", /* @__PURE__ */ reactExports.createElement("code", {
+    }, "ErrorBoundary"), " or", " ", /* @__PURE__ */ react19Exports.createElement("code", {
       style: codeStyles
     }, "errorElement"), " prop on your route."));
   }
-  return /* @__PURE__ */ reactExports.createElement(reactExports.Fragment, null, /* @__PURE__ */ reactExports.createElement("h2", null, "Unexpected Application Error!"), /* @__PURE__ */ reactExports.createElement("h3", {
+  return /* @__PURE__ */ react19Exports.createElement(react19Exports.Fragment, null, /* @__PURE__ */ react19Exports.createElement("h2", null, "Unexpected Application Error!"), /* @__PURE__ */ react19Exports.createElement("h3", {
     style: {
       fontStyle: "italic"
     }
-  }, message), stack ? /* @__PURE__ */ reactExports.createElement("pre", {
+  }, message), stack ? /* @__PURE__ */ react19Exports.createElement("pre", {
     style: preStyles
   }, stack) : null, devInfo);
 }
-const defaultErrorElement = /* @__PURE__ */ reactExports.createElement(DefaultErrorComponent, null);
-class RenderErrorBoundary extends reactExports.Component {
+const defaultErrorElement = /* @__PURE__ */ react19Exports.createElement(DefaultErrorComponent, null);
+class RenderErrorBoundary extends react19Exports.Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -4091,9 +4091,9 @@ class RenderErrorBoundary extends reactExports.Component {
     console.error("React Router caught the following error during render", error, errorInfo);
   }
   render() {
-    return this.state.error !== void 0 ? /* @__PURE__ */ reactExports.createElement(RouteContext.Provider, {
+    return this.state.error !== void 0 ? /* @__PURE__ */ react19Exports.createElement(RouteContext.Provider, {
       value: this.props.routeContext
-    }, /* @__PURE__ */ reactExports.createElement(RouteErrorContext.Provider, {
+    }, /* @__PURE__ */ react19Exports.createElement(RouteErrorContext.Provider, {
       value: this.state.error,
       children: this.props.component
     })) : this.props.children;
@@ -4105,11 +4105,11 @@ function RenderedRoute(_ref) {
     match,
     children
   } = _ref;
-  let dataRouterContext = reactExports.useContext(DataRouterContext);
+  let dataRouterContext = react19Exports.useContext(DataRouterContext);
   if (dataRouterContext && dataRouterContext.static && dataRouterContext.staticContext && (match.route.errorElement || match.route.ErrorBoundary)) {
     dataRouterContext.staticContext._deepestRenderedBoundaryId = match.route.id;
   }
-  return /* @__PURE__ */ reactExports.createElement(RouteContext.Provider, {
+  return /* @__PURE__ */ react19Exports.createElement(RouteContext.Provider, {
     value: routeContext
   }, children);
 }
@@ -4197,13 +4197,13 @@ function _renderMatches(matches, parentMatches, dataRouterState, future) {
       } else if (shouldRenderHydrateFallback) {
         children = hydrateFallbackElement;
       } else if (match.route.Component) {
-        children = /* @__PURE__ */ reactExports.createElement(match.route.Component, null);
+        children = /* @__PURE__ */ react19Exports.createElement(match.route.Component, null);
       } else if (match.route.element) {
         children = match.route.element;
       } else {
         children = outlet;
       }
-      return /* @__PURE__ */ reactExports.createElement(RenderedRoute, {
+      return /* @__PURE__ */ react19Exports.createElement(RenderedRoute, {
         match,
         routeContext: {
           outlet,
@@ -4213,7 +4213,7 @@ function _renderMatches(matches, parentMatches, dataRouterState, future) {
         children
       });
     };
-    return dataRouterState && (match.route.ErrorBoundary || match.route.errorElement || index === 0) ? /* @__PURE__ */ reactExports.createElement(RenderErrorBoundary, {
+    return dataRouterState && (match.route.ErrorBoundary || match.route.errorElement || index === 0) ? /* @__PURE__ */ react19Exports.createElement(RenderErrorBoundary, {
       location: dataRouterState.location,
       revalidation: dataRouterState.revalidation,
       component: errorElement,
@@ -4250,17 +4250,17 @@ function getDataRouterConsoleError$1(hookName) {
   return hookName + " must be used within a data router.  See https://reactrouter.com/v6/routers/picking-a-router.";
 }
 function useDataRouterContext$1(hookName) {
-  let ctx = reactExports.useContext(DataRouterContext);
+  let ctx = react19Exports.useContext(DataRouterContext);
   !ctx ? invariant(false, getDataRouterConsoleError$1(hookName)) : void 0;
   return ctx;
 }
 function useDataRouterState$1(hookName) {
-  let state = reactExports.useContext(DataRouterStateContext);
+  let state = react19Exports.useContext(DataRouterStateContext);
   !state ? invariant(false, getDataRouterConsoleError$1(hookName)) : void 0;
   return state;
 }
 function useRouteContext(hookName) {
-  let route = reactExports.useContext(RouteContext);
+  let route = react19Exports.useContext(RouteContext);
   !route ? invariant(false, getDataRouterConsoleError$1(hookName)) : void 0;
   return route;
 }
@@ -4280,7 +4280,7 @@ function useNavigation() {
 function useRevalidator() {
   let dataRouterContext = useDataRouterContext$1(DataRouterHook$1.UseRevalidator);
   let state = useDataRouterState$1(DataRouterStateHook$1.UseRevalidator);
-  return reactExports.useMemo(() => ({
+  return react19Exports.useMemo(() => ({
     revalidate: dataRouterContext.router.revalidate,
     state: state.revalidation
   }), [dataRouterContext.router.revalidate, state.revalidation]);
@@ -4290,7 +4290,7 @@ function useMatches() {
     matches,
     loaderData
   } = useDataRouterState$1(DataRouterStateHook$1.UseMatches);
-  return reactExports.useMemo(() => matches.map((m) => convertRouteMatchToUiMatch(m, loaderData)), [matches, loaderData]);
+  return react19Exports.useMemo(() => matches.map((m) => convertRouteMatchToUiMatch(m, loaderData)), [matches, loaderData]);
 }
 function useLoaderData() {
   let state = useDataRouterState$1(DataRouterStateHook$1.UseLoaderData);
@@ -4312,7 +4312,7 @@ function useActionData() {
 }
 function useRouteError() {
   var _state$errors;
-  let error = reactExports.useContext(RouteErrorContext);
+  let error = react19Exports.useContext(RouteErrorContext);
   let state = useDataRouterState$1(DataRouterStateHook$1.UseRouteError);
   let routeId = useCurrentRouteId(DataRouterStateHook$1.UseRouteError);
   if (error !== void 0) {
@@ -4321,11 +4321,11 @@ function useRouteError() {
   return (_state$errors = state.errors) == null ? void 0 : _state$errors[routeId];
 }
 function useAsyncValue() {
-  let value = reactExports.useContext(AwaitContext);
+  let value = react19Exports.useContext(AwaitContext);
   return value == null ? void 0 : value._data;
 }
 function useAsyncError() {
-  let value = reactExports.useContext(AwaitContext);
+  let value = react19Exports.useContext(AwaitContext);
   return value == null ? void 0 : value._error;
 }
 let blockerId = 0;
@@ -4335,8 +4335,8 @@ function useBlocker(shouldBlock) {
     basename
   } = useDataRouterContext$1(DataRouterHook$1.UseBlocker);
   let state = useDataRouterState$1(DataRouterStateHook$1.UseBlocker);
-  let [blockerKey, setBlockerKey] = reactExports.useState("");
-  let blockerFunction = reactExports.useCallback((arg) => {
+  let [blockerKey, setBlockerKey] = react19Exports.useState("");
+  let blockerFunction = react19Exports.useCallback((arg) => {
     if (typeof shouldBlock !== "function") {
       return !!shouldBlock;
     }
@@ -4358,12 +4358,12 @@ function useBlocker(shouldBlock) {
       historyAction
     });
   }, [basename, shouldBlock]);
-  reactExports.useEffect(() => {
+  react19Exports.useEffect(() => {
     let key = String(++blockerId);
     setBlockerKey(key);
     return () => router.deleteBlocker(key);
   }, [router]);
-  reactExports.useEffect(() => {
+  react19Exports.useEffect(() => {
     if (blockerKey !== "") {
       router.getBlocker(blockerKey, blockerFunction);
     }
@@ -4375,11 +4375,11 @@ function useNavigateStable() {
     router
   } = useDataRouterContext$1(DataRouterHook$1.UseNavigateStable);
   let id = useCurrentRouteId(DataRouterStateHook$1.UseNavigateStable);
-  let activeRef = reactExports.useRef(false);
+  let activeRef = react19Exports.useRef(false);
   useIsomorphicLayoutEffect(() => {
     activeRef.current = true;
   });
-  let navigate = reactExports.useCallback(function(to, options) {
+  let navigate = react19Exports.useCallback(function(to, options) {
     if (options === void 0) {
       options = {};
     }
@@ -4442,7 +4442,7 @@ function MemoryRouter(_ref3) {
     initialIndex,
     future
   } = _ref3;
-  let historyRef = reactExports.useRef();
+  let historyRef = react19Exports.useRef();
   if (historyRef.current == null) {
     historyRef.current = createMemoryHistory({
       initialEntries,
@@ -4451,19 +4451,19 @@ function MemoryRouter(_ref3) {
     });
   }
   let history = historyRef.current;
-  let [state, setStateImpl] = reactExports.useState({
+  let [state, setStateImpl] = react19Exports.useState({
     action: history.action,
     location: history.location
   });
   let {
     v7_startTransition
   } = future || {};
-  let setState = reactExports.useCallback((newState) => {
+  let setState = react19Exports.useCallback((newState) => {
     v7_startTransition && startTransitionImpl$1 ? startTransitionImpl$1(() => setStateImpl(newState)) : setStateImpl(newState);
   }, [setStateImpl, v7_startTransition]);
-  reactExports.useLayoutEffect(() => history.listen(setState), [history, setState]);
-  reactExports.useEffect(() => logV6DeprecationWarnings(future), [future]);
-  return /* @__PURE__ */ reactExports.createElement(Router, {
+  react19Exports.useLayoutEffect(() => history.listen(setState), [history, setState]);
+  react19Exports.useEffect(() => logV6DeprecationWarnings(future), [future]);
+  return /* @__PURE__ */ react19Exports.createElement(Router, {
     basename,
     children,
     location: state.location,
@@ -4488,18 +4488,18 @@ function Navigate(_ref4) {
   let {
     future,
     static: isStatic
-  } = reactExports.useContext(NavigationContext);
+  } = react19Exports.useContext(NavigationContext);
   warning(!isStatic, "<Navigate> must not be used on the initial render in a <StaticRouter>. This is a no-op, but you should modify your code so the <Navigate> is only ever rendered in response to some user interaction or state change.");
   let {
     matches
-  } = reactExports.useContext(RouteContext);
+  } = react19Exports.useContext(RouteContext);
   let {
     pathname: locationPathname
   } = useLocation();
   let navigate = useNavigate();
   let path = resolveTo(to, getResolveToMatches(matches, future.v7_relativeSplatPath), locationPathname, relative === "path");
   let jsonPath = JSON.stringify(path);
-  reactExports.useEffect(() => navigate(JSON.parse(jsonPath), {
+  react19Exports.useEffect(() => navigate(JSON.parse(jsonPath), {
     replace: replace2,
     state,
     relative
@@ -4524,7 +4524,7 @@ function Router(_ref5) {
   } = _ref5;
   !!useInRouterContext() ? invariant(false, "You cannot render a <Router> inside another <Router>. You should never have more than one in your app.") : void 0;
   let basename = basenameProp.replace(/^\/*/, "/");
-  let navigationContext = reactExports.useMemo(() => ({
+  let navigationContext = react19Exports.useMemo(() => ({
     basename,
     navigator,
     static: staticProp,
@@ -4542,7 +4542,7 @@ function Router(_ref5) {
     state = null,
     key = "default"
   } = locationProp;
-  let locationContext = reactExports.useMemo(() => {
+  let locationContext = react19Exports.useMemo(() => {
     let trailingPathname = stripBasename(pathname, basename);
     if (trailingPathname == null) {
       return null;
@@ -4562,9 +4562,9 @@ function Router(_ref5) {
   if (locationContext == null) {
     return null;
   }
-  return /* @__PURE__ */ reactExports.createElement(NavigationContext.Provider, {
+  return /* @__PURE__ */ react19Exports.createElement(NavigationContext.Provider, {
     value: navigationContext
-  }, /* @__PURE__ */ reactExports.createElement(LocationContext.Provider, {
+  }, /* @__PURE__ */ react19Exports.createElement(LocationContext.Provider, {
     children,
     value: locationContext
   }));
@@ -4582,10 +4582,10 @@ function Await(_ref7) {
     errorElement,
     resolve
   } = _ref7;
-  return /* @__PURE__ */ reactExports.createElement(AwaitErrorBoundary, {
+  return /* @__PURE__ */ react19Exports.createElement(AwaitErrorBoundary, {
     resolve,
     errorElement
-  }, /* @__PURE__ */ reactExports.createElement(ResolveAwait, null, children));
+  }, /* @__PURE__ */ react19Exports.createElement(ResolveAwait, null, children));
 }
 var AwaitRenderStatus = /* @__PURE__ */ (function(AwaitRenderStatus2) {
   AwaitRenderStatus2[AwaitRenderStatus2["pending"] = 0] = "pending";
@@ -4595,7 +4595,7 @@ var AwaitRenderStatus = /* @__PURE__ */ (function(AwaitRenderStatus2) {
 })(AwaitRenderStatus || {});
 const neverSettledPromise = new Promise(() => {
 });
-class AwaitErrorBoundary extends reactExports.Component {
+class AwaitErrorBoundary extends react19Exports.Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -4659,13 +4659,13 @@ class AwaitErrorBoundary extends reactExports.Component {
       throw promise._error;
     }
     if (status === AwaitRenderStatus.error) {
-      return /* @__PURE__ */ reactExports.createElement(AwaitContext.Provider, {
+      return /* @__PURE__ */ react19Exports.createElement(AwaitContext.Provider, {
         value: promise,
         children: errorElement
       });
     }
     if (status === AwaitRenderStatus.success) {
-      return /* @__PURE__ */ reactExports.createElement(AwaitContext.Provider, {
+      return /* @__PURE__ */ react19Exports.createElement(AwaitContext.Provider, {
         value: promise,
         children
       });
@@ -4679,19 +4679,19 @@ function ResolveAwait(_ref8) {
   } = _ref8;
   let data = useAsyncValue();
   let toRender = typeof children === "function" ? children(data) : children;
-  return /* @__PURE__ */ reactExports.createElement(reactExports.Fragment, null, toRender);
+  return /* @__PURE__ */ react19Exports.createElement(react19Exports.Fragment, null, toRender);
 }
 function createRoutesFromChildren(children, parentPath) {
   if (parentPath === void 0) {
     parentPath = [];
   }
   let routes = [];
-  reactExports.Children.forEach(children, (element, index) => {
-    if (!/* @__PURE__ */ reactExports.isValidElement(element)) {
+  react19Exports.Children.forEach(children, (element, index) => {
+    if (!/* @__PURE__ */ react19Exports.isValidElement(element)) {
       return;
     }
     let treePath = [...parentPath, index];
-    if (element.type === reactExports.Fragment) {
+    if (element.type === react19Exports.Fragment) {
       routes.push.apply(routes, createRoutesFromChildren(element.props.children, treePath));
       return;
     }
@@ -4736,7 +4736,7 @@ function mapRouteProperties(route) {
       }
     }
     Object.assign(updates, {
-      element: /* @__PURE__ */ reactExports.createElement(route.Component),
+      element: /* @__PURE__ */ react19Exports.createElement(route.Component),
       Component: void 0
     });
   }
@@ -4747,7 +4747,7 @@ function mapRouteProperties(route) {
       }
     }
     Object.assign(updates, {
-      hydrateFallbackElement: /* @__PURE__ */ reactExports.createElement(route.HydrateFallback),
+      hydrateFallbackElement: /* @__PURE__ */ react19Exports.createElement(route.HydrateFallback),
       HydrateFallback: void 0
     });
   }
@@ -4758,7 +4758,7 @@ function mapRouteProperties(route) {
       }
     }
     Object.assign(updates, {
-      errorElement: /* @__PURE__ */ reactExports.createElement(route.ErrorBoundary),
+      errorElement: /* @__PURE__ */ react19Exports.createElement(route.ErrorBoundary),
       ErrorBoundary: void 0
     });
   }
@@ -5013,13 +5013,13 @@ function deserializeErrors(errors) {
   }
   return serialized;
 }
-const ViewTransitionContext = /* @__PURE__ */ reactExports.createContext({
+const ViewTransitionContext = /* @__PURE__ */ react19Exports.createContext({
   isTransitioning: false
 });
 {
   ViewTransitionContext.displayName = "ViewTransition";
 }
-const FetchersContext = /* @__PURE__ */ reactExports.createContext(/* @__PURE__ */ new Map());
+const FetchersContext = /* @__PURE__ */ react19Exports.createContext(/* @__PURE__ */ new Map());
 {
   FetchersContext.displayName = "Fetchers";
 }
@@ -5068,26 +5068,26 @@ function RouterProvider(_ref) {
     router,
     future
   } = _ref;
-  let [state, setStateImpl] = reactExports.useState(router.state);
-  let [pendingState, setPendingState] = reactExports.useState();
-  let [vtContext, setVtContext] = reactExports.useState({
+  let [state, setStateImpl] = react19Exports.useState(router.state);
+  let [pendingState, setPendingState] = react19Exports.useState();
+  let [vtContext, setVtContext] = react19Exports.useState({
     isTransitioning: false
   });
-  let [renderDfd, setRenderDfd] = reactExports.useState();
-  let [transition, setTransition] = reactExports.useState();
-  let [interruption, setInterruption] = reactExports.useState();
-  let fetcherData = reactExports.useRef(/* @__PURE__ */ new Map());
+  let [renderDfd, setRenderDfd] = react19Exports.useState();
+  let [transition, setTransition] = react19Exports.useState();
+  let [interruption, setInterruption] = react19Exports.useState();
+  let fetcherData = react19Exports.useRef(/* @__PURE__ */ new Map());
   let {
     v7_startTransition
   } = future || {};
-  let optInStartTransition = reactExports.useCallback((cb) => {
+  let optInStartTransition = react19Exports.useCallback((cb) => {
     if (v7_startTransition) {
       startTransitionSafe(cb);
     } else {
       cb();
     }
   }, [v7_startTransition]);
-  let setState = reactExports.useCallback((newState, _ref2) => {
+  let setState = react19Exports.useCallback((newState, _ref2) => {
     let {
       deletedFetchers,
       flushSync,
@@ -5155,13 +5155,13 @@ function RouterProvider(_ref) {
       });
     }
   }, [router.window, transition, renderDfd, fetcherData, optInStartTransition]);
-  reactExports.useLayoutEffect(() => router.subscribe(setState), [router, setState]);
-  reactExports.useEffect(() => {
+  react19Exports.useLayoutEffect(() => router.subscribe(setState), [router, setState]);
+  react19Exports.useEffect(() => {
     if (vtContext.isTransitioning && !vtContext.flushSync) {
       setRenderDfd(new Deferred());
     }
   }, [vtContext]);
-  reactExports.useEffect(() => {
+  react19Exports.useEffect(() => {
     if (renderDfd && pendingState && router.window) {
       let newState = pendingState;
       let renderPromise = renderDfd.promise;
@@ -5180,12 +5180,12 @@ function RouterProvider(_ref) {
       setTransition(transition2);
     }
   }, [optInStartTransition, pendingState, renderDfd, router.window]);
-  reactExports.useEffect(() => {
+  react19Exports.useEffect(() => {
     if (renderDfd && pendingState && state.location.key === pendingState.location.key) {
       renderDfd.resolve();
     }
   }, [renderDfd, transition, state.location, pendingState]);
-  reactExports.useEffect(() => {
+  react19Exports.useEffect(() => {
     if (!vtContext.isTransitioning && interruption) {
       setPendingState(interruption.state);
       setVtContext({
@@ -5197,10 +5197,10 @@ function RouterProvider(_ref) {
       setInterruption(void 0);
     }
   }, [vtContext.isTransitioning, interruption]);
-  reactExports.useEffect(() => {
+  react19Exports.useEffect(() => {
     warning(fallbackElement == null || !router.future.v7_partialHydration, "`<RouterProvider fallbackElement>` is deprecated when using `v7_partialHydration`, use a `HydrateFallback` component instead");
   }, []);
-  let navigator = reactExports.useMemo(() => {
+  let navigator = react19Exports.useMemo(() => {
     return {
       createHref: router.createHref,
       encodeLocation: router.encodeLocation,
@@ -5217,37 +5217,37 @@ function RouterProvider(_ref) {
     };
   }, [router]);
   let basename = router.basename || "/";
-  let dataRouterContext = reactExports.useMemo(() => ({
+  let dataRouterContext = react19Exports.useMemo(() => ({
     router,
     navigator,
     static: false,
     basename
   }), [router, navigator, basename]);
-  let routerFuture = reactExports.useMemo(() => ({
+  let routerFuture = react19Exports.useMemo(() => ({
     v7_relativeSplatPath: router.future.v7_relativeSplatPath
   }), [router.future.v7_relativeSplatPath]);
-  reactExports.useEffect(() => logV6DeprecationWarnings(future, router.future), [future, router.future]);
-  return /* @__PURE__ */ reactExports.createElement(reactExports.Fragment, null, /* @__PURE__ */ reactExports.createElement(DataRouterContext.Provider, {
+  react19Exports.useEffect(() => logV6DeprecationWarnings(future, router.future), [future, router.future]);
+  return /* @__PURE__ */ react19Exports.createElement(react19Exports.Fragment, null, /* @__PURE__ */ react19Exports.createElement(DataRouterContext.Provider, {
     value: dataRouterContext
-  }, /* @__PURE__ */ reactExports.createElement(DataRouterStateContext.Provider, {
+  }, /* @__PURE__ */ react19Exports.createElement(DataRouterStateContext.Provider, {
     value: state
-  }, /* @__PURE__ */ reactExports.createElement(FetchersContext.Provider, {
+  }, /* @__PURE__ */ react19Exports.createElement(FetchersContext.Provider, {
     value: fetcherData.current
-  }, /* @__PURE__ */ reactExports.createElement(ViewTransitionContext.Provider, {
+  }, /* @__PURE__ */ react19Exports.createElement(ViewTransitionContext.Provider, {
     value: vtContext
-  }, /* @__PURE__ */ reactExports.createElement(Router, {
+  }, /* @__PURE__ */ react19Exports.createElement(Router, {
     basename,
     location: state.location,
     navigationType: state.historyAction,
     navigator,
     future: routerFuture
-  }, state.initialized || router.future.v7_partialHydration ? /* @__PURE__ */ reactExports.createElement(MemoizedDataRoutes, {
+  }, state.initialized || router.future.v7_partialHydration ? /* @__PURE__ */ react19Exports.createElement(MemoizedDataRoutes, {
     routes: router.routes,
     future: router.future,
     state
   }) : fallbackElement))))), null);
 }
-const MemoizedDataRoutes = /* @__PURE__ */ reactExports.memo(DataRoutes);
+const MemoizedDataRoutes = /* @__PURE__ */ react19Exports.memo(DataRoutes);
 function DataRoutes(_ref3) {
   let {
     routes,
@@ -5263,7 +5263,7 @@ function BrowserRouter(_ref4) {
     future,
     window: window2
   } = _ref4;
-  let historyRef = reactExports.useRef();
+  let historyRef = react19Exports.useRef();
   if (historyRef.current == null) {
     historyRef.current = createBrowserHistory({
       window: window2,
@@ -5271,19 +5271,19 @@ function BrowserRouter(_ref4) {
     });
   }
   let history = historyRef.current;
-  let [state, setStateImpl] = reactExports.useState({
+  let [state, setStateImpl] = react19Exports.useState({
     action: history.action,
     location: history.location
   });
   let {
     v7_startTransition
   } = future || {};
-  let setState = reactExports.useCallback((newState) => {
+  let setState = react19Exports.useCallback((newState) => {
     v7_startTransition && startTransitionImpl ? startTransitionImpl(() => setStateImpl(newState)) : setStateImpl(newState);
   }, [setStateImpl, v7_startTransition]);
-  reactExports.useLayoutEffect(() => history.listen(setState), [history, setState]);
-  reactExports.useEffect(() => logV6DeprecationWarnings(future), [future]);
-  return /* @__PURE__ */ reactExports.createElement(Router, {
+  react19Exports.useLayoutEffect(() => history.listen(setState), [history, setState]);
+  react19Exports.useEffect(() => logV6DeprecationWarnings(future), [future]);
+  return /* @__PURE__ */ react19Exports.createElement(Router, {
     basename,
     children,
     location: state.location,
@@ -5299,7 +5299,7 @@ function HashRouter(_ref5) {
     future,
     window: window2
   } = _ref5;
-  let historyRef = reactExports.useRef();
+  let historyRef = react19Exports.useRef();
   if (historyRef.current == null) {
     historyRef.current = createHashHistory({
       window: window2,
@@ -5307,19 +5307,19 @@ function HashRouter(_ref5) {
     });
   }
   let history = historyRef.current;
-  let [state, setStateImpl] = reactExports.useState({
+  let [state, setStateImpl] = react19Exports.useState({
     action: history.action,
     location: history.location
   });
   let {
     v7_startTransition
   } = future || {};
-  let setState = reactExports.useCallback((newState) => {
+  let setState = react19Exports.useCallback((newState) => {
     v7_startTransition && startTransitionImpl ? startTransitionImpl(() => setStateImpl(newState)) : setStateImpl(newState);
   }, [setStateImpl, v7_startTransition]);
-  reactExports.useLayoutEffect(() => history.listen(setState), [history, setState]);
-  reactExports.useEffect(() => logV6DeprecationWarnings(future), [future]);
-  return /* @__PURE__ */ reactExports.createElement(Router, {
+  react19Exports.useLayoutEffect(() => history.listen(setState), [history, setState]);
+  react19Exports.useEffect(() => logV6DeprecationWarnings(future), [future]);
+  return /* @__PURE__ */ react19Exports.createElement(Router, {
     basename,
     children,
     location: state.location,
@@ -5335,19 +5335,19 @@ function HistoryRouter(_ref6) {
     future,
     history
   } = _ref6;
-  let [state, setStateImpl] = reactExports.useState({
+  let [state, setStateImpl] = react19Exports.useState({
     action: history.action,
     location: history.location
   });
   let {
     v7_startTransition
   } = future || {};
-  let setState = reactExports.useCallback((newState) => {
+  let setState = react19Exports.useCallback((newState) => {
     v7_startTransition && startTransitionImpl ? startTransitionImpl(() => setStateImpl(newState)) : setStateImpl(newState);
   }, [setStateImpl, v7_startTransition]);
-  reactExports.useLayoutEffect(() => history.listen(setState), [history, setState]);
-  reactExports.useEffect(() => logV6DeprecationWarnings(future), [future]);
-  return /* @__PURE__ */ reactExports.createElement(Router, {
+  react19Exports.useLayoutEffect(() => history.listen(setState), [history, setState]);
+  react19Exports.useEffect(() => logV6DeprecationWarnings(future), [future]);
+  return /* @__PURE__ */ react19Exports.createElement(Router, {
     basename,
     children,
     location: state.location,
@@ -5361,7 +5361,7 @@ function HistoryRouter(_ref6) {
 }
 const isBrowser = typeof window !== "undefined" && typeof window.document !== "undefined" && typeof window.document.createElement !== "undefined";
 const ABSOLUTE_URL_REGEX = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
-const Link = /* @__PURE__ */ reactExports.forwardRef(function LinkWithRef(_ref7, ref) {
+const Link = /* @__PURE__ */ react19Exports.forwardRef(function LinkWithRef(_ref7, ref) {
   let {
     onClick,
     relative,
@@ -5375,7 +5375,7 @@ const Link = /* @__PURE__ */ reactExports.forwardRef(function LinkWithRef(_ref7,
   } = _ref7, rest = _objectWithoutPropertiesLoose(_ref7, _excluded);
   let {
     basename
-  } = reactExports.useContext(NavigationContext);
+  } = react19Exports.useContext(NavigationContext);
   let absoluteHref;
   let isExternal = false;
   if (typeof to === "string" && ABSOLUTE_URL_REGEX.test(to)) {
@@ -5414,7 +5414,7 @@ const Link = /* @__PURE__ */ reactExports.forwardRef(function LinkWithRef(_ref7,
   }
   return (
     // eslint-disable-next-line jsx-a11y/anchor-has-content
-    /* @__PURE__ */ reactExports.createElement("a", _extends({}, rest, {
+    /* @__PURE__ */ react19Exports.createElement("a", _extends({}, rest, {
       href: absoluteHref || href,
       onClick: isExternal || reloadDocument ? onClick : handleClick,
       ref,
@@ -5425,7 +5425,7 @@ const Link = /* @__PURE__ */ reactExports.forwardRef(function LinkWithRef(_ref7,
 {
   Link.displayName = "Link";
 }
-const NavLink = /* @__PURE__ */ reactExports.forwardRef(function NavLinkWithRef(_ref8, ref) {
+const NavLink = /* @__PURE__ */ react19Exports.forwardRef(function NavLinkWithRef(_ref8, ref) {
   let {
     "aria-current": ariaCurrentProp = "page",
     caseSensitive = false,
@@ -5440,11 +5440,11 @@ const NavLink = /* @__PURE__ */ reactExports.forwardRef(function NavLinkWithRef(
     relative: rest.relative
   });
   let location = useLocation();
-  let routerState = reactExports.useContext(DataRouterStateContext);
+  let routerState = react19Exports.useContext(DataRouterStateContext);
   let {
     navigator,
     basename
-  } = reactExports.useContext(NavigationContext);
+  } = react19Exports.useContext(NavigationContext);
   let isTransitioning = routerState != null && // Conditional usage is OK here because the usage of a data router is static
   // eslint-disable-next-line react-hooks/rules-of-hooks
   useViewTransitionState(path) && viewTransition === true;
@@ -5475,7 +5475,7 @@ const NavLink = /* @__PURE__ */ reactExports.forwardRef(function NavLinkWithRef(
     className = [classNameProp, isActive ? "active" : null, isPending ? "pending" : null, isTransitioning ? "transitioning" : null].filter(Boolean).join(" ");
   }
   let style = typeof styleProp === "function" ? styleProp(renderProps) : styleProp;
-  return /* @__PURE__ */ reactExports.createElement(Link, _extends({}, rest, {
+  return /* @__PURE__ */ react19Exports.createElement(Link, _extends({}, rest, {
     "aria-current": ariaCurrent,
     className,
     ref,
@@ -5487,7 +5487,7 @@ const NavLink = /* @__PURE__ */ reactExports.forwardRef(function NavLinkWithRef(
 {
   NavLink.displayName = "NavLink";
 }
-const Form = /* @__PURE__ */ reactExports.forwardRef((_ref9, forwardedRef) => {
+const Form = /* @__PURE__ */ react19Exports.forwardRef((_ref9, forwardedRef) => {
   let {
     fetcherKey,
     navigate,
@@ -5523,7 +5523,7 @@ const Form = /* @__PURE__ */ reactExports.forwardRef((_ref9, forwardedRef) => {
       viewTransition
     });
   };
-  return /* @__PURE__ */ reactExports.createElement("form", _extends({
+  return /* @__PURE__ */ react19Exports.createElement("form", _extends({
     ref: forwardedRef,
     method: formMethod,
     action: formAction,
@@ -5565,12 +5565,12 @@ function getDataRouterConsoleError(hookName) {
   return hookName + " must be used within a data router.  See https://reactrouter.com/v6/routers/picking-a-router.";
 }
 function useDataRouterContext(hookName) {
-  let ctx = reactExports.useContext(DataRouterContext);
+  let ctx = react19Exports.useContext(DataRouterContext);
   !ctx ? invariant(false, getDataRouterConsoleError(hookName)) : void 0;
   return ctx;
 }
 function useDataRouterState(hookName) {
-  let state = reactExports.useContext(DataRouterStateContext);
+  let state = react19Exports.useContext(DataRouterStateContext);
   !state ? invariant(false, getDataRouterConsoleError(hookName)) : void 0;
   return state;
 }
@@ -5588,7 +5588,7 @@ function useLinkClickHandler(to, _temp) {
   let path = useResolvedPath(to, {
     relative
   });
-  return reactExports.useCallback((event) => {
+  return react19Exports.useCallback((event) => {
     if (shouldProcessLinkClick(event, target)) {
       event.preventDefault();
       let replace2 = replaceProp !== void 0 ? replaceProp : createPath(location) === createPath(path);
@@ -5604,17 +5604,17 @@ function useLinkClickHandler(to, _temp) {
 }
 function useSearchParams(defaultInit) {
   warning(typeof URLSearchParams !== "undefined", "You cannot use the `useSearchParams` hook in a browser that does not support the URLSearchParams API. If you need to support Internet Explorer 11, we recommend you load a polyfill such as https://github.com/ungap/url-search-params.");
-  let defaultSearchParamsRef = reactExports.useRef(createSearchParams(defaultInit));
-  let hasSetSearchParamsRef = reactExports.useRef(false);
+  let defaultSearchParamsRef = react19Exports.useRef(createSearchParams(defaultInit));
+  let hasSetSearchParamsRef = react19Exports.useRef(false);
   let location = useLocation();
-  let searchParams = reactExports.useMemo(() => (
+  let searchParams = react19Exports.useMemo(() => (
     // Only merge in the defaults if we haven't yet called setSearchParams.
     // Once we call that we want those to take precedence, otherwise you can't
     // remove a param with setSearchParams({}) if it has an initial value
     getSearchParamsForLocation(location.search, hasSetSearchParamsRef.current ? null : defaultSearchParamsRef.current)
   ), [location.search]);
   let navigate = useNavigate();
-  let setSearchParams = reactExports.useCallback((nextInit, navigateOptions) => {
+  let setSearchParams = react19Exports.useCallback((nextInit, navigateOptions) => {
     const newSearchParams = createSearchParams(typeof nextInit === "function" ? nextInit(searchParams) : nextInit);
     hasSetSearchParamsRef.current = true;
     navigate("?" + newSearchParams, navigateOptions);
@@ -5634,9 +5634,9 @@ function useSubmit() {
   } = useDataRouterContext(DataRouterHook.UseSubmit);
   let {
     basename
-  } = reactExports.useContext(NavigationContext);
+  } = react19Exports.useContext(NavigationContext);
   let currentRouteId = useRouteId();
-  return reactExports.useCallback(function(target, options) {
+  return react19Exports.useCallback(function(target, options) {
     if (options === void 0) {
       options = {};
     }
@@ -5680,8 +5680,8 @@ function useFormAction(action, _temp2) {
   } = _temp2 === void 0 ? {} : _temp2;
   let {
     basename
-  } = reactExports.useContext(NavigationContext);
-  let routeContext = reactExports.useContext(RouteContext);
+  } = react19Exports.useContext(NavigationContext);
+  let routeContext = react19Exports.useContext(RouteContext);
   !routeContext ? invariant(false, "useFormAction must be used inside a RouteContext") : void 0;
   let [match] = routeContext.matches.slice(-1);
   let path = _extends({}, useResolvedPath(action ? action : ".", {
@@ -5717,39 +5717,39 @@ function useFetcher(_temp3) {
     router
   } = useDataRouterContext(DataRouterHook.UseFetcher);
   let state = useDataRouterState(DataRouterStateHook.UseFetcher);
-  let fetcherData = reactExports.useContext(FetchersContext);
-  let route = reactExports.useContext(RouteContext);
+  let fetcherData = react19Exports.useContext(FetchersContext);
+  let route = react19Exports.useContext(RouteContext);
   let routeId = (_route$matches = route.matches[route.matches.length - 1]) == null ? void 0 : _route$matches.route.id;
   !fetcherData ? invariant(false, "useFetcher must be used inside a FetchersContext") : void 0;
   !route ? invariant(false, "useFetcher must be used inside a RouteContext") : void 0;
   !(routeId != null) ? invariant(false, 'useFetcher can only be used on routes that contain a unique "id"') : void 0;
   let defaultKey = useIdImpl ? useIdImpl() : "";
-  let [fetcherKey, setFetcherKey] = reactExports.useState(key || defaultKey);
+  let [fetcherKey, setFetcherKey] = react19Exports.useState(key || defaultKey);
   if (key && key !== fetcherKey) {
     setFetcherKey(key);
   } else if (!fetcherKey) {
     setFetcherKey(getUniqueFetcherId());
   }
-  reactExports.useEffect(() => {
+  react19Exports.useEffect(() => {
     router.getFetcher(fetcherKey);
     return () => {
       router.deleteFetcher(fetcherKey);
     };
   }, [router, fetcherKey]);
-  let load = reactExports.useCallback((href, opts) => {
+  let load = react19Exports.useCallback((href, opts) => {
     !routeId ? invariant(false, "No routeId available for fetcher.load()") : void 0;
     router.fetch(fetcherKey, routeId, href, opts);
   }, [fetcherKey, routeId, router]);
   let submitImpl = useSubmit();
-  let submit = reactExports.useCallback((target, opts) => {
+  let submit = react19Exports.useCallback((target, opts) => {
     submitImpl(target, _extends({}, opts, {
       navigate: false,
       fetcherKey
     }));
   }, [fetcherKey, submitImpl]);
-  let FetcherForm = reactExports.useMemo(() => {
-    let FetcherForm2 = /* @__PURE__ */ reactExports.forwardRef((props, ref) => {
-      return /* @__PURE__ */ reactExports.createElement(Form, _extends({}, props, {
+  let FetcherForm = react19Exports.useMemo(() => {
+    let FetcherForm2 = /* @__PURE__ */ react19Exports.forwardRef((props, ref) => {
+      return /* @__PURE__ */ react19Exports.createElement(Form, _extends({}, props, {
         navigate: false,
         fetcherKey,
         ref
@@ -5762,7 +5762,7 @@ function useFetcher(_temp3) {
   }, [fetcherKey]);
   let fetcher = state.fetchers.get(fetcherKey) || IDLE_FETCHER;
   let data = fetcherData.get(fetcherKey);
-  let fetcherWithComponents = reactExports.useMemo(() => _extends({
+  let fetcherWithComponents = react19Exports.useMemo(() => _extends({
     Form: FetcherForm,
     submit,
     load
@@ -5796,17 +5796,17 @@ function useScrollRestoration(_temp4) {
   } = useDataRouterState(DataRouterStateHook.UseScrollRestoration);
   let {
     basename
-  } = reactExports.useContext(NavigationContext);
+  } = react19Exports.useContext(NavigationContext);
   let location = useLocation();
   let matches = useMatches();
   let navigation = useNavigation();
-  reactExports.useEffect(() => {
+  react19Exports.useEffect(() => {
     window.history.scrollRestoration = "manual";
     return () => {
       window.history.scrollRestoration = "auto";
     };
   }, []);
-  usePageHide(reactExports.useCallback(() => {
+  usePageHide(react19Exports.useCallback(() => {
     if (navigation.state === "idle") {
       let key = (getKey ? getKey(location, matches) : null) || location.key;
       savedScrollPositions[key] = window.scrollY;
@@ -5819,7 +5819,7 @@ function useScrollRestoration(_temp4) {
     window.history.scrollRestoration = "auto";
   }, [storageKey, getKey, navigation.state, location, matches]));
   if (typeof document !== "undefined") {
-    reactExports.useLayoutEffect(() => {
+    react19Exports.useLayoutEffect(() => {
       try {
         let sessionPositions = sessionStorage.getItem(storageKey || SCROLL_RESTORATION_STORAGE_KEY);
         if (sessionPositions) {
@@ -5828,7 +5828,7 @@ function useScrollRestoration(_temp4) {
       } catch (e) {
       }
     }, [storageKey]);
-    reactExports.useLayoutEffect(() => {
+    react19Exports.useLayoutEffect(() => {
       let getKeyWithoutBasename = getKey && basename !== "/" ? (location2, matches2) => getKey(
         // Strip the basename to match useLocation()
         _extends({}, location2, {
@@ -5839,7 +5839,7 @@ function useScrollRestoration(_temp4) {
       let disableScrollRestoration = router == null ? void 0 : router.enableScrollRestoration(savedScrollPositions, () => window.scrollY, getKeyWithoutBasename);
       return () => disableScrollRestoration && disableScrollRestoration();
     }, [router, basename, getKey]);
-    reactExports.useLayoutEffect(() => {
+    react19Exports.useLayoutEffect(() => {
       if (restoreScrollPosition === false) {
         return;
       }
@@ -5865,7 +5865,7 @@ function useBeforeUnload(callback, options) {
   let {
     capture
   } = options || {};
-  reactExports.useEffect(() => {
+  react19Exports.useEffect(() => {
     let opts = capture != null ? {
       capture
     } : void 0;
@@ -5879,7 +5879,7 @@ function usePageHide(callback, options) {
   let {
     capture
   } = {};
-  reactExports.useEffect(() => {
+  react19Exports.useEffect(() => {
     let opts = capture != null ? {
       capture
     } : void 0;
@@ -5895,7 +5895,7 @@ function usePrompt(_ref10) {
     message
   } = _ref10;
   let blocker = useBlocker(when);
-  reactExports.useEffect(() => {
+  react19Exports.useEffect(() => {
     if (blocker.state === "blocked") {
       let proceed = window.confirm(message);
       if (proceed) {
@@ -5905,7 +5905,7 @@ function usePrompt(_ref10) {
       }
     }
   }, [blocker, message]);
-  reactExports.useEffect(() => {
+  react19Exports.useEffect(() => {
     if (blocker.state === "blocked" && !when) {
       blocker.reset();
     }
@@ -5915,7 +5915,7 @@ function useViewTransitionState(to, opts) {
   if (opts === void 0) {
     opts = {};
   }
-  let vtContext = reactExports.useContext(ViewTransitionContext);
+  let vtContext = react19Exports.useContext(ViewTransitionContext);
   !(vtContext != null) ? invariant(false, "`useViewTransitionState` must be used within `react-router-dom`'s `RouterProvider`.  Did you accidentally import `RouterProvider` from `react-router`?") : void 0;
   let {
     basename
