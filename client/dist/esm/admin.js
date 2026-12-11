@@ -13,13 +13,17 @@ const {
   ErrorList,
   RelationRows,
   RelationGrid,
-  UnsupportedField
+  UnsupportedField,
+  FormEditScreen,
+  Slot
 } = window.ss.shell.components;
 const {
   fieldHolder,
   normaliseFields,
   buildDefaultValues,
   lazyComponent,
+  useExtensions,
+  applyExtensions,
   injector
 } = window.ss.shell.lib;
 const resolveComponent = (className) => {
@@ -29,11 +33,14 @@ const resolveComponent = (className) => {
 export {
   ApiError,
   ErrorList,
+  FormEditScreen,
   RelationGrid,
   RelationRows,
   RhfAdapter,
   SchemaForm,
+  Slot,
   UnsupportedField,
+  applyExtensions,
   buildDefaultValues,
   callApi,
   fieldHolder,
@@ -41,6 +48,7 @@ export {
   lazyComponent,
   normaliseFields,
   resolveComponent,
+  useExtensions,
   useField,
   useFieldValue,
   useFormState,

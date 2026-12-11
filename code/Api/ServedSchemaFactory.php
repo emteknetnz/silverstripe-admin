@@ -116,7 +116,7 @@ class ServedSchemaFactory
     /**
      * A form field with getApiLayoutEntry() holds no value of the record. An empty answer removes it from the form.
      *
-     * @return array<string, array> The data.layout of each kept entry, by field name
+     * @return array<string, array> The data of each kept entry, by field name: layout, and slots when its class declares any
      */
     private function readLayoutEntries(Form $form): array
     {
@@ -130,7 +130,12 @@ class ServedSchemaFactory
         foreach ($entries as $field) {
             $layout = $field->getApiLayoutEntry(Security::getCurrentUser());
             if ($layout) {
-                $layouts[$field->getName()] = $layout;
+                $data = ['layout' => $layout];
+                $slots = ComponentRegistry::singleton()->resolveSlots(get_class($field));
+                if ($slots) {
+                    $data['slots'] = $slots;
+                }
+                $layouts[$field->getName()] = $data;
             } else {
                 $field->getContainerFieldList()?->remove($field);
             }
@@ -293,7 +298,7 @@ class ServedSchemaFactory
             if (isset($layouts[$field['name'] ?? ''])) {
                 // The component builds its addresses from its own module's resource names, so no field data goes out
                 $field['schemaType'] = FormField::SCHEMA_DATA_TYPE_STRUCTURAL;
-                $field['data'] = ['layout' => $layouts[$field['name']]];
+                $field['data'] = $layouts[$field['name']];
                 unset($field['schema']);
                 $fields[$index] = $field;
                 continue;

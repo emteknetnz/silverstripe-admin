@@ -63,10 +63,13 @@ class RecordWriter
             $conn->transactionRollback();
             if ($e instanceof ValidationException) {
                 $field = null;
+                $text = null;
                 foreach ($e->getResult()->getMessages() as $message) {
                     $field = $field ?? ($message['fieldName'] ?? null);
+                    // The exception message adds the field, record and class in dev mode, so the first message is used
+                    $text = $text ?? $message['message'];
                 }
-                throw new ApiException(422, 'validation_failed', strip_tags($e->getMessage()), $field ? ($map[$field] ?? $field) : null);
+                throw new ApiException(422, 'validation_failed', strip_tags($text ?? $e->getMessage()), $field ? ($map[$field] ?? $field) : null);
             }
             throw $e;
         }

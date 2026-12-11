@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Config from 'lib/Config';
 import { callApi } from './api';
 import { flattenLeaves } from './schemaFields';
+import { lazyComponent } from './moduleLoader';
+import ComponentBoundary from './ComponentBoundary';
 
 const SessionList = ({ memberId }) => {
   const queryClient = useQueryClient();
@@ -54,11 +56,26 @@ const ENTRY_COMPONENTS = {
  * Renders the layout entries of a schema (fields with data.layout) beside the record form, never inside it.
  */
 const LayoutEntries = ({ fields }) => {
-  const entries = flattenLeaves(fields).filter((field) => field.data && field.data.layout && ENTRY_COMPONENTS[field.component]);
+  const entries = flattenLeaves(fields).filter((field) => field.data && field.data.layout
+    && (field.componentFile || ENTRY_COMPONENTS[field.component]));
   return entries.map((field) => {
+    const key = field.id || field.name;
+    if (field.componentFile) {
+      const Entry = lazyComponent(field.componentFile);
+      return (
+        <section key={key} className="shell-layout-entry">
+          <h3>{field.title}</h3>
+          <ComponentBoundary url={field.componentFile} fallback={null}>
+            <React.Suspense fallback={null}>
+              <Entry layout={field.data.layout} field={field} />
+            </React.Suspense>
+          </ComponentBoundary>
+        </section>
+      );
+    }
     const Entry = ENTRY_COMPONENTS[field.component];
     return (
-      <section key={field.id || field.name} className="shell-layout-entry">
+      <section key={key} className="shell-layout-entry">
         <h3>{field.title}</h3>
         <Entry field={field} />
       </section>

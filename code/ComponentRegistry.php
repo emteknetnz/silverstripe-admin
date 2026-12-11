@@ -107,9 +107,6 @@ class ComponentRegistry
         $urls = [];
         $removed = [];
         foreach (array_reverse($this->createClassChain($class)) as $name) {
-            if (!is_a($name, DataObject::class, true)) {
-                continue;
-            }
             foreach ($declared[$name] ?? [] as $slot) {
                 $urls[$slot] ??= [];
                 $removed[$slot] ??= [];

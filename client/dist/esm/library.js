@@ -22927,10 +22927,15 @@ const ENTRY_COMPONENTS = {
   SessionManagerField: ({ field }) => /* @__PURE__ */ React__default.createElement(SessionList, { memberId: field.data.layout.member })
 };
 const LayoutEntries = ({ fields }) => {
-  const entries3 = flattenLeaves(fields).filter((field) => field.data && field.data.layout && ENTRY_COMPONENTS[field.component]);
+  const entries3 = flattenLeaves(fields).filter((field) => field.data && field.data.layout && (field.componentFile || ENTRY_COMPONENTS[field.component]));
   return entries3.map((field) => {
+    const key = field.id || field.name;
+    if (field.componentFile) {
+      const Entry2 = lazyComponent(field.componentFile);
+      return /* @__PURE__ */ React__default.createElement("section", { key, className: "shell-layout-entry" }, /* @__PURE__ */ React__default.createElement("h3", null, field.title), /* @__PURE__ */ React__default.createElement(ComponentBoundary, { url: field.componentFile, fallback: null }, /* @__PURE__ */ React__default.createElement(React__default.Suspense, { fallback: null }, /* @__PURE__ */ React__default.createElement(Entry2, { layout: field.data.layout, field }))));
+    }
     const Entry = ENTRY_COMPONENTS[field.component];
-    return /* @__PURE__ */ React__default.createElement("section", { key: field.id || field.name, className: "shell-layout-entry" }, /* @__PURE__ */ React__default.createElement("h3", null, field.title), /* @__PURE__ */ React__default.createElement(Entry, { field }));
+    return /* @__PURE__ */ React__default.createElement("section", { key, className: "shell-layout-entry" }, /* @__PURE__ */ React__default.createElement("h3", null, field.title), /* @__PURE__ */ React__default.createElement(Entry, { field }));
   });
 };
 LayoutEntries.propTypes = {
@@ -58274,13 +58279,17 @@ Object.assign(window.ss.shell, {
     ErrorList,
     RelationRows,
     RelationGrid,
-    UnsupportedField
+    UnsupportedField,
+    FormEditScreen,
+    Slot
   },
   lib: {
     fieldHolder,
     normaliseFields,
     buildDefaultValues,
     lazyComponent,
+    useExtensions,
+    applyExtensions,
     injector: (name) => Injector.component.get(name)
   }
 });
@@ -58313,11 +58322,14 @@ const resolveComponent = (className) => {
 export {
   ApiError,
   ErrorList,
+  FormEditScreen,
   RelationGrid,
   RelationRows,
   RhfAdapter,
   SchemaForm,
+  Slot,
   UnsupportedField,
+  applyExtensions,
   bootShell,
   buildDefaultValues,
   callApi,
@@ -58326,6 +58338,7 @@ export {
   lazyComponent,
   normaliseFields,
   resolveComponent,
+  useExtensions,
   useField,
   useFieldValue,
   useFormState$1 as useFormState,

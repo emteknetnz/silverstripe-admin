@@ -198,11 +198,11 @@ Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
 exports["default"] = void 0;
-var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js"));
+var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js"));
 var _Validator = _interopRequireDefault(__webpack_require__(/*! lib/Validator */ "./client/src/lib/Validator.js"));
 var _classnames = _interopRequireDefault(__webpack_require__(/*! classnames */ "./node_modules/classnames/index.js"));
 var _schemaFieldValues = __webpack_require__(/*! lib/schemaFieldValues */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/schemaFieldValues.js");
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 const togglePristineState = (field, isPristine = false) => {
   const classes = field.extraClass ? field.extraClass.split(' ').reduce((prev, className) => ({
@@ -287,7 +287,7 @@ var _default = exports["default"] = applyTransforms;
 "use strict";
 
 
-var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js"));
+var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js"));
 var _redux = __webpack_require__(/*! redux */ "./node_modules/redux/dist/cjs/redux.cjs");
 var _reduxThunk = __webpack_require__(/*! redux-thunk */ "./node_modules/redux-thunk/dist/cjs/redux-thunk.cjs");
 var _Config = _interopRequireDefault(__webpack_require__(/*! lib/Config */ "./client/src/lib/Config.js"));
@@ -343,7 +343,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = void 0;
 var _reduxForm = __webpack_require__(/*! redux-form */ "./node_modules/redux-form/es/index.js");
-var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js"));
+var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js"));
 var _ActionMenu = _interopRequireDefault(__webpack_require__(/*! components/ActionMenu/ActionMenu */ "./client/src/components/ActionMenu/ActionMenu.js"));
 var _Badge = _interopRequireDefault(__webpack_require__(/*! components/Badge/Badge */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/Badge/Badge.js"));
 var _Button = _interopRequireDefault(__webpack_require__(/*! components/Button/Button */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/Button/Button.js"));
@@ -481,7 +481,7 @@ Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
 exports["default"] = void 0;
-var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js"));
+var _Injector = _interopRequireDefault(__webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js"));
 var _redux = __webpack_require__(/*! redux */ "./node_modules/redux/dist/cjs/redux.cjs");
 var _reduxForm = __webpack_require__(/*! redux-form */ "./node_modules/redux-form/es/index.js");
 var _ConfigReducer = _interopRequireDefault(__webpack_require__(/*! state/config/ConfigReducer */ "./client/src/state/config/ConfigReducer.js"));
@@ -1057,7 +1057,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = exports.Component = void 0;
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _OptionField = _interopRequireDefault(__webpack_require__(/*! components/OptionsetField/OptionField */ "./client/src/components/OptionsetField/OptionField.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
@@ -1090,7 +1090,7 @@ Object.defineProperty(exports, "__esModule", ({
 exports["default"] = exports.Component = void 0;
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _OptionField = _interopRequireDefault(__webpack_require__(/*! components/OptionsetField/OptionField */ "./client/src/components/OptionsetField/OptionField.js"));
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
@@ -1261,9 +1261,9 @@ Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
 exports.triggerChange = exports.moment = exports.isMultiline = exports.hasNativeSupport = exports.handleChange = exports.getLocalisedValue = exports.getLang = exports.getInputProps = exports["default"] = exports.convertToLocalised = exports.convertToIso = exports.asHTML5 = exports.Component = void 0;
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _moment = _interopRequireDefault(__webpack_require__(/*! moment */ "./node_modules/moment/moment.js"));
-var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./client/src/.modernizrrc"));
+var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./node_modules/@sect/modernizr-loader/dist/index.js!./node_modules/json-loader/index.js!./client/src/.modernizrrc"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 var _InputField = __webpack_require__(/*! ../InputField/InputField */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/InputField/InputField.js");
@@ -1388,9 +1388,9 @@ Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
 exports["default"] = exports.Component = void 0;
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _moment = _interopRequireDefault(__webpack_require__(/*! moment */ "./node_modules/moment/moment.js"));
-var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./client/src/.modernizrrc"));
+var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./node_modules/@sect/modernizr-loader/dist/index.js!./node_modules/json-loader/index.js!./client/src/.modernizrrc"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _DateField = __webpack_require__(/*! ../DateField/DateField */ "./client/src/components/DateField/DateField.js");
 var _InputField = __webpack_require__(/*! ../InputField/InputField */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/InputField/InputField.js");
@@ -1680,10 +1680,10 @@ var _default = exports["default"] = FieldGroup;
 
 /***/ }),
 
-/***/ "./client/src/components/FieldHolder/FieldHolder.js":
-/*!**********************************************************!*\
-  !*** ./client/src/components/FieldHolder/FieldHolder.js ***!
-  \**********************************************************/
+/***/ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js":
+/*!************************************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js ***!
+  \************************************************************************************************************************/
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 "use strict";
@@ -2369,7 +2369,7 @@ var _merge = _interopRequireDefault(__webpack_require__(/*! merge */ "./node_mod
 var _schemaFieldValues = _interopRequireWildcard(__webpack_require__(/*! lib/schemaFieldValues */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/schemaFieldValues.js"));
 var _createErrorBlock = __webpack_require__(/*! lib/createErrorBlock */ "./client/src/lib/createErrorBlock.js");
 var _Backend = _interopRequireDefault(__webpack_require__(/*! lib/Backend */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Backend.js"));
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
@@ -3466,7 +3466,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = exports.Component = void 0;
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _reactstrap = __webpack_require__(/*! reactstrap */ "./node_modules/reactstrap/esm/index.js");
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -3862,7 +3862,7 @@ var _creatable = _interopRequireDefault(__webpack_require__(/*! react-select/cre
 var _EmotionCssCacheProvider = _interopRequireDefault(__webpack_require__(/*! containers/EmotionCssCacheProvider/EmotionCssCacheProvider */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/containers/EmotionCssCacheProvider/EmotionCssCacheProvider.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _isomorphicFetch = _interopRequireDefault(__webpack_require__(/*! isomorphic-fetch */ "./node_modules/isomorphic-fetch/fetch-npm-browserify.js"));
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _url = _interopRequireDefault(__webpack_require__(/*! url */ "./node_modules/url/url.js"));
 var _debouncePromise = _interopRequireDefault(__webpack_require__(/*! debounce-promise */ "./node_modules/debounce-promise/dist/index.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
@@ -4218,7 +4218,7 @@ Object.defineProperty(exports, "__esModule", ({
 exports["default"] = exports.Component = void 0;
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _reactstrap = __webpack_require__(/*! reactstrap */ "./node_modules/reactstrap/esm/index.js");
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -4566,7 +4566,7 @@ Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
 exports["default"] = exports.Component = void 0;
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _InputField = __webpack_require__(/*! ../InputField/InputField */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/InputField/InputField.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 const getInputProps = props => {
@@ -4712,7 +4712,7 @@ Object.defineProperty(exports, "__esModule", ({
 exports["default"] = exports.Component = void 0;
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _OptionField = _interopRequireDefault(__webpack_require__(/*! components/OptionsetField/OptionField */ "./client/src/components/OptionsetField/OptionField.js"));
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
@@ -5203,7 +5203,7 @@ exports["default"] = exports.Component = void 0;
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _classnames = _interopRequireDefault(__webpack_require__(/*! classnames */ "./node_modules/classnames/index.js"));
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 var _ActionMenu = _interopRequireDefault(__webpack_require__(/*! ../ActionMenu/ActionMenu */ "./client/src/components/ActionMenu/ActionMenu.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -6445,7 +6445,7 @@ var _Config = _interopRequireDefault(__webpack_require__(/*! lib/Config */ "./cl
 var _debouncePromise = _interopRequireDefault(__webpack_require__(/*! debounce-promise */ "./node_modules/debounce-promise/dist/index.js"));
 var _EmotionCssCacheProvider = _interopRequireDefault(__webpack_require__(/*! containers/EmotionCssCacheProvider/EmotionCssCacheProvider */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/containers/EmotionCssCacheProvider/EmotionCssCacheProvider.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _reactSelect = _interopRequireDefault(__webpack_require__(/*! react-select */ "./node_modules/react-select/dist/react-select.esm.js"));
@@ -6602,7 +6602,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = exports.Component = void 0;
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _reactstrap = __webpack_require__(/*! reactstrap */ "./node_modules/reactstrap/esm/index.js");
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
@@ -7563,7 +7563,7 @@ Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
 exports.isMultiline = exports.getInputProps = exports["default"] = exports.Component = void 0;
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _InputField = __webpack_require__(/*! ../InputField/InputField */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/InputField/InputField.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 const isMultiline = props => props.data && props.data.rows > 1;
@@ -7614,9 +7614,9 @@ Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
 exports["default"] = exports.Component = void 0;
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _moment = _interopRequireDefault(__webpack_require__(/*! moment */ "./node_modules/moment/moment.js"));
-var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./client/src/.modernizrrc"));
+var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./node_modules/@sect/modernizr-loader/dist/index.js!./node_modules/json-loader/index.js!./client/src/.modernizrrc"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 var _DateField = __webpack_require__(/*! ../DateField/DateField */ "./client/src/components/DateField/DateField.js");
@@ -8076,7 +8076,7 @@ var _redux = __webpack_require__(/*! redux */ "./node_modules/redux/dist/cjs/red
 var _styled = _interopRequireDefault(__webpack_require__(/*! @emotion/styled */ "./node_modules/@emotion/styled/dist/emotion-styled.browser.development.esm.js"));
 var _EmotionCssCacheProvider = _interopRequireDefault(__webpack_require__(/*! containers/EmotionCssCacheProvider/EmotionCssCacheProvider */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/containers/EmotionCssCacheProvider/EmotionCssCacheProvider.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _isomorphicFetch = _interopRequireDefault(__webpack_require__(/*! isomorphic-fetch */ "./node_modules/isomorphic-fetch/fetch-npm-browserify.js"));
 var _reactSelect = _interopRequireWildcard(__webpack_require__(/*! react-select */ "./node_modules/react-select/dist/react-select.esm.js"));
 var treeDropdownFieldActions = _interopRequireWildcard(__webpack_require__(/*! state/treeDropdownField/TreeDropdownFieldActions */ "./client/src/state/treeDropdownField/TreeDropdownFieldActions.js"));
@@ -10562,7 +10562,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = void 0;
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 var _reactRouter = __webpack_require__(/*! react-router */ "./node_modules/react-router/dist/index.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 const App = ({
@@ -10623,7 +10623,7 @@ Object.defineProperty(exports, "__esModule", ({
 exports["default"] = void 0;
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _reduxForm = __webpack_require__(/*! redux-form */ "./node_modules/redux-form/es/index.js");
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 var _getFormState = _interopRequireDefault(__webpack_require__(/*! lib/getFormState */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/getFormState.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -10675,7 +10675,7 @@ var schemaActions = _interopRequireWildcard(__webpack_require__(/*! state/schema
 var _merge = _interopRequireDefault(__webpack_require__(/*! merge */ "./node_modules/merge/lib/src/index.js"));
 var _FormBuilder = _interopRequireWildcard(__webpack_require__(/*! components/FormBuilder/FormBuilder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FormBuilder/FormBuilder.js"));
 var _getIn = _interopRequireDefault(__webpack_require__(/*! redux-form/lib/structure/plain/getIn */ "./node_modules/redux-form/lib/structure/plain/getIn.js"));
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 var _getFormState = _interopRequireDefault(__webpack_require__(/*! lib/getFormState */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/getFormState.js"));
 function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -11536,7 +11536,7 @@ document.addEventListener('input', event => {
 var _jquery = _interopRequireDefault(__webpack_require__(/*! jquery */ "./node_modules/jquery/dist/jquery.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _moment = _interopRequireDefault(__webpack_require__(/*! moment */ "./node_modules/moment/moment.js"));
-var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./client/src/.modernizrrc"));
+var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./node_modules/@sect/modernizr-loader/dist/index.js!./node_modules/json-loader/index.js!./client/src/.modernizrrc"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 _jquery.default.entwine('ss', $ => {
   $('input[type=date]').entwine({
@@ -11604,7 +11604,7 @@ _jquery.default.entwine('ss', $ => {
 var _jquery = _interopRequireDefault(__webpack_require__(/*! jquery */ "./node_modules/jquery/dist/jquery.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _moment = _interopRequireDefault(__webpack_require__(/*! moment */ "./node_modules/moment/moment.js"));
-var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./client/src/.modernizrrc"));
+var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./node_modules/@sect/modernizr-loader/dist/index.js!./node_modules/json-loader/index.js!./client/src/.modernizrrc"));
 __webpack_require__(/*! ../../../thirdparty/jquery-entwine/jquery.entwine.js */ "./thirdparty/jquery-entwine/jquery.entwine.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 _jquery.default.entwine('ss', $ => {
@@ -11671,7 +11671,7 @@ var _jquery = _interopRequireDefault(__webpack_require__(/*! jquery */ "./node_m
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _client = __webpack_require__(/*! react-dom/client */ "./node_modules/react-dom/client.js");
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 __webpack_require__(/*! ../../../thirdparty/jquery-ui/jquery-ui.js */ "./thirdparty/jquery-ui/jquery-ui.js");
 __webpack_require__(/*! ../../../thirdparty/jquery-entwine/jquery.entwine.js */ "./thirdparty/jquery-entwine/jquery.entwine.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -14869,7 +14869,7 @@ var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_mod
 var _client = __webpack_require__(/*! react-dom/client */ "./node_modules/react-dom/client.js");
 var _IframeDialog = _interopRequireDefault(__webpack_require__(/*! components/IframeDialog/IframeDialog */ "./client/src/components/IframeDialog/IframeDialog.js"));
 var _Loading = _interopRequireDefault(__webpack_require__(/*! components/Loading/Loading */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/Loading/Loading.js"));
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 var _lodash = _interopRequireDefault(__webpack_require__(/*! lodash.escaperegexp */ "./node_modules/lodash.escaperegexp/index.js"));
 __webpack_require__(/*! ../legacy/ssui.core.js */ "./client/src/legacy/ssui.core.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -16074,7 +16074,7 @@ Object.defineProperty(exports, "__esModule", ({
 exports["default"] = exports.Component = void 0;
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _OptionField = _interopRequireDefault(__webpack_require__(/*! components/OptionsetField/OptionField */ "./client/src/components/OptionsetField/OptionField.js"));
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
@@ -16191,9 +16191,9 @@ Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
 exports["default"] = exports.Component = void 0;
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _moment = _interopRequireDefault(__webpack_require__(/*! moment */ "./node_modules/moment/moment.js"));
-var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./client/src/.modernizrrc"));
+var _modernizr = _interopRequireDefault(__webpack_require__(/*! modernizr */ "./node_modules/@sect/modernizr-loader/dist/index.js!./node_modules/json-loader/index.js!./client/src/.modernizrrc"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 var _LegacyTextField = __webpack_require__(/*! legacy/ReactComponents/LegacyTextField */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/legacy/ReactComponents/LegacyTextField.js");
@@ -16306,7 +16306,7 @@ Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
 exports["default"] = exports.Component = void 0;
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _moment = _interopRequireDefault(__webpack_require__(/*! moment */ "./node_modules/moment/moment.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _LegacyDateField = __webpack_require__(/*! legacy/ReactComponents/LegacyDateField */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/legacy/ReactComponents/LegacyDateField.js");
@@ -16758,7 +16758,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = exports.Component = void 0;
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _reactstrap = __webpack_require__(/*! reactstrap */ "./node_modules/reactstrap/esm/index.js");
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -16925,7 +16925,7 @@ var _creatable = _interopRequireDefault(__webpack_require__(/*! react-select/cre
 var _EmotionCssCacheProvider = _interopRequireDefault(__webpack_require__(/*! containers/EmotionCssCacheProvider/EmotionCssCacheProvider */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/containers/EmotionCssCacheProvider/EmotionCssCacheProvider.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _isomorphicFetch = _interopRequireDefault(__webpack_require__(/*! isomorphic-fetch */ "./node_modules/isomorphic-fetch/fetch-npm-browserify.js"));
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _url = _interopRequireDefault(__webpack_require__(/*! url */ "./node_modules/url/url.js"));
 var _debouncePromise = _interopRequireDefault(__webpack_require__(/*! debounce-promise */ "./node_modules/debounce-promise/dist/index.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
@@ -17173,7 +17173,7 @@ Object.defineProperty(exports, "__esModule", ({
 exports["default"] = exports.Component = void 0;
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _reactstrap = __webpack_require__(/*! reactstrap */ "./node_modules/reactstrap/esm/index.js");
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -17359,7 +17359,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = exports.Component = void 0;
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 var _LegacyOptionField = _interopRequireDefault(__webpack_require__(/*! ./LegacyOptionField */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/legacy/ReactComponents/LegacyOptionField.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -17791,7 +17791,7 @@ exports["default"] = exports.Component = void 0;
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
 var _reactstrap = __webpack_require__(/*! reactstrap */ "./node_modules/reactstrap/esm/index.js");
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _LegacyPopoverOptionSet = _interopRequireDefault(__webpack_require__(/*! ./LegacyPopoverOptionSet */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/legacy/ReactComponents/LegacyPopoverOptionSet.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -17862,7 +17862,7 @@ Object.defineProperty(exports, "__esModule", ({
 }));
 exports["default"] = exports.Component = void 0;
 var _react = _interopRequireWildcard(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
 var _reactstrap = __webpack_require__(/*! reactstrap */ "./node_modules/reactstrap/esm/index.js");
 var _propTypes = _interopRequireDefault(__webpack_require__(/*! prop-types */ "./node_modules/prop-types/index.js"));
@@ -17982,7 +17982,7 @@ Object.defineProperty(exports, "__esModule", ({
   value: true
 }));
 exports["default"] = exports.Component = void 0;
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _LegacyInputField = __webpack_require__(/*! legacy/ReactComponents/LegacyInputField */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/legacy/ReactComponents/LegacyInputField.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 class TextField extends _LegacyInputField.Component {
@@ -18045,7 +18045,7 @@ var _redux = __webpack_require__(/*! redux */ "./node_modules/redux/dist/cjs/red
 var _styled = _interopRequireDefault(__webpack_require__(/*! @emotion/styled */ "./node_modules/@emotion/styled/dist/emotion-styled.browser.development.esm.js"));
 var _EmotionCssCacheProvider = _interopRequireDefault(__webpack_require__(/*! containers/EmotionCssCacheProvider/EmotionCssCacheProvider */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/containers/EmotionCssCacheProvider/EmotionCssCacheProvider.js"));
 var _i18n = _interopRequireDefault(__webpack_require__(/*! i18n */ "i18n"));
-var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./client/src/components/FieldHolder/FieldHolder.js"));
+var _FieldHolder = _interopRequireDefault(__webpack_require__(/*! components/FieldHolder/FieldHolder */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js"));
 var _isomorphicFetch = _interopRequireDefault(__webpack_require__(/*! isomorphic-fetch */ "./node_modules/isomorphic-fetch/fetch-npm-browserify.js"));
 var _reactSelect = _interopRequireWildcard(__webpack_require__(/*! react-select */ "./node_modules/react-select/dist/react-select.esm.js"));
 var treeDropdownFieldActions = _interopRequireWildcard(__webpack_require__(/*! state/treeDropdownField/TreeDropdownFieldActions */ "./client/src/state/treeDropdownField/TreeDropdownFieldActions.js"));
@@ -18627,7 +18627,7 @@ var _default = exports["default"] = (0, _FieldHolder.default)(ConnectedTreeDropd
 
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _client = __webpack_require__(/*! react-dom/client */ "./node_modules/react-dom/client.js");
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 window.jQuery.entwine('ss', $ => {
@@ -18792,7 +18792,7 @@ function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e
 var _jquery = _interopRequireDefault(__webpack_require__(/*! jquery */ "./node_modules/jquery/dist/jquery.js"));
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _client = __webpack_require__(/*! react-dom/client */ "./node_modules/react-dom/client.js");
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 _jquery.default.entwine('ss', $ => {
   $('.js-injector-boot .SudoModePasswordField:not(:input)').entwine({
@@ -19016,7 +19016,7 @@ _jquery.default.entwine('ss', function ($) {
 var _jquery = _interopRequireDefault(__webpack_require__(/*! jquery */ "./node_modules/jquery/dist/jquery.js"));
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _client = __webpack_require__(/*! react-dom/client */ "./node_modules/react-dom/client.js");
-var _Injector = _interopRequireWildcard(__webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js"));
+var _Injector = _interopRequireWildcard(__webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js"));
 var _ToastsActions = __webpack_require__(/*! state/toasts/ToastsActions */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/state/toasts/ToastsActions.js");
 function _interopRequireWildcard(e, t) { if ("function" == typeof WeakMap) var r = new WeakMap(), n = new WeakMap(); return (_interopRequireWildcard = function (e, t) { if (!t && e && e.__esModule) return e; var o, i, f = { __proto__: null, default: e }; if (null === e || "object" != typeof e && "function" != typeof e) return f; if (o = t ? n : r) { if (o.has(e)) return o.get(e); o.set(e, f); } for (const t in e) "default" !== t && {}.hasOwnProperty.call(e, t) && ((i = (o = Object.defineProperty) && Object.getOwnPropertyDescriptor(e, t)) && (i.get || i.set) ? o(f, t, i) : f[t] = e[t]); return f; })(e, t); }
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
@@ -19099,7 +19099,7 @@ var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_mod
 var _client = __webpack_require__(/*! react-dom/client */ "./node_modules/react-dom/client.js");
 var _schemaFieldValues = __webpack_require__(/*! lib/schemaFieldValues */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/schemaFieldValues.js");
 var _TreeDropdownField = __webpack_require__(/*! components/TreeDropdownField/TreeDropdownField */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/TreeDropdownField/TreeDropdownField.js");
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 _jquery.default.entwine('ss', $ => {
@@ -19179,7 +19179,7 @@ _jquery.default.entwine('ss', $ => {
 var _jquery = _interopRequireDefault(__webpack_require__(/*! jquery */ "./node_modules/jquery/dist/jquery.js"));
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _client = __webpack_require__(/*! react-dom/client */ "./node_modules/react-dom/client.js");
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 _jquery.default.entwine('ss', $ => {
   $('.cms-edit-form .unsaved-changes-indicator__container').entwine({
@@ -19268,7 +19268,7 @@ var _jquery = _interopRequireDefault(__webpack_require__(/*! jquery */ "./node_m
 var _react = _interopRequireDefault(__webpack_require__(/*! react */ "./node_modules/react/index.js"));
 var _client = __webpack_require__(/*! react-dom/client */ "./node_modules/react-dom/client.js");
 var _schemaFieldValues = __webpack_require__(/*! lib/schemaFieldValues */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/schemaFieldValues.js");
-var _Injector = __webpack_require__(/*! lib/Injector */ "./client/src/lib/Injector.js");
+var _Injector = __webpack_require__(/*! lib/Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 _jquery.default.entwine('ss', $ => {
   $('.js-injector-boot .used-on__polyfill-holder').entwine({
@@ -20071,10 +20071,10 @@ function getFileExtension(filename) {
 
 /***/ }),
 
-/***/ "./client/src/lib/Injector.js":
-/*!************************************!*\
-  !*** ./client/src/lib/Injector.js ***!
-  \************************************/
+/***/ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js":
+/*!**************************************************************************************************!*\
+  !*** ./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js ***!
+  \**************************************************************************************************/
 /***/ (function(__unused_webpack_module, exports, __webpack_require__) {
 
 "use strict";
@@ -21099,7 +21099,7 @@ __webpack_require__(/*! core-js/modules/es.array.includes.js */ "./node_modules/
 var _getIn = _interopRequireDefault(__webpack_require__(/*! redux-form/lib/structure/plain/getIn */ "./node_modules/redux-form/lib/structure/plain/getIn.js"));
 var _setIn = _interopRequireDefault(__webpack_require__(/*! redux-form/lib/structure/plain/setIn */ "./node_modules/redux-form/lib/structure/plain/setIn.js"));
 var _reduxForm = __webpack_require__(/*! redux-form */ "./node_modules/redux-form/es/index.js");
-var _Injector = _interopRequireDefault(__webpack_require__(/*! ../Injector */ "./client/src/lib/Injector.js"));
+var _Injector = _interopRequireDefault(__webpack_require__(/*! ../Injector */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js"));
 function _interopRequireDefault(e) { return e && e.__esModule ? e : { default: e }; }
 const omittedActions = [_reduxForm.actionTypes.REGISTER_FIELD, _reduxForm.actionTypes.DESTROY];
 const applyFormMiddleware = reducer => () => (state, action) => {
@@ -23944,7 +23944,7 @@ module.exports = ___EXPOSE_LOADER_IMPORT___;
   \*******************************************************************************************************************************/
 /***/ (function(module, __unused_webpack_exports, __webpack_require__) {
 
-var ___EXPOSE_LOADER_IMPORT___ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./FieldHolder.js */ "./client/src/components/FieldHolder/FieldHolder.js");
+var ___EXPOSE_LOADER_IMPORT___ = __webpack_require__(/*! -!../../../../node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./FieldHolder.js */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/components/FieldHolder/FieldHolder.js");
 var ___EXPOSE_LOADER_GET_GLOBAL_THIS___ = __webpack_require__(/*! ../../../../node_modules/expose-loader/dist/runtime/getGlobalThis.js */ "./node_modules/expose-loader/dist/runtime/getGlobalThis.js");
 var ___EXPOSE_LOADER_GLOBAL_THIS___ = ___EXPOSE_LOADER_GET_GLOBAL_THIS___;
 if (typeof ___EXPOSE_LOADER_GLOBAL_THIS___["FieldHolder"] === 'undefined') ___EXPOSE_LOADER_GLOBAL_THIS___["FieldHolder"] = ___EXPOSE_LOADER_IMPORT___;
@@ -24232,7 +24232,7 @@ module.exports = ___EXPOSE_LOADER_IMPORT___;
   \******************************************************************************************************/
 /***/ (function(module, __unused_webpack_exports, __webpack_require__) {
 
-var ___EXPOSE_LOADER_IMPORT___ = __webpack_require__(/*! -!../../../node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./Injector.js */ "./client/src/lib/Injector.js");
+var ___EXPOSE_LOADER_IMPORT___ = __webpack_require__(/*! -!../../../node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./Injector.js */ "./node_modules/babel-loader/lib/index.js??ruleSet[1].rules[0]!./client/src/lib/Injector.js");
 var ___EXPOSE_LOADER_GET_GLOBAL_THIS___ = __webpack_require__(/*! ../../../node_modules/expose-loader/dist/runtime/getGlobalThis.js */ "./node_modules/expose-loader/dist/runtime/getGlobalThis.js");
 var ___EXPOSE_LOADER_GLOBAL_THIS___ = ___EXPOSE_LOADER_GET_GLOBAL_THIS___;
 if (typeof ___EXPOSE_LOADER_GLOBAL_THIS___["Injector"] === 'undefined') ___EXPOSE_LOADER_GLOBAL_THIS___["Injector"] = ___EXPOSE_LOADER_IMPORT___;

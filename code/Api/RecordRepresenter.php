@@ -89,6 +89,7 @@ class RecordRepresenter
             }
         }
         $data['meta'] = $this->representMeta($entry, $record, Security::getCurrentUser());
+        $data['meta']['extensions'] = ComponentRegistry::singleton()->resolveExtensions(get_class($record));
         $size = $entry->getThumbnailSize();
         if ($size && $record->hasMethod('ThumbnailURL')) {
             // Generates the thumbnail file when it does not exist, the one write a GET makes

@@ -11,6 +11,9 @@ import RhfAdapter from 'containers/AdminShell/RhfAdapter';
 import ErrorList from 'containers/AdminShell/ErrorList';
 import RelationRows from 'containers/AdminShell/RelationRows';
 import RelationGrid from 'containers/AdminShell/RelationGrid/RelationGrid';
+import FormEditScreen from 'containers/AdminShell/FormEditScreen';
+import Slot from 'containers/AdminShell/Slot';
+import { useExtensions, applyExtensions } from 'containers/AdminShell/extensions';
 import UnsupportedField from 'containers/AdminShell/fields/UnsupportedField';
 
 export { bootShell } from 'boot/shell';
@@ -32,6 +35,10 @@ export {
   normaliseFields,
   buildDefaultValues,
   lazyComponent,
+  FormEditScreen,
+  Slot,
+  useExtensions,
+  applyExtensions,
 };
 
 export const injector = (name) => Injector.component.get(name);

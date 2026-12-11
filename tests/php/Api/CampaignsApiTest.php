@@ -2,7 +2,6 @@
 
 namespace SilverStripe\Admin\Tests\Api;
 
-use DNADesign\Elemental\Models\ElementalArea;
 use Page;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Assets\Dev\TestAssetStore;
@@ -11,6 +10,7 @@ use SilverStripe\Assets\Shortcodes\FileLink;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Security\Member;
+use SilverStripe\UserForms\Model\EditableCustomRule;
 use SilverStripe\Versioned\ChangeSet;
 use SilverStripe\Versioned\ChangeSetItem;
 use SilverStripe\Versioned\Versioned;
@@ -120,15 +120,15 @@ class CampaignsApiTest extends ApiTestCase
     {
         $set = $this->createSet();
         $this->logInWithPermission('ADMIN');
-        $area = ElementalArea::create();
-        $area->write();
-        $set->addObject($area);
+        $rule = EditableCustomRule::create();
+        $rule->write();
+        $set->addObject($rule);
         $this->logInWithPermission('CMS_ACCESS_CampaignAdmin');
         $response = $this->apiGet("versioned/change-sets/{$set->ID}/items");
         $body = $this->decode($response);
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame(1, $body['total'] ?? null);
-        $this->assertSame(['className' => ElementalArea::class, 'id' => $area->ID, 'resource' => null], $body['items'][0]['object'] ?? null);
+        $this->assertSame(['className' => EditableCustomRule::class, 'id' => $rule->ID, 'resource' => null], $body['items'][0]['object'] ?? null);
         $this->assertSame('explicitly', $body['items'][0]['Added'] ?? null);
     }
 

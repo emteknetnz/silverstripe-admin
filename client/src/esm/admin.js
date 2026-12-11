@@ -15,12 +15,16 @@ export const {
   RelationRows,
   RelationGrid,
   UnsupportedField,
+  FormEditScreen,
+  Slot,
 } = window.ss.shell.components;
 export const {
   fieldHolder,
   normaliseFields,
   buildDefaultValues,
   lazyComponent,
+  useExtensions,
+  applyExtensions,
   injector,
 } = window.ss.shell.lib;
 

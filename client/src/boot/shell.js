@@ -16,6 +16,9 @@ import RhfAdapter from 'containers/AdminShell/RhfAdapter';
 import ErrorList from 'containers/AdminShell/ErrorList';
 import RelationRows from 'containers/AdminShell/RelationRows';
 import RelationGrid from 'containers/AdminShell/RelationGrid/RelationGrid';
+import FormEditScreen from 'containers/AdminShell/FormEditScreen';
+import Slot from 'containers/AdminShell/Slot';
+import { useExtensions, applyExtensions } from 'containers/AdminShell/extensions';
 import PageScreen from 'containers/AdminShell/PageScreen/PageScreen';
 import ReportScreen from 'containers/AdminShell/ReportScreen';
 import FileScreen from 'containers/AdminShell/FileScreen';
@@ -41,12 +44,16 @@ Object.assign(window.ss.shell, {
     RelationRows,
     RelationGrid,
     UnsupportedField,
+    FormEditScreen,
+    Slot,
   },
   lib: {
     fieldHolder,
     normaliseFields,
     buildDefaultValues,
     lazyComponent,
+    useExtensions,
+    applyExtensions,
     injector: (name) => Injector.component.get(name),
   },
 });

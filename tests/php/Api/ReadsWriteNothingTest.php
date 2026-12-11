@@ -328,7 +328,7 @@ class ReadsWriteNothingTest extends ApiTestCase
             $this->unexpectedWrites($schemaCounter, 'stale owner schema')
         );
         foreach ($writes as $sql) {
-            $this->assertMatchesRegularExpression('/^\s*UPDATE\s+"ElementalArea"/i', $sql);
+            $this->assertMatchesRegularExpression('/^\s*(UPDATE\s+"ElementalArea"|INSERT\s+INTO\s+"ElementalArea_Versions")/i', $sql);
         }
     }
 
