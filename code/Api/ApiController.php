@@ -377,7 +377,7 @@ class ApiController extends AdminController
         $form = ServedFormFactory::singleton()->createForm($context, $this);
         $schemaID = $context->getEntry()->getLink('new');
         $etag = RecordRepresenter::singleton()->createEtag($context, $form);
-        $schema = ServedSchemaFactory::singleton()->createSchema($form, $schemaID, false, true, $context);
+        $schema = ServedSchemaFactory::singleton()->createSchema($form, $schemaID, true, true, $context);
         $class = get_class($context->getRecord());
         $meta = [
             'extensions' => ComponentRegistry::singleton()->resolveExtensions($class),
@@ -414,6 +414,7 @@ class ApiController extends AdminController
         }
         $base = DataObject::get($entry->getClassName())->filter($entry->getGroupField(), $context->getRecord()->ID);
         $body = RecordLister::singleton()->list($request, $entry, $context->getMember(), $base);
+        $body['meta'] = ['ancestors' => RecordRepresenter::singleton()->representAncestors($context->getRecord(), $context->getMember(), true)];
         return $this->jsonSuccess(200, $body)->addHeader('Cache-Control', 'private');
     }
 
@@ -755,7 +756,7 @@ class ApiController extends AdminController
         $form = ServedFormFactory::singleton()->createForm($context, $this);
         $schemaID = $context->getEntry()->getRecordLink($context->getRecord());
         $etag = RecordRepresenter::singleton()->createEtag($context, $form);
-        $schema = ServedSchemaFactory::singleton()->createSchema($form, $schemaID, false, true, $context);
+        $schema = ServedSchemaFactory::singleton()->createSchema($form, $schemaID, true, true, $context);
         $class = get_class($context->getRecord());
         $meta = [
             'extensions' => ComponentRegistry::singleton()->resolveExtensions($class),

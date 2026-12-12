@@ -22,7 +22,7 @@ class RecordLister
 
     private const MAX_LIMIT = 100;
 
-    private const BATCH_SIZE = 100;
+    private const BATCH_SIZE = 1000;
 
     private const SEARCH_FILTERS = [
         'ExactMatch',
@@ -41,6 +41,7 @@ class RecordLister
     public function list(HTTPRequest $request, ServedClass $entry, Member $member, ?DataList $base = null, bool $keepBaseOrder = false): array
     {
         [$limit, $offset] = $this->readPaging($request);
+        $at = $this->readAt($request);
         $className = $entry->getClassName();
         $list = $base ?? DataObject::get($className);
         if ($entry->getFilter()) {
@@ -49,24 +50,27 @@ class RecordLister
         $list = $this->applyFilter($list, $request, $className);
         $list = $this->applySearch($list, $request, $className);
         $list = $this->applySort($list, $request, $entry, $keepBaseOrder);
-        $items = [];
-        $total = 0;
-        // total counts the visible records of the whole list, so every batch is read
-        for ($rawOffset = 0;; $rawOffset += RecordLister::BATCH_SIZE) {
-            $batch = $list->limit(RecordLister::BATCH_SIZE, $rawOffset)->toArray();
-            foreach ($batch as $record) {
-                if (!$entry->isServedClassName($record->ClassName) || !$record->canView($member)) {
-                    continue;
-                }
-                if ($total >= $offset && count($items) < $limit) {
-                    $items[] = RecordRepresenter::singleton()->representListItem($entry, $record);
-                }
-                $total++;
+        $visibleIDs = $this->findVisibleIDs($list, $entry, $member);
+        if ($at !== null) {
+            $position = array_flip($visibleIDs)[$at] ?? null;
+            if ($position === null) {
+                throw $this->createInvalidAt();
             }
-            if (count($batch) < RecordLister::BATCH_SIZE) {
-                break;
+            $offset = intdiv($position, $limit) * $limit;
+        }
+        $items = [];
+        $pageIDs = array_slice($visibleIDs, $offset, $limit);
+        if ($pageIDs) {
+            $records = [];
+            foreach ($list->byIDs($pageIDs) as $record) {
+                $records[$record->ID] = $record;
+            }
+            $batch = RecordRepresenter::singleton()->createListBatch($entry, array_values($records));
+            foreach (array_intersect($pageIDs, array_keys($records)) as $id) {
+                $items[] = RecordRepresenter::singleton()->representListItem($entry, $records[$id], $batch);
             }
         }
+        $total = count($visibleIDs);
         $can = ['view' => true, 'create' => $className::singleton()->canCreate($member)];
         return ['items' => $items, 'total' => $total, 'limit' => $limit, 'offset' => $offset, 'can' => $can];
     }
@@ -85,6 +89,47 @@ class RecordLister
             throw new ApiException(400, 'invalid_paging', 'The limit must be 1 to 100 and the offset a whole number.');
         }
         return [(int) $limit, (int) $offset];
+    }
+
+    /**
+     * The ID of the visible records of the list in list order. A page keeps reading batches, so every batch is read.
+     *
+     * @return array<int, int>
+     */
+    private function findVisibleIDs(SS_List $list, ServedClass $entry, Member $member): array
+    {
+        $singleton = $entry->getClassName()::singleton();
+        $ids = [];
+        for ($rawOffset = 0;; $rawOffset += RecordLister::BATCH_SIZE) {
+            $batch = $list->limit(RecordLister::BATCH_SIZE, $rawOffset)->toArray();
+            $served = array_filter($batch, fn (DataObject $record) => $entry->isServedClassName($record->ClassName));
+            $viewable = $singleton->hasMethod('filterApiViewable')
+                ? $singleton->filterApiViewable($served, $member)
+                : array_filter($served, fn (DataObject $record) => $record->canView($member));
+            foreach ($viewable as $record) {
+                $ids[] = $record->ID;
+            }
+            if (count($batch) < RecordLister::BATCH_SIZE) {
+                return $ids;
+            }
+        }
+    }
+
+    private function readAt(HTTPRequest $request): ?string
+    {
+        $at = $request->getVar('at');
+        if ($at === null) {
+            return null;
+        }
+        if ($request->getVar('offset') !== null || !is_string($at) || !preg_match('/^[1-9][0-9]{0,8}$/', $at)) {
+            throw $this->createInvalidAt();
+        }
+        return $at;
+    }
+
+    private function createInvalidAt(): ApiException
+    {
+        return new ApiException(400, 'invalid_paging', 'The at must be the ID of a record in the list, and cannot be used with offset.');
     }
 
     /**

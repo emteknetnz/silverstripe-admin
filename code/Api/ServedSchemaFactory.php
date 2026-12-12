@@ -8,6 +8,7 @@ use SilverStripe\Forms\Form;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\Schema\FormSchema;
 use SilverStripe\Forms\TreeDropdownField;
+use SilverStripe\Forms\TreeMultiselectField;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\Relation;
@@ -21,8 +22,8 @@ class ServedSchemaFactory
     use Injectable;
 
     /**
-     * @param bool $isMarkingPickers Names ApiTreePicker for each tree field over a served class. Off for record
-     * forms until the shell client renders the picker.
+     * @param bool $isMarkingPickers Names ApiTreePicker for each tree field over a served class, with
+     * data.picker.multiple for a TreeMultiselectField.
      * @param bool $isTypingValues Replaces each state value of a field that carries a record value with the value the
      * representation holds. Off for version forms, which hold diff HTML, and for forms with no record of their own.
      * @param ApiContext|null $context Names the record and variant that a list picker sends back with its requests.
@@ -155,7 +156,11 @@ class ServedSchemaFactory
             }
             $entry = $this->findEntryForClass($field->getSourceObject());
             if ($entry) {
-                $pickers[$field->getName()] = ['kind' => 'tree', 'list' => $entry->getLink()];
+                $picker = ['kind' => 'tree', 'list' => $entry->getLink()];
+                if ($field instanceof TreeMultiselectField) {
+                    $picker['multiple'] = true;
+                }
+                $pickers[$field->getName()] = $picker;
             }
         }
         return $pickers;

@@ -32,6 +32,9 @@ class RecordRepresenter
         $link = $context->getEntry()->getRecordLink($record);
         $query = $context->getVariant() ? '?variant=' . $context->getVariant() : '';
         $data['meta'] = $this->representMeta($context->getEntry(), $record, $context->getMember());
+        if ($context->getEntry()->isHierarchy()) {
+            $data['meta']['ancestors'] = $this->representAncestors($record, $context->getMember());
+        }
         $data['meta']['extensions'] = ComponentRegistry::singleton()->resolveExtensions(get_class($record));
         $data['meta']['slots'] = ComponentRegistry::singleton()->resolveSlots(get_class($record));
         $data['meta']['can']['edit'] = $context->canEdit();
@@ -80,7 +83,7 @@ class RecordRepresenter
     /**
      * The light item of a list: ID, the summary field values that are database fields, meta and links.self.
      */
-    public function representListItem(ServedClass $entry, DataObject $record): array
+    public function representListItem(ServedClass $entry, DataObject $record, array $batch = []): array
     {
         $data = ['ID' => $record->ID];
         foreach (array_keys($record->summaryFields()) as $name) {
@@ -88,7 +91,7 @@ class RecordRepresenter
                 $data[$name] = $this->readTypedValue($record, $name);
             }
         }
-        $data['meta'] = $this->representMeta($entry, $record, Security::getCurrentUser());
+        $data['meta'] = $this->representMeta($entry, $record, Security::getCurrentUser(), $batch);
         $data['meta']['extensions'] = ComponentRegistry::singleton()->resolveExtensions(get_class($record));
         $size = $entry->getThumbnailSize();
         if ($size && $record->hasMethod('ThumbnailURL')) {
@@ -100,10 +103,57 @@ class RecordRepresenter
     }
 
     /**
+     * Reads for a page of list items what representListItem() would otherwise query per record: the version numbers that
+     * status needs are cached for both stages, and hasChildren comes from one query for the whole page.
+     *
+     * @param DataObject[] $records
+     * @return array{hasChildren?: array<int, bool>}
+     */
+    public function createListBatch(ServedClass $entry, array $records): array
+    {
+        $batch = [];
+        if (!$records) {
+            return $batch;
+        }
+        $ids = array_map(fn (DataObject $record) => $record->ID, $records);
+        $className = $entry->getClassName();
+        if ($className::singleton()->hasExtension(Versioned::class)) {
+            Versioned::prepopulate_versionnumber_cache($className, Versioned::DRAFT, $ids);
+            Versioned::prepopulate_versionnumber_cache($className, Versioned::LIVE, $ids);
+        }
+        if ($entry->isHierarchy()) {
+            $parentIDs = DataObject::get($className)->filter($entry->getGroupField(), $ids)->sort(null)->columnUnique($entry->getGroupField());
+            $batch['hasChildren'] = array_fill_keys($ids, false);
+            foreach ($parentIDs as $parentID) {
+                $batch['hasChildren'][$parentID] = true;
+            }
+        }
+        return $batch;
+    }
+
+    /**
+     * The viewable ancestors of a record from the root down, without the record itself, each as {ID, Title}.
+     * An ancestor that the member cannot view is left out.
+     *
+     * @return array<int, array{ID: int, Title: string}>
+     */
+    public function representAncestors(DataObject $record, ?Member $member, bool $includeRecord = false): array
+    {
+        $chain = array_reverse($record->getAncestors($includeRecord)->toArray());
+        $ancestors = [];
+        foreach ($chain as $ancestor) {
+            if ($ancestor->canView($member)) {
+                $ancestors[] = ['ID' => (int) $ancestor->ID, 'Title' => $ancestor->Title];
+            }
+        }
+        return $ancestors;
+    }
+
+    /**
      * className, status (Versioned records), ownedChanges (Versioned records that own others), hasChildren (hierarchy resources) and a can flag per registered action.
      * A record's extensions add their own keys through updateApiMeta().
      */
-    private function representMeta(ServedClass $entry, DataObject $record, ?Member $member): array
+    private function representMeta(ServedClass $entry, DataObject $record, ?Member $member, array $batch = []): array
     {
         $meta = ['className' => $record->ClassName, 'can' => []];
         if ($record->hasExtension(Versioned::class)) {
@@ -113,7 +163,8 @@ class RecordRepresenter
             $meta['ownedChanges'] = (bool) $record->stagesDifferRecursive();
         }
         if ($entry->isHierarchy()) {
-            $meta['hasChildren'] = DataObject::get($entry->getClassName())->filter($entry->getGroupField(), $record->ID)->exists();
+            $meta['hasChildren'] = $batch['hasChildren'][$record->ID]
+                ?? DataObject::get($entry->getClassName())->filter($entry->getGroupField(), $record->ID)->exists();
         }
         foreach (ActionRegistry::singleton()->config()->get('actions') as $action) {
             if ($action['collection'] ?? false) {

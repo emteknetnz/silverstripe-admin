@@ -231,42 +231,66 @@ body {
   flex: 1 1 auto;
   min-width: 0;
 }
-
-.page-tree__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.tree {
+  max-height: 70vh;
+  overflow: auto;
 }
 
-.page-tree__list .page-tree__list {
-  padding-left: var(--ss-space-3);
+.tree__rows {
+  position: relative;
+  width: 100%;
 }
 
-.page-tree__node {
-  padding: var(--ss-space-1) 0;
+.tree__row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--ss-space-1);
+  width: 100%;
+  padding-left: calc(var(--tree-level) * var(--ss-space-3));
+  white-space: nowrap;
 }
 
-.page-tree__node button {
-  margin-right: var(--ss-space-1);
-  padding: 0 var(--ss-space-1);
-  border: 1px solid var(--ss-color-border);
-  border-radius: var(--ss-radius);
-  background: var(--ss-color-surface);
-  color: var(--ss-color-text);
-  cursor: pointer;
-}
-
-.page-tree__node a {
-  color: var(--ss-color-link);
-  text-decoration: none;
-}
-
-.page-tree__node a[aria-current="page"] {
-  color: var(--ss-color-text);
+.tree__row[aria-current="true"] {
   font-weight: bold;
 }
 
-.page-tree__node--draft > a {
-  color: var(--ss-color-text-muted);
-  font-style: italic;
+.tree__row:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: -2px;
+}
+
+.tree__toggle {
+  display: inline-block;
+  flex: 0 0 1rem;
+  width: 1rem;
+}
+
+.tree__toggle--closed::before {
+  content: "\25B8";
+}
+
+.tree__toggle--open::before {
+  content: "\25BE";
+}
+
+.tree--aria .tree__row {
+  position: static;
+  height: 100%;
+  padding-left: calc((var(--tree-item-level) - 1) * var(--ss-space-3));
+}
+
+.tree--aria button.tree__toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.tree__dragline {
+  height: 2px;
+  background: currentcolor;
 }

@@ -14,16 +14,16 @@ var __privateWrapper = (obj, member, setter, getter) => ({
     return __privateGet(obj, member, getter);
   }
 });
-var _focused, _cleanup, _setup, _a, _provider, _providerCalled, _b, _gcTimeout, _c, _online, _cleanup2, _setup2, _d, _queryType, _initialState, _revertState, _cache, _client, _retryer, _fetchPromise, _defaultOptions, _abortSignalConsumed, _Query_instances, scheduleGcIfCached_fn, dispatch_fn, _e, _client2, _currentQuery, _currentQueryInitialState, _currentResult, _currentResultOptions, _selectError, _selectFn, _selectInput, _selectResult, _lastQueryWithDefinedData, _staleTimeoutId, _refetchIntervalId, _currentRefetchInterval, _trackedProps, _QueryObserver_instances, executeFetch_fn, shouldScheduleTimer_fn, updateStaleTimeout_fn, computeRefetchInterval_fn, updateRefetchInterval_fn, updateTimers_fn, clearStaleTimeout_fn, clearRefetchInterval_fn, updateQuery_fn, _f, _client3, _observers, _mutationCache, _retryer2, _Mutation_instances, dispatch_fn2, _g, _mutations, _scopes, _mutationId, _h, _client4, _currentResult2, _currentMutation, _mutateOptions, _MutationObserver_instances, updateResult_fn, notify_fn, _i, _queries, _j, _queryCache, _mutationCache2, _defaultOptions2, _queryDefaults, _mutationDefaults, _mountCount, _unsubscribeFocus, _unsubscribeOnline, _k;
+var _focused, _cleanup, _setup, _a, _provider, _providerCalled, _b, _gcTimeout, _c, _online, _cleanup2, _setup2, _d, _queryType, _initialState, _revertState, _cache, _client, _retryer, _fetchPromise, _defaultOptions, _abortSignalConsumed, _Query_instances, scheduleGcIfCached_fn, dispatch_fn, _e, _client2, _currentQuery, _currentQueryInitialState, _currentResult, _currentResultOptions, _selectError, _selectFn, _selectInput, _selectResult, _lastQueryWithDefinedData, _staleTimeoutId, _refetchIntervalId, _currentRefetchInterval, _trackedProps, _QueryObserver_instances, executeFetch_fn, shouldScheduleTimer_fn, updateStaleTimeout_fn, computeRefetchInterval_fn, updateRefetchInterval_fn, updateTimers_fn, clearStaleTimeout_fn, clearRefetchInterval_fn, updateQuery_fn, _f, _client3, _observers, _mutationCache, _retryer2, _Mutation_instances, dispatch_fn2, _g, _mutations, _scopes, _mutationId, _h, _client4, _currentResult2, _currentMutation, _mutateOptions, _MutationObserver_instances, updateResult_fn, notify_fn, _i, _client5, _result, _queries, _options, _observers2, _combinedResult, _lastCombine, _lastResult, _lastQueryHashes, _observerMatches, _QueriesObserver_instances, trackResult_fn, combineResult_fn, shouldSkipCombine_fn, findMatchingObservers_fn, subscribeTo_fn, onUpdate_fn, notify_fn2, _j, _queries2, _k, _queryCache, _mutationCache2, _defaultOptions2, _queryDefaults, _mutationDefaults, _mountCount, _unsubscribeFocus, _unsubscribeOnline, _l;
 /* empty css                */
 import * as React from "react";
-import React__default, { createElement, Component, useContext, useMemo, useCallback, useRef, useState, createContext, Suspense, useEffect, useId, memo, Children, forwardRef, useLayoutEffect, Fragment, useReducer, useSyncExternalStore, isValidElement, cloneElement, createRef } from "react";
+import React__default, { createElement, Component, useContext, useMemo, useCallback, useRef, useState, createContext, Suspense, useEffect, useId, memo as memo$1, Children, forwardRef, useLayoutEffect, Fragment, useReducer, useSyncExternalStore, isValidElement, cloneElement, createRef } from "react";
 import { jsx as jsx$1 } from "react/jsx-runtime";
 import PropTypes from "prop-types";
 import * as ReactDOM from "react-dom";
-import ReactDOM__default, { createPortal } from "react-dom";
+import ReactDOM__default, { createPortal, flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { Link, useSearchParams, createBrowserRouter, RouterProvider, useLocation, NavLink as NavLink$1 } from "react-router-dom";
+import { Link, useSearchParams, createBrowserRouter, RouterProvider, useLocation, NavLink as NavLink$1, useNavigate } from "react-router-dom";
 const IsRestoringContext = React.createContext(false);
 const useIsRestoring = () => React.useContext(IsRestoringContext);
 IsRestoringContext.Provider;
@@ -368,7 +368,7 @@ function systemSetTimeoutZero(callback) {
 const isServer$1 = typeof window === "undefined" || "Deno" in globalThis;
 function noop$5() {
 }
-function functionalUpdate(updater, input) {
+function functionalUpdate$1(updater, input) {
   return typeof updater === "function" ? updater(input) : updater;
 }
 function isValidTimeout(value) {
@@ -504,6 +504,9 @@ function replaceData(prevData, data, options2) {
     return replaceEqualDeep(prevData, data);
   }
   return data;
+}
+function keepPreviousData(previousData) {
+  return previousData;
 }
 function addToArray(items, item, max3, prepend) {
   const newItems = prepend ? [item, ...items] : [...items, item];
@@ -2143,7 +2146,7 @@ var Mutation = (_g = class extends Removable {
   * ```
   */
   async execute(variables) {
-    var _a2, _b2, _c2, _d2, _e2, _f2, _g2, _h2, _i2, _j2, _k2, _l, _m, _n, _o, _p, _q, _r;
+    var _a2, _b2, _c2, _d2, _e2, _f2, _g2, _h2, _i2, _j2, _k2, _l2, _m, _n, _o, _p, _q, _r;
     const onContinue = () => {
       __privateMethod(this, _Mutation_instances, dispatch_fn2).call(this, { type: "continue" });
     };
@@ -2205,7 +2208,7 @@ var Mutation = (_g = class extends Removable {
       return data;
     } catch (error2) {
       try {
-        await ((_l = (_k2 = __privateGet(this, _mutationCache).config).onError) == null ? void 0 : _l.call(_k2, error2, variables, this.state.context, this, mutationFnContext));
+        await ((_l2 = (_k2 = __privateGet(this, _mutationCache).config).onError) == null ? void 0 : _l2.call(_k2, error2, variables, this.state.context, this, mutationFnContext));
       } catch (e) {
         Promise.reject(e);
       }
@@ -2712,12 +2715,239 @@ var MutationObserver$1 = (_i = class extends Subscribable {
     });
   });
 }, _i);
-var QueryCache = (_j = class extends Subscribable {
+function difference(array1, array2) {
+  const excludeSet = new Set(array2);
+  return array1.filter((x) => !excludeSet.has(x));
+}
+var QueriesObserver = (_j = class extends Subscribable {
+  constructor(client, queries, options2) {
+    super();
+    __privateAdd(this, _QueriesObserver_instances);
+    __privateAdd(this, _client5);
+    __privateAdd(this, _result);
+    __privateAdd(this, _queries);
+    __privateAdd(this, _options);
+    __privateAdd(this, _observers2);
+    __privateAdd(this, _combinedResult);
+    __privateAdd(this, _lastCombine);
+    __privateAdd(this, _lastResult);
+    __privateAdd(this, _lastQueryHashes);
+    __privateAdd(this, _observerMatches, []);
+    __privateSet(this, _client5, client);
+    __privateSet(this, _options, options2);
+    __privateSet(this, _queries, []);
+    __privateSet(this, _observers2, []);
+    __privateSet(this, _result, []);
+    this.setQueries(queries);
+  }
+  onSubscribe() {
+    if (this.listeners.size === 1) __privateGet(this, _observers2).forEach((observer) => __privateMethod(this, _QueriesObserver_instances, subscribeTo_fn).call(this, observer));
+  }
+  onUnsubscribe() {
+    if (!this.listeners.size) this.destroy();
+  }
+  /**
+  * Stops observing all queries: clears all listeners and destroys every
+  * underlying `QueryObserver` this observer manages.
+  */
+  destroy() {
+    this.listeners = /* @__PURE__ */ new Set();
+    __privateGet(this, _observers2).forEach((observer) => {
+      observer.destroy();
+    });
+  }
+  /**
+  * Replaces the set of queries being observed. Existing `QueryObserver`s
+  * are reused for queries that match an already-observed query hash;
+  * observers for queries that are no longer present are destroyed, and new
+  * observers are created and subscribed to for newly added queries.
+  * @param queries - The options of the queries to observe.
+  * @param options - Replaces the observer's options, e.g. its `combine` function.
+  * @example
+  * ```ts
+  * observer.setQueries([
+  *   { queryKey: ['post', 1], queryFn: fetchPost },
+  *   { queryKey: ['post', 3], queryFn: fetchPost },
+  * ])
+  * ```
+  */
+  setQueries(queries, options2) {
+    __privateSet(this, _queries, queries);
+    __privateSet(this, _options, options2);
+    {
+      const queryHashes = queries.map((query) => __privateGet(this, _client5).defaultQueryOptions(query).queryHash);
+      if (new Set(queryHashes).size !== queryHashes.length) console.warn("[QueriesObserver]: Duplicate Queries found. This might result in unexpected behavior.");
+    }
+    notifyManager.batch(() => {
+      const prevObservers = __privateGet(this, _observers2);
+      const newObserverMatches = __privateMethod(this, _QueriesObserver_instances, findMatchingObservers_fn).call(this, __privateGet(this, _queries));
+      newObserverMatches.forEach((match5) => match5.observer.setOptions(match5.defaultedQueryOptions));
+      const newObservers = newObserverMatches.map((match5) => match5.observer);
+      const newResult = newObservers.map((observer) => observer.getCurrentResult());
+      const hasLengthChange = prevObservers.length !== newObservers.length;
+      const hasIndexChange = newObservers.some((observer, index2) => observer !== prevObservers[index2]);
+      const hasStructuralChange = hasLengthChange || hasIndexChange;
+      const hasResultChange = hasStructuralChange ? true : newResult.some((result, index2) => {
+        const prev2 = __privateGet(this, _result)[index2];
+        return !prev2 || !shallowEqualObjects(result, prev2);
+      });
+      if (!hasStructuralChange && !hasResultChange) return;
+      if (hasStructuralChange) {
+        __privateSet(this, _observerMatches, newObserverMatches);
+        __privateSet(this, _observers2, newObservers);
+      }
+      __privateSet(this, _result, newResult);
+      if (!this.hasListeners()) return;
+      if (hasStructuralChange) {
+        difference(prevObservers, newObservers).forEach((observer) => {
+          observer.destroy();
+        });
+        difference(newObservers, prevObservers).forEach((observer) => __privateMethod(this, _QueriesObserver_instances, subscribeTo_fn).call(this, observer));
+      }
+      __privateMethod(this, _QueriesObserver_instances, notify_fn2).call(this);
+    });
+  }
+  /**
+  * Returns the most recently computed array of `QueryObserverResult`s, one
+  * per observed query, in the same order as the queries passed to the
+  * constructor or `setQueries`.
+  * @returns The current results.
+  * @example
+  * ```ts
+  * const results = observer.getCurrentResult()
+  * const data = results.map((result) => result.data)
+  * ```
+  */
+  getCurrentResult() {
+    return __privateGet(this, _result);
+  }
+  /**
+  * Returns the underlying `Query` instances currently being observed, in
+  * the same order as the queries passed to the constructor or `setQueries`.
+  * @returns The observed queries.
+  */
+  getQueries() {
+    return __privateGet(this, _observers2).map((observer) => observer.getCurrentQuery());
+  }
+  /**
+  * Returns the underlying `QueryObserver` instances this observer manages,
+  * in the same order as the queries passed to the constructor or
+  * `setQueries`.
+  * @returns The managed query observers.
+  */
+  getObservers() {
+    return __privateGet(this, _observers2);
+  }
+  /**
+  * The `QueriesObserver` counterpart of {@link QueryObserver#getOptimisticResult} — computes
+  * the result for the given (already-defaulted) queries right now, synchronously. Called by
+  * framework adapters (e.g. `useQueries`) ahead of subscribing, returning a tuple of the raw
+  * per-query results, a function to compute the combined result from them, and a function to
+  * wrap the results for property-access tracking. When the queries match the observed ones, the
+  * results also become the current result, so a later `setQueries` call with the same queries
+  * does not notify the listeners about them.
+  * @param queries - The defaulted options of the queries to compute the result for.
+  * @param combine - The `combine` function used by the returned `combineResult`, if any.
+  * @returns A tuple of the per-query results, a function that computes the combined result, and a
+  * function that returns the results wrapped for property-access tracking.
+  */
+  getOptimisticResult(queries, combine2) {
+    const matches = __privateMethod(this, _QueriesObserver_instances, findMatchingObservers_fn).call(this, queries);
+    const result = matches.map((match5) => match5.observer.getOptimisticResult(match5.defaultedQueryOptions));
+    if (matches.length === __privateGet(this, _observers2).length && matches.some((match5, index2) => match5.observer.getCurrentResult() !== __privateGet(this, _result)[index2]) && matches.every((match5, index2) => match5.observer === __privateGet(this, _observers2)[index2])) __privateSet(this, _result, matches.map((match5) => match5.observer.getCurrentResult()));
+    const queryHashes = matches.map((match5) => match5.defaultedQueryOptions.queryHash);
+    return [
+      result,
+      (r) => {
+        return __privateMethod(this, _QueriesObserver_instances, combineResult_fn).call(this, r ?? result, combine2, queryHashes);
+      },
+      () => {
+        return __privateMethod(this, _QueriesObserver_instances, trackResult_fn).call(this, result, matches);
+      }
+    ];
+  }
+}, _client5 = new WeakMap(), _result = new WeakMap(), _queries = new WeakMap(), _options = new WeakMap(), _observers2 = new WeakMap(), _combinedResult = new WeakMap(), _lastCombine = new WeakMap(), _lastResult = new WeakMap(), _lastQueryHashes = new WeakMap(), _observerMatches = new WeakMap(), _QueriesObserver_instances = new WeakSet(), trackResult_fn = function(result, matches) {
+  const trackedProps = /* @__PURE__ */ new Set();
+  return matches.map((match5, index2) => {
+    const observerResult = result[index2];
+    return !match5.defaultedQueryOptions.notifyOnChangeProps ? match5.observer.trackResult(observerResult, (accessedProp) => {
+      if (!trackedProps.has(accessedProp)) {
+        trackedProps.add(accessedProp);
+        matches.forEach((m) => {
+          m.observer.trackProp(accessedProp);
+        });
+      }
+    }) : observerResult;
+  });
+}, combineResult_fn = function(input, combine2, queryHashes) {
+  if (combine2) {
+    const lastHashes = __privateGet(this, _lastQueryHashes);
+    const queryHashesChanged = queryHashes !== void 0 && lastHashes !== void 0 && (lastHashes.length !== queryHashes.length || queryHashes.some((hash2, i) => hash2 !== lastHashes[i]));
+    if (__privateGet(this, _result) !== __privateGet(this, _lastResult) || queryHashesChanged || combine2 !== __privateGet(this, _lastCombine)) {
+      __privateSet(this, _lastCombine, combine2);
+      __privateSet(this, _lastResult, __privateGet(this, _result));
+      if (queryHashes !== void 0) __privateSet(this, _lastQueryHashes, queryHashes);
+      __privateSet(this, _combinedResult, replaceEqualDeep(__privateGet(this, _combinedResult), combine2(input)));
+    }
+    return __privateGet(this, _combinedResult);
+  }
+  return input;
+}, shouldSkipCombine_fn = function() {
+  var _a2;
+  return !((_a2 = __privateGet(this, _options)) == null ? void 0 : _a2.combine) || __privateGet(this, _observers2).some((observer, index2) => {
+    var _a3;
+    return observer.options.suspense && ((_a3 = __privateGet(this, _result)[index2]) == null ? void 0 : _a3.data) === void 0;
+  });
+}, findMatchingObservers_fn = function(queries) {
+  const prevObserversMap = /* @__PURE__ */ new Map();
+  __privateGet(this, _observers2).forEach((observer) => {
+    const key = observer.options.queryHash;
+    if (!key) return;
+    const previousObservers = prevObserversMap.get(key);
+    if (previousObservers) previousObservers.push(observer);
+    else prevObserversMap.set(key, [observer]);
+  });
+  const observers2 = [];
+  queries.forEach((options2) => {
+    var _a2;
+    const defaultedOptions = __privateGet(this, _client5).defaultQueryOptions(options2);
+    const observer = ((_a2 = prevObserversMap.get(defaultedOptions.queryHash)) == null ? void 0 : _a2.shift()) ?? new QueryObserver(__privateGet(this, _client5), defaultedOptions);
+    observers2.push({
+      defaultedQueryOptions: defaultedOptions,
+      observer
+    });
+  });
+  return observers2;
+}, subscribeTo_fn = function(observer) {
+  observer.subscribe((result) => {
+    __privateMethod(this, _QueriesObserver_instances, onUpdate_fn).call(this, observer, result);
+  });
+}, onUpdate_fn = function(observer, result) {
+  const index2 = __privateGet(this, _observers2).indexOf(observer);
+  if (index2 !== -1) {
+    __privateSet(this, _result, __privateGet(this, _result).slice());
+    __privateGet(this, _result)[index2] = result;
+    __privateMethod(this, _QueriesObserver_instances, notify_fn2).call(this);
+  }
+}, notify_fn2 = function() {
+  var _a2;
+  if (this.hasListeners()) {
+    const shouldSkipCombine = __privateMethod(this, _QueriesObserver_instances, shouldSkipCombine_fn).call(this);
+    const previousResult = __privateGet(this, _combinedResult);
+    const newResult = shouldSkipCombine ? previousResult : __privateMethod(this, _QueriesObserver_instances, combineResult_fn).call(this, __privateMethod(this, _QueriesObserver_instances, trackResult_fn).call(this, __privateGet(this, _result), __privateGet(this, _observerMatches)), (_a2 = __privateGet(this, _options)) == null ? void 0 : _a2.combine, __privateGet(this, _observerMatches).map((match5) => match5.defaultedQueryOptions.queryHash));
+    if (shouldSkipCombine || previousResult !== newResult) notifyManager.batch(() => {
+      this.listeners.forEach((listener) => {
+        listener(__privateGet(this, _result));
+      });
+    });
+  }
+}, _j);
+var QueryCache = (_k = class extends Subscribable {
   constructor(config2 = {}) {
     super();
-    __privateAdd(this, _queries);
+    __privateAdd(this, _queries2);
     this.config = config2;
-    __privateSet(this, _queries, /* @__PURE__ */ new Map());
+    __privateSet(this, _queries2, /* @__PURE__ */ new Map());
   }
   /**
   * Returns the existing `Query` instance for the given options' `queryKey`/`queryHash`, or
@@ -2764,8 +2994,8 @@ var QueryCache = (_j = class extends Subscribable {
   * happens.
   */
   add(query) {
-    if (!__privateGet(this, _queries).has(query.queryHash)) {
-      __privateGet(this, _queries).set(query.queryHash, query);
+    if (!__privateGet(this, _queries2).has(query.queryHash)) {
+      __privateGet(this, _queries2).set(query.queryHash, query);
       this.notify({
         type: "added",
         query
@@ -2789,9 +3019,9 @@ var QueryCache = (_j = class extends Subscribable {
   * ```
   */
   remove(query) {
-    if (__privateGet(this, _queries).get(query.queryHash) === query) {
+    if (__privateGet(this, _queries2).get(query.queryHash) === query) {
       query.destroy();
-      __privateGet(this, _queries).delete(query.queryHash);
+      __privateGet(this, _queries2).delete(query.queryHash);
       this.notify({
         type: "removed",
         query
@@ -2830,7 +3060,7 @@ var QueryCache = (_j = class extends Subscribable {
   * ```
   */
   get(queryHash) {
-    return __privateGet(this, _queries).get(queryHash);
+    return __privateGet(this, _queries2).get(queryHash);
   }
   /**
   * Returns all queries within the cache.
@@ -2843,7 +3073,7 @@ var QueryCache = (_j = class extends Subscribable {
   * ```
   */
   getAll() {
-    return [...__privateGet(this, _queries).values()];
+    return [...__privateGet(this, _queries2).values()];
   }
   /**
   * A slightly more advanced method that can be used to get an existing query instance from the
@@ -2926,8 +3156,8 @@ var QueryCache = (_j = class extends Subscribable {
       });
     });
   }
-}, _queries = new WeakMap(), _j);
-var QueryClient = (_k = class {
+}, _queries2 = new WeakMap(), _k);
+var QueryClient = (_l = class {
   constructor(config2 = {}) {
     __privateAdd(this, _queryCache);
     __privateAdd(this, _mutationCache2);
@@ -3100,7 +3330,7 @@ var QueryClient = (_k = class {
     var _a2;
     const defaultedOptions = this.defaultQueryOptions({ queryKey });
     const prevData = (_a2 = __privateGet(this, _queryCache).get(defaultedOptions.queryHash)) == null ? void 0 : _a2.state.data;
-    const data = functionalUpdate(updater, prevData);
+    const data = functionalUpdate$1(updater, prevData);
     if (data === void 0) return;
     return __privateGet(this, _queryCache).build(this, defaultedOptions).setData(data, {
       ...options2,
@@ -3635,7 +3865,7 @@ var QueryClient = (_k = class {
     __privateGet(this, _queryCache).clear();
     __privateGet(this, _mutationCache2).clear();
   }
-}, _queryCache = new WeakMap(), _mutationCache2 = new WeakMap(), _defaultOptions2 = new WeakMap(), _queryDefaults = new WeakMap(), _mutationDefaults = new WeakMap(), _mountCount = new WeakMap(), _unsubscribeFocus = new WeakMap(), _unsubscribeOnline = new WeakMap(), _k);
+}, _queryCache = new WeakMap(), _mutationCache2 = new WeakMap(), _defaultOptions2 = new WeakMap(), _queryDefaults = new WeakMap(), _mutationDefaults = new WeakMap(), _mountCount = new WeakMap(), _unsubscribeFocus = new WeakMap(), _unsubscribeOnline = new WeakMap(), _l);
 const ensurePreventErrorBoundaryRetry = (options2, errorResetBoundary, query) => {
   const throwOnError = (query == null ? void 0 : query.state.status) === "error" && typeof options2.throwOnError === "function" ? shouldThrowError(options2.throwOnError, [query.state.error, query]) : options2.throwOnError;
   if (options2.suspense || throwOnError) {
@@ -3663,6 +3893,60 @@ const shouldSuspend = (defaultedOptions, result) => (defaultedOptions == null ? 
 const fetchOptimistic = (defaultedOptions, observer, errorResetBoundary) => observer.fetchOptimistic(defaultedOptions).catch(() => {
   errorResetBoundary.clearReset();
 });
+function useQueries({ queries, ...options2 }, queryClient) {
+  const client = useQueryClient(queryClient);
+  const isRestoring = useIsRestoring();
+  const errorResetBoundary = useQueryErrorResetBoundary();
+  const subscribed = options2.subscribed !== false;
+  const defaultedQueries = React.useMemo(() => queries.map((opts) => {
+    const defaultedOptions = client.defaultQueryOptions(opts);
+    defaultedOptions._optimisticResults = isRestoring ? "isRestoring" : subscribed ? "optimistic" : void 0;
+    return defaultedOptions;
+  }), [
+    queries,
+    client,
+    isRestoring,
+    subscribed
+  ]);
+  defaultedQueries.forEach((queryOptions) => {
+    ensureSuspenseTimers(queryOptions);
+    const query = client.getQueryCache().get(queryOptions.queryHash);
+    ensurePreventErrorBoundaryRetry(queryOptions, errorResetBoundary, query);
+  });
+  useClearResetErrorBoundary(errorResetBoundary);
+  const [observer] = React.useState(() => new QueriesObserver(client, defaultedQueries, options2));
+  const [optimisticResult, getCombinedResult, trackResult] = observer.getOptimisticResult(defaultedQueries, options2.combine);
+  React.useEffect(() => {
+    observer.setQueries(defaultedQueries, options2);
+  }, [
+    defaultedQueries,
+    options2,
+    observer
+  ]);
+  const shouldSubscribe = !isRestoring && subscribed;
+  React.useSyncExternalStore(React.useCallback((onStoreChange) => shouldSubscribe ? observer.subscribe(notifyManager.batchCalls(onStoreChange)) : noop$5, [observer, shouldSubscribe]), () => observer.getCurrentResult(), () => observer.getCurrentResult());
+  const suspensePromises = optimisticResult.some((result, index2) => shouldSuspend(defaultedQueries[index2], result)) ? optimisticResult.flatMap((result, index2) => {
+    const opts = defaultedQueries[index2];
+    if (opts && shouldSuspend(opts, result)) {
+      const queryObserver = new QueryObserver(client, opts);
+      return fetchOptimistic(opts, queryObserver, errorResetBoundary);
+    }
+    return [];
+  }) : [];
+  if (suspensePromises.length > 0) throw Promise.all(suspensePromises);
+  const firstSingleResultWhichShouldThrow = optimisticResult.find((result, index2) => {
+    const query = defaultedQueries[index2];
+    return query && getHasError({
+      result,
+      errorResetBoundary,
+      throwOnError: query.throwOnError,
+      query: client.getQueryCache().get(query.queryHash),
+      suspense: query.suspense
+    });
+  });
+  if (firstSingleResultWhichShouldThrow) throw firstSingleResultWhichShouldThrow.error;
+  return getCombinedResult(trackResult());
+}
 function useBaseQuery(options2, Observer, queryClient) {
   {
     if (typeof options2 !== "object" || Array.isArray(options2)) throw new Error('Bad argument type. Starting with v5, only the "Object" form is allowed when calling query related functions. Please use the error stack to find the culprit call. More info here: https://tanstack.com/query/latest/docs/react/guides/migrating-to-v5#supports-a-single-signature-one-object');
@@ -5371,42 +5655,42 @@ function _extends$u() {
     return n;
   }, _extends$u.apply(null, arguments);
 }
-var prefix$1 = "@@redux-form/";
-var ARRAY_INSERT = prefix$1 + "ARRAY_INSERT";
-var ARRAY_MOVE = prefix$1 + "ARRAY_MOVE";
-var ARRAY_POP = prefix$1 + "ARRAY_POP";
-var ARRAY_PUSH = prefix$1 + "ARRAY_PUSH";
-var ARRAY_REMOVE = prefix$1 + "ARRAY_REMOVE";
-var ARRAY_REMOVE_ALL = prefix$1 + "ARRAY_REMOVE_ALL";
-var ARRAY_SHIFT = prefix$1 + "ARRAY_SHIFT";
-var ARRAY_SPLICE = prefix$1 + "ARRAY_SPLICE";
-var ARRAY_UNSHIFT = prefix$1 + "ARRAY_UNSHIFT";
-var ARRAY_SWAP = prefix$1 + "ARRAY_SWAP";
-var AUTOFILL = prefix$1 + "AUTOFILL";
-var BLUR = prefix$1 + "BLUR";
-var CHANGE = prefix$1 + "CHANGE";
-var CLEAR_FIELDS = prefix$1 + "CLEAR_FIELDS";
-var CLEAR_SUBMIT = prefix$1 + "CLEAR_SUBMIT";
-var CLEAR_SUBMIT_ERRORS = prefix$1 + "CLEAR_SUBMIT_ERRORS";
-var CLEAR_ASYNC_ERROR = prefix$1 + "CLEAR_ASYNC_ERROR";
-var DESTROY = prefix$1 + "DESTROY";
-var FOCUS = prefix$1 + "FOCUS";
-var INITIALIZE = prefix$1 + "INITIALIZE";
-var REGISTER_FIELD = prefix$1 + "REGISTER_FIELD";
-var RESET = prefix$1 + "RESET";
-var RESET_SECTION = prefix$1 + "RESET_SECTION";
-var SET_SUBMIT_FAILED = prefix$1 + "SET_SUBMIT_FAILED";
-var SET_SUBMIT_SUCCEEDED = prefix$1 + "SET_SUBMIT_SUCCEEDED";
-var START_ASYNC_VALIDATION = prefix$1 + "START_ASYNC_VALIDATION";
-var START_SUBMIT = prefix$1 + "START_SUBMIT";
-var STOP_ASYNC_VALIDATION = prefix$1 + "STOP_ASYNC_VALIDATION";
-var STOP_SUBMIT = prefix$1 + "STOP_SUBMIT";
-var SUBMIT = prefix$1 + "SUBMIT";
-var TOUCH = prefix$1 + "TOUCH";
-var UNREGISTER_FIELD = prefix$1 + "UNREGISTER_FIELD";
-var UNTOUCH = prefix$1 + "UNTOUCH";
-var UPDATE_SYNC_ERRORS = prefix$1 + "UPDATE_SYNC_ERRORS";
-var UPDATE_SYNC_WARNINGS = prefix$1 + "UPDATE_SYNC_WARNINGS";
+var prefix$2 = "@@redux-form/";
+var ARRAY_INSERT = prefix$2 + "ARRAY_INSERT";
+var ARRAY_MOVE = prefix$2 + "ARRAY_MOVE";
+var ARRAY_POP = prefix$2 + "ARRAY_POP";
+var ARRAY_PUSH = prefix$2 + "ARRAY_PUSH";
+var ARRAY_REMOVE = prefix$2 + "ARRAY_REMOVE";
+var ARRAY_REMOVE_ALL = prefix$2 + "ARRAY_REMOVE_ALL";
+var ARRAY_SHIFT = prefix$2 + "ARRAY_SHIFT";
+var ARRAY_SPLICE = prefix$2 + "ARRAY_SPLICE";
+var ARRAY_UNSHIFT = prefix$2 + "ARRAY_UNSHIFT";
+var ARRAY_SWAP = prefix$2 + "ARRAY_SWAP";
+var AUTOFILL = prefix$2 + "AUTOFILL";
+var BLUR = prefix$2 + "BLUR";
+var CHANGE = prefix$2 + "CHANGE";
+var CLEAR_FIELDS = prefix$2 + "CLEAR_FIELDS";
+var CLEAR_SUBMIT = prefix$2 + "CLEAR_SUBMIT";
+var CLEAR_SUBMIT_ERRORS = prefix$2 + "CLEAR_SUBMIT_ERRORS";
+var CLEAR_ASYNC_ERROR = prefix$2 + "CLEAR_ASYNC_ERROR";
+var DESTROY = prefix$2 + "DESTROY";
+var FOCUS = prefix$2 + "FOCUS";
+var INITIALIZE = prefix$2 + "INITIALIZE";
+var REGISTER_FIELD = prefix$2 + "REGISTER_FIELD";
+var RESET = prefix$2 + "RESET";
+var RESET_SECTION = prefix$2 + "RESET_SECTION";
+var SET_SUBMIT_FAILED = prefix$2 + "SET_SUBMIT_FAILED";
+var SET_SUBMIT_SUCCEEDED = prefix$2 + "SET_SUBMIT_SUCCEEDED";
+var START_ASYNC_VALIDATION = prefix$2 + "START_ASYNC_VALIDATION";
+var START_SUBMIT = prefix$2 + "START_SUBMIT";
+var STOP_ASYNC_VALIDATION = prefix$2 + "STOP_ASYNC_VALIDATION";
+var STOP_SUBMIT = prefix$2 + "STOP_SUBMIT";
+var SUBMIT = prefix$2 + "SUBMIT";
+var TOUCH = prefix$2 + "TOUCH";
+var UNREGISTER_FIELD = prefix$2 + "UNREGISTER_FIELD";
+var UNTOUCH = prefix$2 + "UNTOUCH";
+var UPDATE_SYNC_ERRORS = prefix$2 + "UPDATE_SYNC_ERRORS";
+var UPDATE_SYNC_WARNINGS = prefix$2 + "UPDATE_SYNC_WARNINGS";
 var arrayInsert$1 = function arrayInsert(form, field, index2, value) {
   return {
     type: ARRAY_INSERT,
@@ -6757,7 +7041,7 @@ var isDOM = /* @__PURE__ */ canUseDOM$2();
 var isRunningInReactNative = () => typeof navigator !== "undefined" && navigator.product === "ReactNative";
 var isReactNative$2 = /* @__PURE__ */ isRunningInReactNative();
 var getUseIsomorphicLayoutEffect = () => isDOM || isReactNative$2 ? React.useLayoutEffect : React.useEffect;
-var useIsomorphicLayoutEffect$2 = /* @__PURE__ */ getUseIsomorphicLayoutEffect();
+var useIsomorphicLayoutEffect$3 = /* @__PURE__ */ getUseIsomorphicLayoutEffect();
 function is$1(x, y) {
   if (x === y) {
     return x !== 0 || y !== 0 || 1 / x === 1 / y;
@@ -6890,7 +7174,7 @@ var stringifyComponent = (Comp) => {
   }
 };
 function useIsomorphicLayoutEffectWithArgs(effectFunc, effectArgs, dependencies) {
-  useIsomorphicLayoutEffect$2(() => effectFunc(...effectArgs), dependencies);
+  useIsomorphicLayoutEffect$3(() => effectFunc(...effectArgs), dependencies);
 }
 function captureWrapperProps(lastWrapperProps, lastChildProps, renderIsScheduled, wrapperProps, childPropsFromStoreUpdate, notifyNestedSubs) {
   lastWrapperProps.current = wrapperProps;
@@ -7065,7 +7349,7 @@ function _connect(mapStateToProps2, mapDispatchToProps2, mergeProps, {
       const latestSubscriptionCallbackError = React.useRef(
         void 0
       );
-      useIsomorphicLayoutEffect$2(() => {
+      useIsomorphicLayoutEffect$3(() => {
         isMounted.current = true;
         return () => {
           isMounted.current = false;
@@ -7131,7 +7415,7 @@ ${latestSubscriptionCallbackError.current.stack}
         }
         throw err;
       }
-      useIsomorphicLayoutEffect$2(() => {
+      useIsomorphicLayoutEffect$3(() => {
         latestSubscriptionCallbackError.current = void 0;
         childPropsFromStoreUpdate.current = void 0;
         lastChildProps.current = actualChildProps;
@@ -8412,8 +8696,8 @@ function deleteInWithPath(state, first3) {
     }
     if (first3 in state) {
       var _extends2;
-      var _result = deleteInWithPath.apply(void 0, [state && state[first3]].concat(rest2));
-      return state[first3] === _result ? state : _extends$u({}, state, (_extends2 = {}, _extends2[first3] = _result, _extends2));
+      var _result2 = deleteInWithPath.apply(void 0, [state && state[first3]].concat(rest2));
+      return state[first3] === _result2 ? state : _extends$u({}, state, (_extends2 = {}, _extends2[first3] = _result2, _extends2));
     }
     return state;
   }
@@ -12573,7 +12857,7 @@ var fromEntries = function fromEntries2(entries3) {
     return acc;
   }, {});
 };
-var useIsomorphicLayoutEffect$1 = typeof window !== "undefined" && window.document && window.document.createElement ? React.useLayoutEffect : React.useEffect;
+var useIsomorphicLayoutEffect$2 = typeof window !== "undefined" && window.document && window.document.createElement ? React.useLayoutEffect : React.useEffect;
 var top = "top";
 var bottom = "bottom";
 var right = "right";
@@ -13301,7 +13585,7 @@ function detectOverflow(state, options2) {
   if (options2 === void 0) {
     options2 = {};
   }
-  var _options = options2, _options$placement = _options.placement, placement = _options$placement === void 0 ? state.placement : _options$placement, _options$strategy = _options.strategy, strategy = _options$strategy === void 0 ? state.strategy : _options$strategy, _options$boundary = _options.boundary, boundary = _options$boundary === void 0 ? clippingParents : _options$boundary, _options$rootBoundary = _options.rootBoundary, rootBoundary = _options$rootBoundary === void 0 ? viewport : _options$rootBoundary, _options$elementConte = _options.elementContext, elementContext = _options$elementConte === void 0 ? popper : _options$elementConte, _options$altBoundary = _options.altBoundary, altBoundary = _options$altBoundary === void 0 ? false : _options$altBoundary, _options$padding = _options.padding, padding = _options$padding === void 0 ? 0 : _options$padding;
+  var _options2 = options2, _options$placement = _options2.placement, placement = _options$placement === void 0 ? state.placement : _options$placement, _options$strategy = _options2.strategy, strategy = _options$strategy === void 0 ? state.strategy : _options$strategy, _options$boundary = _options2.boundary, boundary = _options$boundary === void 0 ? clippingParents : _options$boundary, _options$rootBoundary = _options2.rootBoundary, rootBoundary = _options$rootBoundary === void 0 ? viewport : _options$rootBoundary, _options$elementConte = _options2.elementContext, elementContext = _options$elementConte === void 0 ? popper : _options$elementConte, _options$altBoundary = _options2.altBoundary, altBoundary = _options$altBoundary === void 0 ? false : _options$altBoundary, _options$padding = _options2.padding, padding = _options$padding === void 0 ? 0 : _options$padding;
   var paddingObject = mergePaddingObject(typeof padding !== "number" ? padding : expandToHashMap(padding, basePlacements));
   var altContext = elementContext === popper ? reference : popper;
   var popperRect = state.rects.popper;
@@ -13336,7 +13620,7 @@ function computeAutoPlacement(state, options2) {
   if (options2 === void 0) {
     options2 = {};
   }
-  var _options = options2, placement = _options.placement, boundary = _options.boundary, rootBoundary = _options.rootBoundary, padding = _options.padding, flipVariations = _options.flipVariations, _options$allowedAutoP = _options.allowedAutoPlacements, allowedAutoPlacements = _options$allowedAutoP === void 0 ? placements : _options$allowedAutoP;
+  var _options2 = options2, placement = _options2.placement, boundary = _options2.boundary, rootBoundary = _options2.rootBoundary, padding = _options2.padding, flipVariations = _options2.flipVariations, _options$allowedAutoP = _options2.allowedAutoPlacements, allowedAutoPlacements = _options$allowedAutoP === void 0 ? placements : _options$allowedAutoP;
   var variation = getVariation(placement);
   var placements$1 = variation ? flipVariations ? variationPlacements : variationPlacements.filter(function(placement2) {
     return getVariation(placement2) === variation;
@@ -13751,7 +14035,7 @@ function orderModifiers(modifiers) {
     }));
   }, []);
 }
-function debounce$2(fn2) {
+function debounce$3(fn2) {
   var pending;
   return function() {
     if (!pending) {
@@ -13859,11 +14143,11 @@ function popperGenerator(generatorOptions) {
             index2 = -1;
             continue;
           }
-          var _state$orderedModifie = state.orderedModifiers[index2], fn2 = _state$orderedModifie.fn, _state$orderedModifie2 = _state$orderedModifie.options, _options = _state$orderedModifie2 === void 0 ? {} : _state$orderedModifie2, name = _state$orderedModifie.name;
+          var _state$orderedModifie = state.orderedModifiers[index2], fn2 = _state$orderedModifie.fn, _state$orderedModifie2 = _state$orderedModifie.options, _options2 = _state$orderedModifie2 === void 0 ? {} : _state$orderedModifie2, name = _state$orderedModifie.name;
           if (typeof fn2 === "function") {
             state = fn2({
               state,
-              options: _options,
+              options: _options2,
               name,
               instance
             }) || state;
@@ -13872,7 +14156,7 @@ function popperGenerator(generatorOptions) {
       },
       // Async and optimistically optimized update – it will not be executed if
       // not necessary (debounced to run at most once-per-tick)
-      update: debounce$2(function() {
+      update: debounce$3(function() {
         return new Promise(function(resolve2) {
           instance.forceUpdate();
           resolve2(state);
@@ -14065,12 +14349,12 @@ var usePopper = function usePopper2(referenceElement, popperElement, options2) {
     }
   }, [optionsWithDefaults.onFirstUpdate, optionsWithDefaults.placement, optionsWithDefaults.strategy, optionsWithDefaults.modifiers, updateStateModifier]);
   var popperInstanceRef = React.useRef();
-  useIsomorphicLayoutEffect$1(function() {
+  useIsomorphicLayoutEffect$2(function() {
     if (popperInstanceRef.current) {
       popperInstanceRef.current.setOptions(popperOptions);
     }
   }, [popperOptions]);
-  useIsomorphicLayoutEffect$1(function() {
+  useIsomorphicLayoutEffect$2(function() {
     if (referenceElement == null || popperElement == null) {
       return;
     }
@@ -14119,22 +14403,22 @@ function Popper(_ref3) {
       }])
     };
   }, [placement, strategy, onFirstUpdate, modifiers, arrowElement]);
-  var _usePopper = usePopper(referenceElement || referenceNode, popperElement, options2), state = _usePopper.state, styles = _usePopper.styles, forceUpdate = _usePopper.forceUpdate, update8 = _usePopper.update;
+  var _usePopper = usePopper(referenceElement || referenceNode, popperElement, options2), state = _usePopper.state, styles2 = _usePopper.styles, forceUpdate = _usePopper.forceUpdate, update8 = _usePopper.update;
   var childrenProps = React.useMemo(function() {
     return {
       ref: setPopperElement,
-      style: styles.popper,
+      style: styles2.popper,
       placement: state ? state.placement : placement,
       hasPopperEscaped: state && state.modifiersData.hide ? state.modifiersData.hide.hasPopperEscaped : null,
       isReferenceHidden: state && state.modifiersData.hide ? state.modifiersData.hide.isReferenceHidden : null,
       arrowProps: {
-        style: styles.arrow,
+        style: styles2.arrow,
         ref: setArrowElement
       },
       forceUpdate: forceUpdate || NOOP,
       update: update8 || NOOP_PROMISE
     };
-  }, [setPopperElement, setArrowElement, placement, state, styles, update8, forceUpdate]);
+  }, [setPopperElement, setArrowElement, placement, state, styles2, update8, forceUpdate]);
   return unwrapArray(children)(childrenProps);
 }
 var warning_1;
@@ -19996,7 +20280,7 @@ var getProxyFormState = (formState, control, localProxyFormState, isRoot = true)
   }
   return result;
 };
-const useIsomorphicLayoutEffect = typeof window !== "undefined" ? React__default.useLayoutEffect : React__default.useEffect;
+const useIsomorphicLayoutEffect$1 = typeof window !== "undefined" ? React__default.useLayoutEffect : React__default.useEffect;
 var isPlainObject$1 = (tempObject) => {
   const prototypeCopy = tempObject.constructor && tempObject.constructor.prototype;
   return isObject$1(prototypeCopy) && prototypeCopy.hasOwnProperty("isPrototypeOf");
@@ -20098,7 +20382,7 @@ function useFormState(props) {
     errors: false
   });
   const { resyncIfNeeded, snapshot } = useResyncOnReconnect(getCurrentFormState, cloneFormState);
-  useIsomorphicLayoutEffect(() => {
+  useIsomorphicLayoutEffect$1(() => {
     resyncIfNeeded(!disabled, getCurrentFormState, updateFormState);
     const unsubscribe = control._subscribe({
       name,
@@ -20172,7 +20456,7 @@ function useWatch(props) {
   _refreshValue.current = refreshValue;
   const _getCurrentOutput = React__default.useRef(getCurrentOutput);
   _getCurrentOutput.current = getCurrentOutput;
-  useIsomorphicLayoutEffect(() => {
+  useIsomorphicLayoutEffect$1(() => {
     if (_prevControl.current !== control || !deepEqual$3(_prevName.current, name)) {
       _prevControl.current = control;
       _prevName.current = name;
@@ -20690,35 +20974,35 @@ function unset(object, path) {
   return object;
 }
 var createSubject = () => {
-  let _observers2 = /* @__PURE__ */ new Set();
+  let _observers3 = /* @__PURE__ */ new Set();
   let _iterationCount = 0;
   const next2 = (value) => {
-    const observers2 = _observers2;
+    const observers2 = _observers3;
     _iterationCount++;
     for (const observer of observers2) {
       observer.next && observer.next(value);
     }
-    observers2 === _observers2 && _iterationCount--;
+    observers2 === _observers3 && _iterationCount--;
   };
   const subscribe = (observer) => {
-    _observers2.add(observer);
+    _observers3.add(observer);
     return {
       unsubscribe: () => {
         if (_iterationCount) {
-          _observers2 = new Set(_observers2);
+          _observers3 = new Set(_observers3);
           _iterationCount = 0;
         }
-        _observers2.delete(observer);
+        _observers3.delete(observer);
       }
     };
   };
   const unsubscribe = () => {
-    _observers2 = /* @__PURE__ */ new Set();
+    _observers3 = /* @__PURE__ */ new Set();
     _iterationCount = 0;
   };
   return {
     get observers() {
-      return Array.from(_observers2);
+      return Array.from(_observers3);
     },
     next: next2,
     subscribe,
@@ -21000,19 +21284,19 @@ const DEFAULT_FORM_STATE = {
   validatingFields: {}
 };
 function createFormControl(props = {}) {
-  let _options = {
+  let _options2 = {
     ...defaultOptions$1,
     ...props
   };
   let _formState = {
     ...cloneObject(DEFAULT_FORM_STATE),
-    isLoading: isFunction$1(_options.defaultValues),
-    errors: cloneObject(_options.errors) || {},
-    disabled: _options.disabled || false
+    isLoading: isFunction$1(_options2.defaultValues),
+    errors: cloneObject(_options2.errors) || {},
+    disabled: _options2.disabled || false
   };
   let _fields = {};
-  let _defaultValues = isObject$1(_options.defaultValues) || isObject$1(_options.values) ? cloneObject(_options.defaultValues || _options.values) || {} : {};
-  let _formValues = _options.shouldUnregister ? {} : cloneObject(_defaultValues);
+  let _defaultValues = isObject$1(_options2.defaultValues) || isObject$1(_options2.values) ? cloneObject(_options2.defaultValues || _options2.values) || {} : {};
+  let _formValues = _options2.shouldUnregister ? {} : cloneObject(_defaultValues);
   let _state = {
     action: false,
     actionArrayLengths: /* @__PURE__ */ new Map(),
@@ -21032,8 +21316,8 @@ function createFormControl(props = {}) {
   const delayErrorCallbacks = {};
   const timers = {};
   const _valuesSubscribers = /* @__PURE__ */ new Set();
-  let _validationModeBeforeSubmit = getValidationModes(_options.mode);
-  let _validationModeAfterSubmit = getValidationModes(_options.reValidateMode);
+  let _validationModeBeforeSubmit = getValidationModes(_options2.mode);
+  let _validationModeAfterSubmit = getValidationModes(_options2.reValidateMode);
   const defaultProxyFormState = {
     isDirty: false,
     dirtyFields: false,
@@ -21065,7 +21349,7 @@ function createFormControl(props = {}) {
   let _resetCallId = 0;
   let _registerCallId = 0;
   const _registerCallIds = {};
-  let shouldDisplayAllAssociatedErrors = _options.criteriaMode === VALIDATION_MODE.all;
+  let shouldDisplayAllAssociatedErrors = _options2.criteriaMode === VALIDATION_MODE.all;
   const debounce2 = (name, callback) => (wait) => {
     clearTimeout(timers[name]);
     timers[name] = setTimeout(callback, wait);
@@ -21086,11 +21370,11 @@ function createFormControl(props = {}) {
     if (_state.keepIsValid) {
       return;
     }
-    if (!_options.disabled && (_isTracked("isValid") || shouldUpdateValid)) {
+    if (!_options2.disabled && (_isTracked("isValid") || shouldUpdateValid)) {
       const callId = ++_setValidCallId;
       const resetCallId = _resetCallId;
       let isValid2;
-      if (_options.resolver) {
+      if (_options2.resolver) {
         isValid2 = isEmptyObject((await _runSchema()).errors);
         callId === _setValidCallId && _updateIsValidating();
       } else {
@@ -21129,7 +21413,7 @@ function createFormControl(props = {}) {
     }
   };
   const _updateIsValidating = (names, isValidating) => {
-    if (!_options.disabled && _isTracked("isValidating", "validatingFields")) {
+    if (!_options2.disabled && _isTracked("isValidating", "validatingFields")) {
       _updateValidatingFields(names || _names.mount, isValidating);
       _subjects.state.next({
         validatingFields: _formState.validatingFields,
@@ -21141,7 +21425,7 @@ function createFormControl(props = {}) {
     _formState.dirtyFields = getDirtyFields(_defaultValues, _formValues, void 0, _fields);
   };
   const _setFieldArray = (name, values3 = [], method, args, shouldSetValues = true, shouldUpdateFieldsAndState = true) => {
-    if (args && method && !_options.disabled) {
+    if (args && method && !_options2.disabled) {
       _state.action = true;
       _state.keepIsValid = false;
       const field = get$3(_fields, name);
@@ -21290,7 +21574,7 @@ function createFormControl(props = {}) {
         setFieldValue(name, defaultValue);
       }
       if (_state.mount && !_state.action) {
-        if (_options.resolver && _isTracked("isValidating", "validatingFields")) {
+        if (_options2.resolver && _isTracked("isValidating", "validatingFields")) {
           Promise.resolve().then(() => _setValid());
         } else {
           _setValid();
@@ -21302,7 +21586,7 @@ function createFormControl(props = {}) {
             _subjects.state.next({ ..._formState });
           }
         }
-        if (_options.shouldUnregister && wasUnsetInFormValues && !isUndefined$1(get$3(_formValues, name)) && isWatched(name, _names)) {
+        if (_options2.shouldUnregister && wasUnsetInFormValues && !isUndefined$1(get$3(_formValues, name)) && isWatched(name, _names)) {
           _state.watch = true;
         }
       }
@@ -21314,7 +21598,7 @@ function createFormControl(props = {}) {
     const output = {
       name
     };
-    if (!_options.disabled || shouldDirty === true) {
+    if (!_options2.disabled || shouldDirty === true) {
       if (!isBlurEvent || shouldDirty) {
         const isCurrentFieldPristine = deepEqual$3(get$3(_defaultValues, name), fieldValue);
         if (_isTracked("isDirty")) {
@@ -21358,9 +21642,9 @@ function createFormControl(props = {}) {
   const shouldRenderByError = (name, isValid2, error2, fieldState) => {
     const previousFieldError = get$3(_formState.errors, name);
     const shouldUpdateValid = _isTracked("isValid") && isBoolean(isValid2) && _formState.isValid !== isValid2;
-    if (_options.delayError && error2) {
+    if (_options2.delayError && error2) {
       delayErrorCallbacks[name] = debounce2(name, () => updateErrors(name, error2));
-      delayErrorCallbacks[name](_options.delayError);
+      delayErrorCallbacks[name](_options2.delayError);
     } else {
       cancelDelayedError(name);
       error2 ? set$2(_formState.errors, name, error2) : unset(_formState.errors, name);
@@ -21378,7 +21662,7 @@ function createFormControl(props = {}) {
   };
   const _runSchema = async (name) => {
     _updateIsValidating(name, true);
-    return await _options.resolver(_formValues, _options.context, getResolverOptions(name || _names.mount, _fields, _options.criteriaMode, _options.shouldUseNativeValidation));
+    return await _options2.resolver(_formValues, _options2.context, getResolverOptions(name || _names.mount, _fields, _options2.criteriaMode, _options2.shouldUseNativeValidation));
   };
   const executeSchemaAndUpdateState = async (names) => {
     const resetCallId = _resetCallId;
@@ -21410,10 +21694,10 @@ function createFormControl(props = {}) {
     return errors;
   };
   const validateForm = async ({ name, eventType, onlyCheckValid }) => {
-    if (_options.validate) {
+    if (_options2.validate) {
       const resetCallId = _resetCallId;
       const validateFormCallId = ++_validateFormCallId;
-      const result = await _options.validate({
+      const result = await _options2.validate({
         formValues: _formValues,
         formState: _formState,
         name,
@@ -21458,7 +21742,7 @@ function createFormControl(props = {}) {
     runRootValidation: false
   } }) => {
     const resetCallId = _resetCallId;
-    if (_options.validate && !context.runRootValidation) {
+    if (_options2.validate && !context.runRootValidation) {
       context.runRootValidation = true;
       const result = await validateForm({
         name,
@@ -21484,7 +21768,7 @@ function createFormControl(props = {}) {
             _updateIsValidating([_f2.name], true);
           }
           const registerCallId = _registerCallId;
-          const fieldError = await validateField(field, _names.disabled, _formValues, shouldDisplayAllAssociatedErrors, _options.shouldUseNativeValidation && !onlyCheckValid, isFieldArrayRoot);
+          const fieldError = await validateField(field, _names.disabled, _formValues, shouldDisplayAllAssociatedErrors, _options2.shouldUseNativeValidation && !onlyCheckValid, isFieldArrayRoot);
           if (resetCallId !== _resetCallId) {
             return context.valid;
           }
@@ -21504,7 +21788,7 @@ function createFormControl(props = {}) {
             cancelDelayedError(_f2.name);
             get$3(fieldError, _f2.name) ? isFieldArrayRoot ? updateFieldArrayRootError(_formState.errors, fieldError, _f2.name) : set$2(_formState.errors, _f2.name, fieldError[_f2.name]) : unset(_formState.errors, _f2.name);
           }
-          if (_options.shouldUseNativeValidation && fieldError[_f2.name]) {
+          if (_options2.shouldUseNativeValidation && fieldError[_f2.name]) {
             break;
           }
         }
@@ -21531,7 +21815,7 @@ function createFormControl(props = {}) {
     const values3 = _state.mount ? _formValues : isUndefined$1(defaultValue) || !isUndefined$1(names) ? _defaultValues : defaultValue;
     return generateWatchOutput(names, _names, isUndefined$1(names) ? { ...values3 } : values3, isGlobal, defaultValue);
   };
-  const _getFieldArray = (name) => compact(get$3(_state.mount ? _formValues : _defaultValues, name, _options.shouldUnregister ? get$3(_defaultValues, name, []) : []));
+  const _getFieldArray = (name) => compact(get$3(_state.mount ? _formValues : _defaultValues, name, _options2.shouldUnregister ? get$3(_defaultValues, name, []) : []));
   const setFieldValue = (name, value, options2 = {}, skipClone = false, skipRender = false, skipValueRender = false) => {
     const field = get$3(_fields, name);
     let fieldValue = value;
@@ -21695,7 +21979,7 @@ function createFormControl(props = {}) {
       let shouldFlushError = false;
       const fieldValue = target.type ? getFieldValue(field._f) : getEventValue(event);
       const isBlurEvent = event.type === EVENTS.BLUR || event.type === EVENTS.FOCUS_OUT;
-      const hasNoValidationEffect = !hasValidation(field._f) && !_options.validate && !_options.resolver && !get$3(_formState.errors, name) && !field._f.deps;
+      const hasNoValidationEffect = !hasValidation(field._f) && !_options2.validate && !_options2.resolver && !get$3(_formState.errors, name) && !field._f.deps;
       const shouldSkipValidation = hasNoValidationEffect || skipValidation(isBlurEvent, get$3(_formState.touchedFields, name), _formState.isSubmitted, _validationModeAfterSubmit, _validationModeBeforeSubmit);
       const watched = isWatched(name, _names, isBlurEvent);
       set$2(_formValues, name, cloneObject(fieldValue));
@@ -21719,7 +22003,7 @@ function createFormControl(props = {}) {
       });
       if (shouldSkipValidation) {
         if ((!hasNoValidationEffect || !_formState.isValid) && _isTracked("isValid")) {
-          if (_options.mode === "onBlur") {
+          if (_options2.mode === "onBlur") {
             if (isBlurEvent) {
               _setValid();
             }
@@ -21729,14 +22013,14 @@ function createFormControl(props = {}) {
         }
         return shouldRender && _subjects.state.next({ name, ...watched ? {} : fieldState });
       }
-      if (!_options.resolver && _options.validate) {
+      if (!_options2.resolver && _options2.validate) {
         await validateForm({
           name,
           eventType: event.type
         });
       }
       !isBlurEvent && watched && _subjects.state.next({ ..._formState });
-      if (_options.resolver) {
+      if (_options2.resolver) {
         const resetCallId = _resetCallId;
         const { errors } = await _runSchema([name]);
         if (resetCallId !== _resetCallId) {
@@ -21757,7 +22041,7 @@ function createFormControl(props = {}) {
         const resetCallId = _resetCallId;
         const setValidCallId = ++_setValidCallId;
         _updateIsValidating([name], true);
-        error2 = (await validateField(field, _names.disabled, _formValues, shouldDisplayAllAssociatedErrors, _options.shouldUseNativeValidation))[name];
+        error2 = (await validateField(field, _names.disabled, _formValues, shouldDisplayAllAssociatedErrors, _options2.shouldUseNativeValidation))[name];
         if (resetCallId !== _resetCallId) {
           return;
         }
@@ -21803,7 +22087,7 @@ function createFormControl(props = {}) {
     let validationResult;
     const fieldNames = convertToArrayPayload(name);
     const resetCallId = _resetCallId;
-    if (_options.resolver) {
+    if (_options2.resolver) {
       const errors = await executeSchemaAndUpdateState(isUndefined$1(name) ? name : fieldNames);
       isValid2 = isEmptyObject(errors);
       validationResult = name ? !fieldNames.some((name2) => get$3(errors, name2)) : isValid2;
@@ -21826,12 +22110,12 @@ function createFormControl(props = {}) {
     if (resetCallId !== _resetCallId) {
       return validationResult;
     }
-    if (options2.delayError && _options.delayError && isString$1(name)) {
+    if (options2.delayError && _options2.delayError && isString$1(name)) {
       const error2 = get$3(_formState.errors, name);
       if (error2) {
         unset(_formState.errors, name);
         delayErrorCallbacks[name] = debounce2(name, () => updateErrors(name, error2));
-        delayErrorCallbacks[name](_options.delayError);
+        delayErrorCallbacks[name](_options2.delayError);
       } else {
         cancelDelayedError(name);
       }
@@ -21850,7 +22134,7 @@ function createFormControl(props = {}) {
     _formState.errors = { ..._formState.errors };
     _subjects.state.next({
       ...!isString$1(name) || _isTracked("isValid") && isValid2 !== _formState.isValid ? {} : { name },
-      ..._options.resolver || !name ? { isValid: isValid2 } : {},
+      ..._options2.resolver || !name ? { isValid: isValid2 } : {},
       ...options2.shouldTouch && _isTracked("touchedFields") ? { touchedFields: _formState.touchedFields } : {},
       errors: _formState.errors
     });
@@ -22003,7 +22287,7 @@ function createFormControl(props = {}) {
       }
       !options2.keepDirty && unset(_formState.dirtyFields, fieldName);
       !options2.keepTouched && unset(_formState.touchedFields, fieldName);
-      !_options.shouldUnregister && !options2.keepDefaultValue && unset(_defaultValues, fieldName);
+      !_options2.shouldUnregister && !options2.keepDefaultValue && unset(_defaultValues, fieldName);
     }
     if (!options2.keepError) {
       _formState.errors = { ..._formState.errors };
@@ -22029,7 +22313,7 @@ function createFormControl(props = {}) {
   };
   const register = (name, options2 = {}) => {
     let field = get$3(_fields, name);
-    const disabledIsDefined = isBoolean(options2.disabled) || isBoolean(_options.disabled);
+    const disabledIsDefined = isBoolean(options2.disabled) || isBoolean(_options2.disabled);
     const shouldRevalidateRemount = !_names.registerName.has(name) && field && field._f && !field._f.mount;
     if (!field || !field._f) {
       _registerCallIds[name] = ++_registerCallId;
@@ -22054,15 +22338,15 @@ function createFormControl(props = {}) {
     }
     if (field && !shouldRevalidateRemount) {
       _setDisabledField({
-        disabled: isBoolean(options2.disabled) ? options2.disabled : _options.disabled,
+        disabled: isBoolean(options2.disabled) ? options2.disabled : _options2.disabled,
         name
       });
     } else {
       updateValidAndValue(name, true, options2.value);
     }
     return {
-      ...disabledIsDefined ? { disabled: options2.disabled || _options.disabled } : {},
-      ..._options.progressive ? {
+      ...disabledIsDefined ? { disabled: options2.disabled || _options2.disabled } : {},
+      ..._options2.progressive ? {
         required: !!getRuleValue(options2.required),
         min: getRuleValue(options2.min),
         max: getRuleValue(options2.max),
@@ -22108,12 +22392,12 @@ function createFormControl(props = {}) {
           if (field._f) {
             field._f.mount = false;
           }
-          (_options.shouldUnregister || options2.shouldUnregister) && !(isNameInFieldArray(_names.array, name) && _state.action) && _names.unMount.add(name);
+          (_options2.shouldUnregister || options2.shouldUnregister) && !(isNameInFieldArray(_names.array, name) && _state.action) && _names.unMount.add(name);
         }
       }
     };
   };
-  const _focusError = () => _options.shouldFocusError && !_options.shouldUseNativeValidation && iterateFieldsByAction(_fields, _focusInput, _names.mount);
+  const _focusError = () => _options2.shouldFocusError && !_options2.shouldUseNativeValidation && iterateFieldsByAction(_fields, _focusInput, _names.mount);
   const _disableForm = (disabled) => {
     if (isBoolean(disabled)) {
       _subjects.state.next({ disabled });
@@ -22149,7 +22433,7 @@ function createFormControl(props = {}) {
       }
       throw error2;
     };
-    if (_options.resolver) {
+    if (_options2.resolver) {
       let validationResult;
       try {
         validationResult = await _runSchema();
@@ -22301,7 +22585,7 @@ function createFormControl(props = {}) {
           _fields = {};
         }
       }
-      if (_options.shouldUnregister) {
+      if (_options2.shouldUnregister) {
         _formValues = keepStateOptions.keepDefaultValues ? cloneObject(_defaultValues) : {};
         if (keepStateOptions.keepFieldsRef) {
           for (const fieldName of _names.mount) {
@@ -22330,8 +22614,8 @@ function createFormControl(props = {}) {
       watchAll: false,
       focus: ""
     };
-    _state.mount = !_proxyFormState.isValid || !!keepStateOptions.keepIsValid || !!keepStateOptions.keepDirtyValues || !_options.shouldUnregister && !isEmptyObject(values3);
-    _state.watch = !!_options.shouldUnregister;
+    _state.mount = !_proxyFormState.isValid || !!keepStateOptions.keepIsValid || !!keepStateOptions.keepDirtyValues || !_options2.shouldUnregister && !isEmptyObject(values3);
+    _state.watch = !!_options2.shouldUnregister;
     _state.keepIsValid = !!keepStateOptions.keepIsValid;
     _state.action = false;
     _state.actionArrayLengths.clear();
@@ -22353,7 +22637,7 @@ function createFormControl(props = {}) {
     });
   };
   const reset3 = (formValues2, keepStateOptions) => _reset(isFunction$1(formValues2) ? formValues2(_formValues) : formValues2, {
-    ..._options.resetOptions,
+    ..._options2.resetOptions,
     ...keepStateOptions
   });
   const setFocus = (name, options2 = {}) => {
@@ -22379,8 +22663,8 @@ function createFormControl(props = {}) {
     }
   };
   _subjects.state.subscribe({ next: _setFormState });
-  const _resetDefaultValues = () => isFunction$1(_options.defaultValues) && _options.defaultValues().then((values3) => {
-    reset3(values3, _options.resetOptions);
+  const _resetDefaultValues = () => isFunction$1(_options2.defaultValues) && _options2.defaultValues().then((values3) => {
+    reset3(values3, _options2.resetOptions);
     _subjects.state.next({
       isLoading: false
     });
@@ -22449,16 +22733,16 @@ function createFormControl(props = {}) {
         return _formState;
       },
       get _options() {
-        return _options;
+        return _options2;
       },
       set _options(value) {
-        _options = {
-          ..._options,
+        _options2 = {
+          ..._options2,
           ...value
         };
-        _validationModeBeforeSubmit = getValidationModes(_options.mode);
-        _validationModeAfterSubmit = getValidationModes(_options.reValidateMode);
-        shouldDisplayAllAssociatedErrors = _options.criteriaMode === VALIDATION_MODE.all;
+        _validationModeBeforeSubmit = getValidationModes(_options2.mode);
+        _validationModeAfterSubmit = getValidationModes(_options2.reValidateMode);
+        shouldDisplayAllAssociatedErrors = _options2.criteriaMode === VALIDATION_MODE.all;
       }
     },
     subscribe,
@@ -22552,7 +22836,7 @@ function useForm(props = {}) {
     defaultValues: control._defaultValues
   });
   const { resyncIfNeeded, snapshot } = useResyncOnReconnect(getCurrentFormState, cloneFormState);
-  useIsomorphicLayoutEffect(() => {
+  useIsomorphicLayoutEffect$1(() => {
     resyncIfNeeded(true, getCurrentFormState, updateFormState);
     const unsubscribe = control._subscribe({
       formState: control._proxyFormState,
@@ -23512,7 +23796,7 @@ ActionMenu.propTypes = {
     PropTypes.node
   ])
 };
-const ActionMenu$1 = memo(ActionMenu);
+const ActionMenu$1 = memo$1(ActionMenu);
 const statuses$1 = [
   "default",
   "info",
@@ -23546,7 +23830,7 @@ Badge.propTypes = {
   className: PropTypes.string,
   inverted: PropTypes.bool
 };
-const Badge$1 = memo(Badge);
+const Badge$1 = memo$1(Badge);
 const BackButton = ({
   className,
   noText = true,
@@ -32459,7 +32743,7 @@ const GridFieldDropdownAction = ({
   );
 };
 GridFieldDropdownAction.propTypes = GridFieldDropdownActionType;
-const GridFieldDropdownAction$1 = memo(GridFieldDropdownAction);
+const GridFieldDropdownAction$1 = memo$1(GridFieldDropdownAction);
 const GridFieldActions = ({
   schema
 }) => {
@@ -32544,7 +32828,7 @@ actionShape.group = PropTypes.string;
 GridFieldActions.propTypes = PropTypes.arrayOf(
   PropTypes.shape(actionShape)
 ).isRequired;
-const GridFieldActions$1 = memo(GridFieldActions);
+const GridFieldActions$1 = memo$1(GridFieldActions);
 const SingleSelectField = (_props) => {
   const defaultProps2 = {
     source: [],
@@ -33243,7 +33527,7 @@ function requireDebounce() {
   return debounce_1;
 }
 var debounceExports = requireDebounce();
-const debounce$1 = /* @__PURE__ */ getDefaultExportFromCjs(debounceExports);
+const debounce$2 = /* @__PURE__ */ getDefaultExportFromCjs(debounceExports);
 const DependentCompositeField = ({
   actions: actions2,
   // initialChildrenSchema represents the children schema prior to calling any dependency callbacks
@@ -33285,7 +33569,7 @@ const DependentCompositeField = ({
       return hasChange ? newSchema : oldSchema;
     });
   }, effectDeps);
-  const handleChange2 = useCallback(debounce$1((value, state, schema, allChildrenNames) => {
+  const handleChange2 = useCallback(debounce$2((value, state, schema, allChildrenNames) => {
     setLoading(true);
     if (typeof schema.onChange === "function") {
       schema.onChange(value);
@@ -34261,7 +34545,7 @@ var removeLabel = function removeLabel2(element) {
     }
   }
 };
-function prefix(value, length2) {
+function prefix$1(value, length2) {
   switch (hash$1(value, length2)) {
     // color-adjust
     case 5103:
@@ -34369,7 +34653,7 @@ function prefix(value, length2) {
           return replace(value, /(.+:)(.+)-([^]+)/, "$1" + WEBKIT + "$2-$3$1" + MOZ + (charat(value, length2 + 3) == 108 ? "$3" : "$2-$3")) + value;
         // (s)tretch
         case 115:
-          return ~indexof(value, "stretch") ? prefix(replace(value, "stretch", "fill-available"), length2) + value : value;
+          return ~indexof(value, "stretch") ? prefix$1(replace(value, "stretch", "fill-available"), length2) + value : value;
       }
       break;
     // position: sticky
@@ -34407,7 +34691,7 @@ var prefixer = function prefixer2(element, index2, children, callback) {
   if (element.length > -1) {
     if (!element["return"]) switch (element.type) {
       case DECLARATION:
-        element["return"] = prefix(element.value, element.length);
+        element["return"] = prefix$1(element.value, element.length);
         break;
       case KEYFRAMES:
         return serialize([copy(element, {
@@ -34478,8 +34762,8 @@ var createCache = function createCache2(options2) {
       currentSheet.insert(rule);
     })];
     var serializer = middleware(omnipresentPlugins.concat(stylisPlugins, finalizingPlugins));
-    var stylis = function stylis2(styles) {
-      return serialize(compile(styles), serializer);
+    var stylis = function stylis2(styles2) {
+      return serialize(compile(styles2), serializer);
     };
     _insert = function insert(selector, serialized, sheet, shouldCache) {
       currentSheet = sheet;
@@ -34692,8 +34976,8 @@ function handleInterpolation(mergedProps, registered, interpolation) {
             next2 = next2.next;
           }
         }
-        var styles = serializedStyles.styles + ";";
-        return styles;
+        var styles2 = serializedStyles.styles + ";";
+        return styles2;
       }
       return createStringFromObject(mergedProps, registered, interpolation);
     }
@@ -34762,33 +35046,33 @@ function serializeStyles(args, registered, mergedProps) {
     return args[0];
   }
   var stringMode = true;
-  var styles = "";
+  var styles2 = "";
   cursor = void 0;
   var strings = args[0];
   if (strings == null || strings.raw === void 0) {
     stringMode = false;
-    styles += handleInterpolation(mergedProps, registered, strings);
+    styles2 += handleInterpolation(mergedProps, registered, strings);
   } else {
     var asTemplateStringsArr = strings;
-    styles += asTemplateStringsArr[0];
+    styles2 += asTemplateStringsArr[0];
   }
   for (var i = 1; i < args.length; i++) {
-    styles += handleInterpolation(mergedProps, registered, args[i]);
+    styles2 += handleInterpolation(mergedProps, registered, args[i]);
     if (stringMode) {
       var templateStringsArr = strings;
-      styles += templateStringsArr[i];
+      styles2 += templateStringsArr[i];
     }
   }
   labelPattern.lastIndex = 0;
   var identifierName = "";
   var match5;
-  while ((match5 = labelPattern.exec(styles)) !== null) {
+  while ((match5 = labelPattern.exec(styles2)) !== null) {
     identifierName += "-" + match5[1];
   }
-  var name = murmur2(styles) + identifierName;
+  var name = murmur2(styles2) + identifierName;
   return {
     name,
-    styles,
+    styles: styles2,
     next: cursor
   };
 }
@@ -34957,19 +35241,19 @@ var createStyled = function createStyled2(tag, options2) {
   var shouldUseAs = !defaultShouldForwardProp("as");
   return function() {
     var args = arguments;
-    var styles = isReal && tag.__emotion_styles !== void 0 ? tag.__emotion_styles.slice(0) : [];
+    var styles2 = isReal && tag.__emotion_styles !== void 0 ? tag.__emotion_styles.slice(0) : [];
     if (identifierName !== void 0) {
-      styles.push("label:" + identifierName + ";");
+      styles2.push("label:" + identifierName + ";");
     }
     if (args[0] == null || args[0].raw === void 0) {
-      styles.push.apply(styles, args);
+      styles2.push.apply(styles2, args);
     } else {
       var templateStringsArr = args[0];
-      styles.push(templateStringsArr[0]);
+      styles2.push(templateStringsArr[0]);
       var len = args.length;
       var i = 1;
       for (; i < len; i++) {
-        styles.push(args[i], templateStringsArr[i]);
+        styles2.push(args[i], templateStringsArr[i]);
       }
     }
     var Styled = withEmotionCache(function(props, cache, ref2) {
@@ -34989,7 +35273,7 @@ var createStyled = function createStyled2(tag, options2) {
       } else if (props.className != null) {
         className = props.className + " ";
       }
-      var serialized = serializeStyles(styles.concat(classInterpolations), cache.registered, mergedProps);
+      var serialized = serializeStyles(styles2.concat(classInterpolations), cache.registered, mergedProps);
       className += cache.key + "-" + serialized.name;
       if (targetClassName !== void 0) {
         className += " " + targetClassName;
@@ -35016,7 +35300,7 @@ var createStyled = function createStyled2(tag, options2) {
     Styled.defaultProps = tag.defaultProps;
     Styled.__emotion_real = Styled;
     Styled.__emotion_base = baseTag;
-    Styled.__emotion_styles = styles;
+    Styled.__emotion_styles = styles2;
     Styled.__emotion_forwardProp = shouldForwardProp;
     Object.defineProperty(Styled, "toString", {
       value: function value() {
@@ -35027,7 +35311,7 @@ var createStyled = function createStyled2(tag, options2) {
       var newStyled = createStyled2(nextTag, _extends$u({}, options2, nextOptions, {
         shouldForwardProp: composeShouldForwardProps(Styled, nextOptions, true)
       }));
-      return newStyled.apply(void 0, styles);
+      return newStyled.apply(void 0, styles2);
     };
     return Styled;
   };
@@ -41173,7 +41457,7 @@ const TreeViewItem = ({ id }) => {
 TreeViewItem.propTypes = {
   id: PropTypes.number.isRequired
 };
-const MemoTreeViewItem = memo(TreeViewItem);
+const MemoTreeViewItem = memo$1(TreeViewItem);
 const TreeView = ({
   treeId,
   fetchChildren,
@@ -42593,7 +42877,7 @@ CircularLoading.propTypes = {
   block: PropTypes.bool,
   size: PropTypes.string
 };
-const CircularLoading$1 = memo(CircularLoading);
+const CircularLoading$1 = memo$1(CircularLoading);
 const statuses = [
   "draft",
   "modified",
@@ -43056,22 +43340,22 @@ var emptyRect = createRectInit(0, 0, 0, 0);
 function toFloat(value) {
   return parseFloat(value) || 0;
 }
-function getBordersSize(styles) {
+function getBordersSize(styles2) {
   var positions = [];
   for (var _i2 = 1; _i2 < arguments.length; _i2++) {
     positions[_i2 - 1] = arguments[_i2];
   }
   return positions.reduce(function(size2, position2) {
-    var value = styles["border-" + position2 + "-width"];
+    var value = styles2["border-" + position2 + "-width"];
     return size2 + toFloat(value);
   }, 0);
 }
-function getPaddings(styles) {
+function getPaddings(styles2) {
   var positions = ["top", "right", "bottom", "left"];
   var paddings = {};
   for (var _i2 = 0, positions_1 = positions; _i2 < positions_1.length; _i2++) {
     var position2 = positions_1[_i2];
-    var value = styles["padding-" + position2];
+    var value = styles2["padding-" + position2];
     paddings[position2] = toFloat(value);
   }
   return paddings;
@@ -43085,17 +43369,17 @@ function getHTMLElementContentRect(target) {
   if (!clientWidth && !clientHeight) {
     return emptyRect;
   }
-  var styles = getWindowOf(target).getComputedStyle(target);
-  var paddings = getPaddings(styles);
+  var styles2 = getWindowOf(target).getComputedStyle(target);
+  var paddings = getPaddings(styles2);
   var horizPad = paddings.left + paddings.right;
   var vertPad = paddings.top + paddings.bottom;
-  var width = toFloat(styles.width), height = toFloat(styles.height);
-  if (styles.boxSizing === "border-box") {
+  var width = toFloat(styles2.width), height = toFloat(styles2.height);
+  if (styles2.boxSizing === "border-box") {
     if (Math.round(width + horizPad) !== clientWidth) {
-      width -= getBordersSize(styles, "left", "right") + horizPad;
+      width -= getBordersSize(styles2, "left", "right") + horizPad;
     }
     if (Math.round(height + vertPad) !== clientHeight) {
-      height -= getBordersSize(styles, "top", "bottom") + vertPad;
+      height -= getBordersSize(styles2, "top", "bottom") + vertPad;
     }
   }
   if (!isDocumentElement(target)) {
@@ -44848,20 +45132,20 @@ function requireReactRedux_development() {
   if (hasRequiredReactRedux_development) return reactRedux_development;
   hasRequiredReactRedux_development = 1;
   var __create = Object.create;
-  var __defProp = Object.defineProperty;
+  var __defProp2 = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
   var __getProtoOf = Object.getPrototypeOf;
-  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __hasOwnProp2 = Object.prototype.hasOwnProperty;
   var __export = (target, all) => {
     for (var name in all)
-      __defProp(target, name, { get: all[name], enumerable: true });
+      __defProp2(target, name, { get: all[name], enumerable: true });
   };
   var __copyProps = (to2, from2, except, desc) => {
     if (from2 && typeof from2 === "object" || typeof from2 === "function") {
       for (let key of __getOwnPropNames(from2))
-        if (!__hasOwnProp.call(to2, key) && key !== except)
-          __defProp(to2, key, { get: () => from2[key], enumerable: !(desc = __getOwnPropDesc(from2, key)) || desc.enumerable });
+        if (!__hasOwnProp2.call(to2, key) && key !== except)
+          __defProp2(to2, key, { get: () => from2[key], enumerable: !(desc = __getOwnPropDesc(from2, key)) || desc.enumerable });
     }
     return to2;
   };
@@ -44870,10 +45154,10 @@ function requireReactRedux_development() {
     // file that has been converted to a CommonJS file using a Babel-
     // compatible transform (i.e. "__esModule" has not been set), then set
     // "default" to the CommonJS "module.exports" for node compatibility.
-    !mod2 || !mod2.__esModule ? __defProp(target, "default", { value: mod2, enumerable: true }) : target,
+    !mod2 || !mod2.__esModule ? __defProp2(target, "default", { value: mod2, enumerable: true }) : target,
     mod2
   ));
-  var __toCommonJS = (mod2) => __copyProps(__defProp({}, "__esModule", { value: true }), mod2);
+  var __toCommonJS = (mod2) => __copyProps(__defProp2({}, "__esModule", { value: true }), mod2);
   var src_exports = {};
   __export(src_exports, {
     Provider: () => Provider_default,
@@ -46213,8 +46497,8 @@ function requireDeleteIn() {
         }
         if (first3 in state) {
           var _extends2;
-          var _result = deleteInWithPath2.apply(void 0, [state && state[first3]].concat(rest2));
-          return state[first3] === _result ? state : (0, _extends3["default"])({}, state, (_extends2 = {}, _extends2[first3] = _result, _extends2));
+          var _result2 = deleteInWithPath2.apply(void 0, [state && state[first3]].concat(rest2));
+          return state[first3] === _result2 ? state : (0, _extends3["default"])({}, state, (_extends2 = {}, _extends2[first3] = _result2, _extends2));
         }
         return state;
       }
@@ -52156,23 +52440,23 @@ var hasRequiredRedux;
 function requireRedux() {
   if (hasRequiredRedux) return redux;
   hasRequiredRedux = 1;
-  var __defProp = Object.defineProperty;
+  var __defProp2 = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
   var __getOwnPropNames = Object.getOwnPropertyNames;
-  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __hasOwnProp2 = Object.prototype.hasOwnProperty;
   var __export = (target, all) => {
     for (var name in all)
-      __defProp(target, name, { get: all[name], enumerable: true });
+      __defProp2(target, name, { get: all[name], enumerable: true });
   };
   var __copyProps = (to2, from2, except, desc) => {
     if (from2 && typeof from2 === "object" || typeof from2 === "function") {
       for (let key of __getOwnPropNames(from2))
-        if (!__hasOwnProp.call(to2, key) && key !== except)
-          __defProp(to2, key, { get: () => from2[key], enumerable: !(desc = __getOwnPropDesc(from2, key)) || desc.enumerable });
+        if (!__hasOwnProp2.call(to2, key) && key !== except)
+          __defProp2(to2, key, { get: () => from2[key], enumerable: !(desc = __getOwnPropDesc(from2, key)) || desc.enumerable });
     }
     return to2;
   };
-  var __toCommonJS = (mod2) => __copyProps(__defProp({}, "__esModule", { value: true }), mod2);
+  var __toCommonJS = (mod2) => __copyProps(__defProp2({}, "__esModule", { value: true }), mod2);
   var src_exports = {};
   __export(src_exports, {
     __DO_NOT_USE__ActionTypes: () => actionTypes_default,
@@ -57016,7 +57300,7 @@ function requireDist() {
   return dist;
 }
 var distExports = requireDist();
-const debounce = /* @__PURE__ */ getDefaultExportFromCjs(distExports);
+const debounce$1 = /* @__PURE__ */ getDefaultExportFromCjs(distExports);
 const ListboxField = (_props) => {
   const defaultProps2 = {
     labelKey: "Title",
@@ -57071,7 +57355,7 @@ const ListboxField = (_props) => {
     ));
   };
   if (!debouncedFetchOptions.current) {
-    debouncedFetchOptions.current = debounce(fetchOptions, 500);
+    debouncedFetchOptions.current = debounce$1(fetchOptions, 500);
   }
   const valueInOptions = (needle, options22, valueKey2) => {
     for (const item of options22) {
@@ -57216,7 +57500,7 @@ const SearchableDropdownField = ({
       return responseJson;
     });
   };
-  const getLazyLoadOptions = debounce((input) => {
+  const getLazyLoadOptions = debounce$1((input) => {
     if (!input) {
       return Promise.resolve([]);
     }
@@ -57781,65 +58065,4250 @@ const AdminShell = () => {
   ));
   return /* @__PURE__ */ React__default.createElement(QueryClientProvider, { client: queryClient }, /* @__PURE__ */ React__default.createElement(RouterProvider, { router }));
 };
-const PAGE_SIZE = 100;
-const PageNodes = ({ url: url2, queryKey, sectionPath, activeId }) => {
-  const { data, isLoading, error: error2 } = useQuery({ queryKey, queryFn: () => callApi("GET", url2) });
-  if (isLoading) {
-    return /* @__PURE__ */ React__default.createElement("p", null, "Loading");
+var __defProp$1 = Object.defineProperty;
+var __defProps$1 = Object.defineProperties;
+var __getOwnPropDescs$1 = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols$1 = Object.getOwnPropertySymbols;
+var __hasOwnProp$1 = Object.prototype.hasOwnProperty;
+var __propIsEnum$1 = Object.prototype.propertyIsEnumerable;
+var __defNormalProp$1 = (obj, key, value) => key in obj ? __defProp$1(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues$1 = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp$1.call(b, prop))
+      __defNormalProp$1(a, prop, b[prop]);
+  if (__getOwnPropSymbols$1)
+    for (var prop of __getOwnPropSymbols$1(b)) {
+      if (__propIsEnum$1.call(b, prop))
+        __defNormalProp$1(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps$1 = (a, b) => __defProps$1(a, __getOwnPropDescs$1(b));
+var __objRest = (source, exclude) => {
+  var target = {};
+  for (var prop in source)
+    if (__hasOwnProp$1.call(source, prop) && exclude.indexOf(prop) < 0)
+      target[prop] = source[prop];
+  if (source != null && __getOwnPropSymbols$1)
+    for (var prop of __getOwnPropSymbols$1(source)) {
+      if (exclude.indexOf(prop) < 0 && __propIsEnum$1.call(source, prop))
+        target[prop] = source[prop];
+    }
+  return target;
+};
+var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+var __async = (__this, __arguments, generator) => {
+  return new Promise((resolve2, reject) => {
+    var fulfilled = (value) => {
+      try {
+        step(generator.next(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var rejected = (value) => {
+      try {
+        step(generator.throw(value));
+      } catch (e) {
+        reject(e);
+      }
+    };
+    var step = (x) => x.done ? resolve2(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
+    step((generator = generator.apply(__this, __arguments)).next());
+  });
+};
+function functionalUpdate(updater, input) {
+  return typeof updater === "function" ? updater(input) : updater;
+}
+function makeStateUpdater(key, instance) {
+  return (updater) => {
+    instance.setState((old) => {
+      return __spreadProps(__spreadValues({}, old), {
+        [key]: functionalUpdate(updater, old[key])
+      });
+    });
+  };
+}
+var poll = (fn2, interval = 100, timeout2 = 1e3) => new Promise((resolve2) => {
+  let clear2;
+  const i = setInterval(() => {
+    if (fn2()) {
+      resolve2();
+      clearInterval(i);
+      clearTimeout(clear2);
+    }
+  }, interval);
+  clear2 = setTimeout(() => {
+    clearInterval(i);
+    resolve2();
+  }, timeout2);
+});
+var prefix = "Headless Tree: ";
+var throwError = (message) => Error(prefix + message);
+var logWarning = (message) => console.warn(prefix + message);
+var treeFeature = {
+  key: "tree",
+  getInitialState: (initialState) => __spreadValues({
+    expandedItems: [],
+    focusedItem: null
+  }, initialState),
+  getDefaultConfig: (defaultConfig, tree) => __spreadValues({
+    setExpandedItems: makeStateUpdater("expandedItems", tree),
+    setFocusedItem: makeStateUpdater("focusedItem", tree)
+  }, defaultConfig),
+  stateHandlerNames: {
+    expandedItems: "setExpandedItems",
+    focusedItem: "setFocusedItem"
+  },
+  treeInstance: {
+    getItemsMeta: ({ tree }) => {
+      const { rootItemId } = tree.getConfig();
+      const { expandedItems } = tree.getState();
+      const flatItems = [];
+      const expandedItemsSet = new Set(expandedItems);
+      const recursiveAdd = (itemId, path, level, setSize, posInSet) => {
+        var _a2;
+        if (path.includes(itemId)) {
+          logWarning(`Circular reference for ${path.join(".")}`);
+          return;
+        }
+        flatItems.push({
+          itemId,
+          level,
+          index: flatItems.length,
+          parentId: path.at(-1),
+          setSize,
+          posInSet
+        });
+        if (expandedItemsSet.has(itemId)) {
+          const children2 = (_a2 = tree.retrieveChildrenIds(itemId)) != null ? _a2 : [];
+          let i2 = 0;
+          for (const childId of children2) {
+            recursiveAdd(
+              childId,
+              path.concat(itemId),
+              level + 1,
+              children2.length,
+              i2++
+            );
+          }
+        }
+      };
+      const children = tree.retrieveChildrenIds(rootItemId);
+      let i = 0;
+      for (const itemId of children) {
+        recursiveAdd(itemId, [rootItemId], 0, children.length, i++);
+      }
+      return flatItems;
+    },
+    getFocusedItem: ({ tree }) => {
+      var _a2;
+      const focusedItemId = tree.getState().focusedItem;
+      return (_a2 = focusedItemId !== null ? tree.getItemInstance(focusedItemId) : null) != null ? _a2 : tree.getItems()[0];
+    },
+    getRootItem: ({ tree }) => {
+      const { rootItemId } = tree.getConfig();
+      return tree.getItemInstance(rootItemId);
+    },
+    focusNextItem: ({ tree }) => {
+      var _a2;
+      const focused = tree.getFocusedItem().getItemMeta();
+      if (!focused) return;
+      const nextIndex = Math.min(focused.index + 1, tree.getItems().length - 1);
+      (_a2 = tree.getItems()[nextIndex]) == null ? void 0 : _a2.setFocused();
+    },
+    focusPreviousItem: ({ tree }) => {
+      var _a2;
+      const focused = tree.getFocusedItem().getItemMeta();
+      if (!focused) return;
+      const nextIndex = Math.max(focused.index - 1, 0);
+      (_a2 = tree.getItems()[nextIndex]) == null ? void 0 : _a2.setFocused();
+    },
+    updateDomFocus: ({ tree }) => {
+      setTimeout(() => __async(null, null, function* () {
+        var _a2, _b2, _c2, _d2, _e2;
+        const focusedItem = tree.getFocusedItem();
+        (_b2 = (_a2 = tree.getConfig()).scrollToItem) == null ? void 0 : _b2.call(_a2, focusedItem);
+        yield poll(() => focusedItem.getElement() !== null, 20, 500);
+        const focusedElement = focusedItem.getElement();
+        if (!focusedElement) {
+          (_c2 = tree.getItems()[0]) == null ? void 0 : _c2.setFocused();
+          (_e2 = (_d2 = tree.getItems()[0]) == null ? void 0 : _d2.getElement()) == null ? void 0 : _e2.focus();
+          return;
+        }
+        focusedElement.focus();
+      }));
+    },
+    getContainerProps: ({ prev: prev2, tree }, treeLabel) => __spreadProps(__spreadValues({}, prev2 == null ? void 0 : prev2()), {
+      role: "tree",
+      "aria-label": treeLabel != null ? treeLabel : "",
+      ref: tree.registerElement
+    }),
+    // relevant for hotkeys of this feature
+    isSearchOpen: () => false
+  },
+  itemInstance: {
+    scrollTo: (_0, _1) => __async(null, [_0, _1], function* ({ tree, item }, scrollIntoViewArg) {
+      var _a2, _b2, _c2;
+      (_b2 = (_a2 = tree.getConfig()).scrollToItem) == null ? void 0 : _b2.call(_a2, item);
+      yield poll(() => item.getElement() !== null, 20);
+      (_c2 = item.getElement()) == null ? void 0 : _c2.scrollIntoView(scrollIntoViewArg);
+    }),
+    getId: ({ itemId }) => itemId,
+    getKey: ({ itemId }) => itemId,
+    // TODO apply to all stories to use
+    getProps: ({ item, prev: prev2 }) => {
+      const itemMeta = item.getItemMeta();
+      return __spreadProps(__spreadValues({}, prev2 == null ? void 0 : prev2()), {
+        ref: item.registerElement,
+        role: "treeitem",
+        "aria-setsize": itemMeta.setSize,
+        "aria-posinset": itemMeta.posInSet + 1,
+        "aria-selected": "false",
+        "aria-label": item.getItemName(),
+        "aria-level": itemMeta.level + 1,
+        "aria-expanded": item.isFolder() ? item.isExpanded() : void 0,
+        tabIndex: item.isFocused() ? 0 : -1,
+        onClick: (e) => {
+          item.setFocused();
+          item.primaryAction();
+          if (e.ctrlKey || e.shiftKey || e.metaKey) {
+            return;
+          }
+          if (!item.isFolder()) {
+            return;
+          }
+          if (item.isExpanded()) {
+            item.collapse();
+          } else {
+            item.expand();
+          }
+        }
+      });
+    },
+    expand: ({ tree, item, itemId }) => {
+      var _a2;
+      if (!item.isFolder()) {
+        return;
+      }
+      if ((_a2 = tree.getState().loadingItemChildrens) == null ? void 0 : _a2.includes(itemId)) {
+        return;
+      }
+      tree.applySubStateUpdate("expandedItems", (expandedItems) => [
+        ...expandedItems,
+        itemId
+      ]);
+      tree.rebuildTree();
+    },
+    collapse: ({ tree, item, itemId }) => {
+      if (!item.isFolder()) {
+        return;
+      }
+      tree.applySubStateUpdate(
+        "expandedItems",
+        (expandedItems) => expandedItems.filter((id) => id !== itemId)
+      );
+      tree.rebuildTree();
+    },
+    getItemData: ({ tree, itemId }) => tree.retrieveItemData(itemId),
+    equals: ({ item }, other) => item.getId() === (other == null ? void 0 : other.getId()),
+    isExpanded: ({ tree, itemId }) => tree.getState().expandedItems.includes(itemId),
+    isDescendentOf: ({ item }, parentId) => {
+      const parent = item.getParent();
+      return Boolean(
+        (parent == null ? void 0 : parent.getId()) === parentId || (parent == null ? void 0 : parent.isDescendentOf(parentId))
+      );
+    },
+    isFocused: ({ tree, item, itemId }) => tree.getState().focusedItem === itemId || tree.getState().focusedItem === null && item.getItemMeta().index === 0,
+    isFolder: ({ tree, item, itemId }) => itemId === tree.getConfig().rootItemId || tree.getConfig().isItemFolder(item),
+    getItemName: ({ tree, item }) => {
+      const config2 = tree.getConfig();
+      return config2.getItemName(item);
+    },
+    setFocused: ({ tree, itemId }) => {
+      tree.applySubStateUpdate("focusedItem", itemId);
+    },
+    primaryAction: ({ tree, item }) => {
+      var _a2, _b2;
+      return (_b2 = (_a2 = tree.getConfig()).onPrimaryAction) == null ? void 0 : _b2.call(_a2, item);
+    },
+    getParent: ({ tree, item }) => item.getItemMeta().parentId ? tree.getItemInstance(item.getItemMeta().parentId) : void 0,
+    getIndexInParent: ({ item }) => item.getItemMeta().posInSet,
+    getChildren: ({ tree, itemId }) => tree.retrieveChildrenIds(itemId).map((id) => tree.getItemInstance(id)),
+    getTree: ({ tree }) => tree,
+    getItemAbove: ({ tree, item }) => tree.getItems()[item.getItemMeta().index - 1],
+    getItemBelow: ({ tree, item }) => tree.getItems()[item.getItemMeta().index + 1]
+  },
+  hotkeys: {
+    focusNextItem: {
+      hotkey: "ArrowDown",
+      canRepeat: true,
+      preventDefault: true,
+      isEnabled: (tree) => {
+        var _a2, _b2;
+        return !((_b2 = (_a2 = tree.isSearchOpen) == null ? void 0 : _a2.call(tree)) != null ? _b2 : false) && !tree.getState().dnd;
+      },
+      // TODO what happens when the feature doesnt exist? proxy method still claims to exist
+      handler: (e, tree) => {
+        tree.focusNextItem();
+        tree.updateDomFocus();
+      }
+    },
+    focusPreviousItem: {
+      hotkey: "ArrowUp",
+      canRepeat: true,
+      preventDefault: true,
+      isEnabled: (tree) => {
+        var _a2, _b2;
+        return !((_b2 = (_a2 = tree.isSearchOpen) == null ? void 0 : _a2.call(tree)) != null ? _b2 : false) && !tree.getState().dnd;
+      },
+      handler: (e, tree) => {
+        tree.focusPreviousItem();
+        tree.updateDomFocus();
+      }
+    },
+    expandOrDown: {
+      hotkey: "ArrowRight",
+      canRepeat: true,
+      handler: (e, tree) => {
+        const item = tree.getFocusedItem();
+        if (item.isExpanded() || !item.isFolder()) {
+          tree.focusNextItem();
+          tree.updateDomFocus();
+        } else {
+          item.expand();
+        }
+      }
+    },
+    collapseOrUp: {
+      hotkey: "ArrowLeft",
+      canRepeat: true,
+      handler: (e, tree) => {
+        var _a2;
+        const item = tree.getFocusedItem();
+        if ((!item.isExpanded() || !item.isFolder()) && item.getItemMeta().level !== 0) {
+          (_a2 = item.getParent()) == null ? void 0 : _a2.setFocused();
+          tree.updateDomFocus();
+        } else {
+          item.collapse();
+        }
+      }
+    },
+    focusFirstItem: {
+      hotkey: "Home",
+      handler: (e, tree) => {
+        var _a2;
+        (_a2 = tree.getItems()[0]) == null ? void 0 : _a2.setFocused();
+        tree.updateDomFocus();
+      }
+    },
+    focusLastItem: {
+      hotkey: "End",
+      handler: (e, tree) => {
+        var _a2;
+        (_a2 = tree.getItems()[tree.getItems().length - 1]) == null ? void 0 : _a2.setFocused();
+        tree.updateDomFocus();
+      }
+    }
   }
+};
+var buildStaticInstance = (features, instanceType, buildOpts) => {
+  const instance = {};
+  const finalize = () => {
+    const opts = buildOpts(instance);
+    featureLoop: for (let i = 0; i < features.length; i++) {
+      const definition = features[i][instanceType];
+      if (!definition) continue featureLoop;
+      methodLoop: for (const [key, method] of Object.entries(definition)) {
+        if (!method) continue methodLoop;
+        const prev2 = instance[key];
+        instance[key] = (...args) => {
+          return method(__spreadProps(__spreadValues({}, opts), { prev: prev2 }), ...args);
+        };
+      }
+    }
+  };
+  return [instance, finalize];
+};
+var verifyFeatures = (features) => {
+  var _a2;
+  const loadedFeatures = features == null ? void 0 : features.map((feature) => feature.key);
+  for (const feature of features != null ? features : []) {
+    const missingDependency = (_a2 = feature.deps) == null ? void 0 : _a2.find(
+      (dep) => !(loadedFeatures == null ? void 0 : loadedFeatures.includes(dep))
+    );
+    if (missingDependency) {
+      throw throwError(`${feature.key} needs ${missingDependency}`);
+    }
+  }
+};
+var exhaustiveSort = (arr, compareFn) => {
+  const n = arr.length;
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      if (compareFn(arr[j], arr[i]) < 0) {
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+    }
+  }
+  return arr;
+};
+var compareFeatures = (originalOrder) => (feature1, feature2) => {
+  var _a2, _b2;
+  if (feature2.key && ((_a2 = feature1.overwrites) == null ? void 0 : _a2.includes(feature2.key))) {
+    return 1;
+  }
+  if (feature1.key && ((_b2 = feature2.overwrites) == null ? void 0 : _b2.includes(feature1.key))) {
+    return -1;
+  }
+  return originalOrder.indexOf(feature1) - originalOrder.indexOf(feature2);
+};
+var sortFeatures = (features = []) => exhaustiveSort(features, compareFeatures(features));
+var createTree = (initialConfig) => {
+  var _a2, _b2, _c2, _d2;
+  const buildInstance = (_a2 = initialConfig.instanceBuilder) != null ? _a2 : buildStaticInstance;
+  const additionalFeatures = [
+    treeFeature,
+    ...sortFeatures(initialConfig.features)
+  ];
+  verifyFeatures(additionalFeatures);
+  const features = [...additionalFeatures];
+  const [treeInstance, finalizeTree] = buildInstance(
+    features,
+    "treeInstance",
+    (tree) => ({ tree })
+  );
+  let state = additionalFeatures.reduce(
+    (acc, feature) => {
+      var _a22, _b22;
+      return (_b22 = (_a22 = feature.getInitialState) == null ? void 0 : _a22.call(feature, acc, treeInstance)) != null ? _b22 : acc;
+    },
+    (_c2 = (_b2 = initialConfig.initialState) != null ? _b2 : initialConfig.state) != null ? _c2 : {}
+  );
+  let config2 = additionalFeatures.reduce(
+    (acc, feature) => {
+      var _a22, _b22;
+      return (_b22 = (_a22 = feature.getDefaultConfig) == null ? void 0 : _a22.call(feature, acc, treeInstance)) != null ? _b22 : acc;
+    },
+    initialConfig
+  );
+  const stateHandlerNames = additionalFeatures.reduce(
+    (acc, feature) => __spreadValues(__spreadValues({}, acc), feature.stateHandlerNames),
+    {}
+  );
+  let treeElement;
+  const treeDataRef = { current: {} };
+  let rebuildScheduled = false;
+  const itemInstancesMap = {};
+  let itemInstances = [];
+  const itemElementsMap = {};
+  const itemDataRefs = {};
+  let itemMetaMap = {};
+  const hotkeyPresets = {};
+  const rebuildItemMeta = () => {
+    itemInstances = [];
+    itemMetaMap = {};
+    const [rootInstance, finalizeRootInstance] = buildInstance(
+      features,
+      "itemInstance",
+      (item) => ({ item, tree: treeInstance, itemId: config2.rootItemId })
+    );
+    finalizeRootInstance();
+    itemInstancesMap[config2.rootItemId] = rootInstance;
+    itemMetaMap[config2.rootItemId] = {
+      itemId: config2.rootItemId,
+      index: -1,
+      parentId: null,
+      level: -1,
+      posInSet: 0,
+      setSize: 1
+    };
+    for (const item of treeInstance.getItemsMeta()) {
+      itemMetaMap[item.itemId] = item;
+      if (!itemInstancesMap[item.itemId]) {
+        const [instance, finalizeInstance] = buildInstance(
+          features,
+          "itemInstance",
+          (instance2) => ({
+            item: instance2,
+            tree: treeInstance,
+            itemId: item.itemId
+          })
+        );
+        finalizeInstance();
+        itemInstancesMap[item.itemId] = instance;
+        itemInstances.push(instance);
+      } else {
+        itemInstances.push(itemInstancesMap[item.itemId]);
+      }
+    }
+    rebuildScheduled = false;
+  };
+  const eachFeature = (fn2) => {
+    for (const feature of additionalFeatures) {
+      fn2(feature);
+    }
+  };
+  const mainFeature = {
+    key: "main",
+    treeInstance: {
+      getState: () => state,
+      setState: ({}, updater) => {
+        var _a22;
+        (_a22 = config2.setState) == null ? void 0 : _a22.call(config2, state);
+      },
+      setMounted: ({}, isMounted) => {
+        var _a22;
+        const ref2 = treeDataRef.current;
+        ref2.isMounted = isMounted;
+        if (isMounted) {
+          (_a22 = ref2.waitingForMount) == null ? void 0 : _a22.forEach((cb) => cb());
+          ref2.waitingForMount = [];
+        }
+      },
+      applySubStateUpdate: ({}, stateName, updater) => {
+        var _a22;
+        const apply = () => {
+          state[stateName] = typeof updater === "function" ? updater(state[stateName]) : updater;
+          const externalStateSetter = config2[stateHandlerNames[stateName]];
+          externalStateSetter == null ? void 0 : externalStateSetter(state[stateName]);
+        };
+        const ref2 = treeDataRef.current;
+        if (ref2.isMounted) {
+          apply();
+        } else {
+          (_a22 = ref2.waitingForMount) != null ? _a22 : ref2.waitingForMount = [];
+          ref2.waitingForMount.push(apply);
+        }
+      },
+      // TODO rebuildSubTree: (itemId: string) => void;
+      rebuildTree: () => {
+        var _a22, _b22;
+        const ref2 = treeDataRef.current;
+        if (ref2.isMounted) {
+          rebuildItemMeta();
+          (_a22 = config2.setState) == null ? void 0 : _a22.call(config2, state);
+        } else {
+          (_b22 = ref2.waitingForMount) != null ? _b22 : ref2.waitingForMount = [];
+          ref2.waitingForMount.push(() => {
+            var _a3;
+            rebuildItemMeta();
+            (_a3 = config2.setState) == null ? void 0 : _a3.call(config2, state);
+          });
+        }
+      },
+      scheduleRebuildTree: () => {
+        rebuildScheduled = true;
+      },
+      getConfig: () => config2,
+      setConfig: (_, updater) => {
+        var _a22, _b22, _c22;
+        const newConfig = typeof updater === "function" ? updater(config2) : updater;
+        const hasChangedExpandedItems = ((_a22 = newConfig.state) == null ? void 0 : _a22.expandedItems) && ((_b22 = newConfig.state) == null ? void 0 : _b22.expandedItems) !== state.expandedItems;
+        config2 = newConfig;
+        if (newConfig.state) {
+          state = __spreadValues(__spreadValues({}, state), newConfig.state);
+        }
+        if (hasChangedExpandedItems) {
+          rebuildItemMeta();
+          (_c22 = config2.setState) == null ? void 0 : _c22.call(config2, state);
+        }
+      },
+      getItemInstance: ({}, itemId) => {
+        const existingInstance = itemInstancesMap[itemId];
+        if (!existingInstance) {
+          const [instance, finalizeInstance] = buildInstance(
+            features,
+            "itemInstance",
+            (instance2) => ({
+              item: instance2,
+              tree: treeInstance,
+              itemId
+            })
+          );
+          finalizeInstance();
+          return instance;
+        }
+        return existingInstance;
+      },
+      getItems: () => {
+        if (rebuildScheduled) rebuildItemMeta();
+        return itemInstances;
+      },
+      registerElement: ({}, element) => {
+        if (treeElement === element) {
+          return;
+        }
+        if (treeElement && !element) {
+          eachFeature(
+            (feature) => {
+              var _a22;
+              return (_a22 = feature.onTreeUnmount) == null ? void 0 : _a22.call(feature, treeInstance, treeElement);
+            }
+          );
+        } else if (!treeElement && element) {
+          eachFeature(
+            (feature) => {
+              var _a22;
+              return (_a22 = feature.onTreeMount) == null ? void 0 : _a22.call(feature, treeInstance, element);
+            }
+          );
+        }
+        treeElement = element;
+      },
+      getElement: () => treeElement,
+      getDataRef: () => treeDataRef,
+      getHotkeyPresets: () => hotkeyPresets
+    },
+    itemInstance: {
+      registerElement: ({ itemId, item }, element) => {
+        if (itemElementsMap[itemId] === element) {
+          return;
+        }
+        const oldElement = itemElementsMap[itemId];
+        if (oldElement && !element) {
+          eachFeature(
+            (feature) => {
+              var _a22;
+              return (_a22 = feature.onItemUnmount) == null ? void 0 : _a22.call(feature, item, oldElement, treeInstance);
+            }
+          );
+        } else if (!oldElement && element) {
+          eachFeature(
+            (feature) => {
+              var _a22;
+              return (_a22 = feature.onItemMount) == null ? void 0 : _a22.call(feature, item, element, treeInstance);
+            }
+          );
+        }
+        itemElementsMap[itemId] = element;
+      },
+      getElement: ({ itemId }) => itemElementsMap[itemId],
+      // eslint-disable-next-line no-return-assign
+      getDataRef: ({ itemId }) => {
+        var _a22;
+        return (_a22 = itemDataRefs[itemId]) != null ? _a22 : itemDataRefs[itemId] = { current: {} };
+      },
+      getItemMeta: ({ itemId }) => {
+        var _a22;
+        return (_a22 = itemMetaMap[itemId]) != null ? _a22 : {
+          itemId,
+          parentId: null,
+          level: -1,
+          index: -1,
+          posInSet: 0,
+          setSize: 1
+        };
+      }
+    }
+  };
+  features.unshift(mainFeature);
+  for (const feature of features) {
+    Object.assign(hotkeyPresets, (_d2 = feature.hotkeys) != null ? _d2 : {});
+  }
+  finalizeTree();
+  return treeInstance;
+};
+var AssistiveDndState = /* @__PURE__ */ ((AssistiveDndState2) => {
+  AssistiveDndState2[AssistiveDndState2["None"] = 0] = "None";
+  AssistiveDndState2[AssistiveDndState2["Started"] = 1] = "Started";
+  AssistiveDndState2[AssistiveDndState2["Dragging"] = 2] = "Dragging";
+  AssistiveDndState2[AssistiveDndState2["Completed"] = 3] = "Completed";
+  AssistiveDndState2[AssistiveDndState2["Aborted"] = 4] = "Aborted";
+  return AssistiveDndState2;
+})(AssistiveDndState || {});
+var resolveKeyCode = (event) => event.code !== "" && event.code !== "Unidentified" ? event.code : event.key;
+var specialKeys = {
+  letter: /^Key[A-Z]$/,
+  letterornumber: /^(Key[A-Z]|Digit[0-9])$/,
+  plus: /^(NumpadAdd|Plus)$/,
+  minus: /^(NumpadSubtract|Minus)$/,
+  control: /^(ControlLeft|ControlRight)$/,
+  shift: /^(ShiftLeft|ShiftRight)$/,
+  alt: /^(AltLeft|AltRight)$/,
+  meta: /^(MetaLeft|MetaRight)$/,
+  metaorcontrol: /^(MetaLeft|MetaRight|ControlLeft|ControlRight)$/,
+  enter: /^(Enter|NumpadEnter)$/
+};
+var modifierKeyCodes = /* @__PURE__ */ new Set([
+  "MetaLeft",
+  "MetaRight",
+  "Meta",
+  "ControlLeft",
+  "ControlRight",
+  "Control",
+  "AltLeft",
+  "AltRight",
+  "Alt",
+  "ShiftLeft",
+  "ShiftRight",
+  "Shift"
+]);
+var testHotkeyMatch = (pressedKeys, tree, hotkey) => {
+  const supposedKeys = hotkey.hotkey.toLowerCase().split("+");
+  const doKeysMatch = supposedKeys.every((key) => {
+    if (key in specialKeys) {
+      return [...pressedKeys].some(
+        (pressedKey) => specialKeys[key].test(pressedKey)
+      );
+    }
+    const pressedKeysLowerCase = [...pressedKeys].map(
+      (pressedKey) => pressedKey.toLowerCase()
+    );
+    return pressedKeysLowerCase.includes(key.toLowerCase()) || pressedKeysLowerCase.includes(`key${key.toLowerCase()}`);
+  });
+  const isEnabled = !hotkey.isEnabled || hotkey.isEnabled(tree);
+  return doKeysMatch && isEnabled && pressedKeys.size === supposedKeys.length;
+};
+var findHotkeyMatch = (pressedKeys, tree, config1, config2) => {
+  var _a2;
+  return (_a2 = Object.entries(__spreadValues(__spreadValues({}, config1), config2)).find(
+    ([, hotkey]) => testHotkeyMatch(pressedKeys, tree, hotkey)
+  )) == null ? void 0 : _a2[0];
+};
+var hotkeysCoreController = {
+  clearPressedKeys: (dataRef) => {
+    dataRef.current.pressedKeys = /* @__PURE__ */ new Set();
+  },
+  dispatchKeyDown: (tree, dataRef, eventLike, options2 = {}) => {
+    var _a2, _b2, _c2, _d2, _e2;
+    const { isInputFocused = false, releaseAfterDispatch = false } = options2;
+    const { ignoreHotkeysOnInputs, onTreeHotkey, hotkeys } = tree.getConfig();
+    if (isInputFocused && ignoreHotkeysOnInputs) {
+      return;
+    }
+    const resolvedCode = resolveKeyCode({
+      code: (_a2 = eventLike.code) != null ? _a2 : "",
+      key: (_b2 = eventLike.key) != null ? _b2 : ""
+    });
+    (_d2 = (_c2 = dataRef.current).pressedKeys) != null ? _d2 : _c2.pressedKeys = /* @__PURE__ */ new Set();
+    const isNewKey = !dataRef.current.pressedKeys.has(resolvedCode);
+    if (resolvedCode) {
+      dataRef.current.pressedKeys.add(resolvedCode);
+    }
+    const hotkeyName = findHotkeyMatch(
+      dataRef.current.pressedKeys,
+      tree,
+      tree.getHotkeyPresets(),
+      hotkeys
+    );
+    if (releaseAfterDispatch && resolvedCode) {
+      dataRef.current.pressedKeys.delete(resolvedCode);
+    }
+    if (!hotkeyName) {
+      return;
+    }
+    const hotkeyConfig = __spreadValues(__spreadValues({}, tree.getHotkeyPresets()[hotkeyName]), hotkeys == null ? void 0 : hotkeys[hotkeyName]);
+    if (!hotkeyConfig) {
+      return;
+    }
+    if (!hotkeyConfig.allowWhenInputFocused && isInputFocused) {
+      return;
+    }
+    if (!hotkeyConfig.canRepeat && !isNewKey) {
+      return;
+    }
+    if (hotkeyConfig.preventDefault) {
+      (_e2 = eventLike.preventDefault) == null ? void 0 : _e2.call(eventLike);
+    }
+    hotkeyConfig.handler(eventLike, tree);
+    onTreeHotkey == null ? void 0 : onTreeHotkey(hotkeyName, eventLike);
+  },
+  dispatchKeyUp: (dataRef, eventLike) => {
+    var _a2, _b2, _c2, _d2;
+    const resolvedCode = resolveKeyCode({
+      code: (_a2 = eventLike.code) != null ? _a2 : "",
+      key: (_b2 = eventLike.key) != null ? _b2 : ""
+    });
+    if (!resolvedCode) {
+      return;
+    }
+    (_d2 = (_c2 = dataRef.current).pressedKeys) != null ? _d2 : _c2.pressedKeys = /* @__PURE__ */ new Set();
+    if (modifierKeyCodes.has(resolvedCode)) {
+      dataRef.current.pressedKeys = new Set(
+        [...dataRef.current.pressedKeys].filter(
+          (pressedKey) => modifierKeyCodes.has(pressedKey)
+        )
+      );
+    }
+    dataRef.current.pressedKeys.delete(resolvedCode);
+  }
+};
+var hotkeysCoreFeature = {
+  key: "hotkeys-core",
+  onTreeMount: (tree, element) => {
+    const data = tree.getDataRef();
+    const keydown = (e) => {
+      const isInputFocused = e.target instanceof HTMLInputElement;
+      hotkeysCoreController.dispatchKeyDown(tree, data, e, {
+        isInputFocused,
+        releaseAfterDispatch: isInputFocused
+      });
+    };
+    const keyup = (e) => {
+      hotkeysCoreController.dispatchKeyUp(data, e);
+    };
+    const reset3 = () => {
+      hotkeysCoreController.clearPressedKeys(data);
+    };
+    element.addEventListener("keydown", keydown);
+    document.addEventListener("keyup", keyup);
+    window.addEventListener("focus", reset3);
+    data.current.keydownHandler = keydown;
+    data.current.keyupHandler = keyup;
+    data.current.resetHandler = reset3;
+  },
+  onTreeUnmount: (tree, element) => {
+    const data = tree.getDataRef();
+    if (data.current.keyupHandler) {
+      document.removeEventListener("keyup", data.current.keyupHandler);
+      delete data.current.keyupHandler;
+    }
+    if (data.current.keydownHandler) {
+      element.removeEventListener("keydown", data.current.keydownHandler);
+      delete data.current.keydownHandler;
+    }
+    if (data.current.resetHandler) {
+      window.removeEventListener("focus", data.current.resetHandler);
+      delete data.current.resetHandler;
+    }
+  }
+};
+var undefErrorMessage = "sync dataLoader returned undefined";
+var promiseErrorMessage = "sync dataLoader returned promise";
+var unpromise = (data) => {
+  if (!data) {
+    throw throwError(undefErrorMessage);
+  }
+  if (typeof data === "object" && "then" in data) {
+    throw throwError(promiseErrorMessage);
+  }
+  return data;
+};
+var syncDataLoaderFeature = {
+  key: "sync-data-loader",
+  getInitialState: (initialState) => __spreadValues({
+    loadingItemData: [],
+    loadingItemChildrens: []
+  }, initialState),
+  getDefaultConfig: (defaultConfig, tree) => __spreadValues({
+    setLoadingItemData: makeStateUpdater("loadingItemData", tree),
+    setLoadingItemChildrens: makeStateUpdater("loadingItemChildrens", tree)
+  }, defaultConfig),
+  stateHandlerNames: {
+    loadingItemData: "setLoadingItemData",
+    loadingItemChildrens: "setLoadingItemChildrens"
+  },
+  treeInstance: {
+    waitForItemDataLoaded: () => __async(null, null, function* () {
+    }),
+    waitForItemChildrenLoaded: () => __async(null, null, function* () {
+    }),
+    retrieveItemData: ({ tree }, itemId) => {
+      return unpromise(tree.getConfig().dataLoader.getItem(itemId));
+    },
+    retrieveChildrenIds: ({ tree }, itemId) => {
+      const { dataLoader } = tree.getConfig();
+      if ("getChildren" in dataLoader) {
+        return unpromise(dataLoader.getChildren(itemId));
+      }
+      return unpromise(dataLoader.getChildrenWithData(itemId)).map(
+        (c) => c.data
+      );
+    },
+    loadItemData: ({ tree }, itemId) => tree.retrieveItemData(itemId),
+    loadChildrenIds: ({ tree }, itemId) => tree.retrieveChildrenIds(itemId)
+  },
+  itemInstance: {
+    isLoading: () => false,
+    hasLoadedData: () => true
+  }
+};
+var isOrderedDragTarget = (dragTarget) => "childIndex" in dragTarget;
+var canDrop = (dataTransfer, target, tree) => {
+  var _a2, _b2, _c2;
+  const draggedItems = (_a2 = tree.getState().dnd) == null ? void 0 : _a2.draggedItems;
+  const config2 = tree.getConfig();
+  if (draggedItems && !((_c2 = (_b2 = config2.canDrop) == null ? void 0 : _b2.call(config2, draggedItems, target)) != null ? _c2 : true)) {
+    return false;
+  }
+  if (draggedItems && draggedItems.some(
+    (draggedItem) => target.item.getId() === draggedItem.getId() || target.item.isDescendentOf(draggedItem.getId())
+  )) {
+    return false;
+  }
+  if (!draggedItems && dataTransfer && config2.canDropForeignDragObject && !config2.canDropForeignDragObject(dataTransfer, target)) {
+    return false;
+  }
+  return true;
+};
+var getItemDropCategory = (item) => {
+  if (item.isExpanded()) {
+    return 1;
+  }
+  const parent = item.getParent();
+  if (parent && item.getIndexInParent() === item.getItemMeta().setSize - 1) {
+    return 2;
+  }
+  return 0;
+};
+var getInsertionIndex = (children, childIndex, draggedItems) => {
+  var _a2;
+  const numberOfDragItemsBeforeTarget = (_a2 = children.slice(0, childIndex).reduce(
+    (counter, child) => child && (draggedItems == null ? void 0 : draggedItems.some((i) => i.getId() === child.getId())) ? ++counter : counter,
+    0
+  )) != null ? _a2 : 0;
+  return childIndex - numberOfDragItemsBeforeTarget;
+};
+var getTargetPlacement = (e, item, tree, canMakeChild) => {
+  var _a2, _b2, _c2, _d2, _e2, _f2, _g2;
+  const config2 = tree.getConfig();
+  if (!config2.canReorder) {
+    return canMakeChild ? {
+      type: 2
+      /* MakeChild */
+    } : {
+      type: 1
+      /* ReorderBelow */
+    };
+  }
+  const element = item.getElement();
+  const bb = element == null ? void 0 : element.getBoundingClientRect();
+  const topPercent = bb ? (e.clientY - bb.top) / bb.height : 0.5;
+  const isRtl = (_c2 = config2.isRtl) != null ? _c2 : element ? ((_b2 = (_a2 = element.ownerDocument) == null ? void 0 : _a2.defaultView) == null ? void 0 : _b2.getComputedStyle(element).direction) === "rtl" : false;
+  let inlineStartPixels = 0;
+  if (bb) {
+    inlineStartPixels = isRtl ? bb.right - e.clientX : e.clientX - bb.left;
+  }
+  const targetDropCategory = getItemDropCategory(item);
+  const reorderAreaPercentage = !canMakeChild ? 0.5 : (_d2 = config2.reorderAreaPercentage) != null ? _d2 : 0.3;
+  const indent = (_e2 = config2.indent) != null ? _e2 : 20;
+  const makeChildType = canMakeChild ? 2 : 1;
+  if (targetDropCategory === 1) {
+    if (topPercent < reorderAreaPercentage) {
+      return {
+        type: 0
+        /* ReorderAbove */
+      };
+    }
+    return { type: makeChildType };
+  }
+  if (targetDropCategory === 2) {
+    if (inlineStartPixels < item.getItemMeta().level * indent) {
+      if (topPercent < 0.5) {
+        return {
+          type: 0
+          /* ReorderAbove */
+        };
+      }
+      const minLevel = (_g2 = (_f2 = item.getItemBelow()) == null ? void 0 : _f2.getItemMeta().level) != null ? _g2 : 0;
+      return {
+        type: 3,
+        reparentLevel: Math.max(
+          minLevel,
+          Math.floor(inlineStartPixels / indent)
+        )
+      };
+    }
+  }
+  if (topPercent < reorderAreaPercentage) {
+    return {
+      type: 0
+      /* ReorderAbove */
+    };
+  }
+  if (topPercent > 1 - reorderAreaPercentage) {
+    return {
+      type: 1
+      /* ReorderBelow */
+    };
+  }
+  return { type: makeChildType };
+};
+var getDragCode = (item, placement) => {
+  return [
+    item.getId(),
+    placement.type,
+    placement.type === 3 ? placement.reparentLevel : 0
+  ].join("__");
+};
+var getNthParent = (item, n) => {
+  if (n === item.getItemMeta().level) {
+    return item;
+  }
+  return getNthParent(item.getParent(), n);
+};
+var getReparentTarget = (item, reparentLevel, draggedItems) => {
+  const itemMeta = item.getItemMeta();
+  const reparentedTarget = getNthParent(item, reparentLevel - 1);
+  const targetItemAbove = getNthParent(item, reparentLevel);
+  const targetIndex = targetItemAbove.getIndexInParent() + 1;
+  return {
+    item: reparentedTarget,
+    childIndex: targetIndex,
+    insertionIndex: getInsertionIndex(
+      reparentedTarget.getChildren(),
+      targetIndex,
+      draggedItems
+    ),
+    dragLineIndex: itemMeta.index + 1,
+    dragLineLevel: reparentLevel
+  };
+};
+var getDragTarget = (e, item, tree, hasDataTransferPayload, canReorder = tree.getConfig().canReorder) => {
+  var _a2;
+  const dataTransfer = hasDataTransferPayload ? e.dataTransfer : null;
+  const draggedItems = (_a2 = tree.getState().dnd) == null ? void 0 : _a2.draggedItems;
+  const itemMeta = item.getItemMeta();
+  const parent = item.getParent();
+  const itemTarget = { item };
+  const parentTarget = parent ? { item: parent } : null;
+  const canBecomeSibling = parentTarget && canDrop(dataTransfer, parentTarget, tree);
+  const canMakeChild = canDrop(dataTransfer, itemTarget, tree);
+  const placement = getTargetPlacement(e, item, tree, canMakeChild);
+  if (!canReorder && parent && canBecomeSibling && placement.type !== 2) {
+    if (draggedItems == null ? void 0 : draggedItems.some((item2) => item2.isDescendentOf(parent.getId()))) {
+      return itemTarget;
+    }
+    return parentTarget;
+  }
+  if (placement.type === 2) {
+    return itemTarget;
+  }
+  if (!canReorder && parent && !canBecomeSibling) {
+    return getDragTarget(e, parent, tree, hasDataTransferPayload, false);
+  }
+  if (!parent) {
+    return itemTarget;
+  }
+  if (!canBecomeSibling) {
+    return getDragTarget(e, parent, tree, hasDataTransferPayload, false);
+  }
+  if (placement.type === 3) {
+    return getReparentTarget(item, placement.reparentLevel, draggedItems);
+  }
+  const maybeAddOneForBelow = placement.type === 0 ? 0 : 1;
+  const childIndex = item.getIndexInParent() + maybeAddOneForBelow;
+  return {
+    item: parent,
+    dragLineIndex: itemMeta.index + maybeAddOneForBelow,
+    dragLineLevel: itemMeta.level,
+    childIndex,
+    // TODO performance could be improved by computing this only when dragcode changed
+    insertionIndex: getInsertionIndex(
+      parent.getChildren(),
+      childIndex,
+      draggedItems
+    )
+  };
+};
+var handleAutoOpenFolder = (dataRef, tree, item, placement) => {
+  const { openOnDropDelay } = tree.getConfig();
+  const dragCode = dataRef.current.lastDragCode;
+  if (!openOnDropDelay || !item.isFolder() || item.isExpanded() || placement.type !== 2) {
+    return;
+  }
+  clearTimeout(dataRef.current.autoExpandTimeout);
+  dataRef.current.autoExpandTimeout = setTimeout(() => {
+    if (dragCode !== dataRef.current.lastDragCode || !dataRef.current.lastAllowDrop)
+      return;
+    item.expand();
+  }, openOnDropDelay);
+};
+var defaultCanDropForeignDragObject = () => false;
+var dragAndDropFeature = {
+  key: "drag-and-drop",
+  getDefaultConfig: (defaultConfig, tree) => __spreadValues({
+    canDrop: (_, target) => target.item.isFolder(),
+    canDropForeignDragObject: defaultCanDropForeignDragObject,
+    canDragForeignDragObjectOver: defaultConfig.canDropForeignDragObject !== defaultCanDropForeignDragObject ? (dataTransfer) => dataTransfer.effectAllowed !== "none" : () => false,
+    setDndState: makeStateUpdater("dnd", tree),
+    canReorder: true,
+    openOnDropDelay: 800,
+    draggedItemOverwritesSelection: true
+  }, defaultConfig),
+  stateHandlerNames: {
+    dnd: "setDndState"
+  },
+  onTreeMount: (tree) => {
+    const listener = () => {
+      tree.applySubStateUpdate("dnd", null);
+    };
+    tree.getDataRef().current.windowDragEndListener = listener;
+    window.addEventListener("dragend", listener);
+  },
+  onTreeUnmount: (tree) => {
+    const { windowDragEndListener } = tree.getDataRef().current;
+    if (!windowDragEndListener) return;
+    window.removeEventListener("dragend", windowDragEndListener);
+  },
+  treeInstance: {
+    getDragTarget: ({ tree }) => {
+      var _a2, _b2;
+      return (_b2 = (_a2 = tree.getState().dnd) == null ? void 0 : _a2.dragTarget) != null ? _b2 : null;
+    },
+    getDragLineData: ({ tree }) => {
+      var _a2, _b2, _c2, _d2, _e2, _f2;
+      const target = tree.getDragTarget();
+      const indent = ((_a2 = target == null ? void 0 : target.item.getItemMeta().level) != null ? _a2 : 0) + 1;
+      const treeBb = (_b2 = tree.getElement()) == null ? void 0 : _b2.getBoundingClientRect();
+      if (!target || !treeBb || !isOrderedDragTarget(target)) return null;
+      const leftOffset = target.dragLineLevel * ((_c2 = tree.getConfig().indent) != null ? _c2 : 1);
+      const targetItem = tree.getItems()[target.dragLineIndex];
+      if (!targetItem) {
+        const bb2 = (_e2 = (_d2 = tree.getItems()[target.dragLineIndex - 1]) == null ? void 0 : _d2.getElement()) == null ? void 0 : _e2.getBoundingClientRect();
+        if (bb2) {
+          return {
+            indent,
+            top: bb2.bottom - treeBb.top,
+            left: bb2.left + leftOffset - treeBb.left,
+            width: bb2.width - leftOffset
+          };
+        }
+      }
+      const bb = (_f2 = targetItem == null ? void 0 : targetItem.getElement()) == null ? void 0 : _f2.getBoundingClientRect();
+      if (bb) {
+        return {
+          indent,
+          top: bb.top - treeBb.top,
+          left: bb.left + leftOffset - treeBb.left,
+          width: bb.width - leftOffset
+        };
+      }
+      return null;
+    },
+    getDragLineStyle: ({ tree }, topOffset = -1, leftOffset = -8) => {
+      const dragLine = tree.getDragLineData();
+      return dragLine ? {
+        position: "absolute",
+        top: `${dragLine.top + topOffset}px`,
+        left: `${dragLine.left + leftOffset}px`,
+        width: `${dragLine.width - leftOffset}px`,
+        pointerEvents: "none"
+        // important to prevent capturing drag events
+      } : { display: "none" };
+    },
+    getContainerProps: ({ prev: prev2, tree }, treeLabel) => {
+      const prevProps = prev2 == null ? void 0 : prev2(treeLabel);
+      return __spreadProps(__spreadValues({}, prevProps), {
+        onDragOver: (e) => {
+          e.preventDefault();
+        },
+        onDrop: (e) => __async(null, null, function* () {
+          var _a2, _b2, _c2;
+          const dataRef = tree.getDataRef();
+          const target = { item: tree.getRootItem() };
+          if (!canDrop(e.dataTransfer, target, tree)) {
+            return;
+          }
+          e.preventDefault();
+          const config2 = tree.getConfig();
+          const draggedItems = (_a2 = tree.getState().dnd) == null ? void 0 : _a2.draggedItems;
+          dataRef.current.lastDragCode = void 0;
+          if (draggedItems) {
+            yield (_b2 = config2.onDrop) == null ? void 0 : _b2.call(config2, draggedItems, target);
+          } else if (e.dataTransfer) {
+            yield (_c2 = config2.onDropForeignDragObject) == null ? void 0 : _c2.call(config2, e.dataTransfer, target);
+          }
+        }),
+        style: __spreadProps(__spreadValues({}, prevProps == null ? void 0 : prevProps.style), {
+          position: "relative"
+        })
+      });
+    }
+  },
+  itemInstance: {
+    getProps: ({ tree, item, prev: prev2 }) => __spreadProps(__spreadValues(__spreadValues({}, prev2 == null ? void 0 : prev2()), tree.getConfig().seperateDragHandle ? {} : item.getDragHandleProps()), {
+      onDragEnter: (e) => e.preventDefault(),
+      onDragOver: (e) => {
+        var _a2, _b2, _c2;
+        e.stopPropagation();
+        const dataRef = tree.getDataRef();
+        const placement = getTargetPlacement(e, item, tree, true);
+        const nextDragCode = getDragCode(item, placement);
+        if (nextDragCode === dataRef.current.lastDragCode) {
+          if (dataRef.current.lastAllowDrop) {
+            e.preventDefault();
+          }
+          return;
+        }
+        dataRef.current.lastDragCode = nextDragCode;
+        dataRef.current.lastDragEnter = Date.now();
+        handleAutoOpenFolder(dataRef, tree, item, placement);
+        const target = getDragTarget(e, item, tree, false);
+        if (!((_a2 = tree.getState().dnd) == null ? void 0 : _a2.draggedItems) && (!e.dataTransfer || !((_c2 = (_b2 = tree.getConfig()).canDragForeignDragObjectOver) == null ? void 0 : _c2.call(_b2, e.dataTransfer, target)))) {
+          dataRef.current.lastAllowDrop = false;
+          return;
+        }
+        if (!canDrop(null, target, tree)) {
+          dataRef.current.lastAllowDrop = false;
+          return;
+        }
+        tree.applySubStateUpdate("dnd", (state) => __spreadProps(__spreadValues({}, state), {
+          dragTarget: target,
+          draggingOverItem: item
+        }));
+        dataRef.current.lastAllowDrop = true;
+        e.preventDefault();
+      },
+      onDragLeave: () => {
+        setTimeout(() => {
+          var _a2;
+          const dataRef = tree.getDataRef();
+          if (((_a2 = dataRef.current.lastDragEnter) != null ? _a2 : 0) + 100 >= Date.now()) return;
+          dataRef.current.lastDragCode = "no-drag";
+          tree.applySubStateUpdate("dnd", (state) => __spreadProps(__spreadValues({}, state), {
+            draggingOverItem: void 0,
+            dragTarget: void 0
+          }));
+        }, 100);
+      },
+      onDrop: (e) => __async(null, null, function* () {
+        var _a2, _b2, _c2;
+        e.stopPropagation();
+        const dataRef = tree.getDataRef();
+        const target = getDragTarget(e, item, tree, true);
+        const draggedItems = (_a2 = tree.getState().dnd) == null ? void 0 : _a2.draggedItems;
+        const isValidDrop = canDrop(e.dataTransfer, target, tree);
+        tree.applySubStateUpdate("dnd", {
+          draggedItems: void 0,
+          draggingOverItem: void 0,
+          dragTarget: void 0
+        });
+        if (!isValidDrop) {
+          return;
+        }
+        e.preventDefault();
+        const config2 = tree.getConfig();
+        dataRef.current.lastDragCode = void 0;
+        if (draggedItems) {
+          yield (_b2 = config2.onDrop) == null ? void 0 : _b2.call(config2, draggedItems, target);
+          draggedItems[0].setFocused();
+        } else if (e.dataTransfer) {
+          yield (_c2 = config2.onDropForeignDragObject) == null ? void 0 : _c2.call(config2, e.dataTransfer, target);
+        }
+        tree.applySubStateUpdate("dnd", null);
+        tree.updateDomFocus();
+      })
+    }),
+    getDragHandleProps: ({ tree, item, prev: prev2 }) => __spreadProps(__spreadValues({}, prev2 == null ? void 0 : prev2()), {
+      draggable: true,
+      onDragStart: (e) => {
+        var _a2, _b2, _c2, _d2;
+        const { draggedItemOverwritesSelection } = tree.getConfig();
+        const selectedItems = tree.getSelectedItems ? tree.getSelectedItems() : [tree.getFocusedItem()];
+        const overwriteSelection = !selectedItems.includes(item) && draggedItemOverwritesSelection;
+        const items = overwriteSelection ? [item] : selectedItems;
+        const config2 = tree.getConfig();
+        if (overwriteSelection) {
+          (_a2 = tree.setSelectedItems) == null ? void 0 : _a2.call(tree, [item.getItemMeta().itemId]);
+        }
+        if (!((_c2 = (_b2 = config2.canDrag) == null ? void 0 : _b2.call(config2, items)) != null ? _c2 : true)) {
+          e.preventDefault();
+          return;
+        }
+        if (config2.setDragImage) {
+          const { imgElement, xOffset, yOffset } = config2.setDragImage(items);
+          (_d2 = e.dataTransfer) == null ? void 0 : _d2.setDragImage(imgElement, xOffset != null ? xOffset : 0, yOffset != null ? yOffset : 0);
+        }
+        if (config2.createForeignDragObject && e.dataTransfer) {
+          const { format: format2, data, dropEffect, effectAllowed } = config2.createForeignDragObject(items);
+          e.dataTransfer.setData(format2, data);
+          if (dropEffect) e.dataTransfer.dropEffect = dropEffect;
+          if (effectAllowed) e.dataTransfer.effectAllowed = effectAllowed;
+        }
+        tree.applySubStateUpdate("dnd", {
+          draggedItems: items,
+          draggingOverItem: tree.getFocusedItem()
+        });
+      },
+      onDragEnd: (e) => {
+        var _a2, _b2;
+        const { onCompleteForeignDrop, canDragForeignDragObjectOver } = tree.getConfig();
+        const draggedItems = (_a2 = tree.getState().dnd) == null ? void 0 : _a2.draggedItems;
+        if (((_b2 = e.dataTransfer) == null ? void 0 : _b2.dropEffect) === "none" || !draggedItems) {
+          return;
+        }
+        const target = getDragTarget(e, item, tree, false);
+        if (canDragForeignDragObjectOver && e.dataTransfer && !canDragForeignDragObjectOver(e.dataTransfer, target)) {
+          return;
+        }
+        onCompleteForeignDrop == null ? void 0 : onCompleteForeignDrop(draggedItems);
+      }
+    }),
+    isDragTarget: ({ tree, item }) => {
+      const target = tree.getDragTarget();
+      return target ? target.item.getId() === item.getId() : false;
+    },
+    isUnorderedDragTarget: ({ tree, item }) => {
+      const target = tree.getDragTarget();
+      return target ? !isOrderedDragTarget(target) && target.item.getId() === item.getId() : false;
+    },
+    isDragTargetAbove: ({ tree, item }) => {
+      const target = tree.getDragTarget();
+      if (!target || !isOrderedDragTarget(target) || target.item !== item.getParent())
+        return false;
+      return target.childIndex === item.getItemMeta().posInSet;
+    },
+    isDragTargetBelow: ({ tree, item }) => {
+      const target = tree.getDragTarget();
+      if (!target || !isOrderedDragTarget(target) || target.item !== item.getParent())
+        return false;
+      return target.childIndex - 1 === item.getItemMeta().posInSet;
+    },
+    isDraggingOver: ({ tree, item }) => {
+      var _a2, _b2;
+      return ((_b2 = (_a2 = tree.getState().dnd) == null ? void 0 : _a2.draggingOverItem) == null ? void 0 : _b2.getId()) === item.getId();
+    }
+  }
+};
+var getNextDragTarget = (tree, isUp, dragTarget) => {
+  var _a2, _b2, _c2, _d2;
+  const direction = isUp ? 0 : 1;
+  const draggedItems = (_a2 = tree.getState().dnd) == null ? void 0 : _a2.draggedItems;
+  if (isOrderedDragTarget(dragTarget)) {
+    const parent = dragTarget.item.getParent();
+    const targetedItem = tree.getItems()[dragTarget.dragLineIndex - 1];
+    const targetCategory = targetedItem ? getItemDropCategory(targetedItem) : 0;
+    const maxLevel = (_b2 = targetedItem == null ? void 0 : targetedItem.getItemMeta().level) != null ? _b2 : 0;
+    const minLevel = (_d2 = (_c2 = targetedItem == null ? void 0 : targetedItem.getItemBelow()) == null ? void 0 : _c2.getItemMeta().level) != null ? _d2 : 0;
+    if (targetCategory === 2) {
+      if (isUp && dragTarget.dragLineLevel < maxLevel) {
+        return getReparentTarget(
+          targetedItem,
+          dragTarget.dragLineLevel + 1,
+          draggedItems
+        );
+      }
+      if (!isUp && dragTarget.dragLineLevel > minLevel && parent) {
+        return getReparentTarget(
+          targetedItem,
+          dragTarget.dragLineLevel - 1,
+          draggedItems
+        );
+      }
+    }
+    const newIndex = dragTarget.dragLineIndex - 1 + direction;
+    const item = tree.getItems()[newIndex];
+    return item ? { item } : void 0;
+  }
+  const targetingExpandedFolder = getItemDropCategory(dragTarget.item) === 1;
+  if (targetingExpandedFolder && !isUp) {
+    return {
+      item: dragTarget.item,
+      childIndex: 0,
+      insertionIndex: getInsertionIndex(
+        dragTarget.item.getChildren(),
+        0,
+        draggedItems
+      ),
+      dragLineIndex: dragTarget.item.getItemMeta().index + direction,
+      dragLineLevel: dragTarget.item.getItemMeta().level + 1
+    };
+  }
+  const childIndex = dragTarget.item.getIndexInParent() + direction;
+  return {
+    item: dragTarget.item.getParent(),
+    childIndex,
+    insertionIndex: getInsertionIndex(
+      dragTarget.item.getParent().getChildren(),
+      childIndex,
+      draggedItems
+    ),
+    dragLineIndex: dragTarget.item.getItemMeta().index + direction,
+    dragLineLevel: dragTarget.item.getItemMeta().level
+  };
+};
+var getNextValidDragTarget = (tree, isUp, previousTarget = ((_a2) => (_a2 = tree.getState().dnd) == null ? void 0 : _a2.dragTarget)()) => {
+  var _a2;
+  if (!previousTarget) return void 0;
+  const nextTarget = getNextDragTarget(tree, isUp, previousTarget);
+  const dataTransfer = (_a2 = tree.getDataRef().current.kDndDataTransfer) != null ? _a2 : null;
+  if (!nextTarget) return void 0;
+  if (!tree.getConfig().canReorder && isOrderedDragTarget(nextTarget)) {
+    return getNextValidDragTarget(tree, isUp, nextTarget);
+  }
+  if (canDrop(dataTransfer, nextTarget, tree)) {
+    return nextTarget;
+  }
+  return getNextValidDragTarget(tree, isUp, nextTarget);
+};
+var updateScroll = (tree) => {
+  const state = tree.getState().dnd;
+  if (!(state == null ? void 0 : state.dragTarget) || isOrderedDragTarget(state.dragTarget)) return;
+  state.dragTarget.item.scrollTo({ block: "nearest", inline: "nearest" });
+};
+var initiateDrag = (tree, draggedItems, dataTransfer) => {
+  var _a2, _b2;
+  const focusedItem = tree.getFocusedItem();
+  const { canDrag } = tree.getConfig();
+  if (draggedItems && canDrag && !canDrag(draggedItems)) {
+    return;
+  }
+  if (draggedItems) {
+    tree.applySubStateUpdate("dnd", { draggedItems });
+    (_b2 = (_a2 = tree.getConfig()).onStartKeyboardDrag) == null ? void 0 : _b2.call(_a2, draggedItems);
+  } else if (dataTransfer) {
+    tree.getDataRef().current.kDndDataTransfer = dataTransfer;
+  }
+  const dragTarget = getNextValidDragTarget(tree, false, {
+    item: focusedItem
+  });
+  if (!dragTarget) return;
+  tree.applySubStateUpdate("dnd", {
+    draggedItems,
+    dragTarget
+  });
+  tree.applySubStateUpdate(
+    "assistiveDndState",
+    1
+    /* Started */
+  );
+  updateScroll(tree);
+};
+var moveDragPosition = (tree, isUp) => {
+  var _a2;
+  const dragTarget = getNextValidDragTarget(tree, isUp);
+  if (!dragTarget) return;
+  tree.applySubStateUpdate("dnd", {
+    draggedItems: (_a2 = tree.getState().dnd) == null ? void 0 : _a2.draggedItems,
+    dragTarget
+  });
+  tree.applySubStateUpdate(
+    "assistiveDndState",
+    2
+    /* Dragging */
+  );
+  if (!isOrderedDragTarget(dragTarget)) {
+    dragTarget.item.setFocused();
+  }
+  updateScroll(tree);
+};
+var keyboardDragAndDropFeature = {
+  key: "keyboard-drag-and-drop",
+  deps: ["drag-and-drop"],
+  getDefaultConfig: (defaultConfig, tree) => __spreadValues({
+    setAssistiveDndState: makeStateUpdater("assistiveDndState", tree)
+  }, defaultConfig),
+  stateHandlerNames: {
+    assistiveDndState: "setAssistiveDndState"
+  },
+  treeInstance: {
+    startKeyboardDrag: ({ tree }, draggedItems) => {
+      initiateDrag(tree, draggedItems, void 0);
+    },
+    startKeyboardDragOnForeignObject: ({ tree }, dataTransfer) => {
+      initiateDrag(tree, void 0, dataTransfer);
+    },
+    stopKeyboardDrag: ({ tree }) => {
+      tree.getDataRef().current.kDndDataTransfer = void 0;
+      tree.applySubStateUpdate("dnd", null);
+      tree.applySubStateUpdate(
+        "assistiveDndState",
+        0
+        /* None */
+      );
+    }
+  },
+  hotkeys: {
+    startDrag: {
+      hotkey: "Control+Shift+KeyD",
+      preventDefault: true,
+      isEnabled: (tree) => !tree.getState().dnd,
+      handler: (_, tree) => {
+        var _a2, _b2;
+        const selectedItems = (_b2 = (_a2 = tree.getSelectedItems) == null ? void 0 : _a2.call(tree)) != null ? _b2 : [
+          tree.getFocusedItem()
+        ];
+        const focusedItem = tree.getFocusedItem();
+        tree.startKeyboardDrag(
+          selectedItems.includes(focusedItem) ? selectedItems : selectedItems.concat(focusedItem)
+        );
+      }
+    },
+    dragUp: {
+      hotkey: "ArrowUp",
+      preventDefault: true,
+      isEnabled: (tree) => !!tree.getState().dnd,
+      handler: (_, tree) => {
+        moveDragPosition(tree, true);
+      }
+    },
+    dragDown: {
+      hotkey: "ArrowDown",
+      preventDefault: true,
+      isEnabled: (tree) => !!tree.getState().dnd,
+      handler: (_, tree) => {
+        moveDragPosition(tree, false);
+      }
+    },
+    cancelDrag: {
+      hotkey: "Escape",
+      isEnabled: (tree) => !!tree.getState().dnd,
+      handler: (_, tree) => {
+        tree.stopKeyboardDrag();
+      }
+    },
+    completeDrag: {
+      hotkey: "Enter",
+      preventDefault: true,
+      isEnabled: (tree) => !!tree.getState().dnd,
+      handler: (e, tree) => __async(null, null, function* () {
+        var _a2, _b2, _c2, _d2;
+        e.stopPropagation();
+        const dataRef = tree.getDataRef();
+        const target = tree.getDragTarget();
+        const dataTransfer = (_a2 = dataRef.current.kDndDataTransfer) != null ? _a2 : null;
+        if (!target || !canDrop(dataTransfer, target, tree)) {
+          return;
+        }
+        const config2 = tree.getConfig();
+        const draggedItems = (_b2 = tree.getState().dnd) == null ? void 0 : _b2.draggedItems;
+        dataRef.current.lastDragCode = void 0;
+        tree.applySubStateUpdate("dnd", null);
+        if (draggedItems) {
+          yield (_c2 = config2.onDrop) == null ? void 0 : _c2.call(config2, draggedItems, target);
+          tree.getItemInstance(draggedItems[0].getId()).setFocused();
+        } else if (dataTransfer) {
+          yield (_d2 = config2.onDropForeignDragObject) == null ? void 0 : _d2.call(config2, dataTransfer, target);
+        }
+        tree.updateDomFocus();
+        tree.applySubStateUpdate(
+          "assistiveDndState",
+          3
+          /* Completed */
+        );
+      })
+    }
+  }
+};
+var styles = {
+  position: "absolute",
+  margin: "-1px",
+  width: "1px",
+  height: "1px",
+  overflow: "hidden",
+  clip: "rect(0 0 0 0)"
+};
+var getDefaultLabel = (dnd, assistiveState, hotkeys) => {
+  var _a2, _b2, _c2, _d2, _e2, _f2, _g2, _h2, _i2;
+  if (!hotkeys.startDrag) return "";
+  const itemNames = (_b2 = (_a2 = dnd == null ? void 0 : dnd.draggedItems) == null ? void 0 : _a2.map((item) => item.getItemName()).join(", ")) != null ? _b2 : "";
+  const position2 = !(dnd == null ? void 0 : dnd.dragTarget) ? "None" : "childIndex" in dnd.dragTarget ? `${dnd.dragTarget.childIndex} of ${dnd.dragTarget.item.getChildren().length} in ${dnd.dragTarget.item.getItemName()}` : `in ${dnd.dragTarget.item.getItemName()}`;
+  const navGuide = `Press ${(_c2 = hotkeys.dragUp) == null ? void 0 : _c2.hotkey} and ${(_d2 = hotkeys.dragDown) == null ? void 0 : _d2.hotkey} to move up or down, ${(_e2 = hotkeys.completeDrag) == null ? void 0 : _e2.hotkey} to drop, ${(_f2 = hotkeys.cancelDrag) == null ? void 0 : _f2.hotkey} to abort.`;
+  switch (assistiveState) {
+    case AssistiveDndState.Started:
+      return itemNames ? `Dragging ${itemNames}. Current position: ${position2}. ${navGuide}` : `Current position: ${position2}. ${navGuide}`;
+    case AssistiveDndState.Dragging:
+      return itemNames ? `${itemNames}, ${position2}` : position2;
+    case AssistiveDndState.Completed:
+      return `Drag completed. Press ${(_g2 = hotkeys.startDrag) == null ? void 0 : _g2.hotkey} to move selected items`;
+    case AssistiveDndState.Aborted:
+      return `Drag cancelled. Press ${(_h2 = hotkeys.startDrag) == null ? void 0 : _h2.hotkey} to move selected items`;
+    case AssistiveDndState.None:
+    default:
+      return `Press ${(_i2 = hotkeys.startDrag) == null ? void 0 : _i2.hotkey} to move selected items`;
+  }
+};
+var AssistiveTreeDescription = (_a2) => {
+  var _b2 = _a2, {
+    tree,
+    getLabel = getDefaultLabel
+  } = _b2, props = __objRest(_b2, [
+    "tree",
+    "getLabel"
+  ]);
+  var _a22;
+  const state = tree.getState();
+  return /* @__PURE__ */ React__default.createElement(
+    "span",
+    __spreadProps$1(__spreadValues$1({
+      "aria-live": "assertive"
+    }, props), {
+      style: __spreadValues$1(__spreadValues$1({}, styles), props.style)
+    }),
+    getLabel(
+      state.dnd,
+      (_a22 = state.assistiveDndState) != null ? _a22 : AssistiveDndState.None,
+      tree.getHotkeyPresets()
+    )
+  );
+};
+var useTree = (config2) => {
+  const [tree] = useState(() => ({ current: createTree(config2) }));
+  const [state, setState] = useState(
+    () => tree.current.getState()
+  );
+  useEffect(() => {
+    tree.current.setMounted(true);
+    tree.current.rebuildTree();
+    return () => {
+      tree.current.setMounted(false);
+    };
+  }, [tree]);
+  tree.current.setConfig((prev2) => __spreadProps$1(__spreadValues$1(__spreadValues$1({}, prev2), config2), {
+    state: __spreadValues$1(__spreadValues$1({}, state), config2.state),
+    setState: (state2) => {
+      var _a2;
+      setState(state2);
+      (_a2 = config2.setState) == null ? void 0 : _a2.call(config2, state2);
+    }
+  }));
+  return tree.current;
+};
+function getMeasurementKey(item) {
+  return typeof item === "object" ? item.key : item;
+}
+function createLazyMeasurementsView(cache, flat) {
+  const count2 = cache.length;
+  return new Proxy(cache, {
+    get(target, prop, receiver) {
+      if (typeof prop === "string") {
+        const c = prop.charCodeAt(0);
+        if (c >= 48 && c <= 57) {
+          const i = +prop;
+          if (Number.isInteger(i) && i >= 0 && i < count2) {
+            let v = target[i];
+            if (typeof v !== "object") {
+              const s = flat[i * 2];
+              v = target[i] = {
+                index: i,
+                key: v,
+                start: s,
+                size: flat[i * 2 + 1],
+                end: s + flat[i * 2 + 1],
+                lane: 0
+              };
+            }
+            return v;
+          }
+        }
+        if (prop === "length") return count2;
+      }
+      return Reflect.get(target, prop, receiver);
+    }
+  });
+}
+function memo(getDeps, fn2, opts) {
+  let deps2 = opts.initialDeps ?? [];
+  let result;
+  let isInitial = true;
+  function memoizedFunction() {
+    var _a2;
+    const debugEnabled = !!opts.key && !!((_a2 = opts.debug) == null ? void 0 : _a2.call(opts));
+    let depTime = 0;
+    if (debugEnabled) depTime = Date.now();
+    const newDeps = getDeps();
+    const depsChanged = newDeps.length !== deps2.length || newDeps.some((dep, index2) => deps2[index2] !== dep);
+    if (!depsChanged) {
+      return result;
+    }
+    deps2 = newDeps;
+    let resultTime = 0;
+    if (debugEnabled) resultTime = Date.now();
+    result = fn2(...newDeps);
+    if (debugEnabled) {
+      const depEndTime = Math.round((Date.now() - depTime) * 100) / 100;
+      const resultEndTime = Math.round((Date.now() - resultTime) * 100) / 100;
+      const resultFpsPercentage = resultEndTime / 16;
+      const pad = (str, num) => {
+        str = String(str);
+        while (str.length < num) {
+          str = " " + str;
+        }
+        return str;
+      };
+      console.info(
+        `%c⏱ ${pad(resultEndTime, 5)} /${pad(depEndTime, 5)} ms`,
+        `
+            font-size: .6rem;
+            font-weight: bold;
+            color: hsl(${Math.max(
+          0,
+          Math.min(120 - 120 * resultFpsPercentage, 120)
+        )}deg 100% 31%);`,
+        opts == null ? void 0 : opts.key
+      );
+    }
+    if ((opts == null ? void 0 : opts.onChange) && !(isInitial && opts.skipInitialOnChange)) {
+      opts.onChange(result);
+    }
+    isInitial = false;
+    return result;
+  }
+  memoizedFunction.updateDeps = (newDeps) => {
+    deps2 = newDeps;
+  };
+  return memoizedFunction;
+}
+function notUndefined(value, msg) {
+  if (value === void 0) {
+    throw new Error(`Unexpected undefined${""}`);
+  } else {
+    return value;
+  }
+}
+const approxEqual = (a, b) => Math.abs(a - b) < 1.01;
+const debounce = (targetWindow, fn2, ms) => {
+  let timeoutId;
+  return Object.assign(
+    function(...args) {
+      targetWindow.clearTimeout(timeoutId);
+      timeoutId = targetWindow.setTimeout(() => fn2.apply(this, args), ms);
+    },
+    {
+      // The handle is closure-local, so a caller that has already
+      // unsubscribed has no way to stop a queued call. Teardown paths use
+      // this to drop the pending invocation instead of letting it land.
+      cancel: () => {
+        targetWindow.clearTimeout(timeoutId);
+      }
+    }
+  );
+};
+function classifyScrollEvent({
+  offset: offset2,
+  isScrolling,
+  elementMax,
+  holdOffset,
+  scrollOffset,
+  pendingWrite,
+  clampedMaxAtWrite,
+  ownWriteAt
+}) {
+  var _a2;
+  if (isScrolling && pendingWrite === null && offset2 === scrollOffset) {
+    return "spurious";
+  }
+  if (pendingWrite !== null && Math.abs(offset2 - pendingWrite.target) < 1.5) {
+    return "readBack";
+  }
+  if (pendingWrite !== null && !pendingWrite.smooth && elementMax !== null && pendingWrite.target > elementMax + holdOffset + 0.5 && Math.abs(offset2 - (elementMax + holdOffset)) < 1.5) {
+    return "clampedReadBack";
+  }
+  if (pendingWrite !== null && !pendingWrite.smooth && ((_a2 = pendingWrite.lowMaxes) == null ? void 0 : _a2.some((max3) => Math.abs(offset2 - max3) < 1.5))) {
+    return "clampedReadBack";
+  }
+  if (clampedMaxAtWrite !== null && Math.abs(offset2 - clampedMaxAtWrite) < 1.5) {
+    return "clampedEcho";
+  }
+  if (!isScrolling && ownWriteAt !== null && Math.abs(offset2 - ownWriteAt) < 1.5) {
+    return "restEcho";
+  }
+  return "external";
+}
+const isAnimating = (phase) => phase === "smooth" || phase === "smoothFinishing";
+function externalRetiresCommand({
+  kind,
+  offset: offset2,
+  command,
+  target
+}) {
+  let fresh;
+  const freshTarget = () => fresh ?? (fresh = target());
+  return kind !== "spurious" && kind !== "readBack" && // Our own write, clamped (`clampedReadBack`, #1310): the command is not
+  // retired by it, and reconcile retargets below the new max.
+  kind !== "clampedReadBack" && (command == null ? void 0 : command.index) != null && // Nothing has been written for a command waiting for the tail; these
+  // are the fling's events.
+  command.phase !== "queued" && // A non-smooth write lands at once, so any other scroll event is the
+  // user's, even before reconcile saw the target reached (the target may
+  // keep moving, or iOS ignored the write under a finger). A write the
+  // browser clamped because the sizer hasn't grown yet reads back at the
+  // max, which is also where the fresh target clamps, so the check below
+  // keeps it reconciling (#1294). While a smooth scroll's animation may
+  // still report, its events look like a user's, so it yields only once it
+  // has landed.
+  !isAnimating(command.phase) && !approxEqual(offset2, command.lastTargetOffset) && !approxEqual(offset2, freshTarget()) && // Our own write reported again at rest (`restEcho`): nothing else has
+  // moved the element, but reconcile writes only a target that moved. Once
+  // the target has moved since the command wrote it, reconcile lands the
+  // command there (with `scrollend`, a correction's echo arrives before
+  // reconcile has run on the measurements behind it); while it has not,
+  // nothing will bring the element back, and the command ends here.
+  (kind !== "restEcho" || freshTarget() === command.lastTargetOffset) && // A compensation write's clamped echo (#1258) keeps the command. The
+  // order is deliberate, not tidiness: this clause stays after `target()`
+  // (and `clampedReadBack` before it) because `target()` can rebuild the
+  // measurements, so it must run for exactly the events it always did.
+  kind !== "clampedEcho";
+}
+const FLING_WINDOW_MS = 40;
+function flingSpedUp(samples) {
+  const last3 = samples[samples.length - 1];
+  if (last3 === void 0) return false;
+  let j = samples.length - 2;
+  while (j >= 0 && last3.t - samples[j].t < FLING_WINDOW_MS) j--;
+  if (j < 0) return false;
+  const mid = samples[j];
+  let k = j - 1;
+  while (k >= 0 && mid.t - samples[k].t < FLING_WINDOW_MS) k--;
+  if (k < 0) return false;
+  const first3 = samples[k];
+  const recent = (last3.offset - mid.offset) / (last3.t - mid.t);
+  const before = (mid.offset - first3.offset) / (mid.t - first3.t);
+  return recent * before >= 0 && Math.abs(recent) >= 2 * Math.abs(before) && Math.abs(recent) - Math.abs(before) >= 0.8;
+}
+function flingCaught(samples) {
+  const last3 = samples[samples.length - 1];
+  if (last3 === void 0) return false;
+  let j = samples.length - 2;
+  while (j >= 0 && last3.t - samples[j].t < FLING_WINDOW_MS) j--;
+  if (j < 0) return false;
+  const from2 = samples[j];
+  return Math.abs(last3.offset - from2.offset) / (last3.t - from2.t) >= 0.05;
+}
+let _isIOSResult;
+const isIOSWebKit = () => {
+  if (_isIOSResult !== void 0) return _isIOSResult;
+  if (typeof navigator === "undefined") return _isIOSResult = false;
+  if (/iP(hone|od|ad)/.test(navigator.userAgent)) return _isIOSResult = true;
+  const mtp = navigator.maxTouchPoints;
+  return _isIOSResult = navigator.platform === "MacIntel" && mtp !== void 0 && mtp > 0;
+};
+let _iosMomentumOverridesWritesResult;
+const iosMomentumOverridesWrites = () => {
+  if (_iosMomentumOverridesWritesResult !== void 0) {
+    return _iosMomentumOverridesWritesResult;
+  }
+  return _iosMomentumOverridesWritesResult = isIOSWebKit() && typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("overflow-anchor: auto");
+};
+const momentumOverridesWrites = () => !isIOSWebKit() || iosMomentumOverridesWrites();
+let _isWebKitResult;
+const isWebKit = () => {
+  if (_isWebKitResult !== void 0) return _isWebKitResult;
+  if (typeof navigator === "undefined") return _isWebKitResult = false;
+  const ua = navigator.userAgent;
+  return _isWebKitResult = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Android|jsdom|HappyDOM/.test(ua);
+};
+const touchListenerOptions = {
+  capture: true,
+  passive: true
+};
+class IosGesture {
+  constructor(host) {
+    this.host = host;
+    this._touch = null;
+    this.inMotion = () => this._touch !== null && this._touch.phase !== "lateFling";
+    this.dragging = () => {
+      var _a2;
+      return ((_a2 = this._touch) == null ? void 0 : _a2.phase) === "down" && this._touch.moved;
+    };
+    this.tail = () => {
+      var _a2;
+      return ((_a2 = this._touch) == null ? void 0 : _a2.phase) === "tail" ? this._touch.moved ? "fling" : "tap" : null;
+    };
+    this.onScroll = ({
+      isScrolling,
+      ownReadBack,
+      moved,
+      external
+    }) => {
+      var _a2, _b2, _c2;
+      if (isScrolling && ((_a2 = this._touch) == null ? void 0 : _a2.phase) === "tail") {
+        this._openTail(this._touch.moved || !ownReadBack, false);
+      } else if (((_b2 = this._touch) == null ? void 0 : _b2.phase) === "lateFling") {
+        if (this.host.now() > this._touch.until) {
+          this._touch = null;
+        } else if (external && isScrolling && moved) {
+          this._openTail(true, false);
+        }
+      }
+      if (!ownReadBack && isScrolling && moved && ((_c2 = this._touch) == null ? void 0 : _c2.phase) === "down") {
+        this._touch.moved = true;
+        return true;
+      }
+      return false;
+    };
+    this.touchStart = () => {
+      this.end();
+      this._touch = { phase: "down", moved: false };
+    };
+    this.touchEnd = () => {
+      var _a2;
+      const moved = ((_a2 = this._touch) == null ? void 0 : _a2.phase) === "down" && this._touch.moved;
+      this.end();
+      this._openTail(moved, moved);
+    };
+    this.end = () => {
+      var _a2;
+      const win = this.host.getWindow();
+      if (((_a2 = this._touch) == null ? void 0 : _a2.phase) === "tail" && win != null) {
+        win.clearTimeout(this._touch.timerId);
+      }
+      this._touch = null;
+    };
+    this.listen = (target) => {
+      const onTouchStart = () => this.touchStart();
+      const onTouchEnd = () => this.touchEnd();
+      target.addEventListener("touchstart", onTouchStart, touchListenerOptions);
+      target.addEventListener("touchend", onTouchEnd, touchListenerOptions);
+      target.addEventListener("touchcancel", onTouchEnd, touchListenerOptions);
+      return () => {
+        target.removeEventListener(
+          "touchstart",
+          onTouchStart,
+          touchListenerOptions
+        );
+        target.removeEventListener("touchend", onTouchEnd, touchListenerOptions);
+        target.removeEventListener(
+          "touchcancel",
+          onTouchEnd,
+          touchListenerOptions
+        );
+        this.end();
+      };
+    };
+    this._openTail = (moved, awaitingFling) => {
+      const win = this.host.getWindow();
+      if (win == null) return;
+      this.end();
+      const tail = {
+        phase: "tail",
+        moved,
+        awaitingFling,
+        // Only fires while this tail is current: `end` clears it otherwise.
+        timerId: win.setTimeout(() => {
+          if (this.host.tailStillMoving()) {
+            this._openTail(tail.moved, tail.awaitingFling);
+            return;
+          }
+          this._touch = tail.awaitingFling ? { phase: "lateFling", until: this.host.now() + 1e3 } : null;
+          this.host.onTailClosed();
+        }, 150)
+      };
+      this._touch = tail;
+    };
+  }
+  get touch() {
+    return this._touch;
+  }
+}
+const getRect = (element) => {
+  const { clientWidth, clientHeight } = element;
+  return { width: clientWidth, height: clientHeight };
+};
+const createFrameQueue = (targetWindow) => {
+  const ids = /* @__PURE__ */ new Set();
+  return {
+    schedule: (fn2) => {
+      const id = targetWindow.requestAnimationFrame(() => {
+        ids.delete(id);
+        fn2();
+      });
+      ids.add(id);
+    },
+    cancel: () => {
+      ids.forEach((id) => targetWindow.cancelAnimationFrame(id));
+      ids.clear();
+    }
+  };
+};
+const defaultKeyExtractor = (index2) => index2;
+const defaultRangeExtractor = (range2) => {
+  const overscan = range2.overscan * Math.max(range2.lanes ?? 1, 1);
+  const start2 = Math.max(range2.startIndex - overscan, 0);
+  const end2 = Math.min(range2.endIndex + overscan, range2.count - 1);
+  const len = end2 - start2 + 1;
+  const arr = new Array(len);
+  for (let i = 0; i < len; i++) {
+    arr[i] = start2 + i;
+  }
+  return arr;
+};
+const observeElementRect = (instance, cb) => {
+  const element = instance.scrollElement;
+  if (!element) {
+    return;
+  }
+  const targetWindow = instance.targetWindow;
+  if (!targetWindow) {
+    return;
+  }
+  const handler = (rect) => {
+    const { width, height } = rect;
+    cb({ width: Math.round(width), height: Math.round(height) });
+  };
+  handler(getRect(element));
+  if (!targetWindow.ResizeObserver) {
+    return () => {
+    };
+  }
+  const frames = createFrameQueue(targetWindow);
+  const observer = new targetWindow.ResizeObserver(() => {
+    const run = () => {
+      handler(getRect(element));
+    };
+    instance.options.useAnimationFrameWithResizeObserver ? frames.schedule(run) : run();
+  });
+  observer.observe(element, { box: "content-box" });
+  return () => {
+    observer.unobserve(element);
+    frames.cancel();
+  };
+};
+const addEventListenerOptions = {
+  passive: true
+};
+const supportsScrollend = typeof window == "undefined" ? true : "onscrollend" in window;
+const observeOffset = (instance, cb, readOffset) => {
+  const element = instance.scrollElement;
+  if (!element) {
+    return;
+  }
+  const targetWindow = instance.targetWindow;
+  if (!targetWindow) {
+    return;
+  }
+  const registerScrollendEvent = instance.options.useScrollendEvent && supportsScrollend;
+  let offset2 = 0;
+  const fallback = registerScrollendEvent ? null : debounce(
+    targetWindow,
+    () => cb(readOffset(element), false),
+    instance.options.isScrollingResetDelay
+  );
+  const createHandler = (isScrolling) => () => {
+    offset2 = readOffset(element);
+    fallback == null ? void 0 : fallback();
+    cb(offset2, isScrolling);
+  };
+  const handler = createHandler(true);
+  const endHandler = createHandler(false);
+  element.addEventListener("scroll", handler, addEventListenerOptions);
+  if (registerScrollendEvent) {
+    element.addEventListener("scrollend", endHandler, addEventListenerOptions);
+  }
+  return () => {
+    element.removeEventListener("scroll", handler);
+    if (registerScrollendEvent) {
+      element.removeEventListener("scrollend", endHandler);
+    }
+    fallback == null ? void 0 : fallback.cancel();
+  };
+};
+const observeElementOffset = (instance, cb) => observeOffset(instance, cb, (el) => {
+  const { horizontal, isRtl } = instance.options;
+  return horizontal ? el.scrollLeft * (isRtl && -1 || 1) : el.scrollTop;
+});
+const measureElement = (element, entry, instance) => {
+  if (instance.options.useCachedMeasurements) {
+    const index2 = instance.indexFromElement(element);
+    const key = instance.options.getItemKey(index2);
+    return instance.itemSizeCache.get(key) ?? instance.options.estimateSize(index2);
+  }
+  if (entry == null ? void 0 : entry.borderBoxSize) {
+    const box = entry.borderBoxSize[0];
+    if (box) {
+      const size2 = Math.round(
+        box[instance.options.horizontal ? "inlineSize" : "blockSize"]
+      );
+      return size2;
+    }
+  }
+  if (!entry) {
+    const index2 = instance.indexFromElement(element);
+    const key = instance.options.getItemKey(index2);
+    const cachedSize = instance.itemSizeCache.get(key);
+    if (cachedSize !== void 0) {
+      return cachedSize;
+    }
+  }
+  return element[instance.options.horizontal ? "offsetWidth" : "offsetHeight"];
+};
+const scrollWithAdjustments = (offset2, {
+  adjustments = 0,
+  behavior
+}, instance) => {
+  var _a2;
+  const { scrollElement, options: options2 } = instance;
+  const adjustedOffset = offset2 + adjustments;
+  const isRtlElement = options2.horizontal && options2.isRtl && scrollElement !== null && "ownerDocument" in scrollElement;
+  (_a2 = scrollElement == null ? void 0 : scrollElement.scrollTo) == null ? void 0 : _a2.call(scrollElement, {
+    [options2.horizontal ? "left" : "top"]: isRtlElement ? -adjustedOffset : adjustedOffset,
+    behavior
+  });
+};
+const elementScroll = scrollWithAdjustments;
+const initialScrollPhase = (behavior, atTarget) => behavior === "smooth" ? atTarget ? "smoothLanded" : "smooth" : "instant";
+const isSmoothScroll = (state) => (state == null ? void 0 : state.phase) === "smooth" || (state == null ? void 0 : state.phase) === "smoothLanded";
+function isAppendWithTrim(prevCount, nextCount, getPreviousKey, getNextKey) {
+  if (nextCount === 0) return false;
+  const firstKey = getNextKey(0);
+  const removedKeys = /* @__PURE__ */ new Set();
+  let removedCount = 0;
+  while (removedCount < prevCount) {
+    const key = getPreviousKey(removedCount);
+    if (key === firstKey) break;
+    removedKeys.add(key);
+    removedCount++;
+  }
+  const retainedCount = prevCount - removedCount;
+  if (retainedCount === 0 || retainedCount >= nextCount) return false;
+  for (let i = 0; i < retainedCount; i++) {
+    if (getNextKey(i) !== getPreviousKey(removedCount + i)) return false;
+  }
+  for (let i = retainedCount; i < nextCount; i++) {
+    if (removedKeys.has(getNextKey(i))) return false;
+  }
+  return true;
+}
+class Virtualizer {
+  constructor(opts) {
+    this.unsubs = [];
+    this.scrollElement = null;
+    this.targetWindow = null;
+    this.isScrolling = false;
+    this.scrollState = null;
+    this.measurementsCache = [];
+    this._singleLaneMeasurements = null;
+    this.itemSizeCache = /* @__PURE__ */ new Map();
+    this.elementKeys = /* @__PURE__ */ new WeakMap();
+    this.itemSizeCacheVersion = 0;
+    this.builtMeasurementOptions = null;
+    this.builtItemSizeCacheVersion = -1;
+    this.pendingResizes = [];
+    this.laneAssignments = /* @__PURE__ */ new Map();
+    this.pendingMin = null;
+    this.prevLanes = void 0;
+    this.lanesChangedFlag = false;
+    this.lanesSettling = false;
+    this.initialMeasurementsCacheApplied = false;
+    this.pendingScrollAnchor = null;
+    this.scrollRect = null;
+    this.scrollOffset = null;
+    this.scrollDirection = null;
+    this._holdOffset = 0;
+    this._wheelTimer = null;
+    this._edgeFlushFrame = null;
+    this._reportedOverscroll = false;
+    this._trailing = 0;
+    this._drawnListEnd = Infinity;
+    this._iosGesture = new IosGesture({
+      getWindow: () => this.targetWindow,
+      now: () => this.now(),
+      // The end of a fling can move less than a pixel per scroll event, so
+      // events can stop for 150ms while the fling is still running (seen on
+      // an iPhone, 27.0.1). A command waiting for it would then be written
+      // into the fling and overridden. The element having moved since the
+      // last event means it has not ended: wait again. Not while our own
+      // write has yet to report: that moved it.
+      tailStillMoving: () => {
+        const state = this.scrollState;
+        if ((state == null ? void 0 : state.phase) !== "queued" || this.pendingWrite !== null) {
+          return false;
+        }
+        const now2 = this._readElementOffset();
+        if (now2 === null || this._lastElementOffset === null || Math.abs(now2 - this._lastElementOffset) < 1) {
+          return false;
+        }
+        this._lastElementOffset = now2;
+        state.samples = [...state.samples ?? [], { t: this.now(), offset: now2 }];
+        return true;
+      },
+      onTailClosed: () => {
+        const state = this.scrollState;
+        if ((state == null ? void 0 : state.phase) === "queued" && flingCaught(state.samples ?? [])) {
+          this.scrollState = null;
+        }
+        this._flushHoldIfReady(true);
+        this._writeAwaitingCommand();
+        this._retryClampedAdjustment();
+      }
+    });
+    this._lastElementOffset = null;
+    this.pendingWrite = null;
+    this._ownWriteAt = null;
+    this._clampedAdjustment = null;
+    this.elementsCache = /* @__PURE__ */ new Map();
+    this._resizeBatch = null;
+    this._dropQueued = false;
+    this.now = () => {
+      var _a2, _b2, _c2;
+      return ((_c2 = (_b2 = (_a2 = this.targetWindow) == null ? void 0 : _a2.performance) == null ? void 0 : _b2.now) == null ? void 0 : _c2.call(_b2)) ?? Date.now();
+    };
+    this.observer = /* @__PURE__ */ (() => {
+      let _ro = null;
+      let _frames = null;
+      let delivering = false;
+      let observeQueued = false;
+      const pendingObservations = /* @__PURE__ */ new Set();
+      const get11 = () => {
+        if (_ro) {
+          return _ro;
+        }
+        const targetWindow = this.targetWindow;
+        if (!targetWindow || !targetWindow.ResizeObserver) {
+          return null;
+        }
+        const frames = _frames = createFrameQueue(targetWindow);
+        return _ro = new targetWindow.ResizeObserver((entries3) => {
+          const run = () => {
+            const batch = { sync: false };
+            this._resizeBatch = batch;
+            try {
+              entries3.forEach(measureEntry);
+            } finally {
+              this._resizeBatch = null;
+              if (batch.notify) {
+                this.notify(batch.sync);
+                this._noteClampMax();
+                this._flushHoldIfReady(true);
+                this._retryClampedAdjustment();
+                this.measureElement(null);
+              }
+            }
+          };
+          if (this.options.useAnimationFrameWithResizeObserver) {
+            frames.schedule(run);
+          } else {
+            delivering = true;
+            try {
+              run();
+            } finally {
+              delivering = false;
+            }
+          }
+        });
+      };
+      const measureEntry = (entry) => {
+        const node2 = entry.target;
+        const index2 = this.indexFromElement(node2);
+        if (!node2.isConnected) {
+          this.observer.unobserve(node2);
+          for (const [cacheKey, cachedNode] of this.elementsCache) {
+            if (cachedNode === node2) {
+              this.elementsCache.delete(cacheKey);
+              break;
+            }
+          }
+          return;
+        }
+        if (!this.isIndexInRange(index2)) return;
+        if (this.shouldMeasureDuringScroll(index2)) {
+          this.resizeItem(index2, this.options.measureElement(node2, entry, this));
+        }
+      };
+      return {
+        disconnect: () => {
+          var _a2;
+          (_a2 = get11()) == null ? void 0 : _a2.disconnect();
+          _frames == null ? void 0 : _frames.cancel();
+          pendingObservations.clear();
+          observeQueued = false;
+          _ro = null;
+          _frames = null;
+        },
+        observe: (target) => {
+          const observer = get11();
+          if (!observer) return;
+          if (!delivering) {
+            observer.observe(target, { box: "border-box" });
+            return;
+          }
+          pendingObservations.add(target);
+          if (!observeQueued) {
+            observeQueued = true;
+            _frames == null ? void 0 : _frames.schedule(() => {
+              observeQueued = false;
+              pendingObservations.forEach((node2) => {
+                if (node2.isConnected) _ro == null ? void 0 : _ro.observe(node2, { box: "border-box" });
+              });
+              pendingObservations.clear();
+            });
+          }
+        },
+        unobserve: (target) => {
+          var _a2;
+          pendingObservations.delete(target);
+          (_a2 = get11()) == null ? void 0 : _a2.unobserve(target);
+        },
+        isDelivering: () => delivering,
+        asDelivery: (fn2) => {
+          const prev2 = delivering;
+          delivering = true;
+          try {
+            fn2();
+          } finally {
+            delivering = prev2;
+          }
+        }
+      };
+    })();
+    this.range = null;
+    this.setOptions = (opts2) => {
+      var _a2;
+      const merged = {
+        debug: false,
+        initialOffset: 0,
+        overscan: 1,
+        paddingStart: 0,
+        paddingEnd: 0,
+        scrollPaddingStart: 0,
+        scrollPaddingEnd: 0,
+        horizontal: false,
+        getItemKey: defaultKeyExtractor,
+        rangeExtractor: defaultRangeExtractor,
+        onChange: () => {
+        },
+        measureElement,
+        initialRect: { width: 0, height: 0 },
+        scrollMargin: 0,
+        gap: 0,
+        indexAttribute: "data-index",
+        initialMeasurementsCache: [],
+        lanes: 1,
+        anchorTo: "start",
+        followOnAppend: false,
+        scrollEndThreshold: 1,
+        isScrollingResetDelay: 150,
+        enabled: true,
+        isRtl: false,
+        useScrollendEvent: false,
+        useAnimationFrameWithResizeObserver: false,
+        laneAssignmentMode: "estimate",
+        useCachedMeasurements: false
+      };
+      for (const key in opts2) {
+        const v = opts2[key];
+        if (v !== void 0) merged[key] = v;
+      }
+      const prevOptions = this.options;
+      let anchor = null;
+      let followOnAppend = null;
+      let edgeKeysChanged = false;
+      if (prevOptions !== void 0 && prevOptions.enabled && merged.enabled && merged.anchorTo === "end" && this.scrollElement !== null) {
+        const prevCount = prevOptions.count;
+        const nextCount = merged.count;
+        const measurements = this.getMeasurements();
+        const previousItems = ((_a2 = this._singleLaneMeasurements) == null ? void 0 : _a2.items) ?? measurements;
+        const getPreviousKey = (index2) => getMeasurementKey(previousItems[index2]);
+        const prevFirstKey = prevCount > 0 ? getPreviousKey(0) : null;
+        const prevLastKey = prevCount > 0 ? getPreviousKey(prevCount - 1) : null;
+        const didCountChange = nextCount !== prevCount;
+        const didEdgeKeysChange = didCountChange || prevCount > 0 && nextCount > 0 && (merged.getItemKey(0) !== prevFirstKey || merged.getItemKey(nextCount - 1) !== prevLastKey);
+        if (didEdgeKeysChange) {
+          edgeKeysChanged = true;
+          const item = prevCount > 0 ? this.getVirtualItemForOffset(this.getScrollOffset()) ?? measurements[0] : null;
+          if (item) {
+            anchor = [item.key, this.getScrollOffset() - item.start];
+          }
+          const behavior = merged.followOnAppend === true ? "auto" : merged.followOnAppend || null;
+          if (behavior && nextCount > 0 && this.isAtEnd(prevOptions.scrollEndThreshold) && (prevCount === 0 || merged.getItemKey(nextCount - 1) !== prevLastKey)) {
+            if (nextCount > prevCount || isAppendWithTrim(
+              prevCount,
+              nextCount,
+              getPreviousKey,
+              merged.getItemKey
+            )) {
+              followOnAppend = behavior;
+            }
+          }
+        }
+      }
+      this.options = merged;
+      if (edgeKeysChanged) {
+        this.pendingMin = 0;
+        this.itemSizeCacheVersion++;
+      }
+      let anchorDelta = null;
+      if (anchor && this.scrollOffset !== null && !this._awaitingCommandReadBack()) {
+        const [anchorKey, anchorOffset] = anchor;
+        const newMeasurements = this.getMeasurements();
+        const { count: count2, getItemKey } = this.options;
+        let idx = 0;
+        while (idx < count2 && getItemKey(idx) !== anchorKey) {
+          idx++;
+        }
+        if (idx < count2) {
+          const anchorItem = newMeasurements[idx];
+          if (anchorItem) {
+            const newOffset = Math.max(0, anchorItem.start + anchorOffset);
+            if (!followOnAppend && newOffset !== this.scrollOffset) {
+              anchorDelta = newOffset - this.scrollOffset;
+              this.scrollOffset = newOffset;
+            }
+          }
+        }
+      }
+      if (followOnAppend) {
+        this.pendingScrollAnchor = { kind: "follow", behavior: followOnAppend };
+      } else if (anchorDelta !== null) {
+        if (this._canWriteScroll()) {
+          this.pendingScrollAnchor = { kind: "anchor", delta: anchorDelta };
+        } else {
+          this._holdOffset += anchorDelta;
+          this._followAnchor(anchorDelta);
+        }
+      }
+    };
+    this.notify = (sync) => {
+      var _a2, _b2;
+      (_b2 = (_a2 = this.options).onChange) == null ? void 0 : _b2.call(_a2, this, sync);
+    };
+    this.maybeNotify = memo(
+      () => {
+        this.calculateRange();
+        return [
+          this.isScrolling,
+          this.range ? this.range.startIndex : null,
+          this.range ? this.range.endIndex : null
+        ];
+      },
+      (isScrolling) => {
+        this.notify(isScrolling);
+      },
+      {
+        key: "maybeNotify",
+        debug: () => this.options.debug,
+        initialDeps: [
+          this.isScrolling,
+          this.range ? this.range.startIndex : null,
+          this.range ? this.range.endIndex : null
+        ]
+      }
+    );
+    this.cleanup = () => {
+      var _a2;
+      this.unsubs.filter(Boolean).forEach((d) => d());
+      this.unsubs = [];
+      this.observer.disconnect();
+      if (this.rafId != null && this.targetWindow) {
+        this.targetWindow.cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      this.scrollState = null;
+      (_a2 = this._momentumStop) == null ? void 0 : _a2.restore();
+      this._momentumStop = null;
+      this.isScrolling = false;
+      this.scrollDirection = null;
+      this._holdOffset = 0;
+      if (this.targetWindow) {
+        if (this._wheelTimer !== null) {
+          this.targetWindow.clearTimeout(this._wheelTimer);
+        }
+        if (this._edgeFlushFrame !== null) {
+          this.targetWindow.cancelAnimationFrame(this._edgeFlushFrame);
+        }
+      }
+      this._wheelTimer = null;
+      this._edgeFlushFrame = null;
+      this._reportedOverscroll = false;
+      this._trailing = 0;
+      this._clampedAdjustment = null;
+      this.pendingWrite = null;
+      this._ownWriteAt = null;
+      this.scrollElement = null;
+      this.targetWindow = null;
+    };
+    this._didMount = () => {
+      return () => {
+        this.cleanup();
+      };
+    };
+    this._willUpdate = () => {
+      var _a2;
+      const scrollElement = this.options.enabled ? this.options.getScrollElement() : null;
+      if (this.scrollElement !== scrollElement) {
+        this.cleanup();
+        if (!scrollElement) {
+          this.maybeNotify();
+          return;
+        }
+        this.scrollElement = scrollElement;
+        if (this.scrollElement && "ownerDocument" in this.scrollElement) {
+          this.targetWindow = this.scrollElement.ownerDocument.defaultView;
+        } else {
+          this.targetWindow = ((_a2 = this.scrollElement) == null ? void 0 : _a2.window) ?? null;
+        }
+        this.elementsCache.forEach((cached) => {
+          this.observer.observe(cached);
+        });
+        let observing = false;
+        this.unsubs.push(
+          this.options.observeElementRect(this, (rect) => {
+            this.scrollRect = rect;
+            this.maybeNotify();
+            if (observing) this.measureElement(null);
+          })
+        );
+        observing = true;
+        this.unsubs.push(
+          this.options.observeElementOffset(this, (offset2, isScrolling) => {
+            var _a22, _b2, _c2, _d2;
+            const elementMax = isScrolling ? this._elementMaxScrollOffset() : null;
+            this._readTrailing(elementMax);
+            const wasOverscrolled = this._reportedOverscroll;
+            this._reportedOverscroll = offset2 < 0 || elementMax !== null && offset2 > elementMax + 1;
+            const elementOffset = offset2;
+            this._lastElementOffset = elementOffset;
+            offset2 = this._toLayoutOffset(offset2);
+            const kind = this._classifyScrollEvent(
+              offset2,
+              isScrolling,
+              elementMax
+            );
+            if (kind === "spurious") return;
+            if (kind === "readBack") {
+              offset2 = this.pendingWrite.target;
+            } else if (kind === "clampedReadBack" && ((_a22 = this.scrollState) == null ? void 0 : _a22.index) != null && // Not `elementMax`: an adapter can report the read-back at rest.
+            offset2 < this.getMaxScrollOffset() - 1.5) {
+              this.scrollState.lastTargetOffset = offset2;
+            } else if (externalRetiresCommand({
+              kind,
+              offset: offset2,
+              command: this.scrollState,
+              target: () => this.getScrollStateTarget(this.scrollState)
+            })) {
+              this.scrollState = null;
+            }
+            this.pendingWrite = null;
+            if (kind === "readBack" || kind === "clampedReadBack" || kind === "clampedEcho") {
+              this._ownWriteAt = offset2;
+            } else if (kind !== "restEcho") {
+              this._ownWriteAt = null;
+            }
+            if (this._clampedAdjustment !== null && Math.abs(offset2 - this._clampedAdjustment.maxAtWrite) >= 1.5) {
+              this._clampedAdjustment = null;
+            }
+            const prevOffset = this.getScrollOffset();
+            const prevDirection = this.scrollDirection;
+            this.scrollDirection = isScrolling ? prevOffset === offset2 ? this.scrollDirection : prevOffset < offset2 ? "forward" : "backward" : null;
+            this.scrollOffset = offset2;
+            this.isScrolling = isScrolling;
+            const queued = this.scrollState;
+            if ((queued == null ? void 0 : queued.phase) === "queued" && kind === "external" && isScrolling) {
+              if (wasOverscrolled || this._reportedOverscroll) {
+                queued.samples = [];
+              } else {
+                const t = this.now();
+                queued.samples = [
+                  ...(queued.samples ?? []).filter(
+                    (sample) => t - sample.t <= 200
+                  ),
+                  { t, offset: elementOffset }
+                ];
+                if (prevDirection !== null && this.scrollDirection !== prevDirection || flingSpedUp(queued.samples)) {
+                  this.scrollState = null;
+                }
+              }
+            }
+            if (this._iosGesture.onScroll({
+              isScrolling,
+              ownReadBack: kind === "readBack",
+              moved: offset2 !== prevOffset,
+              // Neither our write's read-back nor a frame of our smooth
+              // animation: the user or a fling moved it.
+              external: kind === "external" && ((_b2 = this.scrollState) == null ? void 0 : _b2.phase) !== "smooth" && ((_c2 = this.scrollState) == null ? void 0 : _c2.phase) !== "smoothFinishing"
+            }) && // The user scrolls: a command still waiting for the tail is
+            // theirs to override, like a written one would be.
+            ((_d2 = this.scrollState) == null ? void 0 : _d2.phase) === "queued") {
+              this.scrollState = null;
+            }
+            this._flushHoldIfReady(true);
+            this._flushHoldAtTop();
+            if (this.scrollState) {
+              this.scheduleScrollReconcile();
+            }
+            this.maybeNotify();
+          })
+        );
+        if ("addEventListener" in this.scrollElement) {
+          const target = this.scrollElement;
+          this.unsubs.push(this._iosGesture.listen(target));
+          if (isWebKit()) {
+            const onWheel = () => {
+              const win = this.targetWindow;
+              if (win === null) return;
+              if (this._wheelTimer !== null) win.clearTimeout(this._wheelTimer);
+              this._wheelTimer = win.setTimeout(() => {
+                this._wheelTimer = null;
+                this._flushHoldIfReady(true);
+                this._retryClampedAdjustment();
+              }, 150);
+              this._flushHoldAtTop();
+            };
+            target.addEventListener("wheel", onWheel, addEventListenerOptions);
+            this.unsubs.push(() => target.removeEventListener("wheel", onWheel));
+          }
+        }
+        this._scrollToOffset(this.getScrollOffset());
+        this._readTrailing(this._elementMaxScrollOffset());
+        this.maybeNotify();
+      }
+      this._noteClampMax();
+      const anchor = this.pendingScrollAnchor;
+      this.pendingScrollAnchor = null;
+      if (anchor && this.scrollElement && this.options.enabled) {
+        if (anchor.kind === "anchor") {
+          if (!this._canWriteScroll()) {
+            this._holdOffset += anchor.delta;
+            this._followAnchor(anchor.delta);
+            this.notify(false);
+          } else if (isSmoothScroll(this.scrollState) && !this._landedBeforeAnchor(this.scrollState, anchor.delta)) ;
+          else {
+            this._followAnchor(anchor.delta);
+            this._scrollToOffset(this.getScrollOffset());
+          }
+        } else {
+          this.scrollToEnd({ behavior: anchor.behavior });
+        }
+      }
+      this._flushHoldIfReady(false);
+      this._retryClampedAdjustment();
+    };
+    this._classifyScrollEvent = (offset2, isScrolling, elementMax) => {
+      var _a2;
+      return classifyScrollEvent({
+        offset: offset2,
+        isScrolling,
+        elementMax,
+        holdOffset: this._holdOffset,
+        scrollOffset: this.scrollOffset,
+        pendingWrite: this.pendingWrite,
+        clampedMaxAtWrite: ((_a2 = this._clampedAdjustment) == null ? void 0 : _a2.maxAtWrite) ?? null,
+        ownWriteAt: this._ownWriteAt
+      });
+    };
+    this._retryClampedAdjustment = () => {
+      if (this._clampedAdjustment === null || !this.scrollElement || !this.options.enabled || !this._canWriteScroll()) {
+        return;
+      }
+      const { target, maxAtWrite } = this._clampedAdjustment;
+      const max3 = this.getMaxScrollOffset();
+      if (max3 > maxAtWrite + 0.5) {
+        this._clampedAdjustment = target > max3 + 0.5 ? { target, maxAtWrite: max3 } : null;
+        this._scrollToOffset(target);
+      }
+    };
+    this._writeAwaitingCommand = () => {
+      const state = this.scrollState;
+      if (state === null || state.phase !== "queued") return;
+      const { behavior } = state;
+      this.getMeasurements();
+      const offset2 = this.getScrollStateTarget(state);
+      state.lastTargetOffset = offset2;
+      this._clampedAdjustment = null;
+      state.phase = initialScrollPhase(
+        behavior,
+        state.index != null && approxEqual(offset2, this.getScrollOffset())
+      );
+      this._scrollToOffset(offset2, { behavior });
+      this.scheduleScrollReconcile();
+    };
+    this._readElementOffset = () => {
+      const el = this.scrollElement;
+      if (el == null) return null;
+      const { horizontal, isRtl } = this.options;
+      if (typeof el.scrollTop === "number") {
+        return horizontal ? el.scrollLeft * (isRtl && -1 || 1) : el.scrollTop;
+      }
+      if (typeof el.scrollY === "number") {
+        return horizontal ? el.scrollX : el.scrollY;
+      }
+      return null;
+    };
+    this._canWriteScroll = () => !(isIOSWebKit() && this._iosGesture.inMotion()) && !this._reportedOverscroll && this._wheelTimer === null;
+    this._holdAtTop = () => {
+      if (this._holdOffset === 0) return false;
+      const offset2 = this._readElementOffset();
+      return offset2 !== null && Math.min(offset2, offset2 + this._holdOffset) < this.options.scrollMargin + 1;
+    };
+    this._flushHoldAtTop = () => {
+      const win = this.targetWindow;
+      if (win === null || this._wheelTimer === null || this._edgeFlushFrame !== null || !this._holdAtTop()) {
+        return;
+      }
+      this._edgeFlushFrame = win.requestAnimationFrame(() => {
+        this._edgeFlushFrame = win.requestAnimationFrame(() => {
+          this._edgeFlushFrame = null;
+          if (this._wheelTimer === null || !this._holdAtTop()) return;
+          win.clearTimeout(this._wheelTimer);
+          this._wheelTimer = null;
+          this._flushHoldIfReady(true);
+          this._retryClampedAdjustment();
+        });
+      });
+    };
+    this._flushHoldIfReady = (sync) => {
+      var _a2;
+      if (this._holdOffset === 0) return;
+      if (!this.scrollElement || !this.options.enabled) return;
+      if (!this._canWriteScroll()) return;
+      if (((_a2 = this.scrollState) == null ? void 0 : _a2.phase) === "smooth") return;
+      this._holdOffset = 0;
+      if (this.scrollOffset !== null && this.scrollOffset < 0) {
+        this.scrollOffset = 0;
+      }
+      this.notify(sync);
+      const target = this.getCommandWrittenOffset() ?? this.getScrollOffset();
+      this._clampedAdjustment = this._clampedBy(target);
+      this._scrollToOffset(target);
+    };
+    this.rafId = null;
+    this.getSize = () => {
+      if (!this.options.enabled) {
+        this.scrollRect = null;
+        return 0;
+      }
+      this.scrollRect = this.scrollRect ?? this.options.initialRect;
+      return this.scrollRect[this.options.horizontal ? "width" : "height"];
+    };
+    this.getScrollOffset = () => {
+      if (!this.options.enabled) {
+        this.scrollOffset = null;
+        return 0;
+      }
+      this.scrollOffset = this.scrollOffset ?? (typeof this.options.initialOffset === "function" ? this.options.initialOffset(this) : this.options.initialOffset);
+      return this.scrollOffset;
+    };
+    this.getMeasurementOptions = memo(
+      () => [
+        this.options.count,
+        this.options.paddingStart,
+        this.options.scrollMargin,
+        this.options.getItemKey,
+        this.options.enabled,
+        this.options.lanes,
+        this.options.laneAssignmentMode,
+        this.options.gap
+      ],
+      (count2, paddingStart, scrollMargin, getItemKey, enabled, lanes, laneAssignmentMode, gap) => {
+        const lanesChanged = this.prevLanes !== void 0 && this.prevLanes !== lanes;
+        if (lanesChanged) {
+          this.lanesChangedFlag = true;
+        }
+        this.prevLanes = lanes;
+        this.pendingMin = null;
+        return {
+          count: count2,
+          paddingStart,
+          scrollMargin,
+          getItemKey,
+          enabled,
+          lanes,
+          laneAssignmentMode,
+          gap
+        };
+      },
+      {
+        key: false
+      }
+    );
+    this.isIndexInRange = (index2) => index2 >= 0 && index2 < this.options.count;
+    this.getMeasurements = memo(
+      () => [this.getMeasurementOptions(), this.itemSizeCacheVersion],
+      (measurementOptions, itemSizeCacheVersion) => {
+        var _a2;
+        const {
+          count: count2,
+          paddingStart,
+          scrollMargin,
+          getItemKey,
+          enabled,
+          lanes,
+          laneAssignmentMode,
+          gap
+        } = measurementOptions;
+        this.builtMeasurementOptions = measurementOptions;
+        this.builtItemSizeCacheVersion = itemSizeCacheVersion;
+        this.pendingResizes = [];
+        const itemSizeCache = this.itemSizeCache;
+        if (!enabled) {
+          this.measurementsCache = [];
+          this._singleLaneMeasurements = null;
+          this.itemSizeCache.clear();
+          this.laneAssignments.clear();
+          this.initialMeasurementsCacheApplied = false;
+          return [];
+        }
+        if (this.laneAssignments.size > count2) {
+          for (const index2 of this.laneAssignments.keys()) {
+            if (index2 >= count2) {
+              this.laneAssignments.delete(index2);
+            }
+          }
+        }
+        if (this.lanesChangedFlag) {
+          this.lanesChangedFlag = false;
+          this.lanesSettling = true;
+          this.measurementsCache = [];
+          this._singleLaneMeasurements = null;
+          this.itemSizeCache.clear();
+          this.laneAssignments.clear();
+          this.pendingMin = null;
+        }
+        if (!this.initialMeasurementsCacheApplied && this.measurementsCache.length === 0 && !this.lanesSettling) {
+          this.initialMeasurementsCacheApplied = true;
+          this.measurementsCache = this.options.initialMeasurementsCache;
+          this.measurementsCache.forEach((item) => {
+            this.itemSizeCache.set(item.key, item.size);
+          });
+        }
+        const min3 = this.lanesSettling ? 0 : this.pendingMin ?? 0;
+        this.pendingMin = null;
+        if (this.lanesSettling && this.measurementsCache.length === count2) {
+          this.lanesSettling = false;
+        }
+        if (lanes === 1) {
+          const need = count2 * 2;
+          let flat = (_a2 = this._singleLaneMeasurements) == null ? void 0 : _a2.flat;
+          if (!flat || flat.length < need) {
+            const next2 = new Float64Array(need);
+            if (flat && min3 > 0) next2.set(flat.subarray(0, min3 * 2));
+            flat = next2;
+          }
+          const items = min3 === 0 ? new Array(count2) : this._singleLaneMeasurements.items.slice();
+          let runningStart;
+          if (min3 === 0) {
+            runningStart = paddingStart + scrollMargin;
+          } else {
+            const prevIdx = min3 - 1;
+            runningStart = flat[prevIdx * 2] + flat[prevIdx * 2 + 1] + gap;
+          }
+          for (let i = min3; i < count2; i++) {
+            const key = getItemKey(i);
+            items[i] = key;
+            const measuredSize = itemSizeCache.get(key);
+            const size2 = typeof measuredSize === "number" ? measuredSize : this.options.estimateSize(i);
+            flat[i * 2] = runningStart;
+            flat[i * 2 + 1] = size2;
+            runningStart += size2 + gap;
+          }
+          this._singleLaneMeasurements = { flat, items };
+          const view = createLazyMeasurementsView(items, flat);
+          this.measurementsCache = view;
+          return view;
+        }
+        const measurements = this.measurementsCache.slice(0, min3);
+        const laneLastIndex = new Array(lanes).fill(
+          void 0
+        );
+        const laneEnds = new Float64Array(lanes);
+        let filledLanes = 0;
+        for (let m = 0; m < min3; m++) {
+          const item = measurements[m];
+          if (item) {
+            if (laneLastIndex[item.lane] === void 0) filledLanes++;
+            laneLastIndex[item.lane] = m;
+            laneEnds[item.lane] = item.end;
+          }
+        }
+        for (let i = min3; i < count2; i++) {
+          const key = getItemKey(i);
+          const cachedLane = this.laneAssignments.get(i);
+          let lane;
+          let start2;
+          const shouldCacheLane = laneAssignmentMode === "estimate" || itemSizeCache.has(key);
+          if (cachedLane !== void 0 && this.options.lanes > 1) {
+            lane = cachedLane;
+            const prevIndex = laneLastIndex[lane];
+            const prevInLane = prevIndex !== void 0 ? measurements[prevIndex] : void 0;
+            start2 = prevInLane ? prevInLane.end + gap : paddingStart + scrollMargin;
+          } else if (filledLanes === lanes) {
+            let bestLane = 0;
+            let bestEnd = laneEnds[0];
+            let bestIdx = laneLastIndex[0];
+            for (let l = 1; l < lanes; l++) {
+              const e = laneEnds[l];
+              if (e < bestEnd || e === bestEnd && laneLastIndex[l] < bestIdx) {
+                bestLane = l;
+                bestEnd = e;
+                bestIdx = laneLastIndex[l];
+              }
+            }
+            lane = bestLane;
+            start2 = bestEnd + gap;
+            if (shouldCacheLane) {
+              this.laneAssignments.set(i, lane);
+            }
+          } else {
+            lane = i % this.options.lanes;
+            start2 = paddingStart + scrollMargin;
+            if (shouldCacheLane) {
+              this.laneAssignments.set(i, lane);
+            }
+          }
+          const measuredSize = itemSizeCache.get(key);
+          const size2 = typeof measuredSize === "number" ? measuredSize : this.options.estimateSize(i);
+          const end2 = start2 + size2;
+          measurements[i] = {
+            index: i,
+            start: start2,
+            size: size2,
+            end: end2,
+            key,
+            lane
+          };
+          if (laneLastIndex[lane] === void 0) filledLanes++;
+          laneLastIndex[lane] = i;
+          laneEnds[lane] = end2;
+        }
+        this.measurementsCache = measurements;
+        return measurements;
+      },
+      {
+        key: "getMeasurements",
+        debug: () => this.options.debug
+      }
+    );
+    this.calculateRange = memo(
+      () => [
+        this.getMeasurements(),
+        this.getSize(),
+        this.getScrollOffset(),
+        this.options.lanes,
+        // scrollOffset is measured in the scroll element and the layout total
+        // from the list start, so the list ends scrollMargin further down.
+        this._getLayoutTotalSize() + this.options.scrollMargin,
+        this._trailing
+      ],
+      (measurements, outerSize, scrollOffset, lanes, listEnd, trailing) => {
+        if (measurements.length === 0 || outerSize === 0) {
+          this.range = null;
+          return null;
+        }
+        const maxScrollOffset = Math.max(listEnd + trailing - outerSize, 0);
+        this.range = calculateRangeImpl(
+          measurements,
+          outerSize,
+          Math.min(scrollOffset, maxScrollOffset),
+          lanes,
+          // Pass the typed array so binary search + forward-walk can read
+          // start/end directly from Float64Array, skipping the Proxy traps.
+          lanes === 1 && this._singleLaneMeasurements !== null ? this._singleLaneMeasurements.flat : null
+        );
+        return this.range;
+      },
+      {
+        key: "calculateRange",
+        debug: () => this.options.debug
+      }
+    );
+    this.getVirtualIndexes = memo(
+      () => {
+        let startIndex = null;
+        let endIndex = null;
+        const range2 = this.calculateRange();
+        if (range2) {
+          startIndex = range2.startIndex;
+          endIndex = range2.endIndex;
+        }
+        this.maybeNotify.updateDeps([this.isScrolling, startIndex, endIndex]);
+        return [
+          this.options.rangeExtractor,
+          this.options.overscan,
+          this.options.count,
+          startIndex,
+          endIndex,
+          this.options.lanes
+        ];
+      },
+      (rangeExtractor, overscan, count2, startIndex, endIndex, lanes) => {
+        return startIndex === null || endIndex === null ? [] : rangeExtractor({
+          startIndex,
+          endIndex,
+          overscan,
+          count: count2,
+          lanes
+        });
+      },
+      {
+        key: "getVirtualIndexes",
+        debug: () => this.options.debug
+      }
+    );
+    this.indexFromElement = (node2) => {
+      const attributeName = this.options.indexAttribute;
+      const indexStr = node2.getAttribute(attributeName);
+      if (!indexStr) {
+        console.warn(
+          `Missing attribute name '${attributeName}={index}' on measured element.`
+        );
+        return -1;
+      }
+      return parseInt(indexStr, 10);
+    };
+    this.shouldMeasureDuringScroll = (index2) => {
+      var _a2;
+      if (!isSmoothScroll(this.scrollState)) {
+        return true;
+      }
+      const scrollIndex = this.scrollState.index ?? ((_a2 = this.getVirtualItemForOffset(this.scrollState.lastTargetOffset)) == null ? void 0 : _a2.index);
+      if (scrollIndex !== void 0 && this.range) {
+        const bufferSize = Math.max(
+          this.options.overscan,
+          Math.ceil((this.range.endIndex - this.range.startIndex) / 2)
+        );
+        const minIndex = Math.max(0, scrollIndex - bufferSize);
+        const maxIndex = Math.min(
+          this.options.count - 1,
+          scrollIndex + bufferSize
+        );
+        return index2 >= minIndex && index2 <= maxIndex;
+      }
+      return true;
+    };
+    this.dropDisconnected = () => {
+      this.elementsCache.forEach((cached, key) => {
+        if (!cached.isConnected) {
+          this.observer.unobserve(cached);
+          this.elementsCache.delete(key);
+        }
+      });
+    };
+    this.measureElement = (node2) => {
+      if (!node2) {
+        this.dropDisconnected();
+        if (!this._dropQueued) {
+          this._dropQueued = true;
+          queueMicrotask(() => {
+            this._dropQueued = false;
+            this.dropDisconnected();
+          });
+        }
+        return;
+      }
+      if (!node2.isConnected && !node2.getAttribute(this.options.indexAttribute)) {
+        const delivering = this.observer.isDelivering();
+        queueMicrotask(() => {
+          if (!node2.getAttribute(this.options.indexAttribute)) {
+            this.indexFromElement(node2);
+          } else if (delivering) {
+            this.observer.asDelivery(() => this.measureElement(node2));
+          } else {
+            this.measureElement(node2);
+          }
+        });
+        return;
+      }
+      const index2 = this.indexFromElement(node2);
+      if (!this.isIndexInRange(index2)) return;
+      const key = this.options.getItemKey(index2);
+      const prevNode = this.elementsCache.get(key);
+      if (prevNode !== node2) {
+        if (prevNode) {
+          this.observer.unobserve(prevNode);
+        }
+        const prevKey = this.elementKeys.get(node2);
+        if (prevKey !== void 0 && this.elementsCache.get(prevKey) === node2) {
+          this.elementsCache.delete(prevKey);
+          this.observer.unobserve(node2);
+        }
+        this.observer.observe(node2);
+        this.elementsCache.set(key, node2);
+        this.elementKeys.set(node2, key);
+      }
+      if (node2.isConnected && (!this.isScrolling || this.scrollState) && this.shouldMeasureDuringScroll(index2)) {
+        this.resizeItem(index2, this.options.measureElement(node2, void 0, this));
+      }
+    };
+    this.onlyPendingResizesSinceBuild = () => this.itemSizeCacheVersion === this.builtItemSizeCacheVersion + this.pendingResizes.length;
+    this.canShiftFromPendingResizes = () => this.options.lanes === 1 && this._singleLaneMeasurements !== null && this.shouldAdjustScrollPositionOnItemSizeChange === void 0 && !this.lanesChangedFlag && !this.lanesSettling && this.getMeasurementOptions() === this.builtMeasurementOptions && this.onlyPendingResizesSinceBuild();
+    this.resizeItem = (index2, size2) => {
+      var _a2, _b2, _c2;
+      if (!this.isIndexInRange(index2)) return;
+      if (this.getMeasurementOptions() !== this.builtMeasurementOptions || !this.onlyPendingResizesSinceBuild()) {
+        this.getMeasurements();
+      }
+      let startShift = 0;
+      if ((_a2 = this._resizeBatch) == null ? void 0 : _a2.sync) {
+        if (this.canShiftFromPendingResizes()) {
+          for (const resize of this.pendingResizes) {
+            if (resize.index < index2) startShift += resize.delta;
+          }
+        } else {
+          this.getMeasurements();
+        }
+      }
+      let cachedSize;
+      let itemStart;
+      let key;
+      const flat = (_b2 = this._singleLaneMeasurements) == null ? void 0 : _b2.flat;
+      if (this.options.lanes === 1 && flat != null) {
+        key = this.options.getItemKey(index2);
+        itemStart = flat[index2 * 2] + startShift;
+        cachedSize = flat[index2 * 2 + 1];
+      } else {
+        const item = this.measurementsCache[index2];
+        if (!item) return;
+        key = item.key;
+        itemStart = item.start;
+        cachedSize = item.size;
+      }
+      const itemSize = this.itemSizeCache.get(key) ?? cachedSize;
+      const delta = size2 - itemSize;
+      if (delta !== 0) {
+        const wasAtEnd = this.options.anchorTo === "end" && !isSmoothScroll(this.scrollState) && this.getVirtualDistanceFromEnd() <= this.options.scrollEndThreshold;
+        const prevTotalSize = wasAtEnd ? this._getLayoutTotalSize() : 0;
+        const scrollOffset = this.getScrollOffset();
+        const isFirstMeasure = !this.itemSizeCache.has(key);
+        const defaultShouldAdjust = isFirstMeasure ? (
+          // First measurement: compensate any item whose top sits above the
+          // fold — the estimate→actual delta must be corrected regardless of
+          // scroll direction, since the whole estimated block was above it.
+          itemStart < scrollOffset
+        ) : (
+          // Re-measurement: only compensate an item that is ENTIRELY above the
+          // fold. An item that merely *spans* the fold (top above, bottom
+          // below — e.g. a streaming chat message growing at its bottom)
+          // changes size *below* the anchor point, so shifting scrollTop by the
+          // delta would drag the viewport downward on every growth (#1218).
+          // Also skip during backward scroll to avoid the "items jump while
+          // scrolling up" cascade.
+          itemStart + itemSize <= scrollOffset && this.scrollDirection !== "backward"
+        );
+        const shouldAdjustScroll = !isSmoothScroll(this.scrollState) && (this.shouldAdjustScrollPositionOnItemSizeChange !== void 0 ? this.shouldAdjustScrollPositionOnItemSizeChange(
+          // The callback expects a VirtualItem; build one lazily only
+          // when the consumer actually supplied a custom predicate.
+          this.measurementsCache[index2] ?? {
+            index: index2,
+            key,
+            start: itemStart,
+            size: cachedSize,
+            end: itemStart + cachedSize,
+            lane: 0
+          },
+          delta,
+          this
+        ) : defaultShouldAdjust);
+        if (this.pendingMin === null || index2 < this.pendingMin) {
+          this.pendingMin = index2;
+        }
+        this.itemSizeCache.set(key, size2);
+        this.itemSizeCacheVersion++;
+        this.pendingResizes.push({ index: index2, delta });
+        let adjustedSync = false;
+        if (!this._awaitingCommandReadBack()) {
+          if (wasAtEnd) {
+            adjustedSync = this.applyScrollAdjustment(
+              this._getLayoutTotalSize() - prevTotalSize
+            );
+          } else if (shouldAdjustScroll) {
+            adjustedSync = this.applyScrollAdjustment(delta);
+          }
+        }
+        if (this._resizeBatch) {
+          this._resizeBatch.notify = true;
+          (_c2 = this._resizeBatch).sync || (_c2.sync = adjustedSync);
+          return;
+        }
+        this.notify(adjustedSync);
+        this._noteClampMax();
+        this._flushHoldIfReady(true);
+        this._retryClampedAdjustment();
+      } else if (this.options.lanes > 1 && !this.options.useCachedMeasurements && !this.laneAssignments.has(index2)) {
+        const item = this.getMeasurements()[index2];
+        if (item) this.laneAssignments.set(index2, item.lane);
+      }
+    };
+    this.getVirtualItems = memo(
+      () => [this.getVirtualIndexes(), this.getMeasurements(), this._holdOffset],
+      (indexes, measurements, hold) => {
+        const virtualItems = [];
+        for (let k = 0, len = indexes.length; k < len; k++) {
+          const i = indexes[k];
+          const measurement = measurements[i];
+          virtualItems.push(
+            hold === 0 ? measurement : {
+              ...measurement,
+              start: measurement.start - hold,
+              end: measurement.end - hold
+            }
+          );
+        }
+        return virtualItems;
+      },
+      {
+        key: "getVirtualItems",
+        debug: () => this.options.debug
+      }
+    );
+    this.getVirtualItemForOffset = (offset2) => {
+      var _a2;
+      const measurements = this.getMeasurements();
+      if (measurements.length === 0) {
+        return void 0;
+      }
+      const flat = (_a2 = this._singleLaneMeasurements) == null ? void 0 : _a2.flat;
+      const useFlat = this.options.lanes === 1 && flat != null;
+      const idx = findNearestBinarySearch(
+        0,
+        measurements.length - 1,
+        useFlat ? (i) => flat[i * 2] : (i) => notUndefined(measurements[i]).start,
+        offset2
+      );
+      return notUndefined(measurements[idx]);
+    };
+    this._noteClampMax = () => {
+      if (!this._awaitingCommandReadBack()) return;
+      const elementMax = this._elementMaxScrollOffset();
+      if (elementMax === null) return;
+      const write2 = this.pendingWrite;
+      const max3 = Math.max(elementMax, 0) + this._holdOffset;
+      if (max3 >= write2.target) return;
+      const lowMaxes = write2.lowMaxes ?? (write2.lowMaxes = []);
+      if (lowMaxes[lowMaxes.length - 1] !== max3) lowMaxes.push(max3);
+    };
+    this.getMaxScrollOffset = () => (this._elementMaxScrollOffset() ?? 0) + this._holdOffset;
+    this._toLayoutOffset = (elementOffset) => {
+      var _a2;
+      let offset2 = elementOffset + this._holdOffset;
+      if (((_a2 = this.pendingScrollAnchor) == null ? void 0 : _a2.kind) === "anchor") {
+        offset2 += this.pendingScrollAnchor.delta;
+      }
+      return offset2;
+    };
+    this._readTrailing = (elementMax) => {
+      if (elementMax === null) return;
+      const trailing = elementMax + this.getSize() - this._drawnListEnd;
+      this._trailing = trailing > 0 ? trailing : 0;
+    };
+    this._elementMaxScrollOffset = () => {
+      const el = this.scrollElement;
+      if (el === null) return null;
+      if ("scrollHeight" in el) {
+        return this.options.horizontal ? el.scrollWidth - el.clientWidth : el.scrollHeight - el.clientHeight;
+      }
+      if ("document" in el) {
+        const doc = el.document.documentElement;
+        return this.options.horizontal ? doc.scrollWidth - el.innerWidth : doc.scrollHeight - el.innerHeight;
+      }
+      return null;
+    };
+    this._momentumStop = null;
+    this._stopMomentum = (done) => {
+      const el = this.scrollElement;
+      const win = this.targetWindow;
+      if (el === null || win === null) return;
+      const scroller = "document" in el ? el.document.scrollingElement : el;
+      if (!(scroller == null ? void 0 : scroller.style)) return;
+      if (this._momentumStop) {
+        this._momentumStop.done = done;
+        return;
+      }
+      const { style } = scroller;
+      const property = this.options.horizontal ? "overflow-x" : "overflow-y";
+      const value = style.getPropertyValue(property);
+      const priority = style.getPropertyPriority(property);
+      const crossSize = () => this.options.horizontal ? scroller.clientHeight : scroller.clientWidth;
+      const crossSizeBefore = crossSize();
+      style.setProperty(property, "hidden", "important");
+      if (crossSize() !== crossSizeBefore) {
+        style.setProperty(property, value, priority);
+        return;
+      }
+      const stop = {
+        // False when the app replaced the hidden value: the fling may not
+        // have stopped.
+        restore: () => {
+          if (style.getPropertyValue(property) !== "hidden" || style.getPropertyPriority(property) !== "important") {
+            return false;
+          }
+          style.setProperty(property, value, priority);
+          return true;
+        },
+        done
+      };
+      this._momentumStop = stop;
+      win.requestAnimationFrame(
+        () => win.requestAnimationFrame(() => {
+          if (this._momentumStop !== stop) return;
+          this._momentumStop = null;
+          if (stop.restore()) stop.done();
+        })
+      );
+    };
+    this._clampedBy = (target) => {
+      const elementMax = this._elementMaxScrollOffset();
+      if (elementMax === null) return null;
+      const maxAtWrite = elementMax + this._holdOffset;
+      return target > maxAtWrite + 0.5 ? { target, maxAtWrite } : null;
+    };
+    this.getVirtualDistanceFromEnd = () => {
+      return Math.max(
+        this._getLayoutTotalSize() + this.options.scrollMargin - this.getSize() - this.getScrollOffset(),
+        0
+      );
+    };
+    this.getDistanceFromEnd = () => {
+      return Math.max(this.getMaxScrollOffset() - this.getScrollOffset(), 0);
+    };
+    this.isAtEnd = (threshold = this.options.scrollEndThreshold) => {
+      return this.getDistanceFromEnd() <= threshold;
+    };
+    this.getOffsetForAlignment = (toOffset, align, itemSize = 0) => {
+      if (!this.scrollElement) return 0;
+      const size2 = this.getSize();
+      const scrollOffset = this.getScrollOffset();
+      if (align === "auto") {
+        align = toOffset >= scrollOffset + size2 ? "end" : "start";
+      }
+      if (align === "center") {
+        toOffset += (itemSize - size2) / 2;
+      } else if (align === "end") {
+        toOffset -= size2;
+      }
+      const maxOffset = this.getMaxScrollOffset();
+      return Math.max(Math.min(maxOffset, toOffset), 0);
+    };
+    this.getOffsetForIndex = (index2, align = "auto") => {
+      index2 = Math.max(0, Math.min(index2, this.options.count - 1));
+      const size2 = this.getSize();
+      const scrollOffset = this.getScrollOffset();
+      const item = this.getMeasurements()[index2];
+      if (!item) return;
+      if (align === "auto") {
+        if (item.end >= scrollOffset + size2 - this.options.scrollPaddingEnd) {
+          align = "end";
+        } else if (item.start <= scrollOffset + this.options.scrollPaddingStart) {
+          align = "start";
+        } else {
+          return [scrollOffset, align];
+        }
+      }
+      if (align === "end" && index2 === this.options.count - 1) {
+        const maxOffset = this.getMaxScrollOffset();
+        const toOffset2 = maxOffset - this.options.paddingEnd + this.options.scrollPaddingEnd;
+        return [Math.max(Math.min(toOffset2, maxOffset), 0), align];
+      }
+      const toOffset = align === "end" ? item.end + this.options.scrollPaddingEnd : item.start - this.options.scrollPaddingStart;
+      return [
+        this.getOffsetForAlignment(toOffset, align, item.size),
+        align
+      ];
+    };
+    this.scrollToOffset = (toOffset, { align = "start", behavior = "auto" } = {}) => {
+      this._startScroll(
+        { index: null, align },
+        this.getOffsetForAlignment(toOffset, align),
+        behavior,
+        "absolute"
+      );
+    };
+    this.scrollToIndex = (index2, {
+      align: initialAlign = "auto",
+      behavior = "auto"
+    } = {}) => {
+      index2 = Math.max(0, Math.min(index2, this.options.count - 1));
+      const offsetInfo = this.getOffsetForIndex(index2, initialAlign);
+      if (!offsetInfo) return;
+      const [offset2, align] = offsetInfo;
+      this._startScroll({ index: index2, align }, offset2, behavior, "absolute");
+    };
+    this.scrollBy = (delta, { behavior = "auto" } = {}) => {
+      const offset2 = this.getOffsetForAlignment(
+        (this.getCommandWrittenOffset() ?? this.getScrollOffset()) + delta,
+        "start"
+      );
+      this._startScroll(
+        { index: null, align: "start" },
+        offset2,
+        behavior,
+        "relative"
+      );
+    };
+    this.scrollToEnd = ({ behavior = "auto" } = {}) => {
+      if (this.options.count > 0) {
+        this._startScroll(
+          { index: this.options.count - 1, align: "end", toEnd: true },
+          Math.max(this.getMaxScrollOffset(), 0),
+          behavior,
+          "absolute"
+        );
+        return;
+      }
+      this.scrollToOffset(Math.max(this.getTotalSize() - this.getSize(), 0), {
+        behavior
+      });
+    };
+    this.cancelScroll = () => {
+      if (this.rafId != null && this.targetWindow) {
+        this.targetWindow.cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+      }
+      this.scrollState = null;
+    };
+    this.getTotalSize = () => {
+      const total = Math.max(this._getLayoutTotalSize() - this._holdOffset, 0);
+      this._drawnListEnd = total + this.options.scrollMargin;
+      return total;
+    };
+    this._getLayoutTotalSize = () => {
+      var _a2, _b2;
+      const measurements = this.getMeasurements();
+      let end2;
+      if (measurements.length === 0) {
+        end2 = this.options.scrollMargin + this.options.paddingStart;
+      } else if (this.options.lanes === 1) {
+        const lastIdx = measurements.length - 1;
+        const flat = (_a2 = this._singleLaneMeasurements) == null ? void 0 : _a2.flat;
+        if (flat != null) {
+          end2 = flat[lastIdx * 2] + flat[lastIdx * 2 + 1];
+        } else {
+          end2 = ((_b2 = measurements[lastIdx]) == null ? void 0 : _b2.end) ?? 0;
+        }
+      } else {
+        const endByLane = Array(this.options.lanes).fill(null);
+        let endIndex = measurements.length - 1;
+        while (endIndex >= 0 && endByLane.some((val) => val === null)) {
+          const item = measurements[endIndex];
+          if (endByLane[item.lane] === null) {
+            endByLane[item.lane] = item.end;
+          }
+          endIndex--;
+        }
+        end2 = Math.max(...endByLane.filter((val) => val !== null));
+      }
+      return Math.max(
+        end2 - this.options.scrollMargin + this.options.paddingEnd,
+        0
+      );
+    };
+    this.takeSnapshot = () => {
+      const snapshot = [];
+      if (this.itemSizeCache.size === 0) return snapshot;
+      const m = this.getMeasurements();
+      for (const item of m) {
+        if (item && this.itemSizeCache.has(item.key)) {
+          snapshot.push({
+            index: item.index,
+            key: item.key,
+            start: item.start,
+            size: item.size,
+            end: item.end,
+            lane: item.lane
+          });
+        }
+      }
+      return snapshot;
+    };
+    this._scrollToOffset = (offset2, {
+      adjustments,
+      behavior
+    } = {}) => {
+      const write2 = {
+        target: offset2 + (adjustments ?? 0),
+        smooth: behavior === "smooth"
+      };
+      this.pendingWrite = write2;
+      this.options.scrollToFn(
+        offset2 - this._holdOffset,
+        { behavior, adjustments },
+        this
+      );
+      return write2;
+    };
+    this.getCommandWrittenOffset = () => this.scrollState !== null && this.pendingWrite !== null && !this.pendingWrite.smooth ? this.pendingWrite.target : null;
+    this._awaitingCommandReadBack = () => {
+      const writtenOffset = this.getCommandWrittenOffset();
+      return !(isIOSWebKit() && this._iosGesture.dragging()) && writtenOffset !== null && !approxEqual(writtenOffset, this.getScrollOffset());
+    };
+    this._followOffsetTarget = (delta) => {
+      if (this.scrollState !== null && this.scrollState.index == null) {
+        this.scrollState.lastTargetOffset += delta;
+      }
+    };
+    this._landedBeforeAnchor = (state, delta) => state.phase !== "queued" && (state.stableFrames > 0 || approxEqual(this.getScrollOffset() - delta, state.lastTargetOffset));
+    this._followAnchor = (delta) => {
+      this._followOffsetTarget(delta);
+      const state = this.scrollState;
+      if ((state == null ? void 0 : state.index) != null && !state.toEnd && this._landedBeforeAnchor(state, delta)) {
+        this.scrollState = null;
+      }
+    };
+    this.measure = () => {
+      this.pendingMin = null;
+      this.itemSizeCache.clear();
+      this.laneAssignments.clear();
+      this.itemSizeCacheVersion++;
+      this.notify(false);
+    };
+    this.setOptions(opts);
+  }
+  /**
+   * @deprecated Always 0: a scroll correction is folded into `scrollOffset`
+   * at once, so there is never an outstanding adjustment to add to it. Read
+   * `scrollOffset` alone.
+   */
+  get scrollAdjustments() {
+    return 0;
+  }
+  // Returns `true` when it performed a synchronous `scrollTop` write this
+  // tick, `false` when the delta was zero or the write was deferred (iOS).
+  // `resizeItem` uses that to decide whether the follow-up `notify` must be
+  // synchronous so the grown transforms commit in the same paint (#1227).
+  applyScrollAdjustment(delta, behavior) {
+    if (delta === 0) return false;
+    if (this.options.debug) {
+      console.info("correction", delta);
+    }
+    this._followOffsetTarget(delta);
+    if (!this._canWriteScroll()) {
+      this._holdOffset += delta;
+      if (this.scrollOffset !== null) this.scrollOffset += delta;
+      return true;
+    } else {
+      const offset2 = this.getScrollOffset();
+      this._clampedAdjustment = this._clampedBy(offset2 + delta);
+      const write2 = this._scrollToOffset(offset2, {
+        adjustments: delta,
+        behavior
+      });
+      if (this.scrollOffset !== null) {
+        if (this.pendingWrite === write2) this.scrollOffset += delta;
+        if (this.scrollOffset < 0) this.scrollOffset = 0;
+      }
+      return true;
+    }
+  }
+  scheduleScrollReconcile() {
+    if (!this.targetWindow) {
+      this.scrollState = null;
+      return;
+    }
+    if (this.rafId != null) return;
+    this.rafId = this.targetWindow.requestAnimationFrame(() => {
+      this.rafId = null;
+      this.reconcileScroll();
+    });
+  }
+  getScrollStateTarget(state) {
+    const offsetInfo = state.toEnd ? [Math.max(this.getMaxScrollOffset(), 0)] : state.index != null ? this.getOffsetForIndex(state.index, state.align) : void 0;
+    return offsetInfo ? offsetInfo[0] : state.lastTargetOffset;
+  }
+  reconcileScroll() {
+    if (!this.scrollState) return;
+    const el = this.scrollElement;
+    if (!el) return;
+    const MAX_RECONCILE_MS = 5e3;
+    if (this.now() - this.scrollState.startedAt > MAX_RECONCILE_MS) {
+      this.scrollState = null;
+      return;
+    }
+    if (this.scrollState.phase === "queued") {
+      this.scheduleScrollReconcile();
+      return;
+    }
+    this.getMeasurements();
+    const targetOffset = this.getScrollStateTarget(this.scrollState);
+    const STABLE_FRAMES = this.scrollState.index == null ? 1 : this.options.useAnimationFrameWithResizeObserver ? 3 : 2;
+    const targetChanged = targetOffset !== this.scrollState.lastTargetOffset;
+    if (!targetChanged && approxEqual(targetOffset, this.getScrollOffset())) {
+      if (this.scrollState.phase === "smooth") {
+        this.scrollState.phase = "smoothLanded";
+      } else if (this.scrollState.phase === "smoothFinishing") {
+        this.scrollState.phase = "instant";
+      }
+      this.scrollState.stableFrames++;
+      if (this.scrollState.stableFrames >= STABLE_FRAMES) {
+        if (this.getScrollOffset() !== targetOffset) {
+          this._scrollToOffset(targetOffset, { behavior: "auto" });
+        }
+        this.scrollState = null;
+        return;
+      }
+    } else {
+      this.scrollState.stableFrames = 0;
+      if (targetChanged) {
+        const viewport2 = this.getSize() || 600;
+        const distance = Math.abs(targetOffset - this.getScrollOffset());
+        const keepSmooth = isSmoothScroll(this.scrollState) && distance > viewport2;
+        this.scrollState.lastTargetOffset = targetOffset;
+        if (keepSmooth) {
+          this.scrollState.phase = "smooth";
+        } else if (this.scrollState.phase === "smooth") {
+          this.scrollState.phase = "smoothFinishing";
+        } else if (this.scrollState.phase === "smoothLanded") {
+          this.scrollState.phase = "instant";
+        }
+        this._scrollToOffset(targetOffset, {
+          behavior: keepSmooth ? "smooth" : "auto"
+        });
+      }
+    }
+    this.scheduleScrollReconcile();
+  }
+  // Every scroll command starts here: it becomes the in-flight command,
+  // writes its first target and leaves reconcile to retarget and retire it.
+  //
+  // Targets are layout offsets. A correction held for the wheel is written
+  // before the command (below). One held for a touch or a bounce is not
+  // dropped by a command: the write lands the element `_holdOffset` short
+  // of the target, under the rows exposed shifted by the same amount, and
+  // the flush moves both together once a write is possible. Unless the
+  // target is less than the hold (below).
+  //
+  // An index or end target that is already at its offset starts a smooth
+  // scroll as landed; an offset target never does, so its first scroll
+  // event is read as the user's (see the scroll handler in `_willUpdate`).
+  _startScroll(target, offset2, behavior, kind) {
+    if (this._wheelTimer !== null && this.targetWindow) {
+      this.targetWindow.clearTimeout(this._wheelTimer);
+      this._wheelTimer = null;
+      this.scrollState = null;
+      this._flushHoldIfReady(true);
+    }
+    this.pendingScrollAnchor = null;
+    this._clampedAdjustment = null;
+    const tail = this._iosGesture.tail();
+    if (kind === "absolute" && tail !== null) {
+      if (tail === "fling" && momentumOverridesWrites()) {
+        this._stopMomentum(() => {
+          const state = this.scrollState;
+          if ((state == null ? void 0 : state.phase) !== "queued" || // A finger came down: it owns the scroll until it lifts.
+          this._iosGesture.tail() !== "fling" || // In a bounce WebKit can drop the write (#1287): the tail
+          // decides, as without the stop. (Not `flingCaught`: our stop
+          // also ends the fling at speed, so a slow frame would read as
+          // a catch and the tail would drop the command.)
+          this._reportedOverscroll) {
+            return;
+          }
+          this._iosGesture.end();
+          this._flushHoldIfReady(true);
+          this._writeAwaitingCommand();
+        });
+        this.scrollState = {
+          ...target,
+          startedAt: this.now(),
+          lastTargetOffset: offset2,
+          stableFrames: 0,
+          phase: "queued",
+          behavior,
+          samples: []
+        };
+        this.scheduleScrollReconcile();
+        return;
+      }
+      this._iosGesture.end();
+    }
+    if (offset2 < this._holdOffset && this._canWriteScroll()) {
+      this.scrollState = null;
+      this._flushHoldIfReady(true);
+      this._clampedAdjustment = null;
+      offset2 = Math.min(offset2, Math.max(this.getMaxScrollOffset(), 0));
+    }
+    this.scrollState = {
+      ...target,
+      startedAt: this.now(),
+      lastTargetOffset: offset2,
+      stableFrames: 0,
+      behavior,
+      phase: initialScrollPhase(
+        behavior,
+        target.index != null && approxEqual(offset2, this.getScrollOffset())
+      )
+    };
+    this._scrollToOffset(offset2, { behavior });
+    this.scheduleScrollReconcile();
+  }
+}
+const findNearestBinarySearch = (low, high, getCurrentValue, value) => {
+  while (low <= high) {
+    const middle = (low + high) / 2 | 0;
+    const currentValue = getCurrentValue(middle);
+    if (currentValue < value) {
+      low = middle + 1;
+    } else if (currentValue > value) {
+      high = middle - 1;
+    } else {
+      return middle;
+    }
+  }
+  if (low > 0) {
+    return low - 1;
+  } else {
+    return 0;
+  }
+};
+function findNearestBinarySearchFlat(flat, high, value) {
+  let low = 0;
+  while (low <= high) {
+    const middle = (low + high) / 2 | 0;
+    const currentValue = flat[middle * 2];
+    if (currentValue < value) {
+      low = middle + 1;
+    } else if (currentValue > value) {
+      high = middle - 1;
+    } else {
+      return middle;
+    }
+  }
+  return low > 0 ? low - 1 : 0;
+}
+function calculateRangeImpl(measurements, outerSize, scrollOffset, lanes, flat) {
+  const lastIndex = measurements.length - 1;
+  if (measurements.length <= lanes) {
+    return { startIndex: 0, endIndex: lastIndex };
+  }
+  if (lanes === 1 && flat !== null) {
+    const startIndex2 = findNearestBinarySearchFlat(
+      flat,
+      lastIndex,
+      scrollOffset
+    );
+    let endIndex2 = startIndex2;
+    const limit = scrollOffset + outerSize;
+    while (endIndex2 < lastIndex && flat[endIndex2 * 2] + flat[endIndex2 * 2 + 1] < limit) {
+      endIndex2++;
+    }
+    return { startIndex: startIndex2, endIndex: endIndex2 };
+  }
+  const getStart = (index2) => measurements[index2].start;
+  let startIndex = findNearestBinarySearch(0, lastIndex, getStart, scrollOffset);
+  let endIndex = startIndex;
+  if (lanes === 1) {
+    while (endIndex < lastIndex && measurements[endIndex].end < scrollOffset + outerSize) {
+      endIndex++;
+    }
+  } else if (lanes > 1) {
+    const endPerLane = Array(lanes).fill(0);
+    while (endIndex < lastIndex && endPerLane.some((pos) => pos < scrollOffset + outerSize)) {
+      const item = measurements[endIndex];
+      endPerLane[item.lane] = item.end;
+      endIndex++;
+    }
+    const startPerLane = Array(lanes).fill(scrollOffset + outerSize);
+    while (startIndex >= 0 && startPerLane.some((pos) => pos >= scrollOffset)) {
+      const item = measurements[startIndex];
+      startPerLane[item.lane] = item.start;
+      startIndex--;
+    }
+    startIndex = Math.max(0, startIndex - startIndex % lanes);
+    endIndex = Math.min(lastIndex, endIndex + (lanes - 1 - endIndex % lanes));
+  }
+  return { startIndex, endIndex };
+}
+const useIsomorphicLayoutEffect = typeof document !== "undefined" ? React.useLayoutEffect : React.useEffect;
+function useVirtualizerBase({
+  useFlushSync = true,
+  directDomUpdates = false,
+  directDomUpdatesMode = "transform",
+  ...options2
+}) {
+  const [, dispatch] = React.useReducer((x) => x + 1, 0);
+  const rerender = React.useRef(dispatch).current;
+  const directRef = React.useRef({
+    enabled: directDomUpdates,
+    mode: directDomUpdatesMode,
+    container: null,
+    lastSize: null,
+    // Keyed by the element itself so a remounted node (same key, new DOM
+    // node — e.g. when `enabled` is toggled off then on) is treated as fresh
+    // and gets its style written.
+    lastPositions: /* @__PURE__ */ new WeakMap(),
+    prevRange: null
+  });
+  directRef.current.enabled = directDomUpdates;
+  directRef.current.mode = directDomUpdatesMode;
+  const measuringFromRef = React.useRef(false);
+  const applyContainerSize = (instance2) => {
+    const state = directRef.current;
+    if (!state.enabled || !state.container) return;
+    const totalSize = instance2.getTotalSize();
+    if (totalSize !== state.lastSize) {
+      state.lastSize = totalSize;
+      const sizeAxis = instance2.options.horizontal ? "width" : "height";
+      state.container.style[sizeAxis] = `${totalSize}px`;
+    }
+  };
+  const applyItemPosition = (instance2, item, el) => {
+    const state = directRef.current;
+    const horizontal = !!instance2.options.horizontal;
+    const next2 = item.start - instance2.options.scrollMargin;
+    if (state.lastPositions.get(el) === next2) return;
+    state.lastPositions.set(el, next2);
+    if (state.mode === "transform") {
+      el.style.transform = horizontal ? `translate3d(${next2}px, 0, 0)` : `translate3d(0, ${next2}px, 0)`;
+    } else {
+      el.style[horizontal ? "left" : "top"] = `${next2}px`;
+    }
+  };
+  const applyDirectStyles = (instance2) => {
+    const state = directRef.current;
+    if (!state.enabled || !state.container) return;
+    applyContainerSize(instance2);
+    for (const item of instance2.getVirtualItems()) {
+      const el = instance2.elementsCache.get(item.key);
+      if (el) applyItemPosition(instance2, item, el);
+    }
+  };
+  const resolvedOptions = {
+    ...options2,
+    onChange: (instance2, sync) => {
+      var _a2;
+      const state = directRef.current;
+      let shouldRerender = true;
+      if (state.enabled) {
+        applyDirectStyles(instance2);
+        const range2 = instance2.range;
+        const prev2 = state.prevRange;
+        shouldRerender = !prev2 || prev2.isScrolling !== instance2.isScrolling || prev2.startIndex !== (range2 == null ? void 0 : range2.startIndex) || prev2.endIndex !== (range2 == null ? void 0 : range2.endIndex);
+        if (shouldRerender) {
+          state.prevRange = range2 ? {
+            startIndex: range2.startIndex,
+            endIndex: range2.endIndex,
+            isScrolling: instance2.isScrolling
+          } : null;
+        }
+      }
+      if (shouldRerender) {
+        if (useFlushSync && sync && !measuringFromRef.current) {
+          flushSync(rerender);
+        } else {
+          rerender();
+        }
+      }
+      (_a2 = options2.onChange) == null ? void 0 : _a2.call(options2, instance2, sync);
+    }
+  };
+  const [instance] = React.useState(() => {
+    const v = new Virtualizer(resolvedOptions);
+    const measureElement2 = v.measureElement;
+    v.measureElement = (node2) => {
+      measuringFromRef.current = true;
+      try {
+        measureElement2(node2);
+      } finally {
+        measuringFromRef.current = false;
+      }
+      const state = directRef.current;
+      if (node2 !== null && state.enabled && state.container) {
+        const item = v.measurementsCache[v.indexFromElement(node2)];
+        if (item) applyItemPosition(v, item, node2);
+      }
+    };
+    return Object.assign(v, {
+      containerRef: (node2) => {
+        const state = directRef.current;
+        state.container = node2;
+        state.lastSize = null;
+        if (node2 !== null) {
+          applyDirectStyles(v);
+        }
+      }
+    });
+  });
+  instance.setOptions(resolvedOptions);
+  useIsomorphicLayoutEffect(() => {
+    return instance._didMount();
+  }, []);
+  useIsomorphicLayoutEffect(() => {
+    applyContainerSize(instance);
+    return instance._willUpdate();
+  });
+  useIsomorphicLayoutEffect(() => {
+    applyDirectStyles(instance);
+  });
+  return instance;
+}
+function useVirtualizer(options2) {
+  return useVirtualizerBase({
+    observeElementRect,
+    observeElementOffset,
+    scrollToFn: elementScroll,
+    ...options2
+  });
+}
+const PAGE_SIZE = 100;
+const ROOT_ID = 0;
+const getQueryKey = (queryKeyPrefix, parentId) => parentId === ROOT_ID ? [...queryKeyPrefix, "root"] : [...queryKeyPrefix, "children", parentId];
+const getUrl = (listUrl, parentId, paging = "") => {
+  const base = parentId === ROOT_ID ? `${listUrl}?filter[ParentID]=0&limit=${PAGE_SIZE}` : `${listUrl}/${parentId}/children?limit=${PAGE_SIZE}`;
+  return `${base}${paging}`;
+};
+const pickBranch = (results) => results.map(({ data, isPending, error: error2 }) => ({ data, isLoading: isPending, error: error2 }));
+const useTreeData = ({ listUrl, queryKeyPrefix = ["tree", listUrl], activeId, ancestors = [] }) => {
+  const queryClient = useQueryClient();
+  const prefixHash = JSON.stringify(queryKeyPrefix);
+  const prefix2 = useMemo(() => queryKeyPrefix, [prefixHash]);
+  const ancestorsHash = ancestors.join(",");
+  const [expanded, setExpanded] = useState(() => new Set(activeId ? ancestors : []));
+  const [loadMoreError, setLoadMoreError] = useState(null);
+  const loadingMore = useRef(/* @__PURE__ */ new Set());
+  useEffect(() => {
+    if (activeId) {
+      setExpanded((previous) => ancestors.every((id) => previous.has(id)) ? previous : /* @__PURE__ */ new Set([...previous, ...ancestors]));
+    }
+  }, [activeId, ancestorsHash]);
+  const revealByParent = useMemo(() => {
+    if (!activeId) {
+      return {};
+    }
+    const targets = [...ancestors, activeId];
+    return Object.fromEntries([ROOT_ID, ...ancestors].map((parentId, index2) => [parentId, targets[index2]]));
+  }, [activeId, ancestorsHash]);
+  const branchIds = useMemo(() => [ROOT_ID, ...expanded], [expanded]);
+  const branches = useQueries({
+    queries: branchIds.map((parentId) => ({
+      queryKey: getQueryKey(prefix2, parentId),
+      queryFn: async () => {
+        const at = revealByParent[parentId];
+        return { pages: [await callApi("GET", getUrl(listUrl, parentId, at ? `&at=${at}` : ""))] };
+      }
+    })),
+    combine: pickBranch
+  });
+  const nodes = useMemo(() => {
+    const branchById = new Map(branchIds.map((parentId, index2) => [parentId, branches[index2]]));
+    const result = [];
+    const addBranch = (parentId, level) => {
+      var _a2, _b2;
+      const pages = ((_b2 = (_a2 = branchById.get(parentId)) == null ? void 0 : _a2.data) == null ? void 0 : _b2.pages) || [];
+      pages.forEach(({ items, offset: offset2 }) => {
+        items.forEach((item, index2) => {
+          var _a3;
+          const hasChildren = Boolean(item.meta && item.meta.hasChildren);
+          const isExpanded = hasChildren && expanded.has(item.ID);
+          result.push({
+            id: item.ID,
+            title: item.Title,
+            level,
+            hasChildren,
+            isExpanded,
+            isLoading: isExpanded && Boolean((_a3 = branchById.get(item.ID)) == null ? void 0 : _a3.isLoading),
+            posInSet: offset2 + index2 + 1,
+            setSize: pages[0].total,
+            parentId,
+            item
+          });
+          if (isExpanded) {
+            addBranch(item.ID, level + 1);
+          }
+        });
+      });
+      const last3 = pages[pages.length - 1];
+      if (last3 && last3.offset + last3.items.length < last3.total) {
+        result.push({ type: "loadMore", parentId, level });
+      }
+    };
+    addBranch(ROOT_ID, 1);
+    return result;
+  }, [branches, branchIds, expanded]);
+  const expand = useCallback((id) => {
+    setExpanded((previous) => previous.has(id) ? previous : /* @__PURE__ */ new Set([...previous, id]));
+  }, []);
+  const collapse = useCallback((id) => {
+    setExpanded((previous) => {
+      const next2 = new Set(previous);
+      next2.delete(id);
+      return next2;
+    });
+  }, []);
+  const loadMore = useCallback((parentId) => {
+    const queryKey = getQueryKey(prefix2, parentId);
+    const data = queryClient.getQueryData(queryKey);
+    if (!data || loadingMore.current.has(parentId)) {
+      return;
+    }
+    const last3 = data.pages[data.pages.length - 1];
+    loadingMore.current.add(parentId);
+    callApi("GET", getUrl(listUrl, parentId, `&offset=${last3.offset + last3.items.length}`)).then((page) => queryClient.setQueryData(queryKey, (old) => ({ pages: [...old.pages, page] }))).catch(setLoadMoreError).finally(() => loadingMore.current.delete(parentId));
+  }, [queryClient, prefix2, listUrl]);
+  const error2 = loadMoreError || (branches.find((branch) => branch.error) || {}).error || null;
+  return { nodes, expand, collapse, loadMore, isLoading: Boolean(branches[0].isLoading), error: error2 };
+};
+const ROW_HEIGHT = 32;
+const TREE_ROOT = "root";
+const HeadlessTree = ({
+  listUrl,
+  label: label2,
+  queryKeyPrefix,
+  activeId,
+  ancestors,
+  onAction,
+  renderLabel,
+  onMove,
+  selectionMode = "none",
+  selectedIds = [],
+  onSelectionChange
+}) => {
+  const { nodes, expand, collapse, loadMore, isLoading, error: error2 } = useTreeData({
+    listUrl,
+    queryKeyPrefix,
+    activeId,
+    ancestors
+  });
+  const scrollRef = useRef(null);
+  const virtualizerRef = useRef(null);
+  const treeRef = useRef(null);
+  const { nodeById, childIds, expandedIds } = useMemo(() => {
+    const byId = { [TREE_ROOT]: {} };
+    const children = { [TREE_ROOT]: [] };
+    nodes.filter((node2) => !node2.type).forEach((node2) => {
+      byId[node2.id] = node2;
+      const key = node2.parentId === ROOT_ID ? TREE_ROOT : node2.parentId;
+      children[key] = [...children[key] || [], node2.id];
+    });
+    return { nodeById: byId, childIds: children, expandedIds: nodes.filter((node2) => node2.isExpanded).map((node2) => node2.id) };
+  }, [nodes]);
+  const features = onMove ? [syncDataLoaderFeature, hotkeysCoreFeature, dragAndDropFeature, keyboardDragAndDropFeature] : [syncDataLoaderFeature];
+  const isSelecting = selectionMode === "single" || selectionMode === "multiple";
+  const chooseNode = (node2) => {
+    if (!onSelectionChange) {
+      return;
+    }
+    if (selectionMode === "single") {
+      onSelectionChange([node2.id]);
+    } else {
+      onSelectionChange(selectedIds.includes(node2.id) ? selectedIds.filter((id) => id !== node2.id) : [...selectedIds, node2.id]);
+    }
+  };
+  const syncExpanded = (next2) => {
+    next2.filter((id) => !expandedIds.includes(id)).forEach(expand);
+    expandedIds.filter((id) => !next2.includes(id)).forEach(collapse);
+  };
+  const handleDrop = async (draggedId, target) => {
+    const dragged = nodeById[draggedId];
+    if (!dragged || !onMove) {
+      return;
+    }
+    if (!("childIndex" in target)) {
+      await onMove(dragged, nodeById[target.item.getId()], "inside");
+      return;
+    }
+    const siblings = target.item.getChildren().filter((child) => child.getId() !== draggedId);
+    if (target.insertionIndex > 0) {
+      await onMove(dragged, nodeById[siblings[target.insertionIndex - 1].getId()], "after");
+    } else if (siblings.length) {
+      await onMove(dragged, nodeById[siblings[0].getId()], "before");
+    }
+  };
+  const tree = useTree({
+    rootItemId: TREE_ROOT,
+    features,
+    dataLoader: { getItem: (id) => nodeById[id], getChildren: (id) => childIds[id] || [] },
+    getItemName: (item) => item.getItemData().title,
+    isItemFolder: (item) => item.getItemData().hasChildren,
+    state: { expandedItems: expandedIds },
+    setExpandedItems: syncExpanded,
+    onPrimaryAction: (item) => isSelecting ? chooseNode(item.getItemData()) : onAction && onAction(item.getItemData().item),
+    // The default only drops into a folder, but any page can take a first child. The library itself refuses
+    // a drop onto the dragged item or one of its descendants.
+    canDrop: () => true,
+    onDrop: (items, target) => handleDrop(items[0].getId(), target),
+    scrollToItem: (item) => virtualizerRef.current && virtualizerRef.current.scrollToIndex(nodes.findIndex((node2) => node2.id === item.getId()))
+  });
+  treeRef.current = tree;
+  const containerProps = tree.getContainerProps(label2);
+  const setContainer = useCallback((element) => {
+    scrollRef.current = element;
+    treeRef.current.registerElement(element);
+  }, []);
+  const focusedId = tree.getState().focusedItem;
+  const focusedIndex = nodes.findIndex((node2) => node2.id === focusedId);
+  const virtualizer = useVirtualizer({
+    count: nodes.length,
+    getScrollElement: () => scrollRef.current,
+    estimateSize: () => ROW_HEIGHT,
+    overscan: 10,
+    useFlushSync: false,
+    getItemKey: (index2) => nodes[index2].type ? `loadMore-${nodes[index2].parentId}` : nodes[index2].id,
+    // A virtualised-out row would lose DOM focus, so the focused row stays rendered
+    rangeExtractor: (range2) => {
+      const indexes = defaultRangeExtractor(range2);
+      return focusedIndex < 0 || indexes.includes(focusedIndex) ? indexes : [...indexes, focusedIndex].sort((a, b) => a - b);
+    }
+  });
+  virtualizerRef.current = virtualizer;
+  const hasRevealed = useRef(false);
+  useEffect(() => {
+    const activeIndex = nodes.findIndex((node2) => node2.id === activeId);
+    if (activeId && activeIndex >= 0 && !hasRevealed.current) {
+      hasRevealed.current = true;
+      virtualizer.scrollToIndex(activeIndex);
+    }
+  }, [nodes, activeId]);
+  const handleKeyDown = (event) => {
+    if (onMove && event.key !== "Enter") {
+      return;
+    }
+    const focusedItem = tree.getFocusedItem();
+    if (event.target !== focusedItem.getElement()) {
+      return;
+    }
+    const isFolder = focusedItem.isFolder();
+    const focus3 = (target) => {
+      if (target) {
+        target.setFocused();
+        tree.updateDomFocus();
+      }
+    };
+    const items = tree.getItems();
+    const handlers = {
+      ArrowDown: () => focus3(focusedItem.getItemBelow()),
+      ArrowUp: () => focus3(focusedItem.getItemAbove()),
+      ArrowRight: () => {
+        if (!isFolder) {
+          return;
+        }
+        if (focusedItem.isExpanded()) {
+          focus3(focusedItem.getChildren()[0]);
+        } else {
+          focusedItem.expand();
+        }
+      },
+      ArrowLeft: () => {
+        if (isFolder && focusedItem.isExpanded()) {
+          focusedItem.collapse();
+        } else if (focusedItem.getItemMeta().level > 0) {
+          focus3(focusedItem.getParent());
+        }
+      },
+      Home: () => focus3(items[0]),
+      End: () => focus3(items[items.length - 1]),
+      Enter: () => isSelecting ? chooseNode(nodeById[focusedItem.getId()]) : onAction && onAction(nodeById[focusedItem.getId()].item)
+    };
+    if (handlers[event.key]) {
+      event.preventDefault();
+      handlers[event.key]();
+    }
+  };
   if (error2) {
     return /* @__PURE__ */ React__default.createElement("p", { role: "alert" }, error2.message);
   }
-  return /* @__PURE__ */ React__default.createElement("ul", { className: "page-tree__list" }, data.items.map((page) => (
-    // eslint-disable-next-line no-use-before-define
-    /* @__PURE__ */ React__default.createElement(PageNode, { key: page.ID, page, sectionPath, activeId })
-  )));
-};
-const PageNode = ({ page, sectionPath, activeId }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const apiUrl = Config.get("apiUrl");
-  return /* @__PURE__ */ React__default.createElement("li", { className: `page-tree__node page-tree__node--${page.meta.status || "unknown"}` }, page.meta.hasChildren && /* @__PURE__ */ React__default.createElement(
-    "button",
+  return /* @__PURE__ */ React__default.createElement(
+    "div",
     {
-      type: "button",
-      "aria-expanded": isOpen,
-      "aria-label": `${isOpen ? "Collapse" : "Expand"} ${page.Title}`,
-      onClick: () => setIsOpen(!isOpen)
+      ...containerProps,
+      ref: setContainer,
+      className: "tree",
+      "aria-label": label2,
+      "aria-busy": isLoading || void 0,
+      "aria-multiselectable": selectionMode === "multiple" ? "true" : void 0,
+      onKeyDown: handleKeyDown
     },
-    isOpen ? "-" : "+"
-  ), /* @__PURE__ */ React__default.createElement(Link, { to: `${sectionPath}/edit/${page.ID}`, "aria-current": String(page.ID) === String(activeId) ? "page" : void 0 }, page.Title), isOpen && /* @__PURE__ */ React__default.createElement(
-    PageNodes,
+    onMove && /* @__PURE__ */ React__default.createElement(AssistiveTreeDescription, { tree }),
+    /* @__PURE__ */ React__default.createElement("div", { className: "tree__rows", style: { height: virtualizer.getTotalSize() } }, onMove && /* @__PURE__ */ React__default.createElement("div", { className: "tree__dragline", style: tree.getDragLineStyle() }), virtualizer.getVirtualItems().map((row) => {
+      const node2 = nodes[row.index];
+      const rowStyle = { "--tree-level": node2.level - 1, transform: `translateY(${row.start}px)`, height: row.size };
+      if (node2.type === "loadMore") {
+        return /* @__PURE__ */ React__default.createElement("div", { key: row.key, role: "treeitem", "aria-level": node2.level, className: "tree__row", style: rowStyle }, /* @__PURE__ */ React__default.createElement("button", { type: "button", onClick: () => loadMore(node2.parentId) }, "Load more"));
+      }
+      const item = tree.getItemInstance(node2.id);
+      return /* @__PURE__ */ React__default.createElement(
+        "div",
+        {
+          ...item.getProps(),
+          key: row.key,
+          "aria-level": node2.level,
+          "aria-posinset": node2.posInSet,
+          "aria-setsize": node2.setSize,
+          "aria-expanded": node2.hasChildren ? node2.isExpanded : void 0,
+          ...isSelecting ? {
+            "aria-selected": String(selectedIds.includes(node2.id)),
+            // Replaces the library's click, which would also toggle the branch: the toggle is its own target here
+            onClick: () => {
+              item.setFocused();
+              chooseNode(node2);
+            }
+          } : {},
+          "aria-current": node2.id === activeId ? "true" : void 0,
+          "aria-busy": node2.isLoading || void 0,
+          onFocus: () => item.setFocused(),
+          className: `tree__row tree__row--${node2.item.meta.status || "unknown"}`,
+          style: rowStyle
+        },
+        /* @__PURE__ */ React__default.createElement(
+          "span",
+          {
+            "aria-hidden": "true",
+            onClick: isSelecting && node2.hasChildren ? (event) => {
+              event.stopPropagation();
+              if (node2.isExpanded) {
+                item.collapse();
+              } else {
+                item.expand();
+              }
+            } : void 0,
+            className: `tree__toggle${node2.hasChildren ? ` tree__toggle--${node2.isExpanded ? "open" : "closed"}` : ""}`
+          }
+        ),
+        renderLabel ? renderLabel(node2.item) : node2.title
+      );
+    }))
+  );
+};
+HeadlessTree.propTypes = {
+  listUrl: PropTypes.string.isRequired,
+  label: PropTypes.string.isRequired,
+  queryKeyPrefix: PropTypes.array,
+  activeId: PropTypes.number,
+  ancestors: PropTypes.arrayOf(PropTypes.number),
+  onAction: PropTypes.func,
+  renderLabel: PropTypes.func,
+  onMove: PropTypes.func,
+  selectionMode: PropTypes.oneOf(["none", "single", "multiple"]),
+  selectedIds: PropTypes.arrayOf(PropTypes.number),
+  onSelectionChange: PropTypes.func
+};
+const buildMoveRequest = ({ target, position: position2, previousSiblingId }) => {
+  if (position2 === "inside") {
+    return { ParentID: target.id, After: 0 };
+  }
+  if (position2 === "before") {
+    return { ParentID: target.parentId, After: previousSiblingId ?? 0 };
+  }
+  return { ParentID: target.parentId, After: target.id };
+};
+const PageTree = ({ sectionPath, activeId }) => {
+  const apiUrl = Config.get("apiUrl");
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [moveError, setMoveError] = useState(null);
+  const { data: record, isPending } = useQuery({
+    queryKey: ["pagetree", "record", activeId],
+    queryFn: () => callApi("GET", `${apiUrl}/cms/pages/${activeId}`),
+    enabled: Boolean(activeId),
+    placeholderData: keepPreviousData
+  });
+  const hasShownTree = useRef(false);
+  if (activeId && isPending && !hasShownTree.current) {
+    return /* @__PURE__ */ React__default.createElement("nav", { "aria-label": "Page tree", className: "page-tree" }, /* @__PURE__ */ React__default.createElement("p", null, "Loading"));
+  }
+  hasShownTree.current = true;
+  const isRecordActive = Boolean(record) && String(record.ID) === String(activeId);
+  const ancestors = isRecordActive ? (record.meta && record.meta.ancestors || []).map((ancestor) => ancestor.ID) : [];
+  const handleMove = async (dragged, target, position2) => {
+    setMoveError(null);
+    try {
+      await callApi("POST", `${apiUrl}/cms/pages/${dragged.id}:move`, buildMoveRequest({ target, position: position2 }));
+    } catch (error2) {
+      setMoveError(error2.message);
+    }
+    await queryClient.invalidateQueries({ queryKey: ["pagetree"] });
+  };
+  return /* @__PURE__ */ React__default.createElement("nav", { className: "page-tree" }, moveError && /* @__PURE__ */ React__default.createElement("p", { role: "alert" }, moveError), /* @__PURE__ */ React__default.createElement(
+    HeadlessTree,
     {
-      url: `${apiUrl}/cms/pages/${page.ID}/children?limit=${PAGE_SIZE}`,
-      queryKey: ["pagetree", "children", page.ID],
-      sectionPath,
-      activeId
+      listUrl: `${apiUrl}/cms/pages`,
+      label: "Page tree",
+      queryKeyPrefix: ["pagetree"],
+      activeId: activeId ? Number(activeId) : void 0,
+      ancestors,
+      onAction: (page) => navigate(`${sectionPath}/edit/${page.ID}`),
+      onMove: handleMove
     }
   ));
 };
-const PageTree = ({ sectionPath, activeId }) => /* @__PURE__ */ React__default.createElement("nav", { "aria-label": "Page tree", className: "page-tree" }, /* @__PURE__ */ React__default.createElement(
-  PageNodes,
-  {
-    url: `${Config.get("apiUrl")}/cms/pages?filter[ParentID]=0&limit=${PAGE_SIZE}`,
-    queryKey: ["pagetree", "root"],
-    sectionPath,
-    activeId
-  }
-));
-const nodeShape = {
+PageTree.propTypes = {
   sectionPath: PropTypes.string.isRequired,
   activeId: PropTypes.string
 };
-PageNodes.propTypes = { ...nodeShape, url: PropTypes.string.isRequired, queryKey: PropTypes.array.isRequired };
-PageNode.propTypes = {
-  ...nodeShape,
-  page: PropTypes.shape({
-    ID: PropTypes.number.isRequired,
-    Title: PropTypes.string,
-    meta: PropTypes.object.isRequired
-  }).isRequired
-};
-PageTree.propTypes = nodeShape;
 const VersionDetail = ({ url: url2 }) => {
   const { data, isLoading, error: error2 } = useQuery({
     queryKey: ["version", url2],
@@ -58168,46 +62637,45 @@ FileScreen.propTypes = {
   view: PropTypes.string,
   id: PropTypes.string
 };
-const TreeBranch = ({ list, parentId, selectedId, onSelect }) => {
-  const url2 = parentId === 0 ? `${list}?filter[ParentID]=0&limit=100` : `${list}/${parentId}/children?limit=100`;
-  const { data, isLoading } = useQuery({ queryKey: ["tree", list, parentId], queryFn: () => callApi("GET", url2) });
-  const [expanded, setExpanded] = useState({});
-  if (isLoading) {
-    return /* @__PURE__ */ React__default.createElement("p", null, "Loading");
-  }
-  return /* @__PURE__ */ React__default.createElement("ul", { className: "tree-picker__branch" }, (data.items || []).map((item) => /* @__PURE__ */ React__default.createElement("li", { key: item.ID }, /* @__PURE__ */ React__default.createElement(
-    "button",
-    {
-      type: "button",
-      "aria-label": `Expand ${item.Title}`,
-      onClick: () => setExpanded({ ...expanded, [item.ID]: !expanded[item.ID] })
-    },
-    expanded[item.ID] ? "-" : "+"
-  ), /* @__PURE__ */ React__default.createElement(
-    "button",
-    {
-      type: "button",
-      className: String(item.ID) === String(selectedId) ? "active" : "",
-      onClick: () => onSelect(item)
-    },
-    item.Title
-  ), expanded[item.ID] && /* @__PURE__ */ React__default.createElement(TreeBranch, { list, parentId: item.ID, selectedId, onSelect }))));
-};
-const TreePicker = ({ id, value, onChange: onChange2, readOnly, disabled, data }) => {
+const TreePicker = ({ id, name, title, value, onChange: onChange2, readOnly, disabled, data }) => {
   const picker = data && data.picker || {};
+  const isMultiple = Boolean(picker.multiple);
   const [isOpen, setIsOpen] = useState(false);
-  const [title, setTitle] = useState(picker.selected && picker.selected[0] && picker.selected[0].Title || "");
-  const currentId = Number(value) || 0;
-  const select = (item) => {
-    setTitle(item ? item.Title : "");
-    onChange2(null, { id, value: item ? Number(item.ID) : 0 });
-    setIsOpen(false);
+  const selectedIds = isMultiple ? Array.isArray(value) ? value.map(Number) : [] : [Number(value) || 0].filter(Boolean);
+  const handleSelectionChange = (ids) => {
+    onChange2(null, { id, value: isMultiple ? ids : ids[0] });
+    if (!isMultiple) {
+      setIsOpen(false);
+    }
   };
-  return /* @__PURE__ */ React__default.createElement("div", { id, className: "tree-picker" }, /* @__PURE__ */ React__default.createElement("span", null, currentId ? `${title || "Page"} (${currentId})` : "Top level"), !readOnly && !disabled && /* @__PURE__ */ React__default.createElement("button", { type: "button", onClick: () => setIsOpen(!isOpen) }, "Choose"), isOpen && /* @__PURE__ */ React__default.createElement("div", { className: "tree-picker__tree" }, /* @__PURE__ */ React__default.createElement("button", { type: "button", onClick: () => select(null) }, "Top level"), /* @__PURE__ */ React__default.createElement(TreeBranch, { list: picker.list, parentId: 0, selectedId: currentId, onSelect: select })));
+  const summary = selectedIds.length ? selectedIds.join(", ") : isMultiple ? "None" : "Top level";
+  return /* @__PURE__ */ React__default.createElement("div", { id, className: "tree-picker" }, /* @__PURE__ */ React__default.createElement("span", null, summary), !readOnly && !disabled && /* @__PURE__ */ React__default.createElement("button", { type: "button", onClick: () => setIsOpen(!isOpen) }, "Choose"), isOpen && /* @__PURE__ */ React__default.createElement("div", { className: "tree-picker__tree" }, !isMultiple && /* @__PURE__ */ React__default.createElement(
+    "button",
+    {
+      type: "button",
+      onClick: () => {
+        onChange2(null, { id, value: 0 });
+        setIsOpen(false);
+      }
+    },
+    "Top level"
+  ), /* @__PURE__ */ React__default.createElement(
+    HeadlessTree,
+    {
+      listUrl: picker.list,
+      label: title || name || "Pages",
+      queryKeyPrefix: ["treepicker", picker.list],
+      selectionMode: isMultiple ? "multiple" : "single",
+      selectedIds,
+      onSelectionChange: handleSelectionChange
+    }
+  ), isMultiple && /* @__PURE__ */ React__default.createElement("button", { type: "button", onClick: () => setIsOpen(false) }, "Done")));
 };
 TreePicker.propTypes = {
   id: PropTypes.string,
-  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  name: PropTypes.string,
+  title: PropTypes.string,
+  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number, PropTypes.array]),
   onChange: PropTypes.func,
   readOnly: PropTypes.bool,
   disabled: PropTypes.bool,

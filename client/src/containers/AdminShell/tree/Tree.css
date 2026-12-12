@@ -1,0 +1,63 @@
+.tree {
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.tree__rows {
+  position: relative;
+  width: 100%;
+}
+
+.tree__row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--ss-space-1);
+  width: 100%;
+  padding-left: calc(var(--tree-level) * var(--ss-space-3));
+  white-space: nowrap;
+}
+
+.tree__row[aria-current="true"] {
+  font-weight: bold;
+}
+
+.tree__row:focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: -2px;
+}
+
+.tree__toggle {
+  display: inline-block;
+  flex: 0 0 1rem;
+  width: 1rem;
+}
+
+.tree__toggle--closed::before {
+  content: "\25B8";
+}
+
+.tree__toggle--open::before {
+  content: "\25BE";
+}
+
+.tree--aria .tree__row {
+  position: static;
+  height: 100%;
+  padding-left: calc((var(--tree-item-level) - 1) * var(--ss-space-3));
+}
+
+.tree--aria button.tree__toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.tree__dragline {
+  height: 2px;
+  background: currentcolor;
+}
