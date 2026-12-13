@@ -1,5 +1,5 @@
 {
-  "name": "silverstripe-admin",
+  "name": "@silverstripe/admin",
   "version": "5.0.0",
   "description": "SilverStripe admin interface",
   "directories": {
@@ -9,7 +9,7 @@
     "webpack": "./node_modules/webpack/webpack.js"
   },
   "engines": {
-    "node": "^18.x"
+    "node": ">=24"
   },
   "scripts": {
     "build": "yarn && yarn lint && yarn test && rm -rf client/dist && NODE_ENV=production webpack --mode production --bail --progress",
@@ -42,6 +42,7 @@
     "@emotion/react": "^11.8.1",
     "@emotion/styled": "^11.10.5",
     "@popperjs/core": "^2.11.6",
+    "@tanstack/react-query": "^5.100.0",
     "bootstrap": "^5.2.0",
     "chosen-js": "^1.8.7",
     "classnames": "^2.3.2",
@@ -66,6 +67,7 @@
     "qs": "^6.14.2",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
+    "react-hook-form": "^7.90.0",
     "react-load-script": "^0.0.6",
     "react-redux": "^9.2.0",
     "react-router": "^6.7",
@@ -79,51 +81,7 @@
     "toposort": "^2.0.2",
     "url": "^0.11.0",
     "uuid": "^11.0.4",
-    "validator": "^13.12.0",
-    "webpack-sources": "^3.2.3"
-  },
-  "packageManager": "yarn@4.18.0+sha512.fcb8716fe7cd0eece141ffc18b92193a9df9204c1ba83189c288835223fc0bbe64af473bab0d5e9927a7daeb5caf2bb07eb2787cc9338ca040ea125f2a1f2f7e",
-  "devDependencies": {
-    "@babel/core": "^7.23.9",
-    "@babel/runtime": "^7.20.0",
-    "@silverstripe/eslint-config": "^2.1.0",
-    "@silverstripe/webpack-config": "^3",
-    "@storybook/addon-actions": "^7.0.18",
-    "@storybook/addon-controls": "^7.0.18",
-    "@storybook/addon-essentials": "^7.0.18",
-    "@storybook/addon-interactions": "^7.0.18",
-    "@storybook/addon-links": "^7.0.18",
-    "@storybook/addons": "^7.0.18",
-    "@storybook/blocks": "^7.0.18",
-    "@storybook/react": "^7.0.18",
-    "@storybook/react-webpack5": "^7.0.18",
-    "@storybook/testing-library": "^0.1.0",
-    "@testing-library/dom": "^10.4.0",
-    "@testing-library/react": "^16.1.0",
-    "@types/react": "^18.2.25",
-    "babel-jest": "^29.2.2",
-    "copy-webpack-plugin": "^11.0.0",
-    "eslint": "^8.26.0",
-    "fast-glob": "^3.2.12",
-    "html-loader": "^4.2.0",
-    "is-plain-object": "^5.0.0",
-    "jest-cli": "^29.2.2",
-    "jest-environment-jsdom": "^29.3.1",
-    "markdown-loader": "^8.0.0",
-    "mini-css-extract-plugin": "^2.7.6",
-    "modernizr": "^3.12.0",
-    "node-dir": "^0.1.17",
-    "remove-files-webpack-plugin": "^1.5.0",
-    "storybook": "^7.0.18",
-    "storybook-addon-jsx": "^7.3.14",
-    "stylelint": "~16.12.0",
-    "typescript": "^5.0.0",
-    "webpack": "^5.74.0",
-    "webpack-cli": "^5.0.0"
-  },
-  "resolutions": {
-    "colors": "1.4.0",
-    "path-to-regexp@0.1.7": "0.1.13"
+    "validator": "^13.12.0"
   },
   "browserslist": [
     "defaults"
