@@ -8,7 +8,7 @@ import buildBaseContainer from './buildBaseContainer';
  * @param transforms The list of transformation names that modified the component
  */
 const createDisplayName = (original, transforms) => {
-  const componentName = (original.displayName || original.name || 'Component');
+  const componentName = original.displayName || original.name || 'Component';
   const names = [componentName, ...transforms];
 
   return names.reduce((acc, curr) => `${curr}(${acc})`);
@@ -32,8 +32,8 @@ const buildComponentContainer = (base = buildBaseContainer()) => ({
       return service;
     }
 
-    const componentName = (service.displayName || service.name || 'Component');
-    const componentKey = (context) ? `[${context}]` : '';
+    const componentName = service.displayName || service.name || 'Component';
+    const componentKey = context ? `[${context}]` : '';
     service.displayName = `${componentName}${componentKey}`;
 
     return service;
@@ -59,12 +59,13 @@ const buildComponentContainer = (base = buildBaseContainer()) => ({
    */
   getFactory(key, middlewareMatches) {
     const factory = base.getFactory.call(this, key, middlewareMatches);
-    const names = middlewareMatches.map(middleware => middleware.displayName || middleware.name);
+    const names = middlewareMatches.map(
+      (middleware) => middleware.displayName || middleware.name,
+    );
     factory.displayName = createDisplayName(this.services[key], names);
 
     return factory;
   },
-
 });
 
 export default buildComponentContainer;

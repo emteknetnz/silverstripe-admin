@@ -18,25 +18,26 @@ function makeProps(obj = {}) {
     onChange: () => {},
     passRef: false,
     SelectComponent: () => <div className="test-dynamic test-select" />,
-    AsyncSelectComponent: () => <div className="test-dynamic test-async-select" />,
+    AsyncSelectComponent: () => (
+      <div className="test-dynamic test-async-select" />
+    ),
     ...obj,
   };
 }
 
 test('SearchableDropdownField should render a SelectComponent by default', () => {
-  const { container } = render(
-    <SearchableDropdownField {...makeProps()}/>
-  );
+  const { container } = render(<SearchableDropdownField {...makeProps()} />);
   expect(container.querySelectorAll('.test-dynamic')).toHaveLength(1);
   expect(container.querySelector('.test-select')).not.toBeNull();
 });
 
 test('SearchableDropdownField should render an AsyncSelectComponent with a lazyLoad option', () => {
   const { container } = render(
-    <SearchableDropdownField {...makeProps({
-      lazyLoad: true
-    })}
-    />
+    <SearchableDropdownField
+      {...makeProps({
+        lazyLoad: true,
+      })}
+    />,
   );
   expect(container.querySelectorAll('.test-dynamic')).toHaveLength(1);
   expect(container.querySelector('.test-async-select')).not.toBeNull();

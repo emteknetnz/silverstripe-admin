@@ -10,16 +10,17 @@ function makeProps(obj = {}) {
     name: 'Field',
     value: '',
     title: '',
-    ...obj
+    ...obj,
   };
 }
 
 test('NumberField should render a number input by default', () => {
   const { container } = render(
-    <NumberField {...makeProps({
-      value: '5'
-    })}
-    />
+    <NumberField
+      {...makeProps({
+        value: '5',
+      })}
+    />,
   );
   const input = container.querySelector('input');
   expect(input.getAttribute('type')).toBe('number');
@@ -29,24 +30,26 @@ test('NumberField should render a number input by default', () => {
 
 test('NumberField should force number type even with a type prop', () => {
   const { container } = render(
-    <NumberField {...makeProps({
-      type: 'text'
-    })}
-    />
+    <NumberField
+      {...makeProps({
+        type: 'text',
+      })}
+    />,
   );
   expect(container.querySelector('input').getAttribute('type')).toBe('number');
 });
 
 test('NumberField should pass through classes and attributes', () => {
   const { container } = render(
-    <NumberField {...makeProps({
-      className: 'custom-class',
-      extraClass: 'extra-class',
-      attributes: {
-        'data-test': 'value'
-      }
-    })}
-    />
+    <NumberField
+      {...makeProps({
+        className: 'custom-class',
+        extraClass: 'extra-class',
+        attributes: {
+          'data-test': 'value',
+        },
+      })}
+    />,
   );
   const input = container.querySelector('input');
   expect(input.className).toContain('custom-class');
@@ -57,10 +60,11 @@ test('NumberField should pass through classes and attributes', () => {
 test('NumberField onChange should pass id and value', () => {
   const onChange = jest.fn();
   const { container } = render(
-    <NumberField {...makeProps({
-      onChange
-    })}
-    />
+    <NumberField
+      {...makeProps({
+        onChange,
+      })}
+    />,
   );
   const input = container.querySelector('input');
   fireEvent.change(input, { target: { value: '42' } });
@@ -71,11 +75,12 @@ test('NumberField onChange should pass id and value', () => {
 test('NumberField should not call onChange when readOnly', () => {
   const onChange = jest.fn();
   const { container } = render(
-    <NumberField {...makeProps({
-      onChange,
-      readOnly: true
-    })}
-    />
+    <NumberField
+      {...makeProps({
+        onChange,
+        readOnly: true,
+      })}
+    />,
   );
   const input = container.querySelector('input');
   fireEvent.change(input, { target: { value: '42' } });
@@ -84,10 +89,11 @@ test('NumberField should not call onChange when readOnly', () => {
 
 test('NumberField fieldHolder wrapper should render a form group', () => {
   const { container } = render(
-    <NumberFieldWrapper {...makeProps({
-      title: 'Field'
-    })}
-    />
+    <NumberFieldWrapper
+      {...makeProps({
+        title: 'Field',
+      })}
+    />,
   );
   expect(container.querySelectorAll('.form-group')).toHaveLength(1);
   expect(container.querySelector('input')).not.toBeNull();

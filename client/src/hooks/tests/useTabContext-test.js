@@ -13,12 +13,16 @@ const TabContextPrinter = () => {
 
 const Tabs = (props) => {
   const [activeTab, activateTab] = useState();
-  return <StatelessTabs {...props} activeTab={activeTab} activateTab={activateTab} />;
+  return (
+    <StatelessTabs {...props} activeTab={activeTab} activateTab={activateTab} />
+  );
 };
 
 test('useTabContext not in any tab', () => {
   const { container } = render(<TabContextPrinter />);
-  expect(JSON.parse(container.querySelector('.TabContextPrinter').innerHTML)).toBe(false);
+  expect(
+    JSON.parse(container.querySelector('.TabContextPrinter').innerHTML),
+  ).toBe(false);
 });
 
 test('useTabContext in active tab', () => {
@@ -27,12 +31,14 @@ test('useTabContext in active tab', () => {
       <TabItem name="active">
         <TabContextPrinter />
       </TabItem>
-    </Tabs>
+    </Tabs>,
   );
-  expect(JSON.parse(container.querySelector('.TabContextPrinter').innerHTML)).toMatchObject({
+  expect(
+    JSON.parse(container.querySelector('.TabContextPrinter').innerHTML),
+  ).toMatchObject({
     activeTab: 'active',
     currentTab: 'active',
-    isOnActiveTab: true
+    isOnActiveTab: true,
   });
 });
 
@@ -43,12 +49,14 @@ test('useTabContext outside active tab', () => {
       <TabItem name="not-active">
         <TabContextPrinter />
       </TabItem>
-    </Tabs>
+    </Tabs>,
   );
-  expect(JSON.parse(container.querySelector('.TabContextPrinter').innerHTML)).toMatchObject({
+  expect(
+    JSON.parse(container.querySelector('.TabContextPrinter').innerHTML),
+  ).toMatchObject({
     activeTab: 'active',
     currentTab: 'not-active',
-    isOnActiveTab: false
+    isOnActiveTab: false,
   });
 });
 
@@ -62,12 +70,14 @@ test('useTabContext in nested tab', () => {
           </TabItem>
         </Tabs>
       </TabItem>
-    </Tabs>
+    </Tabs>,
   );
-  expect(JSON.parse(container.querySelector('.TabContextPrinter').innerHTML)).toMatchObject({
+  expect(
+    JSON.parse(container.querySelector('.TabContextPrinter').innerHTML),
+  ).toMatchObject({
     activeTab: 'sub-active',
     currentTab: 'sub-active',
-    isOnActiveTab: true
+    isOnActiveTab: true,
   });
 });
 
@@ -82,11 +92,13 @@ test('useTabContext inside active tab', () => {
         </Tabs>
       </TabItem>
       <TabItem name="not-active" />
-    </Tabs>
+    </Tabs>,
   );
-  expect(JSON.parse(container.querySelector('.TabContextPrinter').innerHTML)).toMatchObject({
+  expect(
+    JSON.parse(container.querySelector('.TabContextPrinter').innerHTML),
+  ).toMatchObject({
     activeTab: 'sub-active',
     currentTab: 'sub-active',
-    isOnActiveTab: true
+    isOnActiveTab: true,
   });
 });

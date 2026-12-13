@@ -92,7 +92,10 @@ ss.editorWrappers = {
         const valueOfSelectable = selectable[0].outerHTML;
         const offsetStart = textarea.val().indexOf(valueOfSelectable);
         textarea[0].focus();
-        textarea[0].setSelectionRange(offsetStart, offsetStart + valueOfSelectable.length);
+        textarea[0].setSelectionRange(
+          offsetStart,
+          offsetStart + valueOfSelectable.length,
+        );
       },
 
       setContent(value) {
@@ -111,19 +114,17 @@ ss.editorWrappers = {
   },
 };
 
-jQuery.entwine('ss', function($) {
-
+jQuery.entwine('ss', function ($) {
   /**
    * Add the relevant editor to HtmlEditorFields within the CMS. Relies on ss.editorWrappers.
    */
   $('textarea.htmleditor').entwine({
-
     Editor: null,
 
     /**
      * Constructor: onmatch
      */
-    onadd: function() {
+    onadd: function () {
       var edClass = this.data('editor') || 'default',
         ed = ss.editorWrappers[edClass]();
       this.setEditor(ed);
@@ -133,7 +134,7 @@ jQuery.entwine('ss', function($) {
       this._super();
     },
 
-    onmatch: function() {
+    onmatch: function () {
       if (!this.getEditor()) {
         this.onadd();
       }
@@ -143,12 +144,12 @@ jQuery.entwine('ss', function($) {
     /**
      * Destructor: onunmatch
      */
-    onremove: function() {
+    onremove: function () {
       this.getEditor().destroy();
       this._super();
     },
 
-    onunmatch: function() {
+    onunmatch: function () {
       if (this.getEditor()) {
         this.onremove();
       }
@@ -159,17 +160,17 @@ jQuery.entwine('ss', function($) {
      * Make sure the editor has flushed all it's buffers before the form is submitted.
      */
     'from .cms-edit-form': {
-      onbeforesubmitform: function() {
+      onbeforesubmitform: function () {
         this.getEditor().save({ silent: true });
         this._super();
-      }
+      },
     },
 
     /**
      * Triggers insert-link dialog
      * See editor_plugin_src.js
      */
-    openLinkDialog: function() {
+    openLinkDialog: function () {
       this.openDialog('link');
     },
 
@@ -177,7 +178,7 @@ jQuery.entwine('ss', function($) {
      * Triggers insert-media dialog
      * See editor_plugin_src.js
      */
-    openMediaDialog: function() {
+    openMediaDialog: function () {
       this.openDialog('media');
     },
 
@@ -185,17 +186,19 @@ jQuery.entwine('ss', function($) {
      * Triggers insert-embed dialog
      * See editor_plugin_src.js
      */
-    openEmbedDialog: function() {
+    openEmbedDialog: function () {
       this.openDialog('embed');
     },
 
-    openDialog: function(type) {
+    openDialog: function (type) {
       // Note: This requires asset-admin module
       if (type === 'media' && window.InsertMediaModal) {
         let dialog = $('#insert-media-react__dialog-wrapper');
 
         if (!dialog.length) {
-          dialog = $('<div id="insert-media-react__dialog-wrapper" class="insert-link__dialog-wrapper" />');
+          dialog = $(
+            '<div id="insert-media-react__dialog-wrapper" class="insert-link__dialog-wrapper" />',
+          );
           $('body').append(dialog);
         }
 
@@ -219,6 +222,6 @@ jQuery.entwine('ss', function($) {
       }
 
       throw new Error(`Dialog named ${type} is not available.`);
-    }
+    },
   });
 });

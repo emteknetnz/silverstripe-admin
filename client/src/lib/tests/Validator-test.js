@@ -88,7 +88,12 @@ describe('Validator', () => {
         customValidationMessage: 'message',
       });
 
-      expect(validator.validateField).toBeCalledWith('one', {}, 'Title', 'message');
+      expect(validator.validateField).toBeCalledWith(
+        'one',
+        {},
+        'Title',
+        'message',
+      );
     });
   });
 
@@ -136,7 +141,12 @@ describe('Validator', () => {
     it('should not return the override message when valid', () => {
       validator.setValues({ one: '123' });
 
-      const results = validator.validateField('one', rules, 'One Field', 'My override message');
+      const results = validator.validateField(
+        'one',
+        rules,
+        'One Field',
+        'My override message',
+      );
 
       expect(results.valid).toBe(true);
       expect(results.errors.length).toBe(0);
@@ -145,7 +155,12 @@ describe('Validator', () => {
     it('should return only the override message when invalid', () => {
       validator.setValues({ one: 'abc' });
 
-      const results = validator.validateField('one', rules, 'One Field', 'My override message');
+      const results = validator.validateField(
+        'one',
+        rules,
+        'One Field',
+        'My override message',
+      );
 
       expect(results.valid).toBe(false);
       expect(results.errors[0]).toBe('My override message');
@@ -161,9 +176,10 @@ describe('Validator', () => {
       'Admin.VALIDATOR_MESSAGE_EQUALS': '{name} are not equal.',
       'Admin.VALIDATOR_MESSAGE_NUMERIC': '{name} is not a number.',
       'Admin.VALIDATOR_MESSAGE_DATE': '{name} is not a proper date format.',
-      'Admin.VALIDATOR_MESSAGE_ALPHANUMERIC': '{name} is not an alphanumeric value.',
+      'Admin.VALIDATOR_MESSAGE_ALPHANUMERIC':
+        '{name} is not an alphanumeric value.',
       'Admin.VALIDATOR_MESSAGE_ALPHA': '{name} is not only letters.',
-      'Admin.VALIDATOR_MESSAGE_DEFAULT': '{name} is not a valid value.'
+      'Admin.VALIDATOR_MESSAGE_DEFAULT': '{name} is not a valid value.',
     });
 
     it('should return config message', () => {

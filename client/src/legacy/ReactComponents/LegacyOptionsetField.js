@@ -58,10 +58,14 @@ class LegacyOptionsetField extends Component {
   handleChange(event, field) {
     if (typeof this.props.onChange === 'function') {
       if (field.value === 1) {
-        const sourceItem = this.props.source
-          .find((item, index) => this.getItemKey(item, index) === field.id);
+        const sourceItem = this.props.source.find(
+          (item, index) => this.getItemKey(item, index) === field.id,
+        );
 
-        this.props.onChange(event, { id: this.props.id, value: sourceItem.value });
+        this.props.onChange(event, {
+          id: this.props.id,
+          value: sourceItem.value,
+        });
       }
     }
   }
@@ -72,9 +76,9 @@ class LegacyOptionsetField extends Component {
     }
     return (
       <div role="listbox">
-        { this.props.source.map((item, index) => (
+        {this.props.source.map((item, index) => (
           <LegacyOptionField {...this.getOptionProps(item, index)} hideLabels />
-        )) }
+        ))}
       </div>
     );
   }
@@ -85,11 +89,13 @@ LegacyOptionsetField.propTypes = {
   itemClass: PropTypes.string,
   id: PropTypes.string,
   name: PropTypes.string.isRequired,
-  source: PropTypes.arrayOf(PropTypes.shape({
-    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    title: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    disabled: PropTypes.bool,
-  })),
+  source: PropTypes.arrayOf(
+    PropTypes.shape({
+      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+      title: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+      disabled: PropTypes.bool,
+    }),
+  ),
   onChange: PropTypes.func,
   value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   readOnly: PropTypes.bool,

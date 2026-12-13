@@ -11,7 +11,7 @@ function getSharedProps() {
     id: 'date',
     title: '',
     name: '',
-    value: ''
+    value: '',
   };
 }
 
@@ -27,65 +27,66 @@ function makePropsHtml4(obj = {}) {
       },
     },
     ...getSharedProps(),
-    ...obj
+    ...obj,
   };
 }
 
 function makePropsHtml5NoBrowserSupport(obj = {}) {
   return {
     data: {
-      html5: true
+      html5: true,
     },
     modernizr: {
       inputtypes: {
         date: false,
-        time: false
-      }
+        time: false,
+      },
     },
     ...getSharedProps(),
-    ...obj
+    ...obj,
   };
 }
 
 function makePropsHtml5(obj = {}) {
   return {
     data: {
-      html5: true
+      html5: true,
     },
     modernizr: {
       inputtypes: {
         date: true,
-        time: true
-      }
+        time: true,
+      },
     },
     ...getSharedProps(),
-    ...obj
+    ...obj,
   };
 }
 
 function makePropsHtml5OptedOut(obj = {}) {
   return {
     data: {
-      html5: false
+      html5: false,
     },
     modernizr: {
       inputtypes: {
         date: true,
-        time: true
-      }
+        time: true,
+      },
     },
     ...getSharedProps(),
-    ...obj
+    ...obj,
   };
 }
 
 test('DateField html4 renders localised value', () => {
   const { container } = render(
-    <DateField {...makePropsHtml4({
-      lang: 'en_NZ',
-      value: '2017-04-11',
-    })}
-    />
+    <DateField
+      {...makePropsHtml4({
+        lang: 'en_NZ',
+        value: '2017-04-11',
+      })}
+    />,
   );
   const input = container.querySelector('input#date');
   expect(input.value).toBe('11/04/2017');
@@ -96,27 +97,29 @@ test('DateField html4 renders localised value', () => {
 test('DateField html4 onChange converts localised value to ISO', () => {
   const onChange = jest.fn();
   const { container } = render(
-    <DateField {...makePropsHtml4({
-      lang: 'en_NZ',
-      onChange,
-    })}
-    />
+    <DateField
+      {...makePropsHtml4({
+        lang: 'en_NZ',
+        onChange,
+      })}
+    />,
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '11/04/2017' } });
   expect(onChange).toBeCalledWith(
     expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-11' }
+    { id: 'date', value: '2017-04-11' },
   );
 });
 
 test('DateField html4 renders empty value for invalid ISO input', () => {
   const { container } = render(
-    <DateField {...makePropsHtml4({
-      lang: 'en_NZ',
-      value: '2017-99-99',
-    })}
-    />
+    <DateField
+      {...makePropsHtml4({
+        lang: 'en_NZ',
+        value: '2017-99-99',
+      })}
+    />,
   );
   const input = container.querySelector('input#date');
   expect(input.value).toBe('');
@@ -124,11 +127,12 @@ test('DateField html4 renders empty value for invalid ISO input', () => {
 
 test('DateField html5 renders ISO value with date input type', () => {
   const { container } = render(
-    <DateField {...makePropsHtml5({
-      lang: 'en_NZ',
-      value: '2017-04-11',
-    })}
-    />
+    <DateField
+      {...makePropsHtml5({
+        lang: 'en_NZ',
+        value: '2017-04-11',
+      })}
+    />,
   );
   const input = container.querySelector('input#date');
   expect(input.getAttribute('type')).toBe('date');
@@ -137,11 +141,12 @@ test('DateField html5 renders ISO value with date input type', () => {
 
 test('DateField html5 no browser support renders text input type', () => {
   const { container } = render(
-    <DateField {...makePropsHtml5NoBrowserSupport({
-      lang: 'en_NZ',
-      value: '2017-04-11',
-    })}
-    />
+    <DateField
+      {...makePropsHtml5NoBrowserSupport({
+        lang: 'en_NZ',
+        value: '2017-04-11',
+      })}
+    />,
   );
   const input = container.querySelector('input#date');
   expect(input.getAttribute('type')).toBe('text');
@@ -151,10 +156,11 @@ test('DateField html5 no browser support renders text input type', () => {
 test('DateField should pass through onBlur handler', () => {
   const onBlur = jest.fn();
   const { container } = render(
-    <DateField {...makePropsHtml4({
-      onBlur,
-    })}
-    />
+    <DateField
+      {...makePropsHtml4({
+        onBlur,
+      })}
+    />,
   );
   const input = container.querySelector('input#date');
   fireEvent.blur(input);
@@ -163,12 +169,13 @@ test('DateField should pass through onBlur handler', () => {
 
 test('DateField fieldHolder wrapper should render a form group', () => {
   const { container } = render(
-    <DateFieldWrapper {...makePropsHtml4({
-      id: 'Field',
-      name: 'Field',
-      title: 'Field',
-    })}
-    />
+    <DateFieldWrapper
+      {...makePropsHtml4({
+        id: 'Field',
+        name: 'Field',
+        title: 'Field',
+      })}
+    />,
   );
   expect(container.querySelectorAll('.form-group')).toHaveLength(1);
   expect(container.querySelector('input')).not.toBeNull();
@@ -177,10 +184,11 @@ test('DateField fieldHolder wrapper should render a form group', () => {
 test('DateField onChange() should call the onChange function on props', () => {
   const onChange = jest.fn();
   const { container } = render(
-    <DateField {...makePropsHtml4({
-      onChange
-    })}
-    />
+    <DateField
+      {...makePropsHtml4({
+        onChange,
+      })}
+    />,
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: 'New value' } });
@@ -192,65 +200,73 @@ test('DateField onChange() should call the onChange function on props', () => {
 test('DateField convertToIso html4 en_NZ', () => {
   const onChange = jest.fn();
   const { container } = render(
-    <DateField {...makePropsHtml4({
-      lang: 'en_NZ',
-      onChange
-    })}
-    />
+    <DateField
+      {...makePropsHtml4({
+        lang: 'en_NZ',
+        onChange,
+      })}
+    />,
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '11/04/2017' } });
   expect(onChange).toBeCalledWith(
     expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-11' });
+    { id: 'date', value: '2017-04-11' },
+  );
 });
 
 test('DateField convertToIso html4 en_US', () => {
   const onChange = jest.fn();
   const { container } = render(
-    <DateField {...makePropsHtml4({
-      lang: 'en_US',
-      onChange
-    })}
-    />
+    <DateField
+      {...makePropsHtml4({
+        lang: 'en_US',
+        onChange,
+      })}
+    />,
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '04/11/2017' } });
   expect(onChange).toBeCalledWith(
     expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-11' });
+    { id: 'date', value: '2017-04-11' },
+  );
 });
 
 test('DateField convertToIso html5 no browser support en_NZ', () => {
   const onChange = jest.fn();
   const { container } = render(
-    <DateField {...makePropsHtml5NoBrowserSupport({
-      lang: 'en_NZ',
-      onChange
-    })}
-    />
+    <DateField
+      {...makePropsHtml5NoBrowserSupport({
+        lang: 'en_NZ',
+        onChange,
+      })}
+    />,
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '11/04/2017' } });
   expect(onChange).toBeCalledWith(
     expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-11' });
+    { id: 'date', value: '2017-04-11' },
+  );
 });
 
 test('DateField convertToIso html5 opted out en_NZ', () => {
   const onChange = jest.fn();
   const { container } = render(
-    <DateField {...makePropsHtml5OptedOut({
-      lang: 'en_NZ',
-      onChange
-    })}
-    />
+    <DateField
+      {...makePropsHtml5OptedOut({
+        lang: 'en_NZ',
+        onChange,
+      })}
+    />,
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '11/04/2017' } });
   expect(onChange).toBeCalledWith(
     expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-11' });
+    { id: 'date', value: '2017-04-11' },
+  );
 });
 
 // react/testing-library must be given an ISO date for the change event to fire
@@ -259,27 +275,30 @@ test('DateField convertToIso html5 opted out en_NZ', () => {
 test('DateField html5 en_NZ iso date', () => {
   const onChange = jest.fn();
   const { container } = render(
-    <DateField {...makePropsHtml5({
-      lang: 'en_NZ',
-      onChange
-    })}
-    />
+    <DateField
+      {...makePropsHtml5({
+        lang: 'en_NZ',
+        onChange,
+      })}
+    />,
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '2017-04-11' } });
   expect(onChange).toBeCalledWith(
     expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-11' });
+    { id: 'date', value: '2017-04-11' },
+  );
 });
 
 test('DateField html5 en_NZ non iso date', () => {
   const onChange = jest.fn();
   const { container } = render(
-    <DateField {...makePropsHtml5({
-      lang: 'en_NZ',
-      onChange
-    })}
-    />
+    <DateField
+      {...makePropsHtml5({
+        lang: 'en_NZ',
+        onChange,
+      })}
+    />,
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '11/04/2017' } });
@@ -287,9 +306,7 @@ test('DateField html5 en_NZ non iso date', () => {
 });
 
 test('DateField renders input without undefined classes', () => {
-  const { container } = render(
-    <DateField {...makePropsHtml4()} />
-  );
+  const { container } = render(<DateField {...makePropsHtml4()} />);
   const input = container.querySelector('input#date');
   expect(input.className).not.toContain('undefined');
 });

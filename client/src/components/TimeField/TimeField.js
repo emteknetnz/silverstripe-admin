@@ -8,7 +8,10 @@ import {
   getLocalisedValue as getLocalisedValueDateField,
   handleChange as handleDateFieldChange,
 } from '../DateField/DateField';
-import { getInputProps as getInputFieldProps, render } from '../InputField/InputField';
+import {
+  getInputProps as getInputFieldProps,
+  render,
+} from '../InputField/InputField';
 
 const localFormat = 'LT';
 
@@ -38,7 +41,8 @@ const convertToIso = (props, localTime) => {
   return isoTime;
 };
 
-const getLocalisedValue = (props) => getLocalisedValueDateField(props, convertToLocalised);
+const getLocalisedValue = (props) =>
+  getLocalisedValueDateField(props, convertToLocalised);
 
 const handleChange = (props, event) => {
   handleDateFieldChange(props, event, asHTML5, convertToIso);
@@ -47,12 +51,10 @@ const handleChange = (props, event) => {
 const getInputProps = (props) => {
   const placeholder = i18n.inject(
     i18n._t('Admin.FormatExample', 'Example: {format}'),
-    { format: moment().endOf('month').format(localFormat) }
+    { format: moment().endOf('month').format(localFormat) },
   );
   // Mirror DateField value handling since this component no longer delegates to DateField.getInputProps().
-  const value = asHTML5(props)
-    ? props.value
-    : getLocalisedValue(props);
+  const value = asHTML5(props) ? props.value : getLocalisedValue(props);
   const type = asHTML5(props) ? 'time' : 'text';
   const inputProps = getInputFieldProps(props, handleChange);
   return {

@@ -14,7 +14,9 @@ function EmotionCssCacheProvider({ children }) {
     });
   }
 
-  return <CacheProvider value={window.ssReactSelectCache}>{children}</CacheProvider>;
+  return (
+    <CacheProvider value={window.ssReactSelectCache}>{children}</CacheProvider>
+  );
 }
 
 export default EmotionCssCacheProvider;

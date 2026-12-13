@@ -1,8 +1,5 @@
 import React, { Component } from 'react';
-import {
-  Input,
-  InputGroup,
-} from 'reactstrap';
+import { Input, InputGroup } from 'reactstrap';
 import PropTypes from 'prop-types';
 
 import Tip, { tipShape } from 'components/Tip/Tip';
@@ -32,7 +29,7 @@ class InputField extends Component {
       maxLength: this.props.data && this.props.data.maxlength,
       type: this.props.type ? this.props.type : null,
       onBlur: this.props.onBlur,
-      onFocus: this.props.onFocus
+      onFocus: this.props.onFocus,
     };
 
     if (this.props.attributes && !Array.isArray(this.props.attributes)) {
@@ -58,7 +55,10 @@ class InputField extends Component {
       if (!event.target) {
         return;
       }
-      this.props.onChange(event, { id: this.props.id, value: event.target.value });
+      this.props.onChange(event, {
+        id: this.props.id,
+        value: event.target.value,
+      });
     }
   }
 
@@ -68,11 +68,7 @@ class InputField extends Component {
     return (
       <InputGroup>
         <Input {...this.getInputProps()} />
-        <Tip
-          {...tip}
-          fieldTitle={title}
-          id={`${id}-tip`}
-        />
+        <Tip {...tip} fieldTitle={title} id={`${id}-tip`} />
       </InputGroup>
     );
   }

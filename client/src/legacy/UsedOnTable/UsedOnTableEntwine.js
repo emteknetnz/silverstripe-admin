@@ -15,9 +15,7 @@ jQuery.entwine('ss', ($) => {
       this._super();
 
       const cmsContent = this.closest('.cms-content').attr('id');
-      const context = (cmsContent)
-        ? { context: cmsContent }
-        : {};
+      const context = cmsContent ? { context: cmsContent } : {};
 
       const UsedOnTable = loadComponent('UsedOnTable', context);
       this.setComponent(UsedOnTable);

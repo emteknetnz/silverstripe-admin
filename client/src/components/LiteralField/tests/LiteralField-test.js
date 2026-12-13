@@ -6,14 +6,15 @@ import LiteralField from '../LiteralField';
 
 test('LiteralField render() renders', () => {
   const { container } = render(
-    <LiteralField {...{
-      id: 'my-id',
-      name: 'MyName',
-      className: 'my-classname',
-      extraClass: 'my-extra-class',
-      value: '<h2>My literal heading</h2><p>My literal content</p>',
-    }}
-    />
+    <LiteralField
+      {...{
+        id: 'my-id',
+        name: 'MyName',
+        className: 'my-classname',
+        extraClass: 'my-extra-class',
+        value: '<h2>My literal heading</h2><p>My literal content</p>',
+      }}
+    />,
   );
   const h2 = container.querySelector('h2');
   const p = container.querySelector('p');
@@ -23,11 +24,12 @@ test('LiteralField render() renders', () => {
 
 test('LiteralField renders with minimal props', () => {
   const { container } = render(
-    <LiteralField {...{
-      name: 'MinimalField',
-      value: '',
-    }}
-    />
+    <LiteralField
+      {...{
+        name: 'MinimalField',
+        value: '',
+      }}
+    />,
   );
   const div = container.querySelector('div');
   expect(div).not.toBeNull();
@@ -39,14 +41,15 @@ test('LiteralField renders with minimal props', () => {
 
 test('LiteralField applies id and class names', () => {
   const { container } = render(
-    <LiteralField {...{
-      id: 'field-id',
-      name: 'FieldName',
-      className: 'field-class',
-      extraClass: 'extra-class',
-      value: 'Content',
-    }}
-    />
+    <LiteralField
+      {...{
+        id: 'field-id',
+        name: 'FieldName',
+        className: 'field-class',
+        extraClass: 'extra-class',
+        value: 'Content',
+      }}
+    />,
   );
   const div = container.querySelector('div');
   expect(div.getAttribute('id')).toBe('field-id');

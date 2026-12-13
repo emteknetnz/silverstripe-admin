@@ -16,25 +16,31 @@ function makeProps(obj = {}) {
     visible: undefined,
     extraClass: '',
     className: '',
-    ...obj
+    ...obj,
   };
 }
 
 test('FormAlert renders with success type', () => {
-  const { container } = render(<FormAlert {...makeProps({ type: 'success' })} />);
+  const { container } = render(
+    <FormAlert {...makeProps({ type: 'success' })} />,
+  );
   const alert = container.querySelector('.alert-success');
   expect(alert).not.toBeNull();
   expect(alert.textContent).toBe('Test alert message');
 });
 
 test('FormAlert renders with danger type', () => {
-  const { container } = render(<FormAlert {...makeProps({ type: 'danger' })} />);
+  const { container } = render(
+    <FormAlert {...makeProps({ type: 'danger' })} />,
+  );
   const alert = container.querySelector('.alert-danger');
   expect(alert).not.toBeNull();
 });
 
 test('FormAlert renders with warning type', () => {
-  const { container } = render(<FormAlert {...makeProps({ type: 'warning' })} />);
+  const { container } = render(
+    <FormAlert {...makeProps({ type: 'warning' })} />,
+  );
   const alert = container.querySelector('.alert-warning');
   expect(alert).not.toBeNull();
 });
@@ -58,14 +64,16 @@ test('FormAlert renders with good type (alias for success)', () => {
 });
 
 test('FormAlert defaults to danger style for unknown type', () => {
-  const { container } = render(<FormAlert {...makeProps({ type: 'unknown' })} />);
+  const { container } = render(
+    <FormAlert {...makeProps({ type: 'unknown' })} />,
+  );
   const alert = container.querySelector('.alert-danger');
   expect(alert).not.toBeNull();
 });
 
 test('FormAlert applies custom className', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ className: 'custom-class' })} />
+    <FormAlert {...makeProps({ className: 'custom-class' })} />,
   );
   const alert = container.querySelector('.custom-class');
   expect(alert).not.toBeNull();
@@ -73,7 +81,7 @@ test('FormAlert applies custom className', () => {
 
 test('FormAlert applies extraClass', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ extraClass: 'extra-class' })} />
+    <FormAlert {...makeProps({ extraClass: 'extra-class' })} />,
   );
   const alert = container.querySelector('.extra-class');
   expect(alert).not.toBeNull();
@@ -81,7 +89,7 @@ test('FormAlert applies extraClass', () => {
 
 test('FormAlert applies both className and extraClass', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ className: 'class1', extraClass: 'class2' })} />
+    <FormAlert {...makeProps({ className: 'class1', extraClass: 'class2' })} />,
   );
   const alert = container.querySelector('.class1.class2');
   expect(alert).not.toBeNull();
@@ -89,7 +97,7 @@ test('FormAlert applies both className and extraClass', () => {
 
 test('FormAlert applies message-box class with type suffix', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ type: 'success' })} />
+    <FormAlert {...makeProps({ type: 'success' })} />,
   );
   const alert = container.querySelector('.message-box.message-box--success');
   expect(alert).not.toBeNull();
@@ -102,7 +110,9 @@ test('FormAlert renders with text content from value prop', () => {
 
 test('FormAlert renders with HTML content from value prop', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ value: { html: '<strong>Bold text</strong>' } })} />
+    <FormAlert
+      {...makeProps({ value: { html: '<strong>Bold text</strong>' } })}
+    />,
   );
   const boldText = container.querySelector('strong');
   expect(boldText).not.toBeNull();
@@ -111,7 +121,9 @@ test('FormAlert renders with HTML content from value prop', () => {
 
 test('FormAlert renders with React element from value prop', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ value: { react: <span>React content</span> } })} />
+    <FormAlert
+      {...makeProps({ value: { react: <span>React content</span> } })}
+    />,
   );
   const span = container.querySelector('span');
   expect(span).not.toBeNull();
@@ -124,9 +136,7 @@ test('FormAlert renders with text from value.text property', () => {
 });
 
 test('FormAlert renders empty div when value is empty string', () => {
-  const { container } = render(
-    <FormAlert {...makeProps({ value: '' })} />
-  );
+  const { container } = render(<FormAlert {...makeProps({ value: '' })} />);
   const alert = container.querySelector('.alert');
   expect(alert).not.toBeNull();
   const innerDiv = alert.querySelector('div');
@@ -134,16 +144,14 @@ test('FormAlert renders empty div when value is empty string', () => {
 });
 
 test('FormAlert does not render when value is null', () => {
-  const { container } = render(
-    <FormAlert {...makeProps({ value: null })} />
-  );
+  const { container } = render(<FormAlert {...makeProps({ value: null })} />);
   const alert = container.querySelector('.alert');
   expect(alert).toBeNull();
 });
 
 test('FormAlert does not render when value is undefined', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ value: undefined })} />
+    <FormAlert {...makeProps({ value: undefined })} />,
   );
   const alert = container.querySelector('.alert');
   expect(alert).toBeNull();
@@ -151,7 +159,7 @@ test('FormAlert does not render when value is undefined', () => {
 
 test('FormAlert renders when visible prop is true', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ value: 'Test', visible: true })} />
+    <FormAlert {...makeProps({ value: 'Test', visible: true })} />,
   );
   const alert = container.querySelector('.alert');
   expect(alert).not.toBeNull();
@@ -159,7 +167,7 @@ test('FormAlert renders when visible prop is true', () => {
 
 test('FormAlert does not render when visible prop is false', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ value: 'Test', visible: false })} />
+    <FormAlert {...makeProps({ value: 'Test', visible: false })} />,
   );
   const alert = container.querySelector('.alert');
   expect(alert).toBeNull();
@@ -167,7 +175,7 @@ test('FormAlert does not render when visible prop is false', () => {
 
 test('FormAlert renders when visible prop is undefined and state.visible is true', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ value: 'Test', visible: undefined })} />
+    <FormAlert {...makeProps({ value: 'Test', visible: undefined })} />,
   );
   const alert = container.querySelector('.alert');
   expect(alert).not.toBeNull();
@@ -175,7 +183,7 @@ test('FormAlert renders when visible prop is undefined and state.visible is true
 
 test('FormAlert shows close button when closeLabel is provided', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ value: 'Test', closeLabel: 'Close' })} />
+    <FormAlert {...makeProps({ value: 'Test', closeLabel: 'Close' })} />,
   );
   const closeButton = container.querySelector('button[aria-label="Close"]');
   expect(closeButton).not.toBeNull();
@@ -183,7 +191,7 @@ test('FormAlert shows close button when closeLabel is provided', () => {
 
 test('FormAlert does not show close button when closeLabel is not provided', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ value: 'Test', closeLabel: '' })} />
+    <FormAlert {...makeProps({ value: 'Test', closeLabel: '' })} />,
   );
   const closeButton = container.querySelector('button[aria-label="Close"]');
   expect(closeButton).toBeNull();
@@ -192,7 +200,9 @@ test('FormAlert does not show close button when closeLabel is not provided', () 
 test('FormAlert calls onClosed callback when close button is clicked', () => {
   const onClosed = jest.fn();
   const { container } = render(
-    <FormAlert {...makeProps({ value: 'Test', closeLabel: 'Close', onClosed })} />
+    <FormAlert
+      {...makeProps({ value: 'Test', closeLabel: 'Close', onClosed })}
+    />,
   );
   const closeButton = container.querySelector('button[aria-label="Close"]');
   fireEvent.click(closeButton);
@@ -201,20 +211,22 @@ test('FormAlert calls onClosed callback when close button is clicked', () => {
 
 test('FormAlert hides alert when close button is clicked and onClosed is not provided', () => {
   const { container, rerender } = render(
-    <FormAlert {...makeProps({ value: 'Test', closeLabel: 'Close' })} />
+    <FormAlert {...makeProps({ value: 'Test', closeLabel: 'Close' })} />,
   );
   let alert = container.querySelector('.alert');
   expect(alert).not.toBeNull();
   const closeButton = container.querySelector('button[aria-label="Close"]');
   fireEvent.click(closeButton);
-  rerender(<FormAlert {...makeProps({ value: 'Test', closeLabel: 'Close' })} />);
+  rerender(
+    <FormAlert {...makeProps({ value: 'Test', closeLabel: 'Close' })} />,
+  );
   alert = container.querySelector('.alert');
   expect(alert).toBeNull();
 });
 
 test('FormAlert is dismissible when closeLabel is provided', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ value: 'Test', closeLabel: 'Dismiss' })} />
+    <FormAlert {...makeProps({ value: 'Test', closeLabel: 'Dismiss' })} />,
   );
   const alert = container.querySelector('.alert');
   expect(alert.classList.contains('alert-dismissible')).toBe(true);
@@ -222,7 +234,7 @@ test('FormAlert is dismissible when closeLabel is provided', () => {
 
 test('FormAlert is not dismissible when closeLabel is not provided', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ value: 'Test', closeLabel: '' })} />
+    <FormAlert {...makeProps({ value: 'Test', closeLabel: '' })} />,
   );
   const alert = container.querySelector('.alert');
   expect(alert.classList.contains('alert-dismissible')).toBe(false);
@@ -230,7 +242,7 @@ test('FormAlert is not dismissible when closeLabel is not provided', () => {
 
 test('FormAlert renders with no type attribute displays as no-type', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ type: undefined })} />
+    <FormAlert {...makeProps({ type: undefined })} />,
   );
   const alert = container.querySelector('.message-box--no-type');
   expect(alert).not.toBeNull();
@@ -241,10 +253,10 @@ test('FormAlert handles complex HTML content', () => {
     <FormAlert
       {...makeProps({
         value: {
-          html: '<div><p>Paragraph</p><ul><li>Item 1</li></ul></div>'
-        }
+          html: '<div><p>Paragraph</p><ul><li>Item 1</li></ul></div>',
+        },
       })}
-    />
+    />,
   );
   const paragraph = container.querySelector('p');
   expect(paragraph).not.toBeNull();
@@ -255,7 +267,9 @@ test('FormAlert handles complex HTML content', () => {
 
 test('FormAlert renders as success alert with good type and custom message', () => {
   const { container } = render(
-    <FormAlert {...makeProps({ type: 'good', value: 'Operation successful!' })} />
+    <FormAlert
+      {...makeProps({ type: 'good', value: 'Operation successful!' })}
+    />,
   );
   expect(screen.getByText('Operation successful!')).not.toBeNull();
   expect(container.querySelector('.alert-success')).not.toBeNull();
@@ -273,9 +287,9 @@ test('FormAlert renders with multiple classes in correct order', () => {
       {...makeProps({
         type: 'warning',
         className: 'custom',
-        extraClass: 'extra'
+        extraClass: 'extra',
       })}
-    />
+    />,
   );
   const alert = container.querySelector('.alert');
   expect(alert.classList.contains('message-box')).toBe(true);

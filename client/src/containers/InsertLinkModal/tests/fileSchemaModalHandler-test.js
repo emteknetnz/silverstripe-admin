@@ -15,13 +15,17 @@ function makeProps(obj = {}) {
   return {
     Component: mockComponent,
     schemaUrl: 'http://example.com/schema',
-    fileAttributes: { ID: 1, Title: 'Test File', Description: 'Test Description' },
+    fileAttributes: {
+      ID: 1,
+      Title: 'Test File',
+      Description: 'Test Description',
+    },
     actions: {
       schema: {
         setSchemaStateOverrides: jest.fn(),
       },
     },
-    ...obj
+    ...obj,
   };
 }
 
@@ -45,7 +49,11 @@ test('FileSchemaHandler passes setOverrides to TargetComponent', () => {
 
 test('FileSchemaHandler calls setSchemaStateOverrides on mount with overrides', () => {
   const setSchemaStateOverrides = jest.fn();
-  const fileAttributes = { ID: 1, Title: 'Test File', Description: 'Test Description' };
+  const fileAttributes = {
+    ID: 1,
+    Title: 'Test File',
+    Description: 'Test Description',
+  };
   render(
     <FileSchemaHandler
       {...makeProps({
@@ -54,7 +62,7 @@ test('FileSchemaHandler calls setSchemaStateOverrides on mount with overrides', 
         },
         fileAttributes,
       })}
-    />
+    />,
   );
   expect(setSchemaStateOverrides).toHaveBeenCalledWith(
     'http://example.com/schema',
@@ -63,7 +71,7 @@ test('FileSchemaHandler calls setSchemaStateOverrides on mount with overrides', 
         { name: 'Title', value: 'Test File' },
         { name: 'Description', value: 'Test Description' },
       ],
-    }
+    },
   );
 });
 
@@ -78,7 +86,7 @@ test('FileSchemaHandler excludes ID from overrides', () => {
         },
         fileAttributes,
       })}
-    />
+    />,
   );
   const overrides = setSchemaStateOverrides.mock.calls[0][1];
   const hasIdField = overrides.fields.some((field) => field.name === 'ID');
@@ -94,11 +102,14 @@ test('FileSchemaHandler calls setSchemaStateOverrides with null on unmount', () 
           schema: { setSchemaStateOverrides },
         },
       })}
-    />
+    />,
   );
   setSchemaStateOverrides.mockClear();
   unmount();
-  expect(setSchemaStateOverrides).toHaveBeenCalledWith('http://example.com/schema', null);
+  expect(setSchemaStateOverrides).toHaveBeenCalledWith(
+    'http://example.com/schema',
+    null,
+  );
 });
 
 test('FileSchemaHandler does not call setSchemaStateOverrides on mount without schemaUrl', () => {
@@ -111,7 +122,7 @@ test('FileSchemaHandler does not call setSchemaStateOverrides on mount without s
           schema: { setSchemaStateOverrides },
         },
       })}
-    />
+    />,
   );
   expect(setSchemaStateOverrides).not.toHaveBeenCalled();
 });
@@ -126,7 +137,7 @@ test('FileSchemaHandler does not call setSchemaStateOverrides on unmount without
           schema: { setSchemaStateOverrides },
         },
       })}
-    />
+    />,
   );
   setSchemaStateOverrides.mockClear();
   unmount();
@@ -143,11 +154,11 @@ test('FileSchemaHandler handles empty fileAttributes', () => {
           schema: { setSchemaStateOverrides },
         },
       })}
-    />
+    />,
   );
   expect(setSchemaStateOverrides).toHaveBeenCalledWith(
     'http://example.com/schema',
-    { fields: [] }
+    { fields: [] },
   );
 });
 
@@ -161,11 +172,11 @@ test('FileSchemaHandler handles fileAttributes with only ID', () => {
           schema: { setSchemaStateOverrides },
         },
       })}
-    />
+    />,
   );
   expect(setSchemaStateOverrides).toHaveBeenCalledWith(
     'http://example.com/schema',
-    { fields: [] }
+    { fields: [] },
   );
 });
 
@@ -186,14 +197,20 @@ test('FileSchemaHandler handles multiple attributes correctly', () => {
           schema: { setSchemaStateOverrides },
         },
       })}
-    />
+    />,
   );
   const overrides = setSchemaStateOverrides.mock.calls[0][1];
   expect(overrides.fields).toHaveLength(4);
   expect(overrides.fields).toContainEqual({ name: 'Title', value: 'Document' });
-  expect(overrides.fields).toContainEqual({ name: 'FileName', value: 'doc.pdf' });
+  expect(overrides.fields).toContainEqual({
+    name: 'FileName',
+    value: 'doc.pdf',
+  });
   expect(overrides.fields).toContainEqual({ name: 'FileSize', value: 1024 });
-  expect(overrides.fields).toContainEqual({ name: 'Description', value: 'Important document' });
+  expect(overrides.fields).toContainEqual({
+    name: 'Description',
+    value: 'Important document',
+  });
 });
 
 test('FileSchemaHandler does not pass Component prop to TargetComponent', () => {

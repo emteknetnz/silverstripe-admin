@@ -39,7 +39,7 @@ const SearchBox = ({
   clearable,
   tagData = [],
   borders = defaultBorders,
-  children
+  children,
 }) => {
   const [hasFocus, setHasFocus] = useState(false);
   const [width, setWidthState] = useState(window.innerWidth - 180 - 55);
@@ -123,7 +123,9 @@ const SearchBox = ({
     if (!nodeRef.current) {
       return;
     }
-    const lastTag = nodeRef.current.querySelector('.compact-tag-list__visible .tag:last-child');
+    const lastTag = nodeRef.current.querySelector(
+      '.compact-tag-list__visible .tag:last-child',
+    );
     if (lastTag) {
       lastTag.focus();
     }
@@ -140,10 +142,10 @@ const SearchBox = ({
       event.preventDefault();
       onSearch();
     } else if (
-      event.target.selectionStart === 0
-      && (event.key === 'ArrowLeft'
-      || (event.key === 'Backspace'
-      && event.target.selectionEnd - event.target.selectionStart === 0))
+      event.target.selectionStart === 0 &&
+      (event.key === 'ArrowLeft' ||
+        (event.key === 'Backspace' &&
+          event.target.selectionEnd - event.target.selectionStart === 0))
     ) {
       // Set focus on last tag when the user hits a back key at the start of the search box
       // and only if they don't have text selected to delete
@@ -189,19 +191,16 @@ const SearchBox = ({
   const renderInput = () => {
     const style = {
       paddingLeft: `${calculateInputLeftPadding()}px`,
-      paddingRight: `${calculateInputRightPadding()}px`
+      paddingRight: `${calculateInputRightPadding()}px`,
     };
     const mergedBorders = Object.assign({}, defaultBorders, borders);
     const classe = 'search-box__content-field';
-    const classeNames = classNames(
-      'form-control', classe,
-      {
-        [`${classe}--top-border`]: mergedBorders.top,
-        [`${classe}--right-border`]: mergedBorders.right,
-        [`${classe}--bottom-border`]: mergedBorders.bottom,
-        [`${classe}--left-border`]: mergedBorders.left,
-      }
-    );
+    const classeNames = classNames('form-control', classe, {
+      [`${classe}--top-border`]: mergedBorders.top,
+      [`${classe}--right-border`]: mergedBorders.right,
+      [`${classe}--bottom-border`]: mergedBorders.bottom,
+      [`${classe}--left-border`]: mergedBorders.left,
+    });
 
     return (
       <input
@@ -246,7 +245,11 @@ const SearchBox = ({
     <div
       role="presentation"
       className="search-box__enter"
-      onClick={e => { e.stopPropagation(); e.preventDefault(); onSearch(); }}
+      onClick={(e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        onSearch();
+      }}
     >
       {i18n._t('Admin.ENTER', 'Enter')}&nbsp;↵
     </div>
@@ -260,34 +263,40 @@ const SearchBox = ({
       'btn--icon',
       'search-box__filter-trigger',
       width < 576 ? 'search-box--no-label' : '',
-      { collapsed: !expanded }
+      { collapsed: !expanded },
     );
     const spanClass = width < 576 ? 'visually-hidden' : '';
-    return (<Button
-      aria-expanded={expanded}
-      aria-controls={formId}
-      aria-label={i18n._t('Admin.ADVANCED', 'Advanced')}
-      onClick={onToggleFilter}
-      className={classes}
-      title={i18n._t('Admin.ADVANCED', 'Advanced')}
-      icon="caret-down-two"
-    >
-      <span className={spanClass}>{i18n._t('Admin.SEARCH_OPTIONS', 'Search options')}</span>
-    </Button>);
+    return (
+      <Button
+        aria-expanded={expanded}
+        aria-controls={formId}
+        aria-label={i18n._t('Admin.ADVANCED', 'Advanced')}
+        onClick={onToggleFilter}
+        className={classes}
+        title={i18n._t('Admin.ADVANCED', 'Advanced')}
+        icon="caret-down-two"
+      >
+        <span className={spanClass}>
+          {i18n._t('Admin.SEARCH_OPTIONS', 'Search options')}
+        </span>
+      </Button>
+    );
   };
 
   /**
    * Render the hide button.
    */
-  const renderHideButton = () => (<Button
-    onClick={onHide}
-    title={i18n._t('Admin.CLOSE_SEARCH', 'Close search')}
-    aria-label={i18n._t('Admin.CLOSE_SEARCH', 'Close search')}
-    className="btn--no-text btn--icon-lg search-box__cancel"
-    icon="cancel"
-    aria-controls={id}
-    aria-expanded="true"
-  />);
+  const renderHideButton = () => (
+    <Button
+      onClick={onHide}
+      title={i18n._t('Admin.CLOSE_SEARCH', 'Close search')}
+      aria-label={i18n._t('Admin.CLOSE_SEARCH', 'Close search')}
+      className="btn--no-text btn--icon-lg search-box__cancel"
+      icon="cancel"
+      aria-controls={id}
+      aria-expanded="true"
+    />
+  );
 
   useEffect(() => {
     // Do not run on first render to match previous behaviour from class component
@@ -308,7 +317,7 @@ const SearchBox = ({
     'search-box--has-filters': showFilters,
     'search-box--has-not-filters': !showFilters,
     'search-box--compact': width < 576, // 'sm' breakpoint
-    'search-box--expanded': expanded
+    'search-box--expanded': expanded,
   });
 
   const showEnter = (dirty || !clearable) && hasFocus;
@@ -321,12 +330,12 @@ const SearchBox = ({
             {i18n._t('Admin.SEARCH', 'Search')}
           </Label>
           <div className="icon font-icon-search" aria-hidden="true" />
-          { renderTags() }
-          { renderInput() }
-          { showEnter && renderEnterHint() }
-          { showFilters && renderFilterButton() }
-          { children }
-          { hideable && renderHideButton() }
+          {renderTags()}
+          {renderInput()}
+          {showEnter && renderEnterHint()}
+          {showFilters && renderFilterButton()}
+          {children}
+          {hideable && renderHideButton()}
         </div>
       </ResizeAware>
     </div>
@@ -351,7 +360,7 @@ SearchBox.propTypes = {
   name: PropTypes.string,
   dirty: PropTypes.bool,
   clearable: PropTypes.bool,
-  tagData: PropTypes.arrayOf(TagPropType)
+  tagData: PropTypes.arrayOf(TagPropType),
 };
 
 export { SearchBox as Component };

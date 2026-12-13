@@ -105,9 +105,9 @@ class CheckboxSet extends Component {
     }
     return (
       <div role="listbox">
-        { this.props.source.map((item, index) => (
+        {this.props.source.map((item, index) => (
           <OptionField {...this.getOptionProps(item, index)} hideLabels />
-        )) }
+        ))}
       </div>
     );
   }
@@ -119,11 +119,13 @@ CheckboxSet.propTypes = {
   itemClass: PropTypes.string,
   id: PropTypes.string,
   name: PropTypes.string.isRequired,
-  source: PropTypes.arrayOf(PropTypes.shape({
-    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    title: PropTypes.any,
-    disabled: PropTypes.bool,
-  })),
+  source: PropTypes.arrayOf(
+    PropTypes.shape({
+      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+      title: PropTypes.any,
+      disabled: PropTypes.bool,
+    }),
+  ),
   onChange: PropTypes.func,
   value: PropTypes.any,
   readOnly: PropTypes.bool,

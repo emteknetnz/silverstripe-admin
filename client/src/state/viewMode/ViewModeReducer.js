@@ -35,13 +35,22 @@ function reducer(state = initialState, action) {
     }
 
     case ACTION_TYPES.SPLIT_AVAILABLE: {
-      const splitAvailable = action.payload.panelWidth > viewWideEnoughForSplitMode;
+      const splitAvailable =
+        action.payload.panelWidth > viewWideEnoughForSplitMode;
       let activeState = state.activeState;
 
-      if (!state.lockState && activeState === VIEW_MODE_STATES.SPLIT && !splitAvailable) {
+      if (
+        !state.lockState &&
+        activeState === VIEW_MODE_STATES.SPLIT &&
+        !splitAvailable
+      ) {
         // Resizing into a small viewport should automatically disable split view
         activeState = VIEW_MODE_STATES.EDIT;
-      } else if (!state.lockState && activeState === VIEW_MODE_STATES.EDIT && splitAvailable) {
+      } else if (
+        !state.lockState &&
+        activeState === VIEW_MODE_STATES.EDIT &&
+        splitAvailable
+      ) {
         // Resizing away from small viewports should automatically re-enable split view
         activeState = VIEW_MODE_STATES.SPLIT;
       }

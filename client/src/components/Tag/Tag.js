@@ -43,9 +43,8 @@ const onKeyDown = (e, key, onDeleteKey, onBackSpace, onPrevious, onNext) => {
  * @param value Optional value attached to the tag.
  * @returns {string}
  */
-const makeLabel = (key, label, value) => (
-  (label || key) + (value ? `: ${value}` : '')
-);
+const makeLabel = (key, label, value) =>
+  (label || key) + (value ? `: ${value}` : '');
 
 /**
  * Component to display a tag the user can interact with.
@@ -72,14 +71,21 @@ const Tag = ({
       {...props}
       tag={tag}
       role="button"
-      className={classnames('tag-component', 'btn-sm', { 'tag-component--deletable': deletable })}
-      onClick={(e) => { e.preventDefault(); onClick(dataKey); }}
+      className={classnames('tag-component', 'btn-sm', {
+        'tag-component--deletable': deletable,
+      })}
+      onClick={(e) => {
+        e.preventDefault();
+        onClick(dataKey);
+      }}
       tabIndex={focusable ? 0 : undefined}
-      onKeyDown={(e) => { onKeyDown(e, dataKey, onDeleteKey, onBackSpace, onPrevious, onNext); }}
+      onKeyDown={(e) => {
+        onKeyDown(e, dataKey, onDeleteKey, onBackSpace, onPrevious, onNext);
+      }}
       title={title}
     >
-      { deletable && <DeleteButton onDelete={onDelete} dataKey={dataKey} /> }
-      { children || title }
+      {deletable && <DeleteButton onDelete={onDelete} dataKey={dataKey} />}
+      {children || title}
     </Button>
   );
 };
@@ -102,7 +108,11 @@ const focusOnParent = (e) => {
  */
 const DeleteButton = ({ dataKey, onDelete }) => (
   <Button
-    onClick={(e) => { e.stopPropagation(); e.preventDefault(); onDelete(dataKey); }}
+    onClick={(e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      onDelete(dataKey);
+    }}
     aria-label={i18n._t('Admin.REMOVE_TAG', 'Remove Tag')}
     title={i18n._t('Admin.REMOVE_TAG', 'Remove Tag')}
     onFocus={focusOnParent}

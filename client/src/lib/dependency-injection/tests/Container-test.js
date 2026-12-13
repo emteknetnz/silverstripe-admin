@@ -1,12 +1,10 @@
 /* global jest, describe, beforeEach, it, pit, expect, process */
 
-jest.mock('../buildInjectorContainer',
-  () => () => ({
-    register(arg) {
-      this[arg] = `registered ${arg}`;
-    },
-  })
-);
+jest.mock('../buildInjectorContainer', () => () => ({
+  register(arg) {
+    this[arg] = `registered ${arg}`;
+  },
+}));
 jest.mock('../buildBaseContainer', () => () => 'base');
 jest.mock('../buildComponentContainer', () => () => 'component');
 jest.mock('../buildReducerContainer', () => () => 'reducer');

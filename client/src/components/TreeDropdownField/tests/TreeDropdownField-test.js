@@ -18,7 +18,7 @@ jest.mock('isomorphic-fetch', () => ({
       resolveApiCall = resolve;
       rejectApiCall = reject;
     });
-  }
+  },
 }));
 
 // Need to use act() when using fake timers with react-testing-library
@@ -52,7 +52,7 @@ function makeProps(obj = {}) {
     },
     fetch: () => Promise.resolve({ json: () => ({ tree: 'data' }) }),
     selectedValues: [],
-    ...obj
+    ...obj,
   };
 }
 
@@ -63,7 +63,7 @@ test('TreeDropdownField should call setVisible with selected value', async () =>
   });
   const setVisible = jest.fn(() => doResolve());
   let props = makeProps({
-    findTreePath: jest.fn((data, value) => (value ? [4, value] : null))
+    findTreePath: jest.fn((data, value) => (value ? [4, value] : null)),
   });
   props = {
     ...props,
@@ -71,18 +71,18 @@ test('TreeDropdownField should call setVisible with selected value', async () =>
       ...props.actions,
       treeDropdownField: {
         ...props.actions.treeDropdownField,
-        setVisible
-      }
+        setVisible,
+      },
     },
     value: 67,
     data: {
       valueObject: {
-        id: 67
+        id: 67,
       },
-      urlTree: 'foo'
-    }
+      urlTree: 'foo',
+    },
   };
-  render(<TreeDropdownField {...props}/>);
+  render(<TreeDropdownField {...props} />);
   await promise;
   expect(setVisible).toBeCalledWith('Form_Test', [4]);
 });
@@ -90,7 +90,7 @@ test('TreeDropdownField should call setVisible with selected value', async () =>
 test('TreeDropdownField single-select should add valueObject to selectedValues', () => {
   const addSelectedValues = jest.fn();
   let props = makeProps({
-    findTreePath: jest.fn((data, value) => (value ? [4, value] : null))
+    findTreePath: jest.fn((data, value) => (value ? [4, value] : null)),
   });
   props = {
     ...props,
@@ -98,25 +98,25 @@ test('TreeDropdownField single-select should add valueObject to selectedValues',
       ...props.actions,
       treeDropdownField: {
         ...props.actions.treeDropdownField,
-        addSelectedValues
-      }
+        addSelectedValues,
+      },
     },
     value: 67,
     data: {
       valueObject: {
-        id: 67
+        id: 67,
       },
-      urlTree: 'foo'
-    }
+      urlTree: 'foo',
+    },
   };
-  render(<TreeDropdownField {...props}/>);
+  render(<TreeDropdownField {...props} />);
   expect(addSelectedValues).toBeCalledWith(props.id, [{ id: 67 }]);
 });
 
 test('TreeDropdownField single-select should not call selectedValues without a valueObject', () => {
   const addSelectedValues = jest.fn();
   let props = makeProps({
-    findTreePath: jest.fn((data, value) => (value ? [4, value] : null))
+    findTreePath: jest.fn((data, value) => (value ? [4, value] : null)),
   });
   props = {
     ...props,
@@ -124,18 +124,18 @@ test('TreeDropdownField single-select should not call selectedValues without a v
       ...props.actions,
       treeDropdownField: {
         ...props.actions.treeDropdownField,
-        addSelectedValues
-      }
+        addSelectedValues,
+      },
     },
   };
-  render(<TreeDropdownField {...props}/>);
+  render(<TreeDropdownField {...props} />);
   expect(addSelectedValues).not.toBeCalled();
 });
 
 test('TreeDropdownField multi-select should add valueObjects to selectedValues', () => {
   const addSelectedValues = jest.fn();
   let props = makeProps({
-    findTreePath: jest.fn((data, value) => (value ? [4, value] : null))
+    findTreePath: jest.fn((data, value) => (value ? [4, value] : null)),
   });
   props = {
     ...props,
@@ -143,31 +143,31 @@ test('TreeDropdownField multi-select should add valueObjects to selectedValues',
       ...props.actions,
       treeDropdownField: {
         ...props.actions.treeDropdownField,
-        addSelectedValues
-      }
+        addSelectedValues,
+      },
     },
     value: 67,
     data: {
       multiple: true,
       valueObjects: [
         {
-          id: 67
+          id: 67,
         },
         {
-          id: 12
+          id: 12,
         },
       ],
-      urlTree: 'foo'
-    }
+      urlTree: 'foo',
+    },
   };
-  render(<TreeDropdownField {...props}/>);
+  render(<TreeDropdownField {...props} />);
   expect(addSelectedValues).toBeCalledWith(props.id, [{ id: 67 }, { id: 12 }]);
 });
 
 test('TreeDropdownField multi-select should not call selectedValues without a valueObjects', () => {
   const addSelectedValues = jest.fn();
   let props = makeProps({
-    findTreePath: jest.fn((data, value) => (value ? [4, value] : null))
+    findTreePath: jest.fn((data, value) => (value ? [4, value] : null)),
   });
   props = {
     ...props,
@@ -175,16 +175,16 @@ test('TreeDropdownField multi-select should not call selectedValues without a va
       ...props.actions,
       treeDropdownField: {
         ...props.actions.treeDropdownField,
-        addSelectedValues
-      }
+        addSelectedValues,
+      },
     },
     value: 67,
     data: {
       multiple: true,
-      urlTree: 'foo'
-    }
+      urlTree: 'foo',
+    },
   };
-  render(<TreeDropdownField {...props}/>);
+  render(<TreeDropdownField {...props} />);
   expect(addSelectedValues).not.toBeCalled();
 });
 
@@ -195,18 +195,21 @@ test('TreeDropdownField should clear search on reset', async () => {
   });
   const setSearch = jest.fn(() => doResolve());
   const { container } = render(
-    <TreeDropdownField {...makeProps({
-      actions: {
-        ...makeProps().actions,
-        treeDropdownField: {
-          ...makeProps().actions.treeDropdownField,
-          setSearch
-        }
-      },
-    })}
-    />
+    <TreeDropdownField
+      {...makeProps({
+        actions: {
+          ...makeProps().actions,
+          treeDropdownField: {
+            ...makeProps().actions.treeDropdownField,
+            setSearch,
+          },
+        },
+      })}
+    />,
   );
-  const input = container.querySelector('.treedropdownfield__value-container input');
+  const input = container.querySelector(
+    '.treedropdownfield__value-container input',
+  );
   // arrow down will trigger search reset
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   // ensure that 500 TreeDropdownField::SEARCH_DELAY is exceeded
@@ -222,31 +225,34 @@ test('TreeDropdownField should set search after a delay', async () => {
   });
   const setSearch = jest.fn(() => doResolve());
   const { container } = render(
-    <TreeDropdownField {...makeProps({
-      actions: {
-        ...makeProps().actions,
-        treeDropdownField: {
-          ...makeProps().actions.treeDropdownField,
-          setSearch
-        }
-      },
-      value: 67,
-      data: {
-        multiple: false,
-        valueObjects: [
-          {
-            id: 67
+    <TreeDropdownField
+      {...makeProps({
+        actions: {
+          ...makeProps().actions,
+          treeDropdownField: {
+            ...makeProps().actions.treeDropdownField,
+            setSearch,
           },
-          {
-            id: 12
-          },
-        ],
-        urlTree: 'foo'
-      }
-    })}
-    />
+        },
+        value: 67,
+        data: {
+          multiple: false,
+          valueObjects: [
+            {
+              id: 67,
+            },
+            {
+              id: 12,
+            },
+          ],
+          urlTree: 'foo',
+        },
+      })}
+    />,
   );
-  const input = container.querySelector('.treedropdownfield__value-container input');
+  const input = container.querySelector(
+    '.treedropdownfield__value-container input',
+  );
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   act(() => jest.runAllTimers());
@@ -258,52 +264,58 @@ test('TreeDropdownField handleChange() single-select should return the id for th
   const onChange = jest.fn();
   const addSelectedValues = jest.fn();
   const { container } = render(
-    <TreeDropdownField {...makeProps({
-      onChange,
-      actions: {
-        ...makeProps().actions,
-        treeDropdownField: {
-          ...makeProps().actions.treeDropdownField,
-          addSelectedValues
-        }
-      },
-      visible: [7]
-    })}
-    />
+    <TreeDropdownField
+      {...makeProps({
+        onChange,
+        actions: {
+          ...makeProps().actions,
+          treeDropdownField: {
+            ...makeProps().actions.treeDropdownField,
+            addSelectedValues,
+          },
+        },
+        visible: [7],
+      })}
+    />,
   );
-  const input = container.querySelector('.treedropdownfield__value-container input');
+  const input = container.querySelector(
+    '.treedropdownfield__value-container input',
+  );
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   fireEvent.keyDown(input, { key: 'Enter' });
   expect(onChange).toHaveBeenCalledWith(27);
-  expect(addSelectedValues).toHaveBeenCalledWith(
-    'Form_Test', [{
+  expect(addSelectedValues).toHaveBeenCalledWith('Form_Test', [
+    {
       children: [],
       count: 0,
       id: 27,
-      title: 'page twenty-seven'
-    }]
-  );
+      title: 'page twenty-seven',
+    },
+  ]);
 });
 
 test('TreeDropdownField handleChange() multi-select should return an array of ids for the selected values', () => {
   const onChange = jest.fn();
   const addSelectedValues = jest.fn();
   const { container } = render(
-    <TreeDropdownField {...makeProps({
-      onChange,
-      actions: {
-        ...makeProps().actions,
-        treeDropdownField: {
-          ...makeProps().actions.treeDropdownField,
-          addSelectedValues
-        }
-      },
-      visible: [7]
-    })}
-    />
+    <TreeDropdownField
+      {...makeProps({
+        onChange,
+        actions: {
+          ...makeProps().actions,
+          treeDropdownField: {
+            ...makeProps().actions.treeDropdownField,
+            addSelectedValues,
+          },
+        },
+        visible: [7],
+      })}
+    />,
   );
-  const input = container.querySelector('.treedropdownfield__value-container input');
+  const input = container.querySelector(
+    '.treedropdownfield__value-container input',
+  );
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   fireEvent.keyDown(input, { key: 'Enter' });
@@ -313,74 +325,94 @@ test('TreeDropdownField handleChange() multi-select should return an array of id
   fireEvent.keyDown(input, { key: 'Enter' });
   expect(onChange).toHaveBeenNthCalledWith(1, 27);
   expect(onChange).toHaveBeenNthCalledWith(2, 15);
-  expect(addSelectedValues).toHaveBeenNthCalledWith(1, 'Form_Test', [{
-    children: [],
-    count: 0,
-    id: 27,
-    title: 'page twenty-seven'
-  }]);
-  expect(addSelectedValues).toHaveBeenNthCalledWith(2, 'Form_Test', [{
-    children: [],
-    count: 0,
-    id: 15,
-    title: 'page fifteen'
-  }]);
+  expect(addSelectedValues).toHaveBeenNthCalledWith(1, 'Form_Test', [
+    {
+      children: [],
+      count: 0,
+      id: 27,
+      title: 'page twenty-seven',
+    },
+  ]);
+  expect(addSelectedValues).toHaveBeenNthCalledWith(2, 'Form_Test', [
+    {
+      children: [],
+      count: 0,
+      id: 15,
+      title: 'page fifteen',
+    },
+  ]);
 });
 
 test('TreeDropdownField getVisibleTree() should call findTreeByPath()', () => {
   const findTreeByPath = jest.fn();
   render(
-    <TreeDropdownField {...makeProps({
-      tree: {},
-      visible: [1],
-      findTreeByPath
-    })}
-    />
+    <TreeDropdownField
+      {...makeProps({
+        tree: {},
+        visible: [1],
+        findTreeByPath,
+      })}
+    />,
   );
   expect(findTreeByPath).toHaveBeenCalledWith({}, [1]);
 });
 
 test('TreeDropdownField getBreadcrumb() should traverse the path given and return the relevant nodes in the tree', () => {
   const { container } = render(
-    <TreeDropdownField {...makeProps({
-      visible: [5, 9, 26],
-    })}
-    />
+    <TreeDropdownField
+      {...makeProps({
+        visible: [5, 9, 26],
+      })}
+    />,
   );
-  const input = container.querySelector('.treedropdownfield__value-container input');
+  const input = container.querySelector(
+    '.treedropdownfield__value-container input',
+  );
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
-  expect(container.querySelector('.treedropdownfield__breadcrumbs-crumbs').textContent).toBe('page five / page nine / page twenty-six');
+  expect(
+    container.querySelector('.treedropdownfield__breadcrumbs-crumbs')
+      .textContent,
+  ).toBe('page five / page nine / page twenty-six');
 });
 
 test('TreeDropdownField getBreadcrumb() should traverse and terminate early if using a missing node', () => {
   const { container } = render(
-    <TreeDropdownField {...makeProps({
-      visible: [5, 8, 26],
-    })}
-    />
+    <TreeDropdownField
+      {...makeProps({
+        visible: [5, 8, 26],
+      })}
+    />,
   );
-  const input = container.querySelector('.treedropdownfield__value-container input');
+  const input = container.querySelector(
+    '.treedropdownfield__value-container input',
+  );
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
-  expect(container.querySelector('.treedropdownfield__breadcrumbs-crumbs').textContent).toBe('page five');
+  expect(
+    container.querySelector('.treedropdownfield__breadcrumbs-crumbs')
+      .textContent,
+  ).toBe('page five');
 });
 
 test('TreeDropdownField handleBack() should go up one level in the path', () => {
   const setVisible = jest.fn();
   const { container } = render(
-    <TreeDropdownField {...makeProps({
-      actions: {
-        ...makeProps().actions,
-        treeDropdownField: {
-          ...makeProps().actions.treeDropdownField,
-          setVisible
-        }
-      },
-    })}
-    />
+    <TreeDropdownField
+      {...makeProps({
+        actions: {
+          ...makeProps().actions,
+          treeDropdownField: {
+            ...makeProps().actions.treeDropdownField,
+            setVisible,
+          },
+        },
+      })}
+    />,
   );
-  const input = container.querySelector('.treedropdownfield__value-container input');
+  const input = container.querySelector(
+    '.treedropdownfield__value-container input',
+  );
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   fireEvent.keyDown(input, { key: 'ArrowRight' });
@@ -391,27 +423,34 @@ test('TreeDropdownField handleBack() should go up one level in the path', () => 
 
 test('TreeDropdownField should render a readonly textbox with the selected title', () => {
   const { container, getByRole } = render(
-    <TreeDropdownField {...makeProps({
-      readOnly: true,
-      value: 5,
-      selectedValues: [{ id: 5, title: 'page five' }],
-    })}
-    />
+    <TreeDropdownField
+      {...makeProps({
+        readOnly: true,
+        value: 5,
+        selectedValues: [{ id: 5, title: 'page five' }],
+      })}
+    />,
   );
   expect(getByRole('textbox').textContent).toBe('page five');
   expect(container.querySelector('input[type="hidden"]').value).toBe('5');
-  expect(container.querySelector('.treedropdownfield__value-container')).toBeNull();
+  expect(
+    container.querySelector('.treedropdownfield__value-container'),
+  ).toBeNull();
 });
 
 test('TreeDropdownField should render joined titles when readonly and multiple', () => {
   const { getByRole } = render(
-    <TreeDropdownField {...makeProps({
-      disabled: true,
-      value: [5, 9],
-      data: { urlTree: 'foo', multiple: true },
-      selectedValues: [{ id: 5, title: 'page five' }, { id: 9, title: 'page nine' }],
-    })}
-    />
+    <TreeDropdownField
+      {...makeProps({
+        disabled: true,
+        value: [5, 9],
+        data: { urlTree: 'foo', multiple: true },
+        selectedValues: [
+          { id: 5, title: 'page five' },
+          { id: 9, title: 'page nine' },
+        ],
+      })}
+    />,
   );
   expect(getByRole('textbox').textContent).toBe('page five, page nine');
 });
@@ -419,7 +458,10 @@ test('TreeDropdownField should render joined titles when readonly and multiple',
 test('TreeDropdownField should load the tree on mount unless readonly or disabled', () => {
   const beginTreeUpdating = jest.fn();
   const actions = {
-    treeDropdownField: { ...makeProps().actions.treeDropdownField, beginTreeUpdating },
+    treeDropdownField: {
+      ...makeProps().actions.treeDropdownField,
+      beginTreeUpdating,
+    },
   };
   render(<TreeDropdownField {...makeProps({ actions })} />);
   expect(beginTreeUpdating).toHaveBeenCalledWith('Form_Test', []);
@@ -442,7 +484,10 @@ test('TreeDropdownField should request the tree url as json', () => {
 test('TreeDropdownField should reload the tree when the search, url or cache key changes', () => {
   const beginTreeUpdating = jest.fn();
   const actions = {
-    treeDropdownField: { ...makeProps().actions.treeDropdownField, beginTreeUpdating },
+    treeDropdownField: {
+      ...makeProps().actions.treeDropdownField,
+      beginTreeUpdating,
+    },
   };
   const props = makeProps({ actions, visible: [5] });
   const { rerender } = render(<TreeDropdownField {...props} />);
@@ -452,17 +497,28 @@ test('TreeDropdownField should reload the tree when the search, url or cache key
   rerender(<TreeDropdownField {...props} search="abc" />);
   expect(beginTreeUpdating).toHaveBeenLastCalledWith('Form_Test', [5]);
   beginTreeUpdating.mockClear();
-  rerender(<TreeDropdownField {...props} search="abc" data={{ urlTree: 'other' }} />);
+  rerender(
+    <TreeDropdownField {...props} search="abc" data={{ urlTree: 'other' }} />,
+  );
   expect(beginTreeUpdating).toHaveBeenLastCalledWith('Form_Test', []);
   beginTreeUpdating.mockClear();
-  rerender(<TreeDropdownField {...props} search="abc" data={{ urlTree: 'other', cacheKey: 'k' }} />);
+  rerender(
+    <TreeDropdownField
+      {...props}
+      search="abc"
+      data={{ urlTree: 'other', cacheKey: 'k' }}
+    />,
+  );
   expect(beginTreeUpdating).toHaveBeenLastCalledWith('Form_Test', []);
 });
 
 test('TreeDropdownField should not reload the tree on update when readonly', () => {
   const beginTreeUpdating = jest.fn();
   const actions = {
-    treeDropdownField: { ...makeProps().actions.treeDropdownField, beginTreeUpdating },
+    treeDropdownField: {
+      ...makeProps().actions.treeDropdownField,
+      beginTreeUpdating,
+    },
   };
   const props = makeProps({ actions, readOnly: true });
   const { rerender } = render(<TreeDropdownField {...props} />);
@@ -473,16 +529,22 @@ test('TreeDropdownField should not reload the tree on update when readonly', () 
 test('TreeDropdownField should debounce setting the search value', () => {
   const setSearch = jest.fn();
   const { container } = render(
-    <TreeDropdownField {...makeProps({
-      actions: {
-        ...makeProps().actions,
-        treeDropdownField: { ...makeProps().actions.treeDropdownField, setSearch },
-      },
-      data: { urlTree: 'foo', showSearch: true },
-    })}
-    />
+    <TreeDropdownField
+      {...makeProps({
+        actions: {
+          ...makeProps().actions,
+          treeDropdownField: {
+            ...makeProps().actions.treeDropdownField,
+            setSearch,
+          },
+        },
+        data: { urlTree: 'foo', showSearch: true },
+      })}
+    />,
   );
-  const input = container.querySelector('.treedropdownfield__value-container input');
+  const input = container.querySelector(
+    '.treedropdownfield__value-container input',
+  );
   fireEvent.change(input, { target: { value: 'a' } });
   fireEvent.change(input, { target: { value: 'ab' } });
   expect(setSearch).not.toHaveBeenCalledWith('Form_Test', 'a');
@@ -495,32 +557,46 @@ test('TreeDropdownField should call onLoadingError when loading the tree fails',
   const onLoadingError = jest.fn();
   const updateTreeFailed = jest.fn();
   render(
-    <TreeDropdownField {...makeProps({
-      onLoadingError,
-      fetch: () => Promise.reject(new Error('boom')),
-      actions: {
-        ...makeProps().actions,
-        treeDropdownField: { ...makeProps().actions.treeDropdownField, updateTreeFailed },
-      },
-    })}
-    />
+    <TreeDropdownField
+      {...makeProps({
+        onLoadingError,
+        fetch: () => Promise.reject(new Error('boom')),
+        actions: {
+          ...makeProps().actions,
+          treeDropdownField: {
+            ...makeProps().actions.treeDropdownField,
+            updateTreeFailed,
+          },
+        },
+      })}
+    />,
   );
-  await act(async () => { await Promise.resolve(); });
+  await act(async () => {
+    await Promise.resolve();
+  });
   expect(updateTreeFailed).toHaveBeenCalledWith('Form_Test', []);
-  expect(onLoadingError).toHaveBeenCalledWith({ errors: [{ value: 'boom', type: 'error' }] });
+  expect(onLoadingError).toHaveBeenCalledWith({
+    errors: [{ value: 'boom', type: 'error' }],
+  });
 });
 
 test('TreeDropdownField should show a no options message for an empty tree', () => {
   const { container } = render(
-    <TreeDropdownField {...makeProps({ tree: { children: [], count: 0 } })} />
+    <TreeDropdownField {...makeProps({ tree: { children: [], count: 0 } })} />,
   );
-  const input = container.querySelector('.treedropdownfield__value-container input');
+  const input = container.querySelector(
+    '.treedropdownfield__value-container input',
+  );
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
-  expect(container.querySelector('.treedropdownfield__menu').textContent).toContain('No options');
+  expect(
+    container.querySelector('.treedropdownfield__menu').textContent,
+  ).toContain('No options');
 });
 
 test('TreeDropdownField should apply extraClass', () => {
-  const { container } = render(<TreeDropdownField {...makeProps({ extraClass: 'my-class' })} />);
+  const { container } = render(
+    <TreeDropdownField {...makeProps({ extraClass: 'my-class' })} />,
+  );
   expect(container.querySelector('.treedropdownfield.my-class')).not.toBeNull();
 });

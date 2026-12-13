@@ -43,7 +43,9 @@ export const TreeViewItems = ({ parentId, parentItem = null }) => {
   useLoadChildren(store, parentId, fetchChildren, areChildrenNeeded);
 
   if (isParentLimited) {
-    return <TreeViewTooManyItem item={parentItem} onShowAsList={onShowAsList} />;
+    return (
+      <TreeViewTooManyItem item={parentItem} onShowAsList={onShowAsList} />
+    );
   }
   if (haveChildrenFailed) {
     const handleRetry = () => loadChildren(store, parentId, fetchChildren);
@@ -67,9 +69,14 @@ const TreeViewItem = ({ id }) => {
   const { store, onOpen } = useContext(TreeViewContext);
   const item = useTreeValue(store, (tree) => tree.items[id]);
   const childIds = useTreeValue(store, (tree) => tree.childIds[id]);
-  const isItemExpanded = useTreeValue(store, (tree) => tree.expanded.includes(id));
+  const isItemExpanded = useTreeValue(store, (tree) =>
+    tree.expanded.includes(id),
+  );
   const isItemCurrent = useTreeValue(store, (tree) => tree.currentId === id);
-  const isItemHighlighted = useTreeValue(store, (tree) => getHighlightedId(tree) === id);
+  const isItemHighlighted = useTreeValue(
+    store,
+    (tree) => getHighlightedId(tree) === id,
+  );
 
   if (!item) {
     return null;
@@ -77,7 +84,9 @@ const TreeViewItem = ({ id }) => {
 
   // An expanded item stays a parent until its children load empty. A child added after the server sent `hasChildren:
   // false` then still shows.
-  const hasChildren = childIds ? childIds.length > 0 : Boolean(item.hasChildren) || isItemExpanded;
+  const hasChildren = childIds
+    ? childIds.length > 0
+    : Boolean(item.hasChildren) || isItemExpanded;
   const isItemParent = Boolean(item.limited) || hasChildren;
   const isExpandedParent = isItemParent && isItemExpanded;
   const canViewItem = item.canView !== false;
@@ -86,7 +95,8 @@ const TreeViewItem = ({ id }) => {
   const isItemDisabled = !canViewItem || !canEditItem;
   const statusFlags = Array.isArray(item.statusFlags) ? item.statusFlags : [];
 
-  const handleToggle = () => (isItemExpanded ? collapseItem(store, id) : expandItem(store, id));
+  const handleToggle = () =>
+    isItemExpanded ? collapseItem(store, id) : expandItem(store, id);
 
   const handleClick = (event) => {
     if (!isPlainClick(event)) {
@@ -102,11 +112,21 @@ const TreeViewItem = ({ id }) => {
   // `useScrollToCurrentItem` finds the link by `data-id` and `tree-view__link`. Keep both the same there.
   return (
     <li
-      className={classnames('tree-view__item', { 'tree-view__item--expanded': isExpandedParent }, item.classes)}
+      className={classnames(
+        'tree-view__item',
+        { 'tree-view__item--expanded': isExpandedParent },
+        item.classes,
+      )}
       data-id={id}
       data-recordtype={item.recordClass}
     >
-      {isItemParent && <TreeViewToggle title={item.treeTitle} isExpanded={isExpandedParent} onClick={handleToggle} />}
+      {isItemParent && (
+        <TreeViewToggle
+          title={item.treeTitle}
+          isExpanded={isExpandedParent}
+          onClick={handleToggle}
+        />
+      )}
       <a
         className={classnames(
           'tree-view__link',
@@ -121,7 +141,10 @@ const TreeViewItem = ({ id }) => {
         aria-current={isItemCurrent ? 'page' : undefined}
         onClick={handleClick}
       >
-        <span className={classnames('tree-view__icon', item.iconClasses)} aria-hidden="true" />
+        <span
+          className={classnames('tree-view__icon', item.iconClasses)}
+          aria-hidden="true"
+        />
         <span className="tree-view__title">{item.treeTitle}</span>
         {statusFlags.map((flag) => (
           <StatusBadge

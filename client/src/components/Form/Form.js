@@ -9,7 +9,7 @@ const Form = ({
   actions,
   fieldHolder,
   actionHolder = {
-    className: 'btn-toolbar'
+    className: 'btn-toolbar',
   },
   afterMessages,
   attributes,
@@ -28,7 +28,9 @@ const Form = ({
       return;
     }
     if (formRef.current) {
-      const input = formRef.current.querySelector('input:not([type=hidden]), select, textarea');
+      const input = formRef.current.querySelector(
+        'input:not([type=hidden]), select, textarea',
+      );
       if (input) {
         input.focus();
         if (input.select) {
@@ -85,25 +87,24 @@ const Form = ({
   return (
     <FormTag
       {...formProps}
-      ref={(formEl) => { formRef.current = formEl; setDOM(formEl); }}
+      ref={(formEl) => {
+        formRef.current = formEl;
+        setDOM(formEl);
+      }}
       role="form"
     >
-      {fieldsContent &&
+      {fieldsContent && (
         <fieldset {...fieldHolder}>
           {messagesContent}
           {afterMessages}
 
           {fieldsContent}
         </fieldset>
-      }
+      )}
 
-      { actionsContent && actionsContent.length
-        ?
-          <div {...actionHolder}>
-            {actionsContent}
-          </div>
-        : null
-      }
+      {actionsContent && actionsContent.length ? (
+        <div {...actionHolder}>{actionsContent}</div>
+      ) : null}
     </FormTag>
   );
 };
@@ -114,10 +115,10 @@ Form.propTypes = {
   valid: PropTypes.bool,
   actions: PropTypes.array,
   fieldHolder: PropTypes.shape({
-    className: PropTypes.string
+    className: PropTypes.string,
   }),
   actionHolder: PropTypes.shape({
-    className: PropTypes.string
+    className: PropTypes.string,
   }),
   extraClass: PropTypes.string,
   afterMessages: PropTypes.node,
@@ -133,11 +134,13 @@ Form.propTypes = {
   handleSubmit: PropTypes.func,
   mapActionsToComponents: PropTypes.func.isRequired,
   mapFieldsToComponents: PropTypes.func.isRequired,
-  messages: PropTypes.arrayOf(PropTypes.shape({
-    extraClass: PropTypes.string,
-    value: PropTypes.any,
-    type: PropTypes.string,
-  })),
+  messages: PropTypes.arrayOf(
+    PropTypes.shape({
+      extraClass: PropTypes.string,
+      value: PropTypes.any,
+      type: PropTypes.string,
+    }),
+  ),
   formTag: PropTypes.oneOfType([PropTypes.func, PropTypes.string]),
   FormAlertComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
 };

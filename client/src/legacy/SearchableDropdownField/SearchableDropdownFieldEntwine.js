@@ -43,7 +43,7 @@ window.jQuery.entwine('ss', ($) => {
       const Root = this.getRoot();
       const ReactField = this.getComponent();
       const props = this.getProps();
-      Root.render(<ReactField {...props} noHolder/>);
+      Root.render(<ReactField {...props} noHolder />);
     },
 
     handleChange(value) {
@@ -55,7 +55,7 @@ window.jQuery.entwine('ss', ($) => {
   $('.cms-edit-form').entwine({
     getChangeTrackerOptions() {
       // Figure out if we're still returning the default value
-      const isDefault = (this.entwineData('ChangeTrackerOptions') === undefined);
+      const isDefault = this.entwineData('ChangeTrackerOptions') === undefined;
       // Get the current options
       let opts = this._super();
       if (isDefault) {
@@ -63,12 +63,13 @@ window.jQuery.entwine('ss', ($) => {
         // clone the object (so we don't modify the original),
         opts = $.extend({}, opts);
         // modify it,
-        opts.ignoreFieldSelector += ', .ss-searchable-dropdown-field .no-change-track :input';
+        opts.ignoreFieldSelector +=
+          ', .ss-searchable-dropdown-field .no-change-track :input';
         // then set the clone as the value on this element
         // (so next call to this method gets this same clone)
         this.setChangeTrackerOptions(opts);
       }
       return opts;
-    }
+    },
   });
 });

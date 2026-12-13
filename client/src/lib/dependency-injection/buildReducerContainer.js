@@ -40,23 +40,26 @@ const buildReducerContainer = (base = buildBaseContainer()) => ({
 
       return factory(service)(getState);
     };
-    registry.add(
-      meta,
-      enhancedFactory
-    );
+    registry.add(meta, enhancedFactory);
   },
 
   getAll() {
-    const newFactories = (this.initialised)
-      ? Object.entries(this.factories).reduce((prev, [key, factory]) => ({
-        ...prev,
-        [key]: factory(),
-      }), {})
-      // return the services registered if we haven't initialised yet.
-      : Object.entries(this.services).reduce((prev, [key, service]) => ({
-        ...prev,
-        [key]: service,
-      }), {});
+    const newFactories = this.initialised
+      ? Object.entries(this.factories).reduce(
+          (prev, [key, factory]) => ({
+            ...prev,
+            [key]: factory(),
+          }),
+          {},
+        )
+      : // return the services registered if we haven't initialised yet.
+        Object.entries(this.services).reduce(
+          (prev, [key, service]) => ({
+            ...prev,
+            [key]: service,
+          }),
+          {},
+        );
 
     return newFactories;
   },

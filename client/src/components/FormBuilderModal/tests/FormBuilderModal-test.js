@@ -17,8 +17,10 @@ function makeProps(obj = {}) {
     onHide: jest.fn(),
     identifier: 'FormModalTest',
     schemaUrl: 'myschemaurl',
-    ModalComponent: ({ children }) => <div data-testid="test-modal">{children}</div>,
-    ModalHeaderComponent: () => <div data-testid="test-modalheader"/>,
+    ModalComponent: ({ children }) => (
+      <div data-testid="test-modal">{children}</div>
+    ),
+    ModalHeaderComponent: () => <div data-testid="test-modalheader" />,
     FormBuilderLoaderComponent: ({ onLoadingError, onSubmit }) => (
       <div
         data-testid="test-formbuilderloader"
@@ -32,47 +34,50 @@ function makeProps(obj = {}) {
         }}
       />
     ),
-    ...obj
+    ...obj,
   };
 }
 
 test('FormBuilderModal getResponse() should show no response initially', async () => {
-  render(
-    <FormBuilderModal {...makeProps({})}/>
-  );
+  render(<FormBuilderModal {...makeProps({})} />);
   const modal = await screen.findByTestId('test-modal');
   expect(modal.textContent).toBe('');
 });
 
 test('FormBuilderModal getResponse() should show error message', async () => {
-  render(
-    <FormBuilderModal {...makeProps({})}/>
-  );
+  render(<FormBuilderModal {...makeProps({})} />);
   const loader = await screen.findByTestId('test-formbuilderloader');
   nextAction = 'onLoadingError';
   nextParam = {
-    errors: [{
-      value: 'catastrophe',
-    }]
+    errors: [
+      {
+        value: 'catastrophe',
+      },
+    ],
   };
   fireEvent.click(loader);
   const modal = await screen.findByTestId('test-modal');
-  expect(modal.querySelector('.response-bad span').textContent).toBe('catastrophe');
+  expect(modal.querySelector('.response-bad span').textContent).toBe(
+    'catastrophe',
+  );
 });
 
 test('FormBuilderModal getResponse() should show success message', async () => {
   render(
-    <FormBuilderModal {...makeProps({
-      onSubmit: (data) => Promise.resolve(data)
-    })}
-    />
+    <FormBuilderModal
+      {...makeProps({
+        onSubmit: (data) => Promise.resolve(data),
+      })}
+    />,
   );
   const loader = await screen.findByTestId('test-formbuilderloader');
   nextAction = 'onSubmit';
   nextParam = {
-    message: 'happy days'
+    message: 'happy days',
   };
   fireEvent.click(loader);
   const modal = await screen.findByTestId('test-modal');
-  expect(modal.querySelector('.response-good span').textContent).toBe('happy days');
+  expect(modal.querySelector('.response-good span').textContent).toBe(
+    'happy days',
+  );
 });

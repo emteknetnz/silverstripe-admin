@@ -6,11 +6,12 @@ import Toolbar from '../Toolbar';
 
 test('Toolbar render', () => {
   const { container } = render(
-    <Toolbar {...{
-      onBackButtonClick: jest.fn(),
-      showBackButton: false
-    }}
-    />
+    <Toolbar
+      {...{
+        onBackButtonClick: jest.fn(),
+        showBackButton: false,
+      }}
+    />,
   );
   expect(container.querySelectorAll('div.toolbar')).toHaveLength(1);
   expect(container.querySelectorAll('.back-button')).toHaveLength(0);

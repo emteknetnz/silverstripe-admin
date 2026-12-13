@@ -7,14 +7,15 @@ import Toast from '../Toast';
 test('Toast render', () => {
   const onDismiss = jest.fn();
   const { container } = render(
-    <Toast {...{
-      type: 'notice',
-      text: 'Foo bar',
-      onDismiss,
-      dismissed: false,
-      id: 'abc123'
-    }}
-    />
+    <Toast
+      {...{
+        type: 'notice',
+        text: 'Foo bar',
+        onDismiss,
+        dismissed: false,
+        id: 'abc123',
+      }}
+    />,
   );
   expect(container.querySelectorAll('.toast.toast--notice')).toHaveLength(1);
   expect(container.querySelectorAll('.toast__close')).toHaveLength(1);
@@ -30,14 +31,15 @@ test('Toast render', () => {
 test('Toast dismiss', () => {
   const onDismiss = jest.fn();
   const { container } = render(
-    <Toast {...{
-      type: 'warning',
-      text: 'Foo bar',
-      onDismiss,
-      dismissed: true,
-      id: 'abc123'
-    }}
-    />
+    <Toast
+      {...{
+        type: 'warning',
+        text: 'Foo bar',
+        onDismiss,
+        dismissed: true,
+        id: 'abc123',
+      }}
+    />,
   );
   expect(container.querySelectorAll('.toast--warning')).toHaveLength(1);
   expect(container.querySelectorAll('.toast--dismissing')).toHaveLength(1);
@@ -45,14 +47,15 @@ test('Toast dismiss', () => {
 
 test('Toast type error', () => {
   const { container } = render(
-    <Toast {...{
-      type: 'error',
-      text: 'Foo bar',
-      dismissed: false,
-      onDismiss: () => null,
-      id: 'abc123',
-    }}
-    />
+    <Toast
+      {...{
+        type: 'error',
+        text: 'Foo bar',
+        dismissed: false,
+        onDismiss: () => null,
+        id: 'abc123',
+      }}
+    />,
   );
   expect(container.querySelectorAll('.toast--error')).toHaveLength(1);
 });

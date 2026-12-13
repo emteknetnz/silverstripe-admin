@@ -4,7 +4,7 @@ import debounce from 'lodash/debounce';
 $(document).on('click', '.confirmedpassword .showOnClick a', function () {
   var $container = $('.showOnClickContainer', $(this).parent());
 
-  $container.toggle('fast', function() {
+  $container.toggle('fast', function () {
     $container
       .toggleClass('d-none')
       .find('input[type="hidden"]')
@@ -57,7 +57,7 @@ async function evaulatePassword(event) {
     return;
   }
   const valid = json.strength >= minStrength;
-  let level = 'danger'
+  let level = 'danger';
   if (valid && levelMap.hasOwnProperty(json.strength)) {
     level = levelMap[json.strength];
   }
@@ -68,11 +68,15 @@ async function evaulatePassword(event) {
   strengthEl.innerHTML = `<p class="alert alert-${level}" role="alert">${message}</p>`;
 }
 
-const debouncedEvaulatePassword = debounce((event) => evaulatePassword(event), 300, {
-  'leading': true,
-  'trailing': true,
-  'maxWait': 300,
-});
+const debouncedEvaulatePassword = debounce(
+  (event) => evaulatePassword(event),
+  300,
+  {
+    leading: true,
+    trailing: true,
+    maxWait: 300,
+  },
+);
 
 // Use event delegation so that this still works as the user navigates around using pjax
 document.addEventListener('input', (event) => {

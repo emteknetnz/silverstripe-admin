@@ -81,14 +81,10 @@ function fieldHolder(Field) {
         return null;
       }
 
-      return castStringToElement(
-        Label,
-        labelText,
-        {
-          className: 'form__field-label',
-          for: this.props.id,
-        }
-      );
+      return castStringToElement(Label, labelText, {
+        className: 'form__field-label',
+        for: this.props.id,
+      });
     }
 
     /**
@@ -101,14 +97,10 @@ function fieldHolder(Field) {
         return null;
       }
 
-      return castStringToElement(
-        Label,
-        this.props.rightTitle,
-        {
-          className: 'form__field-label',
-          for: this.props.id,
-        }
-      );
+      return castStringToElement(Label, this.props.rightTitle, {
+        className: 'form__field-label',
+        for: this.props.id,
+      });
     }
 
     /**
@@ -120,15 +112,16 @@ function fieldHolder(Field) {
       const hasMessage = Boolean(this.getMessage());
       const props = {
         ...this.props,
-        extraClass: classnames(
-          this.props.extraClass,
-          { 'is-invalid': hasMessage }
-        ),
+        extraClass: classnames(this.props.extraClass, {
+          'is-invalid': hasMessage,
+        }),
       };
 
       const field = <Field {...props} />;
-      let prefix = this.props.data && this.props.data.prefix ? this.props.data.prefix : '';
-      let suffix = this.props.data && this.props.data.suffix ? this.props.data.suffix : '';
+      let prefix =
+        this.props.data && this.props.data.prefix ? this.props.data.prefix : '';
+      let suffix =
+        this.props.data && this.props.data.suffix ? this.props.data.suffix : '';
       if (!prefix && !suffix) {
         return field;
       }
@@ -151,7 +144,11 @@ function fieldHolder(Field) {
      * @returns {JSX.Element}
      */
     renderTitleTip() {
-      if (!this.props.id || !this.props.titleTip || !this.props.titleTip.content) {
+      if (
+        !this.props.id ||
+        !this.props.titleTip ||
+        !this.props.titleTip.content
+      ) {
         return null;
       }
       return (
@@ -175,11 +172,9 @@ function fieldHolder(Field) {
         return null;
       }
 
-      return castStringToElement(
-        'div',
-        this.props.description,
-        { className: 'form__field-description' }
-      );
+      return castStringToElement('div', this.props.description, {
+        className: 'form__field-description',
+      });
     }
 
     render() {
@@ -223,7 +218,7 @@ function fieldHolder(Field) {
         suffix: PropTypes.string,
       }),
     ]),
-    titleTip: PropTypes.shape(tipShape)
+    titleTip: PropTypes.shape(tipShape),
   };
 
   FieldHolder.defaultProps = {

@@ -2,11 +2,7 @@ import React, { memo } from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
 
-const CircularLoading = ({
-  className,
-  size = '6em',
-  block = false,
-}) => {
+const CircularLoading = ({ className, size = '6em', block = false }) => {
   const classNames = classnames('ss-circular-loading-indicator', className, {
     'ss-circular-loading-indicator--block': block,
   });

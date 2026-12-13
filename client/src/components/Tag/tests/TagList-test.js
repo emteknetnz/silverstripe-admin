@@ -10,14 +10,14 @@ function makeProps(obj = {}) {
       { key: 'justKey' },
       { key: 'KeyPair', value: '123' },
       { key: 'KeyLabel', label: 'Some label' },
-      { key: 'KeyPairLabel', label: 'Some label', value: '123' }
+      { key: 'KeyPairLabel', label: 'Some label', value: '123' },
     ],
-    ...obj
+    ...obj,
   };
 }
 
 test('TagList renders simple tags', () => {
-  const { container } = render(<TagList {...makeProps()}/>);
+  const { container } = render(<TagList {...makeProps()} />);
   const tags = container.querySelectorAll('.tag-list .tag-component');
   expect(tags).toHaveLength(4);
   expect(tags[0].innerHTML).toEqual('justKey');
@@ -31,10 +31,13 @@ test('TagList renders simple tags', () => {
 });
 
 test('TagList renders deletable tags', () => {
-  const { container } = render(<TagList {...makeProps({
-    deletable: true
-  })}
-  />);
+  const { container } = render(
+    <TagList
+      {...makeProps({
+        deletable: true,
+      })}
+    />,
+  );
   const tags = container.querySelectorAll('.tag-list .tag-component');
   expect(tags).toHaveLength(4);
   tags.forEach((tag) => {
@@ -44,10 +47,13 @@ test('TagList renders deletable tags', () => {
 });
 
 test('TagList renders unfocusable tags', () => {
-  const { container } = render(<TagList {...makeProps({
-    focusable: false
-  })}
-  />);
+  const { container } = render(
+    <TagList
+      {...makeProps({
+        focusable: false,
+      })}
+    />,
+  );
   const tags = container.querySelectorAll('.tag-list .tag-component');
   expect(tags).toHaveLength(4);
   tags.forEach((tag) => {
@@ -59,12 +65,15 @@ test('TagList renders unfocusable tags', () => {
 test('TagList handlers()', () => {
   const onTagClick = jest.fn();
   const onTagDelete = jest.fn();
-  const { container } = render(<TagList {...makeProps({
-    deletable: true,
-    onTagClick,
-    onTagDelete
-  })}
-  />);
+  const { container } = render(
+    <TagList
+      {...makeProps({
+        deletable: true,
+        onTagClick,
+        onTagDelete,
+      })}
+    />,
+  );
   const tags = container.querySelectorAll('.tag-list .tag-component');
   expect(tags).toHaveLength(4);
   fireEvent.click(tags[1]);
@@ -78,11 +87,14 @@ test('TagList handlers()', () => {
 
 test('TagList handlers() - backspace', () => {
   const onTagDelete = jest.fn();
-  const { container } = render(<TagList {...makeProps({
-    deletable: true,
-    onTagDelete
-  })}
-  />);
+  const { container } = render(
+    <TagList
+      {...makeProps({
+        deletable: true,
+        onTagDelete,
+      })}
+    />,
+  );
   const tags = container.querySelectorAll('.tag-list .tag-component');
   fireEvent.keyDown(tags[3], { key: 'Backspace' });
   expect(onTagDelete).toBeCalledWith('KeyPairLabel');
@@ -90,11 +102,14 @@ test('TagList handlers() - backspace', () => {
 
 test('TagList handlers() - delete', () => {
   const onTagDelete = jest.fn();
-  const { container } = render(<TagList {...makeProps({
-    deletable: true,
-    onTagDelete
-  })}
-  />);
+  const { container } = render(
+    <TagList
+      {...makeProps({
+        deletable: true,
+        onTagDelete,
+      })}
+    />,
+  );
   const tags = container.querySelectorAll('.tag-list .tag-component');
   fireEvent.keyDown(tags[3], { key: 'Delete' });
   expect(onTagDelete).toBeCalledWith('KeyPairLabel');

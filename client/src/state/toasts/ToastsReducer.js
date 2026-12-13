@@ -18,7 +18,7 @@ import { STAY_TIME } from './ToastConstants';
  */
 const initState = {
   paused: false,
-  toasts: []
+  toasts: [],
 };
 
 /**
@@ -26,9 +26,8 @@ const initState = {
  * indefinitely.
  * @returns {undefined|number} Timeout reference if the toast is not indefinite
  */
-const scheduleDismissal = ({ stay, dismissCallback }) => (
-  stay ? undefined : setTimeout(dismissCallback, STAY_TIME)
-);
+const scheduleDismissal = ({ stay, dismissCallback }) =>
+  stay ? undefined : setTimeout(dismissCallback, STAY_TIME);
 
 /**
  * Pause all toasts and mark the main state as paused.
@@ -37,12 +36,12 @@ const scheduleDismissal = ({ stay, dismissCallback }) => (
  */
 const pause = (state) => ({
   paused: true,
-  toasts: state.toasts.map(
-    ({ timeout, ...toast }) => {
-      if (timeout) { clearTimeout(timeout); }
-      return toast;
+  toasts: state.toasts.map(({ timeout, ...toast }) => {
+    if (timeout) {
+      clearTimeout(timeout);
     }
-  )
+    return toast;
+  }),
 });
 
 /**
@@ -52,9 +51,10 @@ const pause = (state) => ({
  */
 const resume = (state) => ({
   paused: false,
-  toasts: state.toasts.map(
-    (toast) => ({ timeout: scheduleDismissal(toast), ...toast })
-  )
+  toasts: state.toasts.map((toast) => ({
+    timeout: scheduleDismissal(toast),
+    ...toast,
+  })),
 });
 
 /**
@@ -65,7 +65,7 @@ const resume = (state) => ({
  */
 const updateToastList = (state, toastsList) => ({
   ...state,
-  toasts: toastsList
+  toasts: toastsList,
 });
 
 /**
@@ -74,39 +74,39 @@ const updateToastList = (state, toastsList) => ({
  * @param {BasicToastOption} toast
  * @returns {ToastState}
  */
-const appendToast = (state, toast) => updateToastList(
-  state,
-  [
+const appendToast = (state, toast) =>
+  updateToastList(state, [
     ...state.toasts,
     {
       ...toast,
       timeout: state.paused ? undefined : scheduleDismissal(toast),
-      dismissed: false
-    }
-  ]
-);
+      dismissed: false,
+    },
+  ]);
 
 /**
  * @param {ToastState} state
  * @param {string} id
  * @returns {ToastState}
  */
-const dissmissToast = (state, id) => updateToastList(
-  state,
-  state.toasts.map(
-    toast => (toast.id === id ? { ...toast, dismissed: true } : toast)
-  )
-);
+const dissmissToast = (state, id) =>
+  updateToastList(
+    state,
+    state.toasts.map((toast) =>
+      toast.id === id ? { ...toast, dismissed: true } : toast,
+    ),
+  );
 
 /**
  * @param {ToastState} state
  * @param {string} id
  * @returns {ToastState}
  */
-const removeToast = (state, id) => updateToastList(
-  state,
-  state.toasts.filter((toast) => toast.id !== id)
-);
+const removeToast = (state, id) =>
+  updateToastList(
+    state,
+    state.toasts.filter((toast) => toast.id !== id),
+  );
 
 /**
  * @param {ToastOption[]} state

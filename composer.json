@@ -33,6 +33,7 @@
     "extra": {
         "expose": [
             "client/dist",
+            "client/static",
             "client/lang",
             "thirdparty"
         ]
@@ -40,8 +41,7 @@
     "autoload": {
         "psr-4": {
             "SilverStripe\\Admin\\": "code/",
-            "SilverStripe\\Admin\\Tests\\": "tests/php/",
-            "SilverStripe\\Admin\\Tests\\Behat\\Context\\": "tests/behat/src/"
+            "SilverStripe\\Admin\\Tests\\": "tests/php/"
         }
     },
     "scripts": {

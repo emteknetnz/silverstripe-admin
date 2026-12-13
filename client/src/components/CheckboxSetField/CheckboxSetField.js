@@ -22,7 +22,8 @@ const CheckboxSet = (_props) => {
    * @param {int} index
    * @returns {string} key
    */
-  const getItemKey = (item, index) => `${props.id}-${item.value || `empty${index}`}`;
+  const getItemKey = (item, index) =>
+    `${props.id}-${item.value || `empty${index}`}`;
 
   /**
    * Gets the array of values possible, converts to array if it is not.
@@ -102,9 +103,9 @@ const CheckboxSet = (_props) => {
   }
   return (
     <div role="listbox">
-      { props.source.map((item, index) => (
+      {props.source.map((item, index) => (
         <OptionField {...getOptionProps(item, index)} hideLabels />
-      )) }
+      ))}
     </div>
   );
 };
@@ -115,11 +116,13 @@ CheckboxSet.propTypes = {
   itemClass: PropTypes.string,
   id: PropTypes.string,
   name: PropTypes.string.isRequired,
-  source: PropTypes.arrayOf(PropTypes.shape({
-    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    title: PropTypes.any,
-    disabled: PropTypes.bool,
-  })),
+  source: PropTypes.arrayOf(
+    PropTypes.shape({
+      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+      title: PropTypes.any,
+      disabled: PropTypes.bool,
+    }),
+  ),
   onChange: PropTypes.func,
   value: PropTypes.any,
   readOnly: PropTypes.bool,

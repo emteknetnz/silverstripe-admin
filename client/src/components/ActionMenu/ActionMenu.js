@@ -13,7 +13,9 @@ const ActionMenu = ({
     'btn--icon-xl',
   ],
   dropdownToggleProps = {},
-  dropdownToggleChildren = <span className="font-icon-dot-3" aria-hidden="true" />,
+  dropdownToggleChildren = (
+    <span className="font-icon-dot-3" aria-hidden="true" />
+  ),
   dropdownMenuProps = {},
   toggleCallback,
   children,
@@ -32,9 +34,12 @@ const ActionMenu = ({
 
   const toggleClassName = classnames(
     dropdownToggleClassNames,
-    dropdownToggleProps.className
+    dropdownToggleProps.className,
   );
-  const menuClassName = classnames('action-menu__dropdown', dropdownMenuProps.className);
+  const menuClassName = classnames(
+    'action-menu__dropdown',
+    dropdownMenuProps.className,
+  );
   const toggleText = i18n._t('Admin.ACTIONS', 'View actions');
 
   return (
@@ -44,7 +49,12 @@ const ActionMenu = ({
       toggle={toggle}
       {...restProps}
     >
-      <DropdownToggle className={toggleClassName} title={toggleText} aria-label={toggleText} {...dropdownToggleProps} >
+      <DropdownToggle
+        className={toggleClassName}
+        title={toggleText}
+        aria-label={toggleText}
+        {...dropdownToggleProps}
+      >
         {dropdownToggleChildren}
       </DropdownToggle>
       <DropdownMenu className={menuClassName} {...dropdownMenuProps}>
@@ -59,7 +69,7 @@ ActionMenu.propTypes = {
   dropdownToggleClassNames: PropTypes.arrayOf(PropTypes.string),
   dropdownToggleChildren: PropTypes.oneOfType([
     PropTypes.arrayOf(PropTypes.node),
-    PropTypes.node
+    PropTypes.node,
   ]),
 };
 

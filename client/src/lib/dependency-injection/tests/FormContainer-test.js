@@ -1,8 +1,8 @@
 /* global jest, describe, beforeEach, it, pit, expect, process */
-import
-buildFormContainer,
-{ SCHEMA_MIDDLEWARE_SERVICE, VALIDATION_MIDDLEWARE_SERVICE }
-  from '../buildFormContainer';
+import buildFormContainer, {
+  SCHEMA_MIDDLEWARE_SERVICE,
+  VALIDATION_MIDDLEWARE_SERVICE,
+} from '../buildFormContainer';
 
 describe('FormContainer', () => {
   let registry = null;
@@ -20,13 +20,15 @@ describe('FormContainer', () => {
       registry.load();
       expect(Object.keys(registry.services).length).toBe(2);
       expect(typeof registry.get(SCHEMA_MIDDLEWARE_SERVICE)).toBe('function');
-      expect(typeof registry.get(VALIDATION_MIDDLEWARE_SERVICE)).toBe('function');
+      expect(typeof registry.get(VALIDATION_MIDDLEWARE_SERVICE)).toBe(
+        'function',
+      );
     });
   });
 
   describe('createTransformer()', () => {
     it('offers two transform methods', () => {
-      const transformer = registry.createTransformer('test', { });
+      const transformer = registry.createTransformer('test', {});
       expect(typeof transformer.alterSchema).toBe('function');
       expect(typeof transformer.addValidation).toBe('function');
     });
@@ -72,15 +74,15 @@ describe('FormContainer', () => {
     it('creates factories for two different reducers', () => {
       const factory1 = () => 'one';
       const factory2 = () => 'two';
-      const middlewareMatches = [
-        { factory: factory1 },
-        { factory: factory2 },
-      ];
+      const middlewareMatches = [{ factory: factory1 }, { factory: factory2 }];
       registry.getValidationReducer = jest.fn();
       registry.getSchemaReducer = jest.fn();
       registry.getFactory(VALIDATION_MIDDLEWARE_SERVICE, middlewareMatches);
       registry.getFactory(SCHEMA_MIDDLEWARE_SERVICE, middlewareMatches);
-      expect(registry.getValidationReducer).toBeCalledWith([factory1, factory2]);
+      expect(registry.getValidationReducer).toBeCalledWith([
+        factory1,
+        factory2,
+      ]);
       expect(registry.getSchemaReducer).toBeCalledWith([factory1, factory2]);
     });
   });

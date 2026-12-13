@@ -1,18 +1,14 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-const LabelField = ({
-  id,
-  className = '',
-  title,
-  extraClass = '',
-  data
-}) => {
+const LabelField = ({ id, className = '', title, extraClass = '', data }) => {
   const htmlFor = data && data.target;
   const classes = `form-label ${className} ${extraClass}`;
 
   return (
-    <label id={id} className={classes} htmlFor={htmlFor}>{title}</label>
+    <label id={id} className={classes} htmlFor={htmlFor}>
+      {title}
+    </label>
   );
 };
 

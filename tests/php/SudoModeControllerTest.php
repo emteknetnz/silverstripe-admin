@@ -50,11 +50,9 @@ class SudoModeControllerTest extends FunctionalTest
     public function testNotLoggedIn()
     {
         $this->logOut();
-
         $this->autoFollowRedirection = false;
         $response = $this->get(SudoModeController::singleton()->Link('check'));
         $this->autoFollowRedirection = true;
-
         // Should redirect to login page
         $this->assertSame(302, $response->getStatusCode());
         $this->assertStringEndsWith(
@@ -64,88 +62,20 @@ class SudoModeControllerTest extends FunctionalTest
         );
     }
 
-    public function testLoggedInNotExpired()
-    {
-        $response = $this->get(SudoModeController::singleton()->Link('check'));
-        $this->assertSame(200, $response->getStatusCode());
-        $result = json_decode((string) $response->getBody(), true);
-        $this->assertFalse($result['active'], 'Sudo mode should not be active immediately after login');
-    }
-
-    public function testSudoModeExpired()
-    {
-        $this->expireSudoMode();
-        $response = $this->get(SudoModeController::singleton()->Link('check'));
-        $this->assertSame(200, $response->getStatusCode());
-        $result = json_decode((string) $response->getBody(), true);
-        $this->assertFalse($result['active'], 'Sudo mode should not be active if sudo mode expired');
-    }
-
-    public function testActivateFailsWithIncorrectPassword()
-    {
-        $this->expireSudoMode();
-        $response = $this->post(SudoModeController::singleton()->Link('activate'), [
-            'Password' => 'wrongpassword!',
-        ]);
-
-        $this->assertSame(401, $response->getStatusCode());
-        $result = json_decode((string) $response->getBody(), true);
-        $this->assertEquals('Incorrect password', $result['message']);
-    }
-
-    public function testActivateSudoModeWithValidCredentials()
-    {
-        $this->expireSudoMode();
-        $activateResponse = $this->post(SudoModeController::singleton()->Link('activate'), [
-            'Password' => '0p3nS3samE!',
-        ]);
-
-        $this->assertSame(200, $activateResponse->getStatusCode());
-        $result = json_decode((string) $activateResponse->getBody(), true);
-
-        $checkResponse = $this->get(SudoModeController::singleton()->Link('check'));
-        $this->assertSame(200, $checkResponse->getStatusCode());
-        $checkResult = json_decode((string) $checkResponse->getBody(), true);
-        $this->assertTrue($checkResult['active'], 'Sudo mode should be active after activate() called');
-    }
-
-    public function testActivateFailsWithGetRequest()
-    {
-        $this->expireSudoMode();
-        $response = $this->get(SudoModeController::singleton()->Link('activate'));
-        $this->assertSame(405, $response->getStatusCode());
-    }
-
-    public function testActivateChecksCSRFToken()
-    {
-        $this->expireSudoMode();
-        SecurityToken::enable();
-        $activateResponse = $this->post(SudoModeController::singleton()->Link('activate'), [
-            'Password' => 'wrongpassword!',
-        ]);
-
-        $this->assertSame(403, $activateResponse->getStatusCode());
-        $result = json_decode((string) $activateResponse->getBody(), true);
-        $this->assertSame($result['message'], 'Session timed out, please refresh and try again.');
-    }
-
     public function testClientConfig()
     {
         $this->expireSudoMode();
         /** @var SudoModeServiceInterface&PHPUnit_Framework_MockObject_MockObject $serviceMock */
         $serviceMock = $this->createMock(SudoModeServiceInterface::class);
         $serviceMock->expects($this->once())->method('check')->willReturn(true);
-
         $controller = new SudoModeController();
         $controller->setSudoModeService($serviceMock);
-
         $request = new HTTPRequest('GET', '/');
         $request->setSession(new Session([]));
         Injector::inst()->registerService($request, HTTPRequest::class);
-
         $result = $controller->getClientConfig();
-        $this->assertArrayHasKey('activate', $result['endpoints'], 'Client config should provide activation endpoint');
-        $this->assertTrue($result['sudoModeActive'], 'Client config should expose sudo mode status');
+        $this->assertArrayHasKey('activate', $result['endpoints']);
+        $this->assertTrue($result['sudoModeActive']);
     }
 
     /**

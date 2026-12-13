@@ -27,7 +27,7 @@ test('HiddenField merges className and extraClass onto the input element', () =>
         className: 'base-class',
         extraClass: 'extra-class',
       })}
-    />
+    />,
   );
   const input = container.querySelector('input');
 
@@ -42,7 +42,7 @@ test('HiddenField passes through the provided id and value props', () => {
         id: 'hidden-field-id',
         value: 'MyValue',
       })}
-    />
+    />,
   );
   const input = container.querySelector('input');
 
@@ -56,7 +56,7 @@ test('HiddenField coerces falsey values to an empty string', () => {
       {...makeProps({
         value: 0,
       })}
-    />
+    />,
   );
   const input = container.querySelector('input');
 

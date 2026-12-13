@@ -19,7 +19,7 @@ function usedOnReducer(state = initialState, action) {
 
       return {
         ...state,
-        loading: state.loading.filter(loading => loading !== identifier),
+        loading: state.loading.filter((loading) => loading !== identifier),
         usedOn: {
           ...state.usedOn,
           [identifier]: usedOn.usage,
@@ -32,10 +32,7 @@ function usedOnReducer(state = initialState, action) {
       }
       return {
         ...state,
-        loading: [
-          ...state.loading,
-          identifier,
-        ],
+        loading: [...state.loading, identifier],
         // remove any previous errors
         errors: Object.entries(state.errors).reduce((result, [key, error]) => {
           if (key === identifier) {
@@ -53,7 +50,7 @@ function usedOnReducer(state = initialState, action) {
 
       return {
         ...state,
-        loading: state.loading.filter(loading => loading !== identifier),
+        loading: state.loading.filter((loading) => loading !== identifier),
         errors: {
           ...state.errors,
           [identifier]: error,

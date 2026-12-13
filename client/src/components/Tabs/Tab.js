@@ -38,7 +38,7 @@ function Tab({
         tabIndex={tabIndex}
         onFocus={onToggle}
         onKeyDown={onKeyDown}
-        innerRef={el => setTabRef(el, index)}
+        innerRef={(el) => setTabRef(el, index)}
       >
         {title}
       </NavLink>

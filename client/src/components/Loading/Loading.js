@@ -16,16 +16,17 @@ import { v4 as uuid } from 'uuid';
  * the dash offset. That's what's actually animated to create the illusion
  * that the paths are being "drawn".
  */
-function Loading({
-  containerClass = 'flexbox-area-grow'
-}) {
+function Loading({ containerClass = 'flexbox-area-grow' }) {
   // If we are displaying many loading indicators at the same time, we need to have a unique ID.
   // The ID does not need to be the same each time this component renders.
   const id = uuid();
 
   return (
     <div className={containerClass}>
-      <div key="overlay" className="cms-content-loading-overlay ui-widget-overlay-light" />
+      <div
+        key="overlay"
+        className="cms-content-loading-overlay ui-widget-overlay-light"
+      />
       <div key="spinner" className="cms-content-loading-spinner">
         <div className="spinner">
           <svg

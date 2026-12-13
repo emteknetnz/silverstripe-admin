@@ -10,7 +10,7 @@ import {
 import { schemaMerge, findField } from 'lib/schemaFieldValues';
 import createClassMap from '../createClassMap';
 
-const getFormState = state => state;
+const getFormState = (state) => state;
 /**
  * An API for updating schema state
  */
@@ -28,9 +28,7 @@ class FormStateManager {
       ...schema,
       state: {
         ...state,
-        fields: [
-          ...fields,
-        ],
+        fields: [...fields],
       },
     };
     this.mockGlobalState = setIn({}, schema.name, reduxFormState);
@@ -49,7 +47,9 @@ class FormStateManager {
     };
     const fields = [...schemaForm.fields, ...schemaForm.actions];
     const schema = findField(fields, fieldName);
-    const state = this.schema.state.fields.find(field => field.name === fieldName);
+    const state = this.schema.state.fields.find(
+      (field) => field.name === fieldName,
+    );
 
     return schemaMerge(schema, state);
   }
@@ -62,7 +62,7 @@ class FormStateManager {
    */
   mutateField(fieldName, updater) {
     const fieldList = this.schema.state.fields || [];
-    const fieldIndex = fieldList.findIndex(field => field.name === fieldName);
+    const fieldIndex = fieldList.findIndex((field) => field.name === fieldName);
 
     if (fieldIndex < 0) {
       return this;
@@ -97,7 +97,7 @@ class FormStateManager {
    * @returns {FormStateManager}
    */
   updateFields(updates) {
-    Object.keys(updates).forEach(key => {
+    Object.keys(updates).forEach((key) => {
       this.updateField(key, updates[key]);
     });
 
@@ -157,10 +157,9 @@ class FormStateManager {
    * @returns {object}
    */
   getValues() {
-    return getFormValues(
-      this.schema.name,
-      getFormState
-    )(this.mockGlobalState) || {};
+    return (
+      getFormValues(this.schema.name, getFormState)(this.mockGlobalState) || {}
+    );
   }
 
   /**
@@ -177,10 +176,7 @@ class FormStateManager {
    * @returns {boolean}
    */
   isDirty() {
-    return isDirty(
-      this.schema.name,
-      getFormState
-    )(this.mockGlobalState);
+    return isDirty(this.schema.name, getFormState)(this.mockGlobalState);
   }
 
   /**
@@ -188,10 +184,7 @@ class FormStateManager {
    * @returns {boolean}
    */
   isPristine() {
-    return isPristine(
-      this.schema.name,
-      getFormState
-    )(this.mockGlobalState);
+    return isPristine(this.schema.name, getFormState)(this.mockGlobalState);
   }
 
   /**
@@ -199,10 +192,7 @@ class FormStateManager {
    * @returns {boolean}
    */
   isValid() {
-    return isValid(
-      this.schema.name,
-      getFormState
-    )(this.mockGlobalState);
+    return isValid(this.schema.name, getFormState)(this.mockGlobalState);
   }
 
   /**
@@ -210,10 +200,7 @@ class FormStateManager {
    * @returns {boolean}
    */
   isInvalid() {
-    return isInvalid(
-      this.schema.name,
-      getFormState
-    )(this.mockGlobalState);
+    return isInvalid(this.schema.name, getFormState)(this.mockGlobalState);
   }
 
   /**

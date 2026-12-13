@@ -3,12 +3,7 @@ import { DropdownItem } from 'reactstrap';
 import classnames from 'classnames';
 import GridFieldDropdownActionType from './GridFieldDropdownActionType';
 
-const GridFieldDropdownAction = ({
-  type,
-  title,
-  data,
-  url,
-}) => {
+const GridFieldDropdownAction = ({ type, title, data, url }) => {
   const className = classnames('action', data.classNames);
   let elementType = null;
 
@@ -35,7 +30,9 @@ const GridFieldDropdownAction = ({
       data-action-state={data['data-action-state']}
       name={data.name}
     >
-      {data.icon && <span className={`font-icon-${data.icon}`} aria-hidden="true" />}
+      {data.icon && (
+        <span className={`font-icon-${data.icon}`} aria-hidden="true" />
+      )}
       {title}
     </DropdownItem>
   );

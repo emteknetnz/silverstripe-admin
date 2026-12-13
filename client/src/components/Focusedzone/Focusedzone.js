@@ -72,10 +72,7 @@ const Focusedzone = ({
   }, [onClickOut]);
 
   return (
-    <div
-      className={className}
-      ref={setRefs}
-    >
+    <div className={className} ref={setRefs}>
       {children}
     </div>
   );

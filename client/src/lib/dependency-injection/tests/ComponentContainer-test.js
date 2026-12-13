@@ -13,7 +13,11 @@ describe('ComponentContainer', () => {
   describe('get()', () => {
     it('should set a display name on objects', () => {
       const TestComponent1 = () => <h2>Test</h2>;
-      const HOC1 = (TestComponent) => () => <div className="hoc"><TestComponent /></div>;
+      const HOC1 = (TestComponent) => () => (
+        <div className="hoc">
+          <TestComponent />
+        </div>
+      );
       // eslint-disable-next-line react/prefer-stateless-function, react/no-multi-comp
       class TestComponent2 extends React.Component {
         render() {
@@ -25,7 +29,11 @@ describe('ComponentContainer', () => {
         // eslint-disable-next-line react/prefer-stateless-function, react/no-multi-comp
         class TestClass extends React.Component {
           render() {
-            return <div className="hoc"><TestComponent /></div>;
+            return (
+              <div className="hoc">
+                <TestComponent />
+              </div>
+            );
           }
         }
 
@@ -34,8 +42,10 @@ describe('ComponentContainer', () => {
 
       registry.register('TestComponent1', TestComponent1);
       registry.register('TestComponent2', TestComponent2);
-      registry.transform('test', update => update('TestComponent1', HOC1));
-      registry.transform('test', update => update('TestComponent2', HOC2, 'Besto'));
+      registry.transform('test', (update) => update('TestComponent1', HOC1));
+      registry.transform('test', (update) =>
+        update('TestComponent2', HOC2, 'Besto'),
+      );
       registry.load();
 
       const Service1 = registry.get('TestComponent1');

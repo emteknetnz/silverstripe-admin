@@ -2,11 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
 
-export const STATUSES = [
-  'archived',
-  'draft',
-  'modified',
-];
+export const STATUSES = ['archived', 'draft', 'modified'];
 
 const StatusBadge = ({ status, text, title }) => (
   <span

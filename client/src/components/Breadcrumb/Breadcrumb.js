@@ -36,34 +36,41 @@ const Breadcrumb = ({ crumbs }) => {
    * @param {Array} icon
    * @returns {*}
    */
-  const renderIcons = (icons) => icons.map((icon, i) => {
-    const { className, hasRestrictedAccess, ...other } = icon;
-    let NodeName = icon.nodeName;
-    // reassign with let so linter won't suggest 'const' above for unmodified nodeName/className
-    let attrs = { ...other };
-    let extraClassName = classNames(['breadcrumb__icon', className]);
-    const iconClassNames = classNames(extraClassName.match(/font-icon-[^\s]+/g));
-    extraClassName = extraClassName.replace(/font-icon-[^\s]+\s?/g, '');
-    attrs = { tabIndex: '0', ...attrs };
-    if (attrs.hasOwnProperty('onClick') && !NodeName) {
-      NodeName = 'button';
-      extraClassName = classNames(extraClassName, 'btn btn-secondary');
-    }
-    attrs.key = `breadcrumb-icon-${i}`;
-    if (NodeName === 'FileStatusIcon') {
-      attrs.fileID = 0;
-      attrs.hasRestrictedAccess = hasRestrictedAccess;
-      attrs.extraClassName = extraClassName;
-      return <FileStatusIcon {...attrs} />;
-    }
-    if (!NodeName) {
-      NodeName = 'span';
-    }
-    attrs.className = extraClassName;
-    return <NodeName {...attrs} >
-      {iconClassNames && <span className={iconClassNames} aria-hidden="true" />}
-    </NodeName>;
-  });
+  const renderIcons = (icons) =>
+    icons.map((icon, i) => {
+      const { className, hasRestrictedAccess, ...other } = icon;
+      let NodeName = icon.nodeName;
+      // reassign with let so linter won't suggest 'const' above for unmodified nodeName/className
+      let attrs = { ...other };
+      let extraClassName = classNames(['breadcrumb__icon', className]);
+      const iconClassNames = classNames(
+        extraClassName.match(/font-icon-[^\s]+/g),
+      );
+      extraClassName = extraClassName.replace(/font-icon-[^\s]+\s?/g, '');
+      attrs = { tabIndex: '0', ...attrs };
+      if (attrs.hasOwnProperty('onClick') && !NodeName) {
+        NodeName = 'button';
+        extraClassName = classNames(extraClassName, 'btn btn-secondary');
+      }
+      attrs.key = `breadcrumb-icon-${i}`;
+      if (NodeName === 'FileStatusIcon') {
+        attrs.fileID = 0;
+        attrs.hasRestrictedAccess = hasRestrictedAccess;
+        attrs.extraClassName = extraClassName;
+        return <FileStatusIcon {...attrs} />;
+      }
+      if (!NodeName) {
+        NodeName = 'span';
+      }
+      attrs.className = extraClassName;
+      return (
+        <NodeName {...attrs}>
+          {iconClassNames && (
+            <span className={iconClassNames} aria-hidden="true" />
+          )}
+        </NodeName>
+      );
+    });
 
   /**
    * @returns {*}
@@ -86,28 +93,30 @@ const Breadcrumb = ({ crumbs }) => {
 
   return (
     <div className="breadcrumb__container fill-height flexbox-area-grow">
-      { crumbs && crumbs.length > 1 &&
+      {crumbs && crumbs.length > 1 && (
         <div className="breadcrumb__list-container">
-          <ol className="breadcrumb">
-            {renderBreadcrumbs()}
-          </ol>
+          <ol className="breadcrumb">{renderBreadcrumbs()}</ol>
         </div>
-      }
+      )}
       {renderLastCrumb()}
     </div>
   );
 };
 
 Breadcrumb.propTypes = {
-  crumbs: PropTypes.arrayOf(PropTypes.shape({
-    onClick: PropTypes.func,
-    text: PropTypes.string,
-    icons: PropTypes.arrayOf(PropTypes.shape({
-      nodeName: PropTypes.string,
-      className: PropTypes.string,
+  crumbs: PropTypes.arrayOf(
+    PropTypes.shape({
       onClick: PropTypes.func,
-    }))
-  })),
+      text: PropTypes.string,
+      icons: PropTypes.arrayOf(
+        PropTypes.shape({
+          nodeName: PropTypes.string,
+          className: PropTypes.string,
+          onClick: PropTypes.func,
+        }),
+      ),
+    }),
+  ),
 };
 
 function mapStateToProps(state) {

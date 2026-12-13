@@ -8,7 +8,7 @@ function makeProps(obj = {}) {
   return {
     className: 'my-classname',
     onClickOut: jest.fn(),
-    ...obj
+    ...obj,
   };
 }
 
@@ -17,7 +17,7 @@ test('Focusedzone.render() renders with children', () => {
     <Focusedzone {...makeProps()}>
       <p>lorem</p>
       <p>ipsum</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   expect(container.querySelectorAll('div')).toHaveLength(1);
 });
@@ -26,7 +26,7 @@ test('Focusedzone renders with correct className', () => {
   const { container } = render(
     <Focusedzone {...makeProps({ className: 'custom-class' })}>
       <p>content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   const wrapper = container.querySelector('div');
   expect(wrapper.classList.contains('custom-class')).toBe(true);
@@ -36,7 +36,7 @@ test('Focusedzone renders with empty className by default', () => {
   const { container } = render(
     <Focusedzone {...makeProps({ className: undefined })}>
       <p>content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   const wrapper = container.querySelector('div');
   expect(wrapper.className).toBe('');
@@ -46,7 +46,7 @@ test('Focusedzone renders with no className prop when not provided', () => {
   const { container } = render(
     <Focusedzone onClickOut={jest.fn()}>
       <p>content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   const wrapper = container.querySelector('div');
   expect(wrapper.className).toBe('');
@@ -57,7 +57,7 @@ test('Focusedzone triggers onClickOut when clicking outside', () => {
   render(
     <Focusedzone {...makeProps({ onClickOut })}>
       <p>content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   fireEvent.click(document);
   expect(onClickOut).toHaveBeenCalledTimes(1);
@@ -68,7 +68,7 @@ test('Focusedzone does not trigger onClickOut when clicking inside', () => {
   const { container } = render(
     <Focusedzone {...makeProps({ onClickOut })}>
       <p data-testid="inner-content">content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   const innerElement = container.querySelector('p');
   fireEvent.click(innerElement);
@@ -80,7 +80,7 @@ test('Focusedzone does not trigger onClickOut when clicking on component wrapper
   const { container } = render(
     <Focusedzone {...makeProps({ onClickOut })}>
       <p>content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   const wrapper = container.querySelector('div');
   fireEvent.click(wrapper);
@@ -92,7 +92,7 @@ test('Focusedzone resets wasClicked flag after document click', () => {
   const { container } = render(
     <Focusedzone {...makeProps({ onClickOut })}>
       <p>content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   const innerElement = container.querySelector('p');
   fireEvent.click(innerElement);
@@ -105,7 +105,7 @@ test('Focusedzone passes event object to onClickOut', () => {
   render(
     <Focusedzone {...makeProps({ onClickOut })}>
       <p>content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   fireEvent.click(document);
   expect(onClickOut).toHaveBeenCalledWith(expect.any(Object));
@@ -117,7 +117,7 @@ test('Focusedzone can handle multiple clicks outside', () => {
   render(
     <Focusedzone {...makeProps({ onClickOut })}>
       <p>content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   fireEvent.click(document);
   fireEvent.click(document);
@@ -131,7 +131,7 @@ test('Focusedzone renders multiple children correctly', () => {
       <p>first</p>
       <div>second</div>
       <span>third</span>
-    </Focusedzone>
+    </Focusedzone>,
   );
   const wrapper = container.querySelector('div');
   expect(wrapper.children).toHaveLength(3);
@@ -145,17 +145,19 @@ test('Focusedzone calls passBackContainer with container ref when provided', () 
   const { container } = render(
     <Focusedzone {...makeProps({ passBackContainer })}>
       <p>content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   expect(passBackContainer).toHaveBeenCalled();
-  expect(passBackContainer).toHaveBeenCalledWith(container.querySelector('div'));
+  expect(passBackContainer).toHaveBeenCalledWith(
+    container.querySelector('div'),
+  );
 });
 
 test('Focusedzone does not call passBackContainer when not provided', () => {
   render(
     <Focusedzone onClickOut={jest.fn()}>
       <p>content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   // No error should occur, test passes if no exception is thrown
 });
@@ -165,7 +167,7 @@ test('Focusedzone calls passBackContainer when containerRef updates', () => {
   const { container } = render(
     <Focusedzone {...makeProps({ passBackContainer })}>
       <p>content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   expect(passBackContainer).toHaveBeenCalledTimes(1);
   const containerDiv = container.querySelector('div');
@@ -175,9 +177,11 @@ test('Focusedzone calls passBackContainer when containerRef updates', () => {
 test('Focusedzone calls passBackContainer with correct container reference', () => {
   const passBackContainer = jest.fn();
   const { container } = render(
-    <Focusedzone {...makeProps({ passBackContainer, className: 'test-wrapper' })}>
+    <Focusedzone
+      {...makeProps({ passBackContainer, className: 'test-wrapper' })}
+    >
       <p>content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   const wrapper = container.querySelector('div.test-wrapper');
   expect(passBackContainer).toHaveBeenCalledWith(wrapper);
@@ -190,16 +194,18 @@ test('Focusedzone updates passBackContainer callback dependency', () => {
   const { container, rerender } = render(
     <Focusedzone {...makeProps({ passBackContainer: passBackContainer1 })}>
       <p>content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   expect(passBackContainer1).toHaveBeenCalledTimes(1);
   expect(passBackContainer2).not.toHaveBeenCalled();
   rerender(
     <Focusedzone {...makeProps({ passBackContainer: passBackContainer2 })}>
       <p>content</p>
-    </Focusedzone>
+    </Focusedzone>,
   );
   expect(passBackContainer1).toHaveBeenCalledTimes(2);
   expect(passBackContainer2).toHaveBeenCalledTimes(1);
-  expect(passBackContainer2).toHaveBeenCalledWith(container.querySelector('div'));
+  expect(passBackContainer2).toHaveBeenCalledWith(
+    container.querySelector('div'),
+  );
 });

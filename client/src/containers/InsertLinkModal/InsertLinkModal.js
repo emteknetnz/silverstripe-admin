@@ -7,12 +7,7 @@ import fileSchemaModalHandler from 'containers/InsertLinkModal/fileSchemaModalHa
 import * as schemaActions from 'state/schema/SchemaActions';
 
 const InsertLinkModal = (props) => {
-  const {
-    isOpen,
-    onInsert,
-    onClosed,
-    setOverrides,
-  } = props;
+  const { isOpen, onInsert, onClosed, setOverrides } = props;
 
   const prevIsOpenRef = useRef(isOpen);
 
@@ -49,16 +44,12 @@ const InsertLinkModal = (props) => {
    * @returns {object}
    */
   const getModalProps = () => {
-    const modalProps = Object.assign(
-      {},
-      props,
-      {
-        onSubmit: handleSubmit,
-        onClosed,
-        autoFocus: true,
-        showErrorMessage: true,
-      }
-    );
+    const modalProps = Object.assign({}, props, {
+      onSubmit: handleSubmit,
+      onClosed,
+      autoFocus: true,
+      showErrorMessage: true,
+    });
     delete modalProps.onInsert;
     delete modalProps.sectionConfig;
     return modalProps;
@@ -89,13 +80,19 @@ function mapDispatchToProps(dispatch) {
 
 const createInsertLinkModal = (sectionConfigKey, formName) => {
   function mapStateToProps(state, ownProps) {
-    const sectionConfig = state.config.sections
-      .find((section) => section.name === sectionConfigKey);
-    const requireTextFieldUrl = ownProps.requireLinkText ? '?requireLinkText' : '';
+    const sectionConfig = state.config.sections.find(
+      (section) => section.name === sectionConfigKey,
+    );
+    const requireTextFieldUrl = ownProps.requireLinkText
+      ? '?requireLinkText'
+      : '';
 
     // get the schemaUrl to use as a key for overrides
-    const schemaUrl = `${sectionConfig.form[formName].schemaUrl}${requireTextFieldUrl}`
-      .replace(/:pageid/, ownProps.currentPageID || 0);
+    const schemaUrl =
+      `${sectionConfig.form[formName].schemaUrl}${requireTextFieldUrl}`.replace(
+        /:pageid/,
+        ownProps.currentPageID || 0,
+      );
 
     return {
       sectionConfig,
@@ -105,7 +102,7 @@ const createInsertLinkModal = (sectionConfigKey, formName) => {
 
   return compose(
     connect(mapStateToProps, mapDispatchToProps),
-    fileSchemaModalHandler
+    fileSchemaModalHandler,
   )(InsertLinkModal);
 };
 
@@ -113,5 +110,5 @@ export { InsertLinkModal, createInsertLinkModal };
 
 export default compose(
   connect(() => ({}), mapDispatchToProps),
-  fileSchemaModalHandler
+  fileSchemaModalHandler,
 )(InsertLinkModal);

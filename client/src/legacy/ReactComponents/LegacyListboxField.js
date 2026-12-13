@@ -81,7 +81,7 @@ class LegacyListboxField extends Component {
    *
    * @link https://github.com/JedWatson/react-select/issues/805
    */
-  handleOnBlur() { }
+  handleOnBlur() {}
 
   /**
    * Initiate a request to fetch options, optionally using the given string as a filter.
@@ -96,13 +96,13 @@ class LegacyListboxField extends Component {
 
     return fetch(url.format(fetchURL), { credentials: 'same-origin' })
       .then((response) => response.json())
-      .then((json) => json.items.map(
-        (item) => ({
+      .then((json) =>
+        json.items.map((item) => ({
           [labelKey]: item.Title,
           [valueKey]: item.Value,
           Selected: item.Selected,
-        })
-      ));
+        })),
+      );
   }
 
   /**
@@ -211,9 +211,16 @@ class LegacyListboxField extends Component {
           {...optionAttributes}
           getOptionLabel={(option) => option[labelKey]}
           getOptionValue={(option) => option[valueKey]}
-          noOptionsMessage={({ inputValue }) => (inputValue ? i18n._t('ListboxField.NO_OPTIONS', 'No options') : i18n._t('ListboxField.TYPE_TO_SEARCH', 'Type to search'))}
+          noOptionsMessage={({ inputValue }) =>
+            inputValue
+              ? i18n._t('ListboxField.NO_OPTIONS', 'No options')
+              : i18n._t('ListboxField.TYPE_TO_SEARCH', 'Type to search')
+          }
           isValidNewOption={this.isValidNewOption}
-          getNewOptionData={(inputValue, label) => ({ [labelKey]: label, [valueKey]: inputValue })}
+          getNewOptionData={(inputValue, label) => ({
+            [labelKey]: label,
+            [valueKey]: inputValue,
+          })}
           classNamePrefix="ss-listbox-field"
         />
       </EmotionCssCacheProvider>
@@ -235,9 +242,15 @@ LegacyListboxField.propTypes = {
   onChange: PropTypes.func,
   onBlur: PropTypes.func,
   SelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  AsyncCreatableSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
+  AsyncCreatableSelectComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
   AsyncSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  CreatableSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
+  CreatableSelectComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
 };
 
 LegacyListboxField.defaultProps = {

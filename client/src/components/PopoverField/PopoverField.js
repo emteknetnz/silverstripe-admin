@@ -101,7 +101,7 @@ const PopoverField = (_props) => {
   const wrapperClasses = classnames({
     [props.className]: true,
     'popover-container': true,
-    'popover-field': true
+    'popover-field': true,
   });
 
   return (

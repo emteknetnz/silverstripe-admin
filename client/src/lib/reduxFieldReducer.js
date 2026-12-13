@@ -29,10 +29,16 @@ export default function getFieldReducer(state, action, initialFieldState = {}) {
       : initialFieldState;
 
     // Merge result back into state
-    return deepFreeze(Object.assign({}, state, {
-      fields: Object.assign({}, fields, {
-        [action.payload.fieldId]: Object.assign({}, field, fieldReducer(field)),
+    return deepFreeze(
+      Object.assign({}, state, {
+        fields: Object.assign({}, fields, {
+          [action.payload.fieldId]: Object.assign(
+            {},
+            field,
+            fieldReducer(field),
+          ),
+        }),
       }),
-    }));
+    );
   };
 }

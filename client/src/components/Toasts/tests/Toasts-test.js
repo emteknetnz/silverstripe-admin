@@ -19,7 +19,7 @@ function makeProps(obj = {}) {
     onDismiss: jest.fn(),
     onPause: jest.fn(),
     onResume: jest.fn(),
-    ...obj
+    ...obj,
   };
 }
 
@@ -41,10 +41,11 @@ const toastTwo = {
 
 test('Toasts no toasts', () => {
   const { container } = render(
-    <Toasts {...makeProps({
-      toasts: []
-    })}
-    />
+    <Toasts
+      {...makeProps({
+        toasts: [],
+      })}
+    />,
   );
   expect(container.querySelectorAll('.toast')).toHaveLength(0);
   const toasts = container.querySelector('.toasts');
@@ -56,11 +57,12 @@ test('Toasts no toasts', () => {
 test('Toasts one toast', () => {
   const onDismiss = jest.fn();
   const { container } = render(
-    <Toasts {...makeProps({
-      toasts: [toastOne],
-      onDismiss
-    })}
-    />
+    <Toasts
+      {...makeProps({
+        toasts: [toastOne],
+        onDismiss,
+      })}
+    />,
   );
   expect(container.querySelectorAll('.toast')).toHaveLength(1);
   const button = container.querySelector('.toast__close');
@@ -71,11 +73,12 @@ test('Toasts one toast', () => {
 test('Toasts many toasts', () => {
   const onDismiss = jest.fn();
   const { container } = render(
-    <Toasts {...makeProps({
-      toasts: [toastOne, toastTwo],
-      onDismiss
-    })}
-    />
+    <Toasts
+      {...makeProps({
+        toasts: [toastOne, toastTwo],
+        onDismiss,
+      })}
+    />,
   );
   expect(container.querySelectorAll('.toast')).toHaveLength(2);
   const button = container.querySelectorAll('.toast__close')[1];
@@ -86,11 +89,12 @@ test('Toasts many toasts', () => {
 test('Toasts Pause/Resuming dismissal timeout Pause on Mouse Enter', () => {
   const onPause = jest.fn();
   const { container } = render(
-    <Toasts {...makeProps({
-      toasts: [toastOne],
-      onPause
-    })}
-    />
+    <Toasts
+      {...makeProps({
+        toasts: [toastOne],
+        onPause,
+      })}
+    />,
   );
   const toast = container.querySelector('.toast');
   fireEvent.mouseEnter(toast);
@@ -102,11 +106,12 @@ test('Toasts Pause/Resuming dismissal timeout Pause on Mouse Enter', () => {
 test('Toasts Pause/Resuming dismissal timeout Pause on Focus', () => {
   const onPause = jest.fn();
   const { container } = render(
-    <Toasts {...makeProps({
-      toasts: [toastOne],
-      onPause
-    })}
-    />
+    <Toasts
+      {...makeProps({
+        toasts: [toastOne],
+        onPause,
+      })}
+    />,
   );
   const toast = container.querySelector('.toast');
   fireEvent.focus(toast);
@@ -118,11 +123,12 @@ test('Toasts Pause/Resuming dismissal timeout Pause on Focus', () => {
 test('Toasts Pause/Resuming dismissal timeout Resume on Mouse Leave', () => {
   const onResume = jest.fn();
   const { container } = render(
-    <Toasts {...makeProps({
-      toasts: [toastOne],
-      onResume
-    })}
-    />
+    <Toasts
+      {...makeProps({
+        toasts: [toastOne],
+        onResume,
+      })}
+    />,
   );
   const toast = container.querySelector('.toast');
   fireEvent.mouseLeave(toast);
@@ -134,11 +140,12 @@ test('Toasts Pause/Resuming dismissal timeout Resume on Mouse Leave', () => {
 test('Toasts Pause/Resuming dismissal timeout Pause on Blur', () => {
   const onResume = jest.fn();
   const { container } = render(
-    <Toasts {...makeProps({
-      toasts: [toastOne],
-      onResume
-    })}
-    />
+    <Toasts
+      {...makeProps({
+        toasts: [toastOne],
+        onResume,
+      })}
+    />,
   );
   const toast = container.querySelector('.toast');
   fireEvent.blur(toast);
@@ -151,12 +158,13 @@ test('Toasts Pause/Resuming dismissal timeout Debouncing', async () => {
   const onPause = jest.fn();
   const onResume = jest.fn();
   const { container } = render(
-    <Toasts {...makeProps({
-      toasts: [toastOne],
-      onPause,
-      onResume
-    })}
-    />
+    <Toasts
+      {...makeProps({
+        toasts: [toastOne],
+        onPause,
+        onResume,
+      })}
+    />,
   );
   const toast = container.querySelector('.toast');
   fireEvent.focus(toast);

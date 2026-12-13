@@ -15,9 +15,7 @@ window.ss = window.ss || {};
 async function appBoot() {
   registerComponents();
   registerReducers();
-  const middleware = [
-    thunk,
-  ];
+  const middleware = [thunk];
   const debugging = Config.get('debugging');
   let runMiddleware = applyMiddleware(...middleware);
 
@@ -50,7 +48,8 @@ async function appBoot() {
     // Enable top-level css selectors for react-dependant entwine sections
     if (window.jQuery) {
       // need to separate class adds ...because entwine...
-      window.jQuery('body')
+      window
+        .jQuery('body')
         .addClass('js-react-boot')
         .addClass('js-injector-boot');
     }

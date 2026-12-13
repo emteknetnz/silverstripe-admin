@@ -5,11 +5,7 @@ import BackButton from 'components/Button/BackButton';
 /**
  * Display a toolbar with some children, usually a breadcrumb or some actions.
  */
-const Toolbar = ({
-  showBackButton = false,
-  children,
-  onBackButtonClick
-}) => {
+const Toolbar = ({ showBackButton = false, children, onBackButtonClick }) => {
   const onClick = (e) => {
     e.preventDefault();
     if (typeof onBackButtonClick === 'function') {
@@ -20,7 +16,9 @@ const Toolbar = ({
   return (
     <div className="toolbar toolbar--north">
       <div className="toolbar__navigation fill-width">
-        {showBackButton && <BackButton onClick={onClick} className="toolbar__back-button" />}
+        {showBackButton && (
+          <BackButton onClick={onClick} className="toolbar__back-button" />
+        )}
         {children}
       </div>
     </div>
@@ -29,7 +27,7 @@ const Toolbar = ({
 
 Toolbar.propTypes = {
   onBackButtonClick: PropTypes.func,
-  showBackButton: PropTypes.bool
+  showBackButton: PropTypes.bool,
 };
 
 export default Toolbar;

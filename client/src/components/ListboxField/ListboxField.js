@@ -85,7 +85,7 @@ const ListboxField = (_props) => {
    *
    * @link https://github.com/JedWatson/react-select/issues/805
    */
-  const handleOnBlur = () => { };
+  const handleOnBlur = () => {};
 
   /**
    * Initiate a request to fetch options, optionally using the given string as a filter.
@@ -100,13 +100,13 @@ const ListboxField = (_props) => {
 
     return fetch(url.format(fetchURL), { credentials: 'same-origin' })
       .then((response) => response.json())
-      .then((json) => json.items.map(
-        (item) => ({
+      .then((json) =>
+        json.items.map((item) => ({
           [labelKey]: item.Title,
           [valueKey]: item.Value,
           Selected: item.Selected,
-        })
-      ));
+        })),
+      );
   };
 
   if (!debouncedFetchOptions.current) {
@@ -173,9 +173,7 @@ const ListboxField = (_props) => {
     ...passThroughAttributes
   } = props;
 
-  const optionAttributes = lazyLoad
-    ? { loadOptions: getOptions }
-    : { options };
+  const optionAttributes = lazyLoad ? { loadOptions: getOptions } : { options };
 
   let DynamicSelect = SelectComponent;
   if (lazyLoad && creatable) {
@@ -218,9 +216,16 @@ const ListboxField = (_props) => {
         {...optionAttributes}
         getOptionLabel={(option) => option[labelKey]}
         getOptionValue={(option) => option[valueKey]}
-        noOptionsMessage={({ inputValue }) => (inputValue ? i18n._t('ListboxField.NO_OPTIONS', 'No options') : i18n._t('ListboxField.TYPE_TO_SEARCH', 'Type to search'))}
+        noOptionsMessage={({ inputValue }) =>
+          inputValue
+            ? i18n._t('ListboxField.NO_OPTIONS', 'No options')
+            : i18n._t('ListboxField.TYPE_TO_SEARCH', 'Type to search')
+        }
         isValidNewOption={isValidNewOption}
-        getNewOptionData={(inputValue, label) => ({ [labelKey]: label, [valueKey]: inputValue })}
+        getNewOptionData={(inputValue, label) => ({
+          [labelKey]: label,
+          [valueKey]: inputValue,
+        })}
         classNamePrefix="ss-listbox-field"
       />
     </EmotionCssCacheProvider>
@@ -241,9 +246,15 @@ ListboxField.propTypes = {
   onChange: PropTypes.func,
   onBlur: PropTypes.func,
   SelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  AsyncCreatableSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
+  AsyncCreatableSelectComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
   AsyncSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  CreatableSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
+  CreatableSelectComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
 };
 
 export { ListboxField as Component };

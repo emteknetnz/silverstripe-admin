@@ -6,7 +6,11 @@ import $ from 'jquery';
 import React from 'react';
 import { Provider as ReduxProvider } from 'react-redux';
 import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, createRoutesFromElements, RouterProvider } from 'react-router-dom';
+import {
+  createBrowserRouter,
+  createRoutesFromElements,
+  RouterProvider,
+} from 'react-router-dom';
 import Config from 'lib/Config';
 import pageRouter from 'lib/Router';
 import reactRouteRegister from 'lib/ReactRouteRegister';
@@ -59,7 +63,10 @@ class BootRoutes {
     const currBeforeUnload = window.onbeforeunload;
     window.onbeforeunload = () => {
       if (this.shouldConfirmBeforeUnload()) {
-        return i18n._t('Admin.CONFIRMUNSAVEDSHORT', 'WARNING: Your changes have not been saved.');
+        return i18n._t(
+          'Admin.CONFIRMUNSAVEDSHORT',
+          'WARNING: Your changes have not been saved.',
+        );
       }
 
       if (typeof currBeforeUnload === 'function') {
@@ -78,7 +85,9 @@ class BootRoutes {
    */
   matchesReactRoute(location) {
     const sections = Config.get('sections');
-    const currentPath = pageRouter.resolveURLToBase(location).replace(/\/$/, '');
+    const currentPath = pageRouter
+      .resolveURLToBase(location)
+      .replace(/\/$/, '');
 
     // Check if the current url matches a react route
     return !!sections.find((section) => {
@@ -107,24 +116,29 @@ class BootRoutes {
           path={rootRoute.path}
           element={
             <rootRoute.component>
-              <NavigationBlocker shouldBlockFn={this.shouldConfirmBeforeUnload} blockMessage={this.getUnsavedChangesMessage()} />
+              <NavigationBlocker
+                shouldBlockFn={this.shouldConfirmBeforeUnload}
+                blockMessage={this.getUnsavedChangesMessage()}
+              />
             </rootRoute.component>
-            }
+          }
         >
-          {reactRouteRegister.getChildRoutes().map(
-            (route) => (
-              <Route key={route.path} path={route.path} element={<route.component />} />
-            )
-          )}
-        </Route>
+          {reactRouteRegister.getChildRoutes().map((route) => (
+            <Route
+              key={route.path}
+              path={route.path}
+              element={<route.component />}
+            />
+          ))}
+        </Route>,
       ),
-      { basename: joinUrlPaths(Config.get('baseUrl'), Config.get('adminUrl')) }
+      { basename: joinUrlPaths(Config.get('baseUrl'), Config.get('adminUrl')) },
     );
 
     createRoot(document.getElementsByClassName('cms-content')[0]).render(
       <ReduxProvider store={this.store}>
         <RouterProvider router={router} />
-      </ReduxProvider>
+      </ReduxProvider>,
     );
   }
 
@@ -180,9 +194,7 @@ class BootRoutes {
         if (ctx.path !== lastPath || forceReload) {
           // Load the panel and stop processing routes.
           lastPath = ctx.path.replace(/#.*$/, '');
-          $('.cms-container')
-            .entwine('ss')
-            .handleStateChange(null, ctx.state);
+          $('.cms-container').entwine('ss').handleStateChange(null, ctx.state);
         }
       });
     });
@@ -211,9 +223,12 @@ class BootRoutes {
     const schemas = state.form.formSchemas;
 
     const changedForms = forms.filter((form) => {
-      const schema = Object.values(schemas).find(item => item.name === form.name);
+      const schema = Object.values(schemas).find(
+        (item) => item.name === form.name,
+      );
 
-      const notify = schema && schema.state && schema.state.notifyUnsavedChanges;
+      const notify =
+        schema && schema.state && schema.state.notifyUnsavedChanges;
 
       if (!notify) {
         return false;
@@ -226,9 +241,12 @@ class BootRoutes {
   }
 
   getUnsavedChangesMessage() {
-    return i18n._t('Admin.CONFIRMUNSAVED', `Are you sure you want to navigate away
+    return i18n._t(
+      'Admin.CONFIRMUNSAVED',
+      `Are you sure you want to navigate away
     from this page?\n\nWARNING: Your changes have not been saved.\n\n
-    Press OK to continue, or Cancel to stay on the current page.`);
+    Press OK to continue, or Cancel to stay on the current page.`,
+    );
   }
 }
 

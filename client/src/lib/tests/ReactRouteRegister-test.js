@@ -20,33 +20,39 @@ describe('ReactRouteRegister', () => {
       });
 
       // splat route should be added as default
-      expect(reactRouteRegister.getChildRoutes())
-        .toEqual([{
+      expect(reactRouteRegister.getChildRoutes()).toEqual([
+        {
           path: 'test',
           component: DummyComponent,
           routes: [{ path: '**' }],
-        }]);
+        },
+      ]);
 
       // Check root route
-      expect(reactRouteRegister.getRootRoute())
-        .toEqual({
-          path: '/',
-          routes: expect.any(Function),
-        });
+      expect(reactRouteRegister.getRootRoute()).toEqual({
+        path: '/',
+        routes: expect.any(Function),
+      });
 
       // Add nested routes
-      reactRouteRegister.add({
-        path: 'nested',
-        component: DummyComponent,
-      }, ['test']);
-      reactRouteRegister.add({
-        path: 'leaf',
-        component: DummyComponent,
-      }, ['test', 'nested']);
+      reactRouteRegister.add(
+        {
+          path: 'nested',
+          component: DummyComponent,
+        },
+        ['test'],
+      );
+      reactRouteRegister.add(
+        {
+          path: 'leaf',
+          component: DummyComponent,
+        },
+        ['test', 'nested'],
+      );
 
       // Check each route exists
-      expect(reactRouteRegister.getChildRoutes())
-        .toEqual([{
+      expect(reactRouteRegister.getChildRoutes()).toEqual([
+        {
           path: 'test',
           component: DummyComponent,
           routes: [
@@ -64,7 +70,8 @@ describe('ReactRouteRegister', () => {
             },
             { path: '**' },
           ],
-        }]);
+        },
+      ]);
     });
   });
 
@@ -73,26 +80,26 @@ describe('ReactRouteRegister', () => {
       reactRouteRegister.add({
         path: 'test',
         component: DummyComponent,
-        routes: [{
-          path: 'nested',
-          component: DummyComponent,
-        }],
+        routes: [
+          {
+            path: 'nested',
+            component: DummyComponent,
+          },
+        ],
       });
 
-      expect(reactRouteRegister.remove('nested', ['test']))
-        .toEqual({
-          path: 'nested',
-          component: DummyComponent,
-        });
+      expect(reactRouteRegister.remove('nested', ['test'])).toEqual({
+        path: 'nested',
+        component: DummyComponent,
+      });
 
-      expect(reactRouteRegister.getChildRoutes())
-        .toEqual([{
+      expect(reactRouteRegister.getChildRoutes()).toEqual([
+        {
           path: 'test',
           component: DummyComponent,
-          routes: [
-            { path: '**' },
-          ],
-        }]);
+          routes: [{ path: '**' }],
+        },
+      ]);
     });
   });
 
@@ -101,15 +108,16 @@ describe('ReactRouteRegister', () => {
       reactRouteRegister.add({
         path: 'test',
         component: DummyComponent,
-        routes: [{
-          path: 'nested',
-          component: DummyComponent,
-        }],
+        routes: [
+          {
+            path: 'nested',
+            component: DummyComponent,
+          },
+        ],
       });
 
       reactRouteRegister.reset();
-      expect(reactRouteRegister.childRoutes)
-        .toEqual([]);
+      expect(reactRouteRegister.childRoutes).toEqual([]);
     });
   });
 
@@ -120,12 +128,11 @@ describe('ReactRouteRegister', () => {
         component: MyApp,
       });
 
-      expect(reactRouteRegister.getRootRoute())
-        .toEqual({
-          path: '/',
-          component: MyApp,
-          routes: expect.any(Function),
-        });
+      expect(reactRouteRegister.getRootRoute()).toEqual({
+        path: '/',
+        component: MyApp,
+        routes: expect.any(Function),
+      });
     });
   });
 });

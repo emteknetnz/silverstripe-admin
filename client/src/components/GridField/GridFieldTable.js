@@ -1,10 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-const GridFieldTable = ({
-  header,
-  rows,
-}) => {
+const GridFieldTable = ({ header, rows }) => {
   /**
    * Generates the header component.
    *

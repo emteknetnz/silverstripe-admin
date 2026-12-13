@@ -20,17 +20,12 @@ const NotYetLoaded = [];
  * The component acts as a container for a grid field,
  * with smarts around data retrieval from external sources.
  */
-const GridField = ({
-  data,
-  records,
-  config,
-  actions,
-}) => {
+const GridField = ({ data, records, config, actions }) => {
   useEffect(() => {
     actions.fetchRecords(
       data.recordType,
       data.collectionReadEndpoint.method,
-      data.collectionReadEndpoint.url
+      data.collectionReadEndpoint.url,
     );
   }, []);
 
@@ -59,9 +54,14 @@ const GridField = ({
     headers[FormConstants.CSRF_HEADER] = config.SecurityID;
 
     // eslint-disable-next-line no-alert
-    if (!confirm(
-      i18n._t('CampaignAdmin.DELETECAMPAIGN', 'Are you sure you want to delete this record?')
-    )) {
+    if (
+      !confirm(
+        i18n._t(
+          'CampaignAdmin.DELETECAMPAIGN',
+          'Are you sure you want to delete this record?',
+        ),
+      )
+    ) {
       return;
     }
 
@@ -70,22 +70,14 @@ const GridField = ({
       id,
       data.itemDeleteEndpoint.method,
       data.itemDeleteEndpoint.url,
-      headers
+      headers,
     );
   };
 
   const createRowActions = (record) => (
     <GridFieldCell className="grid-field__cell--actions" key="Actions">
-      <GridFieldAction
-        icon="cog"
-        onClick={editRecord}
-        record={record}
-      />
-      <GridFieldAction
-        icon="cancel"
-        onClick={deleteRecord}
-        record={record}
-      />
+      <GridFieldAction icon="cog" onClick={editRecord} record={record} />
+      <GridFieldAction icon="cancel" onClick={deleteRecord} record={record} />
     </GridFieldCell>
   );
 
@@ -93,7 +85,9 @@ const GridField = ({
     const handleDrillDown = data.onDrillDown;
     const cellProps = {
       className: handleDrillDown ? 'grid-field__cell--drillable' : '',
-      onDrillDown: handleDrillDown ? (event) => handleDrillDown(event, record) : null,
+      onDrillDown: handleDrillDown
+        ? (event) => handleDrillDown(event, record)
+        : null,
       key: `${column.name}`,
       width: column.width,
     };
@@ -109,9 +103,7 @@ const GridField = ({
       className: data.onDrillDown ? 'grid-field__row--drillable' : '',
       key: `${record.ID}`,
     };
-    const cells = data.columns.map((column) =>
-      createCell(record, column)
-    );
+    const cells = data.columns.map((column) => createCell(record, column));
     const rowActions = createRowActions(record);
     return (
       <GridFieldRow {...rowProps}>
@@ -122,26 +114,30 @@ const GridField = ({
   };
 
   if (records === NotYetLoaded) {
-    return <div>{ i18n._t('CampaignAdmin.LOADING', 'Loading...') }</div>;
+    return <div>{i18n._t('CampaignAdmin.LOADING', 'Loading...')}</div>;
   }
 
   if (!records.length) {
-    return <div>{ i18n._t('CampaignAdmin.NO_RECORDS', 'No campaigns created yet.') }</div>;
+    return (
+      <div>
+        {i18n._t('CampaignAdmin.NO_RECORDS', 'No campaigns created yet.')}
+      </div>
+    );
   }
 
   // Placeholder to align the headers correctly with the content
-  const actionPlaceholder = <th key="holder" className="grid-field__action-placeholder" />;
-  const headerCells = data.columns.map((column) =>
+  const actionPlaceholder = (
+    <th key="holder" className="grid-field__action-placeholder" />
+  );
+  const headerCells = data.columns.map((column) => (
     <GridFieldHeaderCell key={column.name}>{column.name}</GridFieldHeaderCell>
+  ));
+  const header = (
+    <GridFieldHeader>{headerCells.concat(actionPlaceholder)}</GridFieldHeader>
   );
-  const header = <GridFieldHeader>{headerCells.concat(actionPlaceholder)}</GridFieldHeader>;
-  const rows = records.map((record) =>
-    createRow(record)
-  );
+  const rows = records.map((record) => createRow(record));
 
-  return (
-    <GridFieldTable header={header} rows={rows} />
-  );
+  return <GridFieldTable header={header} rows={rows} />;
 };
 
 GridField.propTypes = {
@@ -158,7 +154,10 @@ function mapStateToProps(state, ownProps) {
   const recordType = ownProps.data && ownProps.data.recordType;
   return {
     config: state.config,
-    records: (recordType && state.records[recordType]) ? state.records[recordType] : NotYetLoaded,
+    records:
+      recordType && state.records[recordType]
+        ? state.records[recordType]
+        : NotYetLoaded,
   };
 }
 

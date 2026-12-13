@@ -24,8 +24,10 @@ const LookupField = (_props) => {
   const getValueCSV = () => {
     const values = props.value;
 
-    if (!Array.isArray(values) &&
-      (values || typeof values === 'string' || typeof values === 'number')) {
+    if (
+      !Array.isArray(values) &&
+      (values || typeof values === 'string' || typeof values === 'number')
+    ) {
       const item = props.source.find((next) => next.value === values);
       if (item) {
         return item.title;
@@ -62,18 +64,24 @@ const LookupField = (_props) => {
   const none = `('${i18n._t('Admin.NONE', 'None')}')`;
   const value = getValueCSV() || none;
 
-  return <Input plaintext {...getFieldProps()} tag="p">{value}</Input>;
+  return (
+    <Input plaintext {...getFieldProps()} tag="p">
+      {value}
+    </Input>
+  );
 };
 
 LookupField.propTypes = {
   extraClass: PropTypes.string,
   id: PropTypes.string,
   name: PropTypes.string.isRequired,
-  source: PropTypes.arrayOf(PropTypes.shape({
-    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    title: PropTypes.any,
-    disabled: PropTypes.bool,
-  })),
+  source: PropTypes.arrayOf(
+    PropTypes.shape({
+      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+      title: PropTypes.any,
+      disabled: PropTypes.bool,
+    }),
+  ),
   value: PropTypes.any,
 };
 

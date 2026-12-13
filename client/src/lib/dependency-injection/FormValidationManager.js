@@ -25,10 +25,7 @@ class FormValidationManager {
       this.errorMap[fieldName] = [];
     }
 
-    this.errorMap[fieldName] = [
-      ...this.errorMap[fieldName],
-      message
-    ];
+    this.errorMap[fieldName] = [...this.errorMap[fieldName], message];
 
     return this;
   }
@@ -39,13 +36,13 @@ class FormValidationManager {
    * @returns {FormValidationManager}
    */
   addErrors(map) {
-    Object.entries(map).forEach(entry => {
+    Object.entries(map).forEach((entry) => {
       const [fieldName] = entry;
       let [, messages] = entry;
       if (!Array.isArray(messages)) {
         messages = [messages];
       }
-      messages.forEach(message => this.addError(fieldName, message));
+      messages.forEach((message) => this.addError(fieldName, message));
     });
 
     return this;
@@ -58,7 +55,9 @@ class FormValidationManager {
    */
   clearErrors(fieldName) {
     if (!this.fieldExists(fieldName)) {
-      throw new Error(`Tried to clear errors for non-existent field: ${fieldName}`);
+      throw new Error(
+        `Tried to clear errors for non-existent field: ${fieldName}`,
+      );
     }
 
     delete this.errorMap[fieldName];
@@ -91,7 +90,9 @@ class FormValidationManager {
    */
   getErrors(fieldName) {
     if (!this.fieldExists(fieldName)) {
-      throw new Error(`Tried to get errors for non-existent field: ${fieldName}`);
+      throw new Error(
+        `Tried to get errors for non-existent field: ${fieldName}`,
+      );
     }
 
     return this.errorMap[fieldName] || [];

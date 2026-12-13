@@ -54,7 +54,9 @@ test('Home key should focus first page node', () => {
     </div>
   `);
   const $tree = $('.cms-tree');
-  const $firstPage = $tree.find('li[data-id]').not('[data-id="0"]')
+  const $firstPage = $tree
+    .find('li[data-id]')
+    .not('[data-id="0"]')
     .first()
     .find('> a')
     .first();
@@ -334,7 +336,8 @@ test('openTreeToRecord does nothing when an ancestor cannot be resolved', async 
 
 // The tree renders an ancestor of the current record as open, but stopped short of its children
 // because the site is over the node threshold
-const setupThresholdTreeDOM = () => setupTreeDOM(`
+const setupThresholdTreeDOM = () =>
+  setupTreeDOM(`
   <div class="cms-tree">
     <ul>
       <li id="record-0" class="jstree-open" data-id="0">

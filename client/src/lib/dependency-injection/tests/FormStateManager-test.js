@@ -4,10 +4,13 @@ import FormStateManager from '../FormStateManager';
 
 jest.mock('redux-form', () => ({
   isDirty: (name, getFormState) => (state) => getFormState(state)[name].dirty,
-  isPristine: (name, getFormState) => (state) => !getFormState(state)[name].dirty,
-  getFormValues: (name, getFormState) => (state) => getFormState(state)[name].values,
+  isPristine: (name, getFormState) => (state) =>
+    !getFormState(state)[name].dirty,
+  getFormValues: (name, getFormState) => (state) =>
+    getFormState(state)[name].values,
   isValid: (name, getFormState) => (state) => getFormState(state)[name].valid,
-  isInvalid: (name, getFormState) => (state) => !getFormState(state)[name].valid,
+  isInvalid: (name, getFormState) => (state) =>
+    !getFormState(state)[name].valid,
 }));
 
 describe('FormStateManager', () => {

@@ -27,7 +27,9 @@ function TabNav({ currentTab, children, onToggle }) {
     } else if (e.key === 'End') {
       tabRefs.current[tabCount - 1]?.focus();
     } else {
-      const currentIndex = tabRefs.current.findIndex(el => el === document.activeElement);
+      const currentIndex = tabRefs.current.findIndex(
+        (el) => el === document.activeElement,
+      );
       const direction = ['ArrowRight'].includes(e.key) ? 1 : -1;
       const nextIndex = currentIndex + direction;
       let wrappedIndex = nextIndex;
@@ -43,23 +45,29 @@ function TabNav({ currentTab, children, onToggle }) {
   const tabs = React.Children.map(children, (child, index) => {
     const { props } = child;
     const isActive = currentTab === props.name;
-    return <Tab
-      {...props}
-      onToggle={() => !isActive && onToggle(props.name)}
-      active={isActive}
-      tabIndex={isActive ? 0 : -1}
-      onKeyDown={handleKeyDown}
-      setTabRef={setTabRef}
-      index={index}
-    />;
+    return (
+      <Tab
+        {...props}
+        onToggle={() => !isActive && onToggle(props.name)}
+        active={isActive}
+        tabIndex={isActive ? 0 : -1}
+        onKeyDown={handleKeyDown}
+        setTabRef={setTabRef}
+        index={index}
+      />
+    );
   });
 
-  return tabs && tabs.length > 1 ? <Nav tabs role="tablist">{tabs}</Nav> : null;
+  return tabs && tabs.length > 1 ? (
+    <Nav tabs role="tablist">
+      {tabs}
+    </Nav>
+  ) : null;
 }
 
 TabNav.propTypes = {
   currentTab: PropTypes.string,
-  onToggle: PropTypes.func.isRequired
+  onToggle: PropTypes.func.isRequired,
 };
 
 export default TabNav;

@@ -47,7 +47,5 @@ export function fileSize(size) {
 }
 
 export function getFileExtension(filename) {
-  return /[.]/.exec(filename)
-    ? filename.replace(/^.+[.]/, '')
-    : '';
+  return /[.]/.exec(filename) ? filename.replace(/^.+[.]/, '') : '';
 }

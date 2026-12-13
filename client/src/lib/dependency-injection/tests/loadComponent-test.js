@@ -10,41 +10,49 @@ function TestComponent() {
   return <span className="test-component">abc</span>;
 }
 
-const mockProvider = Item => Item;
+const mockProvider = (Item) => Item;
 
-jest.mock('../provideInjector', () => function mockInjector(Injected) {
-  // eslint-disable-next-line
-  const React = require('react');
-  // eslint-disable-next-line
-  const PropTypes = require('prop-types');
+jest.mock(
+  '../provideInjector',
+  () =>
+    function mockInjector(Injected) {
+      // eslint-disable-next-line
+      const React = require('react');
+      // eslint-disable-next-line
+      const PropTypes = require('prop-types');
 
-  function TestRegisteredComponent() {
-    return <span>def</span>;
-  }
-  class MockedInjector extends React.Component {
-    getChildContext() {
-      return {
-        injector: {
-          get: () => TestRegisteredComponent,
-        },
+      function TestRegisteredComponent() {
+        return <span>def</span>;
+      }
+      class MockedInjector extends React.Component {
+        getChildContext() {
+          return {
+            injector: {
+              get: () => TestRegisteredComponent,
+            },
+          };
+        }
+
+        render() {
+          return <Injected {...this.props} />;
+        }
+      }
+
+      MockedInjector.childContextTypes = {
+        injector: PropTypes.shape({
+          get: PropTypes.func,
+        }),
       };
-    }
 
-    render() {
-      return <Injected {...this.props} />;
-    }
-  }
+      return MockedInjector;
+    },
+);
 
-  MockedInjector.childContextTypes = {
-    injector: PropTypes.shape({
-      get: PropTypes.func,
-    }),
-  };
-
-  return MockedInjector;
-});
-
-jest.mock('../Container', () => ({ ready: (callback) => { callback(); } }));
+jest.mock('../Container', () => ({
+  ready: (callback) => {
+    callback();
+  },
+}));
 
 describe('loadComponent', () => {
   it('should use the provided injector by default', () => {

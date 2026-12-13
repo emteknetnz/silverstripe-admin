@@ -32,7 +32,9 @@ const buildInjectorContainer = () => ({
    */
   register(key, value, { force } = {}) {
     if (this.initialised) {
-      throw new Error('Cannot mutate DI container after it has been initialised');
+      throw new Error(
+        'Cannot mutate DI container after it has been initialised',
+      );
     }
     if (this.services[key] && force !== true) {
       throw new Error(`
@@ -50,7 +52,9 @@ const buildInjectorContainer = () => ({
     }
 
     const requiredMethods = ['load', 'createTransformer', 'get', 'register'];
-    if (!requiredMethods.every(method => typeof value[method] === 'function')) {
+    if (
+      !requiredMethods.every((method) => typeof value[method] === 'function')
+    ) {
       throw new Error(`
       Tried to register service ${key} that is not a valid object, Injector requires an object
       which contains the following methods: ${requiredMethods.join(', ')}
@@ -68,10 +72,11 @@ const buildInjectorContainer = () => ({
    */
   load() {
     if (this.initialised) {
-      throw new Error('Cannot mutate DI container after it has been initialised');
+      throw new Error(
+        'Cannot mutate DI container after it has been initialised',
+      );
     }
-    Object.values(this.services)
-      .forEach(service => service.load());
+    Object.values(this.services).forEach((service) => service.load());
 
     this.initialised = true;
     if (this.onInit) {
@@ -93,7 +98,9 @@ const buildInjectorContainer = () => ({
    */
   transform(name, callback, priorities = {}) {
     if (this.initialised) {
-      throw new Error('Cannot mutate DI container after it has been initialised');
+      throw new Error(
+        'Cannot mutate DI container after it has been initialised',
+      );
     }
 
     const updater = Object.entries(this.services).reduce(
@@ -101,7 +108,7 @@ const buildInjectorContainer = () => ({
         ...updateContainer,
         [serviceName]: service.createTransformer(name, priorities),
       }),
-      {}
+      {},
     );
     callback(updater);
   },
@@ -119,10 +126,7 @@ const buildInjectorContainer = () => ({
       return;
     }
 
-    this.callbacks = [
-      ...this.callbacks,
-      callback,
-    ];
+    this.callbacks = [...this.callbacks, callback];
   },
 
   /**
@@ -134,11 +138,13 @@ const buildInjectorContainer = () => ({
       throw new Error('Callback provided is not a function');
     }
     if (this.initialised) {
-      throw new Error('Tried to add an init() callback after Injector was initialised');
+      throw new Error(
+        'Tried to add an init() callback after Injector was initialised',
+      );
     }
 
     this.onInit = callback;
-  }
+  },
 });
 
 export default buildInjectorContainer;

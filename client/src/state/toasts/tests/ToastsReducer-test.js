@@ -1,7 +1,16 @@
 /* global jest, describe, beforeEach, it, expect */
 
 import reducer from '../ToastsReducer';
-import { display, dismiss, info, error, success, warning, pause, resume } from '../ToastsActions';
+import {
+  display,
+  dismiss,
+  info,
+  error,
+  success,
+  warning,
+  pause,
+  resume,
+} from '../ToastsActions';
 import { STAY_TIME, FADEOUT_TIME } from '../ToastConstants';
 
 jest.useFakeTimers();
@@ -15,7 +24,7 @@ describe('toastsReducer', () => {
   beforeEach(() => {
     state = {
       paused: false,
-      toasts: []
+      toasts: [],
     };
   });
 
@@ -66,7 +75,7 @@ describe('toastsReducer', () => {
     it('many toasts', () => {
       state = {
         paused: false,
-        toasts: [{ id: 'preexisting', type: 'notice' }]
+        toasts: [{ id: 'preexisting', type: 'notice' }],
       };
       const thunk = display({ text: 'A toast message' });
       thunk(dispatch);
@@ -114,7 +123,7 @@ describe('toastsReducer', () => {
     it('single', () => {
       state = {
         paused: false,
-        toasts: [{ id: 'toDismiss', text: 'dimiss me', dismissed: false }]
+        toasts: [{ id: 'toDismiss', text: 'dimiss me', dismissed: false }],
       };
       const thunk = dismiss('toDismiss');
       thunk(dispatch);
@@ -134,7 +143,7 @@ describe('toastsReducer', () => {
           { id: 'first' },
           { id: 'toDismiss', text: 'dimiss me', dismissed: false },
           { id: 'last' },
-        ]
+        ],
       };
       const thunk = dismiss('toDismiss');
       thunk(dispatch);
@@ -150,10 +159,7 @@ describe('toastsReducer', () => {
     it('non-existant', () => {
       state = {
         paused: false,
-        toasts: [
-          { id: 'first' },
-          { id: 'last' },
-        ]
+        toasts: [{ id: 'first' }, { id: 'last' }],
       };
       const thunk = dismiss('toDismiss');
       thunk(dispatch);

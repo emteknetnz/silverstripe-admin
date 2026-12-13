@@ -2,11 +2,7 @@ import React from 'react';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
 
-const GridFieldCell = ({
-  className,
-  onDrillDown,
-  ...props
-}) => {
+const GridFieldCell = ({ className, onDrillDown, ...props }) => {
   const handleDrillDown = (event) => {
     if (typeof onDrillDown === 'function') {
       onDrillDown(event);

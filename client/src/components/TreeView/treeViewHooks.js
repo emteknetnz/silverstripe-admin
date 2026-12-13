@@ -1,9 +1,17 @@
 import { useEffect, useLayoutEffect, useReducer, useRef } from 'react';
-import { loadChildren, reloadTree, revealItem, setScroll } from './TreeViewActions';
+import {
+  loadChildren,
+  reloadTree,
+  revealItem,
+  setScroll,
+} from './TreeViewActions';
 import { getScrollContainer } from './treeViewUtils';
 
 // Reveal the current item only when `currentId` changes. A remount then shows the items as the user left them.
-export function useRevealCurrentItem(store, { currentId, fetchChildren, fetchPath }) {
+export function useRevealCurrentItem(
+  store,
+  { currentId, fetchChildren, fetchPath },
+) {
   const hasMountedRef = useRef(false);
   const [, renderAgain] = useReducer((count) => count + 1, 0);
   useLayoutEffect(() => {
@@ -26,10 +34,18 @@ export function useRevealCurrentItem(store, { currentId, fetchChildren, fetchPat
 
 // Reload the tree when `reloadKey` changes. A layout effect runs before the passive effect in `useLoadChildren`. On a
 // first mount, `useLoadChildren` then finds the top level already loading and does not fetch it again.
-export function useReloadOnKeyChange(store, { reloadKey, reloadIds, titleRowText, fetchChildren, fetchPath }) {
+export function useReloadOnKeyChange(
+  store,
+  { reloadKey, reloadIds, titleRowText, fetchChildren, fetchPath },
+) {
   useLayoutEffect(() => {
     if (store.getState().reloadKey !== reloadKey) {
-      reloadTree(store, reloadKey, { reloadIds, titleRowText, fetchChildren, fetchPath });
+      reloadTree(store, reloadKey, {
+        reloadIds,
+        titleRowText,
+        fetchChildren,
+        fetchPath,
+      });
     }
   }, [store, reloadKey, reloadIds, titleRowText, fetchChildren, fetchPath]);
 }
@@ -63,7 +79,9 @@ export function useScrollToCurrentItem(navRef, currentId, isCurrentItemShown) {
     } else if (isCurrentItemShown && scrolledIdRef.current !== currentId) {
       scrolledIdRef.current = currentId;
       // Keep this selector the same as the `data-id` and the class names that `TreeViewItem` renders.
-      const link = navRef.current.querySelector(`[data-id="${currentId}"] > .tree-view__link`);
+      const link = navRef.current.querySelector(
+        `[data-id="${currentId}"] > .tree-view__link`,
+      );
       if (link) {
         link.scrollIntoView({ block: 'nearest' });
       }
@@ -72,11 +90,20 @@ export function useScrollToCurrentItem(navRef, currentId, isCurrentItemShown) {
 }
 
 // Load the children of `parentId` when `areChildrenNeeded` is true and no load has started or failed.
-export function useLoadChildren(store, parentId, fetchChildren, areChildrenNeeded) {
+export function useLoadChildren(
+  store,
+  parentId,
+  fetchChildren,
+  areChildrenNeeded,
+) {
   useEffect(() => {
     // Read the state again: the children can have loaded or failed since this render.
     const tree = store.getState();
-    if (areChildrenNeeded && !tree.childIds[parentId] && !tree.status[parentId]) {
+    if (
+      areChildrenNeeded &&
+      !tree.childIds[parentId] &&
+      !tree.status[parentId]
+    ) {
       loadChildren(store, parentId, fetchChildren);
     }
   }, [store, parentId, fetchChildren, areChildrenNeeded]);

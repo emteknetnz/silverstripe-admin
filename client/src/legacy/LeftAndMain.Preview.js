@@ -1,8 +1,7 @@
 import i18n from 'i18n';
 import $ from 'jquery';
 
-$.entwine('ss.preview', function($){
-
+$.entwine('ss.preview', function ($) {
   /**
    * Shows a previewable website state alongside its editable version in backend UI.
    *
@@ -13,7 +12,6 @@ $.entwine('ss.preview', function($){
    * structure also provided by the backend.
    */
   $('.cms-preview').entwine({
-
     /**
      * Whether the preview panel has been initialised after the edit form was added.
      */
@@ -51,28 +49,28 @@ $.entwine('ss.preview', function($){
     Sizes: {
       auto: {
         width: '100%',
-        height: '100%'
+        height: '100%',
       },
       mobile: {
         width: '335px', // add 15px for approx desktop scrollbar
-        height: '568px'
+        height: '568px',
       },
       mobileLandscape: {
         width: '583px', // add 15px for approx desktop scrollbar
-        height: '320px'
+        height: '320px',
       },
       tablet: {
         width: '783px', // add 15px for approx desktop scrollbar
-        height: '1024px'
+        height: '1024px',
       },
       tabletLandscape: {
         width: '1039px', // add 15px for approx desktop scrollbar
-        height: '768px'
+        height: '768px',
       },
       desktop: {
         width: '1024px',
-        height: '800px'
-      }
+        height: '800px',
+      },
     },
 
     /**
@@ -83,10 +81,11 @@ $.entwine('ss.preview', function($){
      * @param {String}
      * @param {Boolean} Set to FALSE to avoid persisting the state
      */
-    changeState: function(stateName, save) {
-      var self = this, states = this._getNavigatorStates();
-      if(save !== false) {
-        $.each(states, function(index, state) {
+    changeState: function (stateName, save) {
+      var self = this,
+        states = this._getNavigatorStates();
+      if (save !== false) {
+        $.each(states, function (index, state) {
           self.saveState('state', stateName);
         });
       }
@@ -103,7 +102,7 @@ $.entwine('ss.preview', function($){
      * Change the preview mode.
      * modeName can be: split, content, preview.
      */
-    changeMode: function(modeName, save) {
+    changeMode: function (modeName, save) {
       var container = $('.cms-container').entwine('.ss');
 
       if (modeName == 'split') {
@@ -122,7 +121,7 @@ $.entwine('ss.preview', function($){
         throw 'Invalid mode: ' + modeName;
       }
 
-      if(save !== false) this.saveState('mode', modeName);
+      if (save !== false) this.saveState('mode', modeName);
 
       this.redraw();
 
@@ -134,7 +133,7 @@ $.entwine('ss.preview', function($){
      * Change the preview size.
      * sizeName can be: auto, desktop, tablet, mobile.
      */
-    changeSize: function(sizeName) {
+    changeSize: function (sizeName) {
       var sizes = this.getSizes();
 
       this.setCurrentSizeName(sizeName);
@@ -151,9 +150,8 @@ $.entwine('ss.preview', function($){
      * API
      * Update the visual appearance to match the internal preview state.
      */
-    redraw: function() {
-
-      if(window.debug) console.log('redraw', this.attr('class'), this.get(0));
+    redraw: function () {
+      if (window.debug) console.log('redraw', this.attr('class'), this.get(0));
 
       // Update preview state selector.
       var currentStateName = this.getCurrentStateName();
@@ -171,7 +169,9 @@ $.entwine('ss.preview', function($){
       // Update preview size selector.
       var currentSizeName = this.getCurrentSizeName();
       if (currentSizeName) {
-        this.find('.preview-size-selector').changeVisibleSize(this.getCurrentSizeName());
+        this.find('.preview-size-selector').changeVisibleSize(
+          this.getCurrentSizeName(),
+        );
       }
 
       return this;
@@ -180,22 +180,24 @@ $.entwine('ss.preview', function($){
     /**
      * Store the preview options for this page.
      */
-    saveState : function(name, value) {
-      if(this._supportsLocalStorage()) window.localStorage.setItem('cms-preview-state-' + name, value);
+    saveState: function (name, value) {
+      if (this._supportsLocalStorage())
+        window.localStorage.setItem('cms-preview-state-' + name, value);
     },
 
     /**
      * Load previously stored preferences
      */
-    loadState : function(name) {
-      if(this._supportsLocalStorage()) return window.localStorage.getItem('cms-preview-state-' + name);
+    loadState: function (name) {
+      if (this._supportsLocalStorage())
+        return window.localStorage.getItem('cms-preview-state-' + name);
     },
 
     /**
      * Disable the area - it will not appear in the GUI.
      * Caveat: the preview will be automatically enabled when ".cms-previewable" class is detected.
      */
-    disablePreview: function() {
+    disablePreview: function () {
       this.setPendingURL(null);
       this._loadUrl('about:blank');
       this._block();
@@ -207,7 +209,7 @@ $.entwine('ss.preview', function($){
     /**
      * Enable the area and start updating to reflect the content editing.
      */
-    enablePreview: function() {
+    enablePreview: function () {
       if (!this.getIsPreviewEnabled()) {
         this.setIsPreviewEnabled(true);
 
@@ -220,12 +222,13 @@ $.entwine('ss.preview', function($){
     /**
      * Initialise the preview element.
      */
-    onadd: function() {
-      var self = this, iframe = this.find('iframe');
+    onadd: function () {
+      var self = this,
+        iframe = this.find('iframe');
 
       // Create layout and controls
       iframe.addClass('center');
-      iframe.on('load', function() {
+      iframe.on('load', function () {
         self._adjustIframeForPreview();
 
         // Load edit view for new page, but only if the preview is activated at the moment.
@@ -244,10 +247,10 @@ $.entwine('ss.preview', function($){
     },
 
     /**
-    * Detect and use localStorage if available. In IE11 windows 8.1 call to window.localStorage was throwing out an access denied error in some cases which was causing the preview window not to display correctly in the CMS admin area.
-    */
-    _supportsLocalStorage: function() {
-      var uid = new Date;
+     * Detect and use localStorage if available. In IE11 windows 8.1 call to window.localStorage was throwing out an access denied error in some cases which was causing the preview window not to display correctly in the CMS admin area.
+     */
+    _supportsLocalStorage: function () {
+      var uid = new Date();
       var storage;
       var result;
       try {
@@ -256,7 +259,9 @@ $.entwine('ss.preview', function($){
         storage.removeItem(uid);
         return result && storage;
       } catch (exception) {
-        console.warn('localStorge is not available due to current browser / system settings.');
+        console.warn(
+          'localStorge is not available due to current browser / system settings.',
+        );
       }
     },
 
@@ -281,7 +286,7 @@ $.entwine('ss.preview', function($){
     /**
      * Set the preview to unavailable - could be still visible. This is purely visual.
      */
-    _block: function() {
+    _block: function () {
       this.find('.preview-note').show();
       return this;
     },
@@ -289,7 +294,7 @@ $.entwine('ss.preview', function($){
     /**
      * Set the preview to available (remove the overlay);
      */
-    _unblock: function() {
+    _unblock: function () {
       this.find('.preview-note').hide();
       return this;
     },
@@ -297,7 +302,7 @@ $.entwine('ss.preview', function($){
     /**
      * Update the preview according to browser and CMS section capabilities.
      */
-    _initialiseFromContent: function() {
+    _initialiseFromContent: function () {
       var mode, size;
 
       if (!$('.cms-previewable').length) {
@@ -308,7 +313,7 @@ $.entwine('ss.preview', function($){
         let save = true;
 
         this._moveNavigator();
-        if(!mode || mode != 'content') {
+        if (!mode || mode != 'content') {
           this.enablePreview();
           this._loadCurrentState();
         }
@@ -318,15 +323,18 @@ $.entwine('ss.preview', function($){
         // Don't save the state - when the user navigates to a DataObject that has a preview URL their saved
         // mode will kick in.
         const currentPreviewURL = this.find('iframe').attr('src');
-        if (!this.getPendingURL() && (!currentPreviewURL || currentPreviewURL === 'about:blank')) {
+        if (
+          !this.getPendingURL() &&
+          (!currentPreviewURL || currentPreviewURL === 'about:blank')
+        ) {
           mode = 'content';
           save = false;
         }
 
         // now check the cookie to see if we have any preview settings that have been
         // retained for this page from the last visit
-        if(mode) this.changeMode(mode, save);
-        if(size) this.changeSize(size);
+        if (mode) this.changeMode(mode, save);
+        if (size) this.changeSize(size);
       }
       this.setAlreadyInitialised(true);
       return this;
@@ -336,18 +344,18 @@ $.entwine('ss.preview', function($){
      * Update preview whenever any panels are reloaded.
      */
     'from .cms-container': {
-      onafterstatechange: function(e, data) {
+      onafterstatechange: function (e, data) {
         // Don't update preview if we're dealing with a custom redirect
-        if(data.xhr.getResponseHeader('X-ControllerURL')) return;
+        if (data.xhr.getResponseHeader('X-ControllerURL')) return;
 
         this._initialiseFromContent();
-      }
+      },
     },
 
     /** @var string A URL that should be displayed in this preview panel once it becomes visible */
     PendingURL: null,
 
-    oncolumnvisibilitychanged: function() {
+    oncolumnvisibilitychanged: function () {
       var url = this.getPendingURL();
       if (url && !this.is('.column-hidden')) {
         this.setPendingURL(null);
@@ -362,15 +370,15 @@ $.entwine('ss.preview', function($){
      * cover in the onafterstatechange handler.
      */
     'from .cms-container .cms-edit-form': {
-      onaftersubmitform: function(){
+      onaftersubmitform: function () {
         this._initialiseFromContent();
-      }
+      },
     },
 
     /**
      * Change the URL of the preview iframe (if its not already displayed).
      */
-    _loadUrl: function(url) {
+    _loadUrl: function (url) {
       this.find('iframe').addClass('loading').attr('src', url);
       return this;
     },
@@ -379,15 +387,17 @@ $.entwine('ss.preview', function($){
      * Fetch available states from the current SilverStripeNavigator (SilverStripeNavigatorItems).
      * Navigator is supplied by the backend and contains all state options for the current object.
      */
-    _getNavigatorStates: function() {
+    _getNavigatorStates: function () {
       // Walk through available states and get the URLs.
-      var urlMap = $.map(this.getAllowedStates(), function(name) {
-        var stateLink = $('.cms-preview-states .state-name[data-name=' + name + ']');
-        if(stateLink.length) {
+      var urlMap = $.map(this.getAllowedStates(), function (name) {
+        var stateLink = $(
+          '.cms-preview-states .state-name[data-name=' + name + ']',
+        );
+        if (stateLink.length) {
           return {
             name: name,
             url: stateLink.attr('href'),
-            active: stateLink.hasClass('active')
+            active: stateLink.hasClass('active'),
           };
         } else {
           return null;
@@ -404,7 +414,7 @@ $.entwine('ss.preview', function($){
      *
      * @returns New state name.
      */
-    _loadCurrentState: function() {
+    _loadCurrentState: function () {
       if (!this.getIsPreviewEnabled()) return this;
 
       var states = this._getNavigatorStates();
@@ -413,7 +423,7 @@ $.entwine('ss.preview', function($){
 
       // Find current state within currently available states.
       if (states) {
-        currentState = $.grep(states, function(state, index) {
+        currentState = $.grep(states, function (state, index) {
           return (
             currentStateName === state.name ||
             (!currentStateName && state.active)
@@ -450,15 +460,13 @@ $.entwine('ss.preview', function($){
         this.setPendingURL(url);
         this._loadUrl('about:blank');
         this._block();
-      }
-      else {
+      } else {
         this.setPendingURL(null);
 
         if (url) {
           this._loadUrl(url);
           this._unblock();
-        }
-        else {
+        } else {
           this._loadUrl('about:blank');
           this._block();
         }
@@ -470,7 +478,7 @@ $.entwine('ss.preview', function($){
     /**
      * Move the navigator from the content to the preview bar.
      */
-    _moveNavigator: function() {
+    _moveNavigator: function () {
       var previewEl = $('.cms-preview .cms-preview-controls');
       var navigatorEl = $('.cms-edit-form .cms-navigator');
 
@@ -487,7 +495,7 @@ $.entwine('ss.preview', function($){
      * Loads the matching edit form for a page viewed in the preview iframe,
      * based on metadata sent along with this document.
      */
-    _loadCurrentPage: function() {
+    _loadCurrentPage: function () {
       if (!this.getIsPreviewEnabled()) return;
 
       var doc,
@@ -509,7 +517,7 @@ $.entwine('ss.preview', function($){
       // ID may not be on the page
       var inputId = contentPanel.find(':input[name=ID]').val();
 
-      if(id && (inputId !== undefined && inputId != id)) {
+      if (id && inputId !== undefined && inputId != id) {
         // Ignore behaviour without history support (as we need ajax loading
         // for the new form to load in the background)
         $('.cms-container').entwine('.ss').loadPanel(editLink);
@@ -519,10 +527,10 @@ $.entwine('ss.preview', function($){
     /**
      * Prepare the iframe content for preview.
      */
-    _adjustIframeForPreview: function() {
+    _adjustIframeForPreview: function () {
       var iframe = this.find('iframe')[0],
         doc;
-      if(!iframe){
+      if (!iframe) {
         return;
       }
 
@@ -532,7 +540,7 @@ $.entwine('ss.preview', function($){
         // iframe can't be accessed - might be secure?
         console.warn('Unable to access iframe, possible https mis-match');
       }
-      if(!doc) {
+      if (!doc) {
         return;
       }
 
@@ -541,28 +549,28 @@ $.entwine('ss.preview', function($){
       var links = doc.getElementsByTagName('A');
       for (var i = 0; i < links.length; i++) {
         var href = links[i].getAttribute('href');
-        if(!href) continue;
+        if (!href) continue;
 
         if (href.match(/^http:\/\//)) links[i].setAttribute('target', '_blank');
       }
 
       // Hide the navigator from the preview iframe and use only the CMS one.
       var navi = doc.getElementById('SilverStripeNavigator');
-      if(navi) navi.style.display = 'none';
+      if (navi) navi.style.display = 'none';
       var naviMsg = doc.getElementById('SilverStripeNavigatorMessage');
-      if(naviMsg) naviMsg.style.display = 'none';
+      if (naviMsg) naviMsg.style.display = 'none';
 
       // Trigger extensions.
-      this.trigger('afterIframeAdjustedForPreview', [ doc ]);
-    }
+      this.trigger('afterIframeAdjustedForPreview', [doc]);
+    },
   });
 
   $('.cms-edit-form').entwine({
-    onadd: function() {
+    onadd: function () {
       this._super();
-      $('.cms-preview').setAlreadyInitialised(false)
+      $('.cms-preview').setAlreadyInitialised(false);
       $('.cms-preview')._initialiseFromContent();
-    }
+    },
   });
 
   /**
@@ -573,16 +581,19 @@ $.entwine('ss.preview', function($){
     /**
      * Change the appearance of the state selector.
      */
-    changeVisibleState: function(state) {
-      this.find('[data-name="'+state+'"]').addClass('active').siblings().removeClass('active');
-    }
+    changeVisibleState: function (state) {
+      this.find('[data-name="' + state + '"]')
+        .addClass('active')
+        .siblings()
+        .removeClass('active');
+    },
   });
 
   $('.cms-preview-states .state-name').entwine({
     /**
      * Reacts to the user changing the state of the preview.
      */
-    onclick: function(e) {
+    onclick: function (e) {
       //only intercept left click, so middle click can open new windows
       if (e.button === 0) {
         var targetStateName = $(this).attr('data-name');
@@ -595,7 +606,7 @@ $.entwine('ss.preview', function($){
 
         e.preventDefault();
       }
-    }
+    },
   });
 
   /**
@@ -606,41 +617,41 @@ $.entwine('ss.preview', function($){
     /**
      * Change the appearance of the mode selector.
      */
-    changeVisibleMode: function(mode) {
-      this.find('select')
-        .val(mode)
-        .trigger('chosen:updated')
-        ._addIcon();
-    }
+    changeVisibleMode: function (mode) {
+      this.find('select').val(mode).trigger('chosen:updated')._addIcon();
+    },
   });
 
   $('.preview-mode-selector select').entwine({
     /**
      * Reacts to the user changing the preview mode.
      */
-    onchange: function(e) {
+    onchange: function (e) {
       this._super(e);
       e.preventDefault();
 
       var targetStateName = $(this).val();
       $('.cms-preview').changeMode(targetStateName);
-    }
+    },
   });
 
   /**
    * Adjust the visibility of the preview-mode selector in the CMS part (hidden if preview is visible).
    */
   $('.cms-container--content-mode').entwine({
-    onmatch: function() {
+    onmatch: function () {
       // Alert the user as to why the preview is hidden
       if ($('.cms-preview .result-selected').hasClass('font-icon-columns')) {
-        statusMessage(i18n._t(
-          'Admin.DISABLESPLITVIEW',
-          "Screen too small to show site preview in split mode"),
-        "error");
+        statusMessage(
+          i18n._t(
+            'Admin.DISABLESPLITVIEW',
+            'Screen too small to show site preview in split mode',
+          ),
+          'error',
+        );
       }
       this._super();
-    }
+    },
   });
 
   /**
@@ -651,26 +662,22 @@ $.entwine('ss.preview', function($){
     /**
      * Change the appearance of the size selector.
      */
-    changeVisibleSize: function(size) {
-      this.find('select')
-        .val(size)
-        .trigger('chosen:updated')
-        ._addIcon();
-    }
+    changeVisibleSize: function (size) {
+      this.find('select').val(size).trigger('chosen:updated')._addIcon();
+    },
   });
 
   $('.preview-size-selector select').entwine({
     /**
      * Trigger change in the preview size.
      */
-    onchange: function(e) {
+    onchange: function (e) {
       e.preventDefault();
 
       var targetSizeName = $(this).val();
       $('.cms-preview').changeSize(targetSizeName);
-    }
+    },
   });
-
 
   /**
    * "Chosen" plumbing.
@@ -678,30 +685,32 @@ $.entwine('ss.preview', function($){
    */
 
   /*
-  *  Add a class to the chosen select trigger based on the currently
-  *  selected option. Update as this changes
-  */
+   *  Add a class to the chosen select trigger based on the currently
+   *  selected option. Update as this changes
+   */
   $('.preview-selector select.preview-dropdown').entwine({
     /**
      * Trigger additional initial icon update when the control is fully loaded.
      * Solves an IE8 timing issue.
      */
-    'onchosen:ready': function() {
+    'onchosen:ready': function () {
       this._super();
       this._addIcon();
     },
 
-    _addIcon: function() {
+    _addIcon: function () {
       var selected = this.find(':selected');
       var iconClass = selected.attr('data-icon');
 
       var target = this.parent().find('.chosen-container a.chosen-single');
       var oldIcon = target.attr('data-icon');
 
-      if(typeof oldIcon !== 'undefined') {
+      if (typeof oldIcon !== 'undefined') {
         target.find('.chosen__icon').remove();
       }
-      target.prepend(`<span class="chosen__icon ${iconClass}" aria-hidden="true"></span>`);
+      target.prepend(
+        `<span class="chosen__icon ${iconClass}" aria-hidden="true"></span>`,
+      );
       target.attr('data-icon', iconClass);
 
       return this;
@@ -713,9 +722,11 @@ $.entwine('ss.preview', function($){
       if ($('.preview-mode-selector').hasClass('split-disabled')) {
         this.parent().append('<div class="disabled-tooltip"></div>');
       } else {
-        this.parent().append('<div class="disabled-tooltip" style="display: none;"></div>');
+        this.parent().append(
+          '<div class="disabled-tooltip" style="display: none;"></div>',
+        );
       }
-    }
+    },
   });
 
   /**
@@ -724,6 +735,6 @@ $.entwine('ss.preview', function($){
   $('.preview-device-outer').entwine({
     onclick: function () {
       this.parent('.preview__device').toggleClass('rotate');
-    }
+    },
   });
 });

@@ -8,7 +8,8 @@ export default function applyDevtools(middleware) {
   // use browser extension devTools if it's available
   // this is the old way: `devToolsExtension` is being deprecated
   // eslint-disable-next-line no-underscore-dangle
-  const devTools = window.__REDUX_DEVTOOLS_EXTENSION__ || window.devToolsExtension;
+  const devTools =
+    window.__REDUX_DEVTOOLS_EXTENSION__ || window.devToolsExtension;
 
   if (typeof composeExtension === 'function') {
     // use compose from extension first

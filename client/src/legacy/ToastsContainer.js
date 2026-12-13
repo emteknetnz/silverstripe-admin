@@ -37,6 +37,6 @@ jQuery.entwine('toastcontainernamespace', ($) => {
         const { dispatch } = Injector.reducer.store;
         dispatch(display(options));
       });
-    }
+    },
   });
 })(jQuery);

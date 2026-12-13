@@ -11,19 +11,16 @@ const debounceTime = 100;
 /**
  * Display a list of toasts notifications in the top right corner.
  */
-const Toasts = ({
-  toasts,
-  onDismiss,
-  onPause,
-  onResume
-}) => {
+const Toasts = ({ toasts, onDismiss, onPause, onResume }) => {
   // This timeout is used to debounce the pause/resume calls
   const [timeoutRef, setTimeoutRef] = useState(undefined);
 
-  const debounce = (fn) => (() => {
-    if (timeoutRef) { clearTimeout(timeoutRef); }
+  const debounce = (fn) => () => {
+    if (timeoutRef) {
+      clearTimeout(timeoutRef);
+    }
     setTimeoutRef(setTimeout(fn, debounceTime));
-  });
+  };
 
   const pause = debounce(onPause);
   const resume = debounce(onResume);
@@ -40,9 +37,9 @@ const Toasts = ({
   return (
     <div className="toasts" aria-live="polite" aria-atomic="true" {...handlers}>
       <div className="toasts__wrapper">
-        {toasts.map(({ id, ...toast }) =>
-          <Toast key={id} {...toast} onDismiss={() => onDismiss(id)}/>
-        )}
+        {toasts.map(({ id, ...toast }) => (
+          <Toast key={id} {...toast} onDismiss={() => onDismiss(id)} />
+        ))}
       </div>
     </div>
   );

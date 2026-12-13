@@ -56,7 +56,7 @@ test('FormBuilderLoader renders loading component when schema is missing', () =>
         },
         loading: false,
       })}
-    />
+    />,
   );
 
   expect(getByTestId('loading')).not.toBeNull();
@@ -71,7 +71,7 @@ test('FormBuilderLoader renders loading component when schema is loading', () =>
         },
         loading: true,
       })}
-    />
+    />,
   );
 
   expect(getByTestId('loading')).not.toBeNull();
@@ -89,7 +89,7 @@ test('FormBuilderLoader passes identifier-based form name to FormBuilder', () =>
         },
         loading: false,
       })}
-    />
+    />,
   );
 
   expect(mockLoadingProps.form).toBe('Main.Form.Details');
@@ -106,7 +106,7 @@ test('FormBuilderLoader passes onSubmit and onAutofill handlers to FormBuilder',
         },
         loading: false,
       })}
-    />
+    />,
   );
 
   expect(typeof mockLoadingProps.onSubmit).toBe('function');
@@ -125,7 +125,7 @@ test('FormBuilderLoader passes autoFocus to FormBuilder', () => {
         },
         loading: false,
       })}
-    />
+    />,
   );
 
   expect(mockLoadingProps.autoFocus).toBe(true);

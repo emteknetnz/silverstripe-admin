@@ -5,23 +5,14 @@
   "directories": {
     "test": "tests"
   },
-  "bin": {
-    "webpack": "./node_modules/webpack/webpack.js"
+  "exports": {
+    ".": "./client/src/esm/library.ts"
   },
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "build": "yarn && yarn lint && yarn test && rm -rf client/dist && NODE_ENV=production webpack --mode production --bail --progress",
-    "dev": "NODE_ENV=development webpack --progress",
-    "watch": "NODE_ENV=development webpack --watch --progress",
-    "css": "WEBPACK_CHILD=css npm run build",
-    "test": "jest",
-    "coverage": "jest --coverage",
-    "lint": "eslint client/src && stylelint client/src",
-    "js-fix": "eslint client/src --fix",
-    "pattern-lib": "storybook dev -p 6006",
-    "static-pattern-lib": "storybook build"
+    "build": "node -e \"require('fs').rmSync('client/dist',{recursive:true,force:true})\" && vite build && vite build -c vite.vendor.config.ts && vite build -c vite.i18n.config.ts && node -e \"require('fs').cpSync('client/static','client/dist',{recursive:true})\""
   },
   "repository": {
     "type": "git",
@@ -41,16 +32,13 @@
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.8.1",
     "@emotion/styled": "^11.10.5",
-    "@popperjs/core": "^2.11.6",
     "@tanstack/react-query": "^5.100.0",
     "bootstrap": "^5.2.0",
     "chosen-js": "^1.8.7",
     "classnames": "^2.3.2",
     "core-js": "^3.26.0",
     "debounce-promise": "^3.1.2",
-    "deep-equal": "^2.0.5",
     "deep-freeze-strict": "^1.1.1",
-    "detect-browser": "^5.3.0",
     "es6-promise": "^4.2.8",
     "events-polyfill": "^2.1.2",
     "immutable": "^4.3.7",
@@ -68,7 +56,6 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-hook-form": "^7.90.0",
-    "react-load-script": "^0.0.6",
     "react-redux": "^9.2.0",
     "react-router": "^6.7",
     "react-router-dom": "^6.7",
@@ -85,28 +72,5 @@
   },
   "browserslist": [
     "defaults"
-  ],
-  "jest": {
-    "testEnvironment": "jsdom",
-    "roots": [
-      "client/src"
-    ],
-    "moduleDirectories": [
-      "client/src",
-      "node_modules",
-      "node_modules/@silverstripe/webpack-config/node_modules"
-    ],
-    "testMatch": [
-      "**/tests/**/*-test.js?(x)"
-    ],
-    "transform": {
-      ".*": "babel-jest"
-    }
-  },
-  "babel": {
-    "presets": [
-      "@babel/preset-env",
-      "@babel/preset-react"
-    ]
-  }
+  ]
 }

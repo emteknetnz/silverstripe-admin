@@ -5,12 +5,6 @@ import inject from './dependency-injection/inject';
 import loadComponent from './dependency-injection/loadComponent';
 import Container from './dependency-injection/Container';
 
-export {
-  provideInjector,
-  provideContext,
-  withInjector,
-  inject,
-  loadComponent,
-};
+export { provideInjector, provideContext, withInjector, inject, loadComponent };
 
 export default Container;

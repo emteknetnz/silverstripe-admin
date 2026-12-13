@@ -15,24 +15,23 @@ import { withInjector } from 'lib/Injector';
  * @param {Object} state Optional
  * @return {array}
  */
-const normalizeFields = (fields, state) => fields.map((field) => {
-  const fieldState = (state && state.fields)
-    ? state.fields.find((item) => item.id === field.id)
-    : {};
-  const data = merge.recursive(
-    true,
-    schemaMerge(field, fieldState),
-    {
-      schemaComponent: (fieldState && fieldState.component)
-        ? fieldState.component
-        : field.component,
+const normalizeFields = (fields, state) =>
+  fields.map((field) => {
+    const fieldState =
+      state && state.fields
+        ? state.fields.find((item) => item.id === field.id)
+        : {};
+    const data = merge.recursive(true, schemaMerge(field, fieldState), {
+      schemaComponent:
+        fieldState && fieldState.component
+          ? fieldState.component
+          : field.component,
+    });
+    if (field.children) {
+      data.children = normalizeFields(field.children, state);
     }
-  );
-  if (field.children) {
-    data.children = normalizeFields(field.children, state);
-  }
-  return data;
-});
+    return data;
+  });
 
 /**
  * Component used to build forms, including instantiating the correct components
@@ -84,10 +83,14 @@ const FormBuilder = (props, context) => {
   const schemaStructure = schema.schema;
 
   // Stable API fetcher
-  const submitApi = useMemo(() => backend.createEndpointFetcher({
-    url: schemaStructure.attributes.action,
-    method: schemaStructure.attributes.method,
-  }), [schemaStructure.attributes]);
+  const submitApi = useMemo(
+    () =>
+      backend.createEndpointFetcher({
+        url: schemaStructure.attributes.action,
+        method: schemaStructure.attributes.method,
+      }),
+    [schemaStructure.attributes],
+  );
 
   /**
    * Default data type to component mappings.
@@ -100,7 +103,8 @@ const FormBuilder = (props, context) => {
   const getComponentForDataType = useCallback((dataType, name) => {
     const { injector: latestInjector } = latestRef.current.context;
     const { identifier: latestIdentifier } = latestRef.current.props;
-    const get = (type) => latestInjector.get(type, `${latestIdentifier}.${name}`);
+    const get = (type) =>
+      latestInjector.get(type, `${latestIdentifier}.${name}`);
 
     switch (dataType) {
       case 'Integer':
@@ -138,7 +142,10 @@ const FormBuilder = (props, context) => {
     const { identifier: latestIdentifier } = latestProps;
 
     if (latestProps.getCustomFields) {
-      const component = latestProps.getCustomFields(schemaType, `${latestIdentifier}.${name}`);
+      const component = latestProps.getCustomFields(
+        schemaType,
+        `${latestIdentifier}.${name}`,
+      );
       if (component) {
         return component;
       }
@@ -165,8 +172,8 @@ const FormBuilder = (props, context) => {
       ...componentProps.input,
       onChange: inputProps.onChange
         ? (event, payload) => {
-          inputProps.onChange(payload ? payload.value : event);
-        }
+            inputProps.onChange(payload ? payload.value : event);
+          }
         : null,
     };
     delete propsForComponent.input;
@@ -175,15 +182,22 @@ const FormBuilder = (props, context) => {
 
     if (SchemaComponent === null) {
       return null;
-    } else if (propsForComponent.schemaComponent !== null && SchemaComponent === undefined) {
-      throw Error(`Component not found in injector: ${propsForComponent.schemaComponent}`);
+    } else if (
+      propsForComponent.schemaComponent !== null &&
+      SchemaComponent === undefined
+    ) {
+      throw Error(
+        `Component not found in injector: ${propsForComponent.schemaComponent}`,
+      );
     }
 
     const latestProps = latestRef.current.props;
     if (typeof latestProps.createFn === 'function') {
       return latestProps.createFn(SchemaComponent, propsForComponent);
     }
-    return <SchemaComponent key={propsForComponent.id} {...propsForComponent} />;
+    return (
+      <SchemaComponent key={propsForComponent.id} {...propsForComponent} />
+    );
   }, []);
 
   /**
@@ -203,24 +217,18 @@ const FormBuilder = (props, context) => {
     return fields.map((field) => {
       let componentProps = field;
       if (field.schemaType === 'StructuralCustom') {
-        componentProps = Object.assign(
-          {},
-          field,
-          {
-            children: null,
-            childrenSchema: field.children,
-            formFieldSchemaFunctions: {
-              mapFieldsToComponents,
-              normalizeFields,
-            },
-          }
-        );
+        componentProps = Object.assign({}, field, {
+          children: null,
+          childrenSchema: field.children,
+          formFieldSchemaFunctions: {
+            mapFieldsToComponents,
+            normalizeFields,
+          },
+        });
       } else if (field.children) {
-        componentProps = Object.assign(
-          {},
-          field,
-          { children: mapFieldsToComponents(field.children) }
-        );
+        componentProps = Object.assign({}, field, {
+          children: mapFieldsToComponents(field.children),
+        });
       }
 
       componentProps = Object.assign(
@@ -228,7 +236,7 @@ const FormBuilder = (props, context) => {
           onAutofill,
           formid: form,
         },
-        componentProps
+        componentProps,
       );
 
       if (field.schemaType === 'Structural' || field.readOnly === true) {
@@ -236,7 +244,13 @@ const FormBuilder = (props, context) => {
       }
 
       // Pass the stable buildComponent function
-      return <ScopedFieldComponent key={componentProps.id} {...componentProps} component={buildComponent} />;
+      return (
+        <ScopedFieldComponent
+          key={componentProps.id}
+          {...componentProps}
+          component={buildComponent}
+        />
+      );
     });
   }, []);
 
@@ -272,7 +286,11 @@ const FormBuilder = (props, context) => {
       action = schema.schema.actions[0].name;
     }
 
-    const dataWithAction = Object.assign({}, data, action ? { [action]: 1 } : {});
+    const dataWithAction = Object.assign(
+      {},
+      data,
+      action ? { [action]: 1 } : {},
+    );
     const requestedSchema = responseRequestedSchema.join();
     const headers = {
       'X-Formschema-Request': requestedSchema,
@@ -281,7 +299,7 @@ const FormBuilder = (props, context) => {
 
     const submitFn = (customData) =>
       submitApi(customData || dataWithAction, headers)
-        .then(formSchema => {
+        .then((formSchema) => {
           setSubmittingAction(null);
           return formSchema;
         })
@@ -303,21 +321,22 @@ const FormBuilder = (props, context) => {
    * @param {Array} actions
    * @return {Array}
    */
-  const mapActionsToComponents = (actions) => actions.map((action) => {
-    const componentProps = Object.assign({}, action);
+  const mapActionsToComponents = (actions) =>
+    actions.map((action) => {
+      const componentProps = Object.assign({}, action);
 
-    if (action.children) {
-      componentProps.children = mapActionsToComponents(action.children);
-    } else {
-      componentProps.onClick = handleAction;
+      if (action.children) {
+        componentProps.children = mapActionsToComponents(action.children);
+      } else {
+        componentProps.onClick = handleAction;
 
-      if (submitting && submittingAction === action.name) {
-        componentProps.loading = true;
+        if (submitting && submittingAction === action.name) {
+          componentProps.loading = true;
+        }
       }
-    }
-    // Use the stable buildComponent
-    return buildComponent(componentProps);
-  });
+      // Use the stable buildComponent
+      return buildComponent(componentProps);
+    });
 
   /**
    * Run validation for every field on the form and return an object which list issues while
@@ -340,7 +359,8 @@ const FormBuilder = (props, context) => {
 
     let middlewareValidationResult = {};
     if (validationMiddleware) {
-      middlewareValidationResult = validationMiddleware(valuesParam, schema.schema) || {};
+      middlewareValidationResult =
+        validationMiddleware(valuesParam, schema.schema) || {};
     }
 
     return createErrorBlock(middlewareValidationResult);
@@ -350,19 +370,19 @@ const FormBuilder = (props, context) => {
   const schemaData = schema.schema;
   const schemaState = schema.state;
 
-  const normalizedFields = useMemo(() =>
-    normalizeFields(schemaData.fields, schemaState),
-  [schemaData.fields, schemaState]
+  const normalizedFields = useMemo(
+    () => normalizeFields(schemaData.fields, schemaState),
+    [schemaData.fields, schemaState],
   );
 
-  const normalizedActions = useMemo(() =>
-    normalizeFields(schemaData.actions, schemaState),
-  [schemaData.actions, schemaState]
+  const normalizedActions = useMemo(
+    () => normalizeFields(schemaData.actions, schemaState),
+    [schemaData.actions, schemaState],
   );
 
-  const initialValues = useMemo(() =>
-    schemaFieldValues(schemaData, schemaState),
-  [schemaData, schemaState]
+  const initialValues = useMemo(
+    () => schemaFieldValues(schemaData, schemaState),
+    [schemaData, schemaState],
   );
 
   // Map form schema to React component attribute names,
@@ -392,7 +412,10 @@ const FormBuilder = (props, context) => {
     initialValues,
     onSubmit: handleSubmit,
     valid: schemaState && schemaState.valid,
-    messages: (schemaState && Array.isArray(schemaState.messages)) ? schemaState.messages : [],
+    messages:
+      schemaState && Array.isArray(schemaState.messages)
+        ? schemaState.messages
+        : [],
     mapActionsToComponents,
     mapFieldsToComponents,
     asyncValidate,
@@ -404,15 +427,13 @@ const FormBuilder = (props, context) => {
     persistentSubmitErrors,
     validate: validateForm,
     autoFocus,
-    setDOM: (formDOM) => { formDOMRef.current = formDOM; },
+    setDOM: (formDOM) => {
+      formDOMRef.current = formDOM;
+    },
     formTag,
   };
 
-  return (
-    <BaseFormComponent
-      {...formProps}
-    />
-  );
+  return <BaseFormComponent {...formProps} />;
 };
 
 const schemaPropType = PropTypes.shape({
@@ -450,9 +471,9 @@ const basePropTypes = {
   baseFormComponent: PropTypes.elementType.isRequired,
   baseFieldComponent: PropTypes.elementType.isRequired,
   getCustomFields: PropTypes.func,
-  responseRequestedSchema: PropTypes.arrayOf(PropTypes.oneOf([
-    'schema', 'state', 'errors', 'auto',
-  ])),
+  responseRequestedSchema: PropTypes.arrayOf(
+    PropTypes.oneOf(['schema', 'state', 'errors', 'auto']),
+  ),
   identifier(props, propName, componentName) {
     if (!/^[A-Za-z0-9_.]+$/.test(props[propName])) {
       return new Error(`
@@ -463,7 +484,6 @@ const basePropTypes = {
 
     return null;
   },
-
 };
 
 FormBuilder.propTypes = Object.assign({}, basePropTypes, {
@@ -472,10 +492,6 @@ FormBuilder.propTypes = Object.assign({}, basePropTypes, {
   autoFocus: PropTypes.bool,
 });
 
-export {
-  FormBuilder as Component,
-  basePropTypes,
-  schemaPropType
-};
+export { FormBuilder as Component, basePropTypes, schemaPropType };
 
 export default withInjector(FormBuilder);

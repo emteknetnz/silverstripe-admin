@@ -12,9 +12,7 @@ const baseProps = {
 };
 
 test('GridFieldDropdownAction renders a link element when type is link', () => {
-  const { container } = render(
-    <GridFieldDropdownAction {...baseProps} />
-  );
+  const { container } = render(<GridFieldDropdownAction {...baseProps} />);
   const link = container.querySelector('a');
   expect(link).not.toBeNull();
   expect(link.getAttribute('href')).toBe('/test-url');
@@ -22,7 +20,7 @@ test('GridFieldDropdownAction renders a link element when type is link', () => {
 
 test('GridFieldDropdownAction renders button without tag attribute when type is not specified', () => {
   const { container } = render(
-    <GridFieldDropdownAction {...baseProps} type={null} />
+    <GridFieldDropdownAction {...baseProps} type={null} />,
   );
   const dropdownItem = container.querySelector('[role="menuitem"]');
   expect(dropdownItem).not.toBeNull();
@@ -30,7 +28,7 @@ test('GridFieldDropdownAction renders button without tag attribute when type is 
 
 test('GridFieldDropdownAction renders a button element when type is submit', () => {
   const { container } = render(
-    <GridFieldDropdownAction {...baseProps} type="submit" />
+    <GridFieldDropdownAction {...baseProps} type="submit" />,
   );
   const button = container.querySelector('button');
   expect(button).not.toBeNull();
@@ -39,7 +37,7 @@ test('GridFieldDropdownAction renders a button element when type is submit', () 
 
 test('GridFieldDropdownAction does not render href on submit button', () => {
   const { container } = render(
-    <GridFieldDropdownAction {...baseProps} type="submit" url="/some-url" />
+    <GridFieldDropdownAction {...baseProps} type="submit" url="/some-url" />,
   );
   const button = container.querySelector('button');
   expect(button.hasAttribute('href')).toBe(false);
@@ -47,15 +45,13 @@ test('GridFieldDropdownAction does not render href on submit button', () => {
 
 test('GridFieldDropdownAction renders title text', () => {
   const { container } = render(
-    <GridFieldDropdownAction {...baseProps} title="Edit Item" />
+    <GridFieldDropdownAction {...baseProps} title="Edit Item" />,
   );
   expect(container.textContent).toContain('Edit Item');
 });
 
 test('GridFieldDropdownAction applies action class', () => {
-  const { container } = render(
-    <GridFieldDropdownAction {...baseProps} />
-  );
+  const { container } = render(<GridFieldDropdownAction {...baseProps} />);
   const element = container.querySelector('.action');
   expect(element).not.toBeNull();
 });
@@ -65,7 +61,7 @@ test('GridFieldDropdownAction applies custom class names from data', () => {
     <GridFieldDropdownAction
       {...baseProps}
       data={{ classNames: 'custom-class another-class' }}
-    />
+    />,
   );
   const element = container.querySelector('.action');
   expect(element.classList.contains('custom-class')).toBe(true);
@@ -74,10 +70,7 @@ test('GridFieldDropdownAction applies custom class names from data', () => {
 
 test('GridFieldDropdownAction renders icon when provided in data', () => {
   const { container } = render(
-    <GridFieldDropdownAction
-      {...baseProps}
-      data={{ icon: 'trash' }}
-    />
+    <GridFieldDropdownAction {...baseProps} data={{ icon: 'trash' }} />,
   );
   const icon = container.querySelector('.font-icon-trash');
   expect(icon).not.toBeNull();
@@ -86,7 +79,7 @@ test('GridFieldDropdownAction renders icon when provided in data', () => {
 
 test('GridFieldDropdownAction does not render icon when not provided', () => {
   const { container } = render(
-    <GridFieldDropdownAction {...baseProps} data={{}} />
+    <GridFieldDropdownAction {...baseProps} data={{}} />,
   );
   const icon = container.querySelector('[class*="font-icon-"]');
   expect(icon).toBeNull();
@@ -101,7 +94,7 @@ test('GridFieldDropdownAction renders data attributes correctly', () => {
         'data-action-state': 'publish',
         name: 'action_publish',
       }}
-    />
+    />,
   );
   const element = container.querySelector('a');
   expect(element.getAttribute('data-url')).toBe('/action-endpoint');
@@ -123,7 +116,7 @@ test('GridFieldDropdownAction renders link with all attributes', () => {
         name: 'action_download',
         classNames: 'btn-secondary',
       }}
-    />
+    />,
   );
   const link = container.querySelector('a');
   expect(link.getAttribute('href')).toBe('/download');
@@ -149,7 +142,7 @@ test('GridFieldDropdownAction renders button with all attributes', () => {
         name: 'action_delete',
         classNames: 'btn-danger',
       }}
-    />
+    />,
   );
   const button = container.querySelector('button');
   expect(button.textContent).toContain('Delete');
@@ -163,19 +156,14 @@ test('GridFieldDropdownAction renders button with all attributes', () => {
 });
 
 test('GridFieldDropdownAction renders as DropdownItem', () => {
-  const { container } = render(
-    <GridFieldDropdownAction {...baseProps} />
-  );
+  const { container } = render(<GridFieldDropdownAction {...baseProps} />);
   const dropdownItem = container.querySelector('[class*="dropdown"]');
   expect(dropdownItem).not.toBeNull();
 });
 
 test('GridFieldDropdownAction handles undefined type', () => {
   const { container } = render(
-    <GridFieldDropdownAction
-      {...baseProps}
-      type={undefined}
-    />
+    <GridFieldDropdownAction {...baseProps} type={undefined} />,
   );
   const element = container.querySelector('[class*="action"]');
   expect(element).not.toBeNull();
@@ -183,10 +171,7 @@ test('GridFieldDropdownAction handles undefined type', () => {
 
 test('GridFieldDropdownAction handles empty data object', () => {
   const { container } = render(
-    <GridFieldDropdownAction
-      {...baseProps}
-      data={{}}
-    />
+    <GridFieldDropdownAction {...baseProps} data={{}} />,
   );
   const link = container.querySelector('a');
   expect(link).not.toBeNull();
@@ -198,7 +183,7 @@ test('GridFieldDropdownAction renders with multiple custom classes and action cl
     <GridFieldDropdownAction
       {...baseProps}
       data={{ classNames: 'btn-primary btn-large' }}
-    />
+    />,
   );
   const element = container.querySelector('a');
   expect(element.classList.contains('action')).toBe(true);
@@ -208,12 +193,9 @@ test('GridFieldDropdownAction renders with multiple custom classes and action cl
 
 test('GridFieldDropdownAction renders different icon types correctly', () => {
   const iconTypes = ['edit', 'save', 'delete', 'export', 'import'];
-  iconTypes.forEach(iconType => {
+  iconTypes.forEach((iconType) => {
     const { container } = render(
-      <GridFieldDropdownAction
-        {...baseProps}
-        data={{ icon: iconType }}
-      />
+      <GridFieldDropdownAction {...baseProps} data={{ icon: iconType }} />,
     );
     const icon = container.querySelector(`.font-icon-${iconType}`);
     expect(icon).not.toBeNull();

@@ -17,9 +17,7 @@ jQuery.entwine('ss', ($) => {
       this._super();
 
       const cmsContent = this.closest('.cms-content').attr('id');
-      const context = (cmsContent)
-        ? { context: cmsContent }
-        : {};
+      const context = cmsContent ? { context: cmsContent } : {};
 
       const TreeDropdownField = loadComponent('TreeDropdownField', context);
       this.setComponent(TreeDropdownField);
@@ -30,9 +28,9 @@ jQuery.entwine('ss', ($) => {
 
       if (isMultiple) {
         this.setValue(
-          (state.value && state.value !== MULTI_EMPTY_VALUE)
-            ? state.value.map(next => Number(next))
-            : []
+          state.value && state.value !== MULTI_EMPTY_VALUE
+            ? state.value.map((next) => Number(next))
+            : [],
         );
       } else {
         this.setValue(state.value ? Number(state.value) : '');
@@ -77,7 +75,7 @@ jQuery.entwine('ss', ($) => {
           onChange={onChange}
           value={this.getValue()}
           noHolder
-        />
+        />,
       );
       this.setReactRoot(root);
     },

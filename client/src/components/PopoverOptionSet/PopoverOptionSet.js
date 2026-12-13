@@ -12,9 +12,10 @@ import i18n from 'i18n';
 const PopoverOptionSet = (_props) => {
   const defaultProps = {
     searchPlaceholder: i18n._t('PopoverOptionSet.SEARCH_PLACEHOLDER', 'Search'),
-    onSearch: (query, buttons) => buttons.filter(
-      ({ content }) => content.toLowerCase().includes(query.toLowerCase())
-    ),
+    onSearch: (query, buttons) =>
+      buttons.filter(({ content }) =>
+        content.toLowerCase().includes(query.toLowerCase()),
+      ),
     disableSearch: false,
     ButtonComponent: Button,
     PopoverComponent: Popover,
@@ -161,12 +162,7 @@ const PopoverOptionSet = (_props) => {
         {buttonsToRender.map((button) => (
           <props.ButtonComponent
             {...button.buttonProps}
-            className={
-              classNames(
-                button.className,
-                props.buttonClassName
-              )
-            }
+            className={classNames(button.className, props.buttonClassName)}
             key={button.key}
             onClick={button.onClick}
             icon={button.icon}
@@ -197,17 +193,19 @@ const PopoverOptionSet = (_props) => {
 };
 
 PopoverOptionSet.propTypes = {
-  buttons: PropTypes.arrayOf(PropTypes.shape({
-    key: PropTypes.string.isRequired,
-    content: PropTypes.node.isRequired,
-    onClick: PropTypes.func.isRequired,
-    className: PropTypes.oneOfType([
-      PropTypes.string,
-      PropTypes.object,
-      PropTypes.arrayOf(PropTypes.string)
-    ]),
-    buttonProps: PropTypes.object,
-  })).isRequired,
+  buttons: PropTypes.arrayOf(
+    PropTypes.shape({
+      key: PropTypes.string.isRequired,
+      content: PropTypes.node.isRequired,
+      onClick: PropTypes.func.isRequired,
+      className: PropTypes.oneOfType([
+        PropTypes.string,
+        PropTypes.object,
+        PropTypes.arrayOf(PropTypes.string),
+      ]),
+      buttonProps: PropTypes.object,
+    }),
+  ).isRequired,
   // Accepts a function that takes a search term as a first parameter and a set
   // of buttons to match against that returns a filtered set of buttons
   // Default search handler assumes button content to be plain text and performs
@@ -216,21 +214,49 @@ PopoverOptionSet.propTypes = {
   container: PropTypes.oneOfType([PropTypes.string, PropTypes.elementType]),
   isOpen: PropTypes.bool.isRequired,
   placement: PropTypes.string,
-  target: PropTypes.oneOfType([PropTypes.string, PropTypes.elementType]).isRequired,
+  target: PropTypes.oneOfType([PropTypes.string, PropTypes.elementType])
+    .isRequired,
   toggle: PropTypes.func.isRequired,
   searchPlaceholder: PropTypes.string,
   disableSearch: PropTypes.bool,
   ButtonComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
   PopoverComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
   // Various classNames that can be configured:
-  className: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
-  searchClassName: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
-  searchInputClassName: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
-  clearButtonClassName: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
-  buttonContainerClassName:
-    PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
-  emptyResultClassName: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
-  buttonClassName: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
+  className: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+    PropTypes.object,
+  ]),
+  searchClassName: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+    PropTypes.object,
+  ]),
+  searchInputClassName: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+    PropTypes.object,
+  ]),
+  clearButtonClassName: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+    PropTypes.object,
+  ]),
+  buttonContainerClassName: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+    PropTypes.object,
+  ]),
+  emptyResultClassName: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+    PropTypes.object,
+  ]),
+  buttonClassName: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+    PropTypes.object,
+  ]),
 };
 
 export default PopoverOptionSet;

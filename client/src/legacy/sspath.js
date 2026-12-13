@@ -22,13 +22,11 @@ import $ from 'jquery';
 // WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 //define vars for interal use
-var $window = $( window ),
-  $html = $( 'html' ),
-  $head = $( 'head' ),
-
+var $window = $(window),
+  $html = $('html'),
+  $head = $('head'),
   //url path helpers for use in relative url management
   path = {
-
     // This scary looking regular expression parses an absolute URL or its relative
     // variants (protocol, site, document, query, and hash), into the various
     // components (protocol, host, path, query, fragment, etc that make up the
@@ -54,106 +52,112 @@ var $window = $( window ),
     //  [16]: ?msg=1234&type=unread
     //  [17]: #msg-content
     //
-    urlParseRE: /^(((([^:\/#\?]+:)?(?:(\/\/)((?:(([^:@\/#\?]+)(?:\:([^:@\/#\?]+))?)@)?(([^:\/#\?\]\[]+|\[[^\/\]@#?]+\])(?:\:([0-9]+))?))?)?)?((\/?(?:[^\/\?#]+\/+)*)([^\?#]*)))?(\?[^#]+)?)(#.*)?/,
+    urlParseRE:
+      /^(((([^:\/#\?]+:)?(?:(\/\/)((?:(([^:@\/#\?]+)(?:\:([^:@\/#\?]+))?)@)?(([^:\/#\?\]\[]+|\[[^\/\]@#?]+\])(?:\:([0-9]+))?))?)?)?((\/?(?:[^\/\?#]+\/+)*)([^\?#]*)))?(\?[^#]+)?)(#.*)?/,
 
     //Parse a URL into a structure that allows easy access to
     //all of the URL components by name.
-    parseUrl: function( url ) {
+    parseUrl: function (url) {
       // If we're passed an object, we'll assume that it is
       // a parsed url object and just return it back to the caller.
-      if ( $.type( url ) === "object" ) {
+      if ($.type(url) === 'object') {
         return url;
       }
 
-      var matches = path.urlParseRE.exec( url || "" ) || [];
+      var matches = path.urlParseRE.exec(url || '') || [];
 
-        // Create an object that allows the caller to access the sub-matches
-        // by name. Note that IE returns an empty string instead of undefined,
-        // like all other browsers do, so we normalize everything so its consistent
-        // no matter what browser we're running on.
-        return {
-          href:     matches[  0 ] || "",
-          hrefNoHash:   matches[  1 ] || "",
-          hrefNoSearch: matches[  2 ] || "",
-          domain:     matches[  3 ] || "",
-          protocol:   matches[  4 ] || "",
-          doubleSlash:  matches[  5 ] || "",
-          authority:  matches[  6 ] || "",
-          username:   matches[  8 ] || "",
-          password:   matches[  9 ] || "",
-          host:     matches[ 10 ] || "",
-          hostname:   matches[ 11 ] || "",
-          port:     matches[ 12 ] || "",
-          pathname:   matches[ 13 ] || "",
-          directory:  matches[ 14 ] || "",
-          filename:   matches[ 15 ] || "",
-          search:     matches[ 16 ] || "",
-          hash:     matches[ 17 ] || ""
-        };
+      // Create an object that allows the caller to access the sub-matches
+      // by name. Note that IE returns an empty string instead of undefined,
+      // like all other browsers do, so we normalize everything so its consistent
+      // no matter what browser we're running on.
+      return {
+        href: matches[0] || '',
+        hrefNoHash: matches[1] || '',
+        hrefNoSearch: matches[2] || '',
+        domain: matches[3] || '',
+        protocol: matches[4] || '',
+        doubleSlash: matches[5] || '',
+        authority: matches[6] || '',
+        username: matches[8] || '',
+        password: matches[9] || '',
+        host: matches[10] || '',
+        hostname: matches[11] || '',
+        port: matches[12] || '',
+        pathname: matches[13] || '',
+        directory: matches[14] || '',
+        filename: matches[15] || '',
+        search: matches[16] || '',
+        hash: matches[17] || '',
+      };
     },
 
     //Turn relPath into an asbolute path. absPath is
     //an optional absolute path which describes what
     //relPath is relative to.
-    makePathAbsolute: function( relPath, absPath ) {
-      if ( relPath && relPath.charAt( 0 ) === "/" ) {
+    makePathAbsolute: function (relPath, absPath) {
+      if (relPath && relPath.charAt(0) === '/') {
         return relPath;
       }
 
-      relPath = relPath || "";
-      absPath = absPath ? absPath.replace( /^\/|(\/[^\/]*|[^\/]+)$/g, "" ) : "";
+      relPath = relPath || '';
+      absPath = absPath ? absPath.replace(/^\/|(\/[^\/]*|[^\/]+)$/g, '') : '';
 
-      var absStack = absPath ? absPath.split( "/" ) : [],
-        relStack = relPath.split( "/" );
-      for ( var i = 0; i < relStack.length; i++ ) {
-        var d = relStack[ i ];
-        switch ( d ) {
-          case ".":
+      var absStack = absPath ? absPath.split('/') : [],
+        relStack = relPath.split('/');
+      for (var i = 0; i < relStack.length; i++) {
+        var d = relStack[i];
+        switch (d) {
+          case '.':
             break;
-          case "..":
-            if ( absStack.length ) {
+          case '..':
+            if (absStack.length) {
               absStack.pop();
             }
             break;
           default:
-            absStack.push( d );
+            absStack.push(d);
             break;
         }
       }
-      return "/" + absStack.join( "/" );
+      return '/' + absStack.join('/');
     },
 
     //Returns true if both urls have the same domain.
-    isSameDomain: function( absUrl1, absUrl2 ) {
-      return path.parseUrl( absUrl1 ).domain === path.parseUrl( absUrl2 ).domain;
+    isSameDomain: function (absUrl1, absUrl2) {
+      return path.parseUrl(absUrl1).domain === path.parseUrl(absUrl2).domain;
     },
 
     //Returns true for any relative variant.
-    isRelativeUrl: function( url ) {
+    isRelativeUrl: function (url) {
       // All relative Url variants have one thing in common, no protocol.
-      return path.parseUrl( url ).protocol === "";
+      return path.parseUrl(url).protocol === '';
     },
 
     //Returns true for an absolute url.
-    isAbsoluteUrl: function( url ) {
-      return path.parseUrl( url ).protocol !== "";
+    isAbsoluteUrl: function (url) {
+      return path.parseUrl(url).protocol !== '';
     },
 
     //Turn the specified realtive URL into an absolute one. This function
     //can handle all relative variants (protocol, site, document, query, fragment).
-    makeUrlAbsolute: function( relUrl, absUrl ) {
-      if ( !path.isRelativeUrl( relUrl ) ) {
+    makeUrlAbsolute: function (relUrl, absUrl) {
+      if (!path.isRelativeUrl(relUrl)) {
         return relUrl;
       }
 
-      var relObj = path.parseUrl( relUrl ),
-        absObj = path.parseUrl( absUrl ),
+      var relObj = path.parseUrl(relUrl),
+        absObj = path.parseUrl(absUrl),
         protocol = relObj.protocol || absObj.protocol,
-        doubleSlash = relObj.protocol ? relObj.doubleSlash : ( relObj.doubleSlash || absObj.doubleSlash ),
+        doubleSlash = relObj.protocol
+          ? relObj.doubleSlash
+          : relObj.doubleSlash || absObj.doubleSlash,
         authority = relObj.authority || absObj.authority,
-        hasPath = relObj.pathname !== "",
-        pathname = path.makePathAbsolute( relObj.pathname || absObj.filename, absObj.pathname ),
-        search = relObj.search || ( !hasPath && absObj.search ) || "",
+        hasPath = relObj.pathname !== '',
+        pathname = path.makePathAbsolute(
+          relObj.pathname || absObj.filename,
+          absObj.pathname,
+        ),
+        search = relObj.search || (!hasPath && absObj.search) || '',
         hash = relObj.hash;
 
       return protocol + doubleSlash + authority + pathname + search + hash;
@@ -161,28 +165,34 @@ var $window = $( window ),
 
     //Add search (aka query) params to the specified url.
     // 2013-12-06 ischommer: Customized to merge with existing keys
-    addSearchParams: function( url, params ) {
-      var u = path.parseUrl( url ),
-        params = ( typeof params === "string" ) ? path.convertSearchToArray( params ) : params,
-        newParams = $.extend( path.convertSearchToArray( u.search ), params ),
+    addSearchParams: function (url, params) {
+      var u = path.parseUrl(url),
+        params =
+          typeof params === 'string'
+            ? path.convertSearchToArray(params)
+            : params,
+        newParams = $.extend(path.convertSearchToArray(u.search), params),
         paramStr = path.convertObjectToSearch(newParams);
 
-      return u.hrefNoSearch + '?' + paramStr + ( u.hash || "" );
+      return u.hrefNoSearch + '?' + paramStr + (u.hash || '');
     },
 
     // 2013-12-06 ischommer: Added to allow merge with existing keys
-    getSearchParams: function(url) {
-      var u = path.parseUrl( url );
-      return path.convertSearchToArray( u.search );
+    getSearchParams: function (url) {
+      var u = path.parseUrl(url);
+      return path.convertSearchToArray(u.search);
     },
 
     // Converts query strings (foo=bar&baz=bla) to a hash.
-    convertSearchToArray: function(search) {
-      var parts, i, tmp, params = {};
-      search = search.replace( /^\?/, '' );
-      parts = search ? search.split( '&' ) : [];
-      for(i=0; i < parts.length; i++) {
-        tmp = parts[i].split( '=' );
+    convertSearchToArray: function (search) {
+      var parts,
+        i,
+        tmp,
+        params = {};
+      search = search.replace(/^\?/, '');
+      parts = search ? search.split('&') : [];
+      for (i = 0; i < parts.length; i++) {
+        tmp = parts[i].split('=');
         params[decodeURIComponent(tmp[0])] = decodeURIComponent(tmp[1]);
       }
       return params;
@@ -198,74 +208,76 @@ var $window = $( window ),
       let encodedParts = [];
       for (var key in params) {
         encodedParts.push(
-          encodeURIComponent(key) + '=' + encodeURIComponent(params[key])
+          encodeURIComponent(key) + '=' + encodeURIComponent(params[key]),
         );
       }
       return encodedParts.join('&');
     },
 
-    convertUrlToDataUrl: function( absUrl ) {
-      var u = path.parseUrl( absUrl );
-      if ( path.isEmbeddedPage( u ) ) {
+    convertUrlToDataUrl: function (absUrl) {
+      var u = path.parseUrl(absUrl);
+      if (path.isEmbeddedPage(u)) {
         // For embedded pages, remove the dialog hash key as in getFilePath(),
         // otherwise the Data Url won't match the id of the embedded Page.
-        return u.hash.split( dialogHashKey )[0].replace( /^#/, "" );
-      } else if ( path.isSameDomain( u, document ) ) {
-        return u.hrefNoHash.replace( document.domain, "" );
+        return u.hash.split(dialogHashKey)[0].replace(/^#/, '');
+      } else if (path.isSameDomain(u, document)) {
+        return u.hrefNoHash.replace(document.domain, '');
       }
       return absUrl;
     },
 
     //get path from current hash, or from a file path
-    get: function( newPath ) {
-      if( newPath === undefined ) {
+    get: function (newPath) {
+      if (newPath === undefined) {
         newPath = location.hash;
       }
-      return path.stripHash( newPath ).replace( /[^\/]*\.[^\/*]+$/, '' );
+      return path.stripHash(newPath).replace(/[^\/]*\.[^\/*]+$/, '');
     },
 
     //return the substring of a filepath before the sub-page key, for making a server request
-    getFilePath: function( path ) {
+    getFilePath: function (path) {
       var splitkey = '&' + $.mobile.subPageUrlKey;
-      return path && path.split( splitkey )[0].split( dialogHashKey )[0];
+      return path && path.split(splitkey)[0].split(dialogHashKey)[0];
     },
 
     //set location hash to path
-    set: function( path ) {
+    set: function (path) {
       location.hash = path;
     },
 
     //test if a given url (string) is a path
     //NOTE might be exceptionally naive
-    isPath: function( url ) {
-      return ( /\// ).test( url );
+    isPath: function (url) {
+      return /\//.test(url);
     },
 
     //return a url path with the window's location protocol/hostname/pathname removed
-    clean: function( url ) {
-      return url.replace( document.domain, "" );
+    clean: function (url) {
+      return url.replace(document.domain, '');
     },
 
     //just return the url without an initial #
-    stripHash: function( url ) {
-      return url.replace( /^#/, "" );
+    stripHash: function (url) {
+      return url.replace(/^#/, '');
     },
 
     //remove the preceding hash, any query params, and dialog notations
-    cleanHash: function( hash ) {
-      return path.stripHash( hash.replace( /\?.*$/, "" ).replace( dialogHashKey, "" ) );
+    cleanHash: function (hash) {
+      return path.stripHash(
+        hash.replace(/\?.*$/, '').replace(dialogHashKey, ''),
+      );
     },
 
     //check whether a url is referencing the same domain, or an external domain or different protocol
     //could be mailto, etc
-    isExternal: function( url ) {
-      var u = path.parseUrl( url );
+    isExternal: function (url) {
+      var u = path.parseUrl(url);
       return u.protocol && u.domain !== document.domain ? true : false;
     },
 
-    hasProtocol: function( url ) {
-      return ( /^(:?\w+:)/ ).test( url );
-    }
-};
+    hasProtocol: function (url) {
+      return /^(:?\w+:)/.test(url);
+    },
+  };
 
 $.path = path;

@@ -1,10 +1,19 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import { Dropdown, DropdownToggle, DropdownMenu, DropdownItem } from 'reactstrap';
+import {
+  Dropdown,
+  DropdownToggle,
+  DropdownMenu,
+  DropdownItem,
+} from 'reactstrap';
 import i18n from 'i18n';
 import { connect } from 'react-redux';
 import { compose } from 'redux';
-import { selectEditMode, selectPreviewMode, selectSplitMode } from 'state/viewMode/ViewModeActions';
+import {
+  selectEditMode,
+  selectPreviewMode,
+  selectSplitMode,
+} from 'state/viewMode/ViewModeActions';
 import { VIEW_MODE_STATES } from 'state/viewMode/ViewModeStates';
 import classNames from 'classnames';
 
@@ -48,7 +57,7 @@ const ViewModeToggle = ({
     // Force setting state to the end of the execution queue to clear a potential race condition
     // with entwine click handlers
     window.setTimeout(() => {
-      setDropdownOpen(prevState => !prevState);
+      setDropdownOpen((prevState) => !prevState);
     }, 0);
   };
 
@@ -77,14 +86,11 @@ const ViewModeToggle = ({
   };
 
   const renderSplitDropdownItem = () => {
-    const itemClass = classNames(
-      'btn', 'icon-view', 'first',
-      {
-        'viewmode-toggle__button': true,
-        'viewmode-toggle--selected': (activeState === VIEW_MODE_STATES.SPLIT),
-        disabled: (!splitAvailable)
-      }
-    );
+    const itemClass = classNames('btn', 'icon-view', 'first', {
+      'viewmode-toggle__button': true,
+      'viewmode-toggle--selected': activeState === VIEW_MODE_STATES.SPLIT,
+      disabled: !splitAvailable,
+    });
 
     return (
       <DropdownItem
@@ -104,8 +110,11 @@ const ViewModeToggle = ({
   const renderEditDropDownItem = () => {
     // Highlight if chosen view mode
     const itemClass = classNames(
-      'btn', 'icon-view', 'last', 'viewmode-toggle__button',
-      { 'viewmode-toggle--selected': (activeState === VIEW_MODE_STATES.EDIT) }
+      'btn',
+      'icon-view',
+      'last',
+      'viewmode-toggle__button',
+      { 'viewmode-toggle--selected': activeState === VIEW_MODE_STATES.EDIT },
     );
 
     return (
@@ -124,8 +133,10 @@ const ViewModeToggle = ({
   const renderPreviewDropDownItem = () => {
     // Highlight if chosen view mode
     const itemClass = classNames(
-      'btn', 'icon-view', 'viewmode-toggle__button',
-      { 'viewmode-toggle--selected': (activeState === VIEW_MODE_STATES.PREVIEW) }
+      'btn',
+      'icon-view',
+      'viewmode-toggle__button',
+      { 'viewmode-toggle--selected': activeState === VIEW_MODE_STATES.PREVIEW },
     );
 
     return (
@@ -142,41 +153,40 @@ const ViewModeToggle = ({
   };
 
   // Hide button in CMS content area when preview panel is open
-  if (area === VIEW_MODE_STATES.EDIT && activeState === VIEW_MODE_STATES.SPLIT) {
+  if (
+    area === VIEW_MODE_STATES.EDIT &&
+    activeState === VIEW_MODE_STATES.SPLIT
+  ) {
     return null;
   }
 
   const toggleClassName = classNames(
     'btn',
     'viewmode-toggle__dropdown',
-    dropdownToggleProps.classname
+    dropdownToggleProps.classname,
   );
 
   return (
-    <Dropdown
-      isOpen={dropdownOpen}
-      toggle={toggle}
-      className="viewmode-toggle"
-    >
+    <Dropdown isOpen={dropdownOpen} toggle={toggle} className="viewmode-toggle">
       <DropdownToggle
         className={toggleClassName}
         caret
         {...dropdownToggleProps}
       >
         <span className={getIconClass()} aria-hidden="true" />
-        <span className="viewmode-toggle__chosen-view-title" >{getTitle()}</span>
+        <span className="viewmode-toggle__chosen-view-title">{getTitle()}</span>
       </DropdownToggle>
-      <DropdownMenu >
+      <DropdownMenu>
         {renderSplitDropdownItem()}
         {renderEditDropDownItem()}
         {renderPreviewDropDownItem()}
-        {!splitAvailable &&
-        <div className="disabled-tooltip">
-          <span className="disabled-tooltip-span">
-            {i18n._t('Admin.SCREEN_TOO_SMALL', 'Screen size too small')}
-          </span>
-        </div>
-          }
+        {!splitAvailable && (
+          <div className="disabled-tooltip">
+            <span className="disabled-tooltip-span">
+              {i18n._t('Admin.SCREEN_TOO_SMALL', 'Screen size too small')}
+            </span>
+          </div>
+        )}
       </DropdownMenu>
     </Dropdown>
   );
@@ -216,6 +226,6 @@ function mapDispatchToProps(dispatch) {
 }
 
 export { ViewModeToggle as Component };
-export default compose(
-  connect(mapStateToProps, mapDispatchToProps),
-)(ViewModeToggle);
+export default compose(connect(mapStateToProps, mapDispatchToProps))(
+  ViewModeToggle,
+);

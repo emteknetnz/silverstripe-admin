@@ -30,35 +30,42 @@ function SearchForm({
   formSchemaUrl,
   id,
   identifier,
-  clearable
+  clearable,
 }) {
   const handleKeyDown = onEnter(onSearch);
   const loadForm = expanded || forceLoadForm;
 
   return (
     <Collapse id={id} isOpen={expanded} className="search-form">
-      {// eslint-disable-next-line jsx-a11y/no-static-element-interactions
-      }<div
-        className="search-form__wrapper"
-        onKeyDown={handleKeyDown}
-      >
-        {loadForm && formSchemaUrl && <FormBuilderLoader
-          className="no-change-track"
-          formTag="div"
-          identifier={identifier}
-          schemaUrl={formSchemaUrl}
-          onSubmit={() => { onSearch(); return Promise.resolve(); }}
-        />}
+      {
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+      }
+      <div className="search-form__wrapper" onKeyDown={handleKeyDown}>
+        {loadForm && formSchemaUrl && (
+          <FormBuilderLoader
+            className="no-change-track"
+            formTag="div"
+            identifier={identifier}
+            schemaUrl={formSchemaUrl}
+            onSubmit={() => {
+              onSearch();
+              return Promise.resolve();
+            }}
+          />
+        )}
         <Button
           className="search-form__submit"
           onClick={() => onSearch()}
           color="primary"
           type="button"
-        >{i18n._t('Admin.SEARCH', 'Search')}</Button>
-        { clearable && <Button
-          className="search-form__clear"
-          onClick={() => onClear()}
-        >{i18n._t('Admin.CLEAR', 'Clear')}</Button> }
+        >
+          {i18n._t('Admin.SEARCH', 'Search')}
+        </Button>
+        {clearable && (
+          <Button className="search-form__clear" onClick={() => onClear()}>
+            {i18n._t('Admin.CLEAR', 'Clear')}
+          </Button>
+        )}
       </div>
     </Collapse>
   );

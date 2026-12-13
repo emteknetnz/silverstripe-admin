@@ -31,7 +31,9 @@ function recordsReducer(state = initialState, action) {
       if (records.find((next) => next.ID === newRecord.ID)) {
         return deepFreeze({
           ...state,
-          [recordType]: records.map((next) => (next.ID === newRecord.ID ? newRecord : next)),
+          [recordType]: records.map((next) =>
+            next.ID === newRecord.ID ? newRecord : next,
+          ),
         });
       }
       return deepFreeze({
@@ -45,8 +47,9 @@ function recordsReducer(state = initialState, action) {
       if (!recordType) {
         throw new Error('Undefined record type');
       }
-      const records = state[recordType]
-        .filter((record) => record.ID !== action.payload.id);
+      const records = state[recordType].filter(
+        (record) => record.ID !== action.payload.id,
+      );
 
       return deepFreeze({
         ...state,

@@ -5,18 +5,21 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import Modal from '../Modal';
 
 /** Component that printouts all of its props */
-const PrintProps = (componentName) => ({ children, ...propsToPrint }) => (
-  <div>
-    <div>{componentName}</div>
-    <ul>
-      {Object
-        .entries(propsToPrint)
-        .map(([key, value]) => (<li key={key}>{key}: {value.toString()}</li>))
-      }
-    </ul>
-    {children}
-  </div>
-);
+const PrintProps =
+  (componentName) =>
+  ({ children, ...propsToPrint }) => (
+    <div>
+      <div>{componentName}</div>
+      <ul>
+        {Object.entries(propsToPrint).map(([key, value]) => (
+          <li key={key}>
+            {key}: {value.toString()}
+          </li>
+        ))}
+      </ul>
+      {children}
+    </div>
+  );
 
 const makeProps = () => ({
   isOpen: true,
@@ -29,9 +32,7 @@ const makeProps = () => ({
 });
 
 test('Modal renders', () => {
-  const root = render(
-    <Modal {...makeProps()}>My Content</Modal>
-  );
+  const root = render(<Modal {...makeProps()}>My Content</Modal>);
 
   const modal = root.getByRole('dialog');
   expect(modal.style.getPropertyValue('display')).toBe('block');
@@ -55,7 +56,9 @@ test('Modal with HTML title', () => {
   const title = { html: '<h1>My HTML Title</h1>' };
 
   const root = render(
-    <Modal {...makeProps()} title={title}>My Content</Modal>
+    <Modal {...makeProps()} title={title}>
+      My Content
+    </Modal>,
   );
 
   const header = root.getByRole('heading');
@@ -66,7 +69,9 @@ test('Modal with HTML title', () => {
 test('Closing the Modal', () => {
   const onClosed = jest.fn();
   const root = render(
-    <Modal {...makeProps()} onClosed={onClosed}>My Content</Modal>
+    <Modal {...makeProps()} onClosed={onClosed}>
+      My Content
+    </Modal>,
   );
 
   const closeButton = root.getByTitle('Close');
@@ -77,7 +82,9 @@ test('Closing the Modal', () => {
 
 test('Modal is not shown', () => {
   render(
-    <Modal {...makeProps()} isOpen={false}>My Content</Modal>
+    <Modal {...makeProps()} isOpen={false}>
+      My Content
+    </Modal>,
   );
 
   const modalBody = screen.queryByText('My Content');
@@ -94,7 +101,7 @@ test('Modal with custom components', () => {
       ModalHeaderComponent={ModalHeaderComponent}
     >
       My Content
-    </Modal>
+    </Modal>,
   );
 
   expect(root.getByText('Custom Modal Component')).toBeTruthy();

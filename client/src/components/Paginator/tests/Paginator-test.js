@@ -10,7 +10,7 @@ function makeProps(obj = {}) {
     maxItemsPerPage: 5,
     currentPage: 1,
     onChangePage: () => null,
-    ...obj
+    ...obj,
   };
 }
 
@@ -19,10 +19,13 @@ test('Paginator renders options', () => {
   const onChangePage = jest.fn((page) => {
     nextPage = page;
   });
-  const { container } = render(<Paginator {...makeProps({
-    onChangePage,
-  })}
-  />);
+  const { container } = render(
+    <Paginator
+      {...makeProps({
+        onChangePage,
+      })}
+    />,
+  );
   const select = container.querySelector('.paginator-page select');
   const options = select.querySelectorAll('option');
   expect(options.length).toBe(2);
@@ -38,12 +41,18 @@ test('Paginator renders next button when on first page and not prev button', () 
   const onChangePage = jest.fn((page) => {
     nextPage = page;
   });
-  const { container } = render(<Paginator {...makeProps({
-    onChangePage,
-  })}
-  />);
+  const { container } = render(
+    <Paginator
+      {...makeProps({
+        onChangePage,
+      })}
+    />,
+  );
   expect(container.querySelectorAll('.paginator-prev button').length).toBe(0);
-  expect(container.querySelector('.paginator-next button .visually-hidden').innerHTML).toBe('Next');
+  expect(
+    container.querySelector('.paginator-next button .visually-hidden')
+      .innerHTML,
+  ).toBe('Next');
   fireEvent.click(screen.getByText('Next'));
   expect(onChangePage).toHaveBeenCalled();
   expect(nextPage).toBe(2);
@@ -54,12 +63,18 @@ test('Paginator renders prev button when not on first page and not next button',
   const onChangePage = jest.fn((page) => {
     nextPage = page;
   });
-  const { container } = render(<Paginator {...makeProps({
-    currentPage: 2,
-    onChangePage,
-  })}
-  />);
-  expect(container.querySelector('.paginator-prev button .visually-hidden').innerHTML).toBe('Previous');
+  const { container } = render(
+    <Paginator
+      {...makeProps({
+        currentPage: 2,
+        onChangePage,
+      })}
+    />,
+  );
+  expect(
+    container.querySelector('.paginator-prev button .visually-hidden')
+      .innerHTML,
+  ).toBe('Previous');
   expect(container.querySelectorAll('.paginator-next button').length).toBe(0);
   fireEvent.click(screen.getByText('Previous'));
   expect(onChangePage).toHaveBeenCalled();
@@ -67,11 +82,20 @@ test('Paginator renders prev button when not on first page and not next button',
 });
 
 test('Paginator renders both buttons when it needs to', () => {
-  const { container } = render(<Paginator {...makeProps({
-    currentPage: 2,
-    totalItems: 11,
-  })}
-  />);
-  expect(container.querySelector('.paginator-prev button .visually-hidden').innerHTML).toBe('Previous');
-  expect(container.querySelector('.paginator-next button .visually-hidden').innerHTML).toBe('Next');
+  const { container } = render(
+    <Paginator
+      {...makeProps({
+        currentPage: 2,
+        totalItems: 11,
+      })}
+    />,
+  );
+  expect(
+    container.querySelector('.paginator-prev button .visually-hidden')
+      .innerHTML,
+  ).toBe('Previous');
+  expect(
+    container.querySelector('.paginator-next button .visually-hidden')
+      .innerHTML,
+  ).toBe('Next');
 });

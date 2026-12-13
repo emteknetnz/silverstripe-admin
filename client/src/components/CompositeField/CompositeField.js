@@ -14,10 +14,7 @@ const defaultProps = {
  */
 const getLegend = (data) => {
   if (data.tag === 'fieldset' && data.legend) {
-    return castStringToElement(
-      'legend',
-      data.legend
-    );
+    return castStringToElement('legend', data.legend);
   }
   return null;
 };
@@ -34,7 +31,10 @@ const CompositeField = (_props) => {
   };
   const legend = getLegend(props.data);
   const Tag = props.data.tag || 'div';
-  const resolvedClassName = getClassName({ className: props.className, extraClass: props.extraClass });
+  const resolvedClassName = getClassName({
+    className: props.className,
+    extraClass: props.extraClass,
+  });
 
   return (
     <Tag className={resolvedClassName}>

@@ -8,14 +8,17 @@ import defaultTagHandlers from './defaultTagHandlers';
  * @param label
  * @returns string
  */
-const tagListReducer = (accumulator, { key, value, label }) => (
-  `${accumulator}${label.toLowerCase() || key} ${value || ''} `
-);
+const tagListReducer = (accumulator, { key, value, label }) =>
+  `${accumulator}${label.toLowerCase() || key} ${value || ''} `;
 
 /**
  * Given a form schema generate an array of tag data suitable to be rendered via `<TagList/>`
  */
-const mapFormSchemaToTags = (formSchema, formData, tagHandlerOverrides = {}) => {
+const mapFormSchemaToTags = (
+  formSchema,
+  formData,
+  tagHandlerOverrides = {},
+) => {
   // if the form schema is still loading, let's bail
   if (formSchema.metadata.loading) {
     return {};
@@ -35,7 +38,7 @@ const mapFormSchemaToTags = (formSchema, formData, tagHandlerOverrides = {}) => 
     const tag = {
       key: field.name,
       label: field.title,
-      value: formData[field.name]
+      value: formData[field.name],
     };
 
     let handler;
@@ -67,28 +70,32 @@ const mapFormSchemaToTags = (formSchema, formData, tagHandlerOverrides = {}) => 
     // Reduce the value of the children field into the main tag
     const value = children
       .map(fieldToTag)
-      .filter(subTag => (subTag !== false))
+      .filter((subTag) => subTag !== false)
       .reduce(tagListReducer, '')
       .trim();
-    const linkedFields = children.map(linkedField => linkedField.name);
+    const linkedFields = children.map((linkedField) => linkedField.name);
     const focusSelector = `[name=${children[0].name}]`;
 
-    return value ? Object.assign({}, tag, { value, linkedFields, focusSelector }) : false;
+    return value
+      ? Object.assign({}, tag, { value, linkedFields, focusSelector })
+      : false;
   };
 
   tagHandlers = Object.assign(
     {},
     defaultTagHandlers,
     { Structural: structuralTagHandler },
-    tagHandlerOverrides
+    tagHandlerOverrides,
   );
 
   const fields = formSchema.schema.fields;
 
-  const tags = fields.map(fieldToTag).filter(tag => (tag !== false));
+  const tags = fields.map(fieldToTag).filter((tag) => tag !== false);
 
   const keyedTags = {};
-  tags.forEach(tag => { keyedTags[tag.key] = tag; });
+  tags.forEach((tag) => {
+    keyedTags[tag.key] = tag;
+  });
 
   return keyedTags;
 };

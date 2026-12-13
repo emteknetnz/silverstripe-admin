@@ -18,20 +18,22 @@ const makeProps = (overrides = {}) => ({
 
 test('FormAction.isPrimary() detects via the name if the button should be primary', () => {
   const { container } = render(
-    <FormAction {...makeProps({
-      name: 'action_save'
-    })}
-    />
+    <FormAction
+      {...makeProps({
+        name: 'action_save',
+      })}
+    />,
   );
   expect(container.querySelector('.btn.btn-primary')).not.toBe(null);
 });
 
 test('FormAction.isPrimary() detects via a legacy class name if the button should be primary', () => {
   const { container } = render(
-    <FormAction {...makeProps({
-      extraClass: 'foo ss-ui-action-constructive bar'
-    })}
-    />
+    <FormAction
+      {...makeProps({
+        extraClass: 'foo ss-ui-action-constructive bar',
+      })}
+    />,
   );
   expect(container.querySelector('.btn.btn-primary')).not.toBe(null);
 });
@@ -47,7 +49,7 @@ test('FormAction renders a button with merged attributes and the default seconda
           'data-schema': 'save-button',
         },
       })}
-    />
+    />,
   );
 
   const button = screen.getByRole('button', { name: 'Save' });
@@ -65,7 +67,7 @@ test('FormAction renders without a title using the no-text modifier class', () =
       {...makeProps({
         title: null,
       })}
-    />
+    />,
   );
 
   const button = screen.getByRole('button');
@@ -84,14 +86,16 @@ test('FormAction prefers data.buttonStyle over the buttonStyle prop and uses dat
           icon: 'download',
         },
       })}
-    />
+    />,
   );
 
   const button = screen.getByRole('button', { name: 'Save' });
 
   expect(button.classList.contains('btn-info')).toBe(true);
   expect(button.classList.contains('btn-danger')).toBe(false);
-  expect(container.querySelector('.font-icon-download.btn__icon')).not.toBe(null);
+  expect(container.querySelector('.font-icon-download.btn__icon')).not.toBe(
+    null,
+  );
 });
 
 test('FormAction uses the buttonStyle prop when no schema buttonStyle is provided', () => {
@@ -101,10 +105,14 @@ test('FormAction uses the buttonStyle prop when no schema buttonStyle is provide
         buttonStyle: 'danger',
         title: 'Delete',
       })}
-    />
+    />,
   );
 
-  expect(screen.getByRole('button', { name: 'Delete' }).classList.contains('btn-danger')).toBe(true);
+  expect(
+    screen
+      .getByRole('button', { name: 'Delete' })
+      .classList.contains('btn-danger'),
+  ).toBe(true);
 });
 
 test('FormAction does not add a default button style when extraClass already includes a btn-* class', () => {
@@ -114,7 +122,7 @@ test('FormAction does not add a default button style when extraClass already inc
         extraClass: 'btn-outline-warning custom-class',
         title: 'Warn',
       })}
-    />
+    />,
   );
 
   const button = screen.getByRole('button', { name: 'Warn' });
@@ -130,13 +138,15 @@ test('FormAction renders loading markup and applies the loading class', () => {
       {...makeProps({
         loading: true,
       })}
-    />
+    />,
   );
 
   const button = screen.getByRole('button', { name: 'Save' });
 
   expect(button.classList.contains('btn--loading')).toBe(true);
-  expect(container.querySelectorAll('.btn__loading-icon .btn__circle').length).toBe(3);
+  expect(
+    container.querySelectorAll('.btn__loading-icon .btn__circle').length,
+  ).toBe(3);
 });
 
 test('FormAction uses the explicit icon prop in preference to the data icon', () => {
@@ -148,7 +158,7 @@ test('FormAction uses the explicit icon prop in preference to the data icon', ()
           icon: 'download',
         },
       })}
-    />
+    />,
   );
 
   expect(container.querySelector('.font-icon-upload.btn__icon')).not.toBe(null);
@@ -165,7 +175,7 @@ test('FormAction passes the click event and action name to onClick', () => {
         onClick,
         title: 'Publish',
       })}
-    />
+    />,
   );
 
   fireEvent.click(screen.getByRole('button', { name: 'Publish' }));
@@ -185,7 +195,7 @@ test('FormAction falls back to the button id when no action name is set', () => 
         onClick,
         title: 'Archive',
       })}
-    />
+    />,
   );
 
   fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
@@ -196,21 +206,23 @@ test('FormAction falls back to the button id when no action name is set', () => 
 
 test('FormAction.isDisabled() is true when disabled prop is passed', () => {
   const { container } = render(
-    <FormAction {...makeProps({
-      disabled: true
-    })}
-    />
+    <FormAction
+      {...makeProps({
+        disabled: true,
+      })}
+    />,
   );
   expect(container.querySelector('.btn.disabled')).not.toBe(null);
 });
 
 test('FormAction.isDisabled() is true when readOnly prop is passed', () => {
   const { container } = render(
-    <FormAction {...makeProps({
-      disabled: false,
-      readOnly: true,
-    })}
-    />
+    <FormAction
+      {...makeProps({
+        disabled: false,
+        readOnly: true,
+      })}
+    />,
   );
   expect(container.querySelector('.btn.disabled')).not.toBe(null);
 });
@@ -221,8 +233,10 @@ test('FormAction allows clicks when no onClick callback is provided', () => {
       {...makeProps({
         title: 'Plain button',
       })}
-    />
+    />,
   );
 
-  expect(() => fireEvent.click(screen.getByRole('button', { name: 'Plain button' }))).not.toThrow();
+  expect(() =>
+    fireEvent.click(screen.getByRole('button', { name: 'Plain button' })),
+  ).not.toThrow();
 });

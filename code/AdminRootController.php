@@ -107,28 +107,8 @@ class AdminRootController extends Controller implements TemplateGlobalProvider
 
     public function handleRequest(HTTPRequest $request): HTTPResponse
     {
-        // If this is the final portion of the request (i.e. the URL is just /admin), direct to the default panel
-        if ($request->allParsed()) {
-            $segment = Config::forClass($this->config()->get('default_panel'))
-                ->get('url_segment');
-
-            $this->redirect(Controller::join_links(AdminRootController::admin_url(), $segment, '/'));
-            return $this->getResponse();
-        }
-
-        // Otherwise
-        $rules = AdminRootController::rules();
-        foreach ($rules as $pattern => $controller) {
-            if ($request->match($pattern, true) !== false) {
-                /** @var LeftAndMain $controllerObj */
-                $controllerObj = Injector::inst()->create($controller);
-                return $controllerObj->handleRequest($request);
-            }
-        }
-
-        // Fall back to methods defined on LeftAndMain
-        $controllerObj = Injector::inst()->create(LeftAndMain::class);
-        return $controllerObj->handleRequest($request);
+        // Every URL under /admin, including bare /admin, gets the shell page
+        return Injector::inst()->create(AdminShellController::class)->handleRequest($request);
     }
 
     /**

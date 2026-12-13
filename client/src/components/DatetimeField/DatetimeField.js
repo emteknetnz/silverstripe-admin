@@ -9,12 +9,16 @@ import {
   handleChange as handleDateFieldChange,
   moment as momentDateField,
 } from '../DateField/DateField';
-import { getInputProps as getInputFieldProps, render } from '../InputField/InputField';
+import {
+  getInputProps as getInputFieldProps,
+  render,
+} from '../InputField/InputField';
 
 const localFormat = 'L LT';
 const dateOnlyLocalFormat = 'L';
 
-const hasNativeSupport = (props) => props.modernizr.inputtypes['datetime-local'];
+const hasNativeSupport = (props) =>
+  props.modernizr.inputtypes['datetime-local'];
 
 const asHTML5 = (props) => asHTML5DateField(props, hasNativeSupport);
 
@@ -47,7 +51,12 @@ const convertToIso = (props, localTime) => {
   if (localTime) {
     // Input value can be in local format 'L', 'L LT' or ISO format
     const formats = [localFormat, dateOnlyLocalFormat, moment.ISO_8601];
-    const timeObject = momentDateField(props, hasNativeSupport, localTime, formats);
+    const timeObject = momentDateField(
+      props,
+      hasNativeSupport,
+      localTime,
+      formats,
+    );
     if (timeObject.isValid()) {
       isoTime = timeObject.format('YYYY-MM-DDTHH:mm:ss');
     }
@@ -55,7 +64,8 @@ const convertToIso = (props, localTime) => {
   return isoTime;
 };
 
-const getLocalisedValue = (props) => getLocalisedValueDateField(props, convertToLocalised);
+const getLocalisedValue = (props) =>
+  getLocalisedValueDateField(props, convertToLocalised);
 
 const handleChange = (props, event) => {
   handleDateFieldChange(props, event, asHTML5, convertToIso, triggerChange);
@@ -64,12 +74,14 @@ const handleChange = (props, event) => {
 const getInputProps = (props) => {
   const placeholder = i18n.inject(
     i18n._t('Admin.FormatExample', 'Example: {format}'),
-    { format: momentDateField(props, hasNativeSupport).endOf('month').format(localFormat) }
+    {
+      format: momentDateField(props, hasNativeSupport)
+        .endOf('month')
+        .format(localFormat),
+    },
   );
   // Mirror DateField value handling since this component no longer delegates to DateField.getInputProps().
-  const value = asHTML5(props)
-    ? props.value
-    : getLocalisedValue(props);
+  const value = asHTML5(props) ? props.value : getLocalisedValue(props);
   const type = asHTML5(props) ? 'datetime-local' : 'text';
   const inputProps = getInputFieldProps(props, handleChange);
   return {

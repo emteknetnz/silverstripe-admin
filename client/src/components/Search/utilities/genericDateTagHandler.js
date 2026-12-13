@@ -5,7 +5,8 @@ import moment from 'moment';
  * @param format Local Date format string as expected by Moment.js
  * @returns {Function}
  */
-const genericDateTagHandler = (format) => (
+const genericDateTagHandler =
+  (format) =>
   (tag, { lang }) => {
     if (!tag.value) {
       return false;
@@ -20,7 +21,6 @@ const genericDateTagHandler = (format) => (
     }
 
     return tag;
-  }
-);
+  };
 
 export default genericDateTagHandler;

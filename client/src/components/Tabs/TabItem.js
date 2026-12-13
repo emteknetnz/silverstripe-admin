@@ -16,21 +16,23 @@ import classnames from 'classnames';
 function TabItem({ name, className, extraClass, disabled, children }) {
   const { activeTab, isOnActiveTab } = useTabContext();
   const currentTab = name;
-  const nextTabContext = useMemo(() => (
-    {
+  const nextTabContext = useMemo(
+    () => ({
       activeTab,
       currentTab,
       // a tab embedded inside another tab can only be active if it's parent is also active
-      isOnActiveTab: isOnActiveTab !== false && activeTab === name
+      isOnActiveTab: isOnActiveTab !== false && activeTab === name,
     }),
-  [activeTab, currentTab, isOnActiveTab]
+    [activeTab, currentTab, isOnActiveTab],
   );
   return (
     <TabContext.Provider value={nextTabContext}>
-      <TabPane tabId={name} className={classnames(className, extraClass)} disabled={disabled}>
-        <Fade in={isOnActiveTab}>
-          {children}
-        </Fade>
+      <TabPane
+        tabId={name}
+        className={classnames(className, extraClass)}
+        disabled={disabled}
+      >
+        <Fade in={isOnActiveTab}>{children}</Fade>
       </TabPane>
     </TabContext.Provider>
   );

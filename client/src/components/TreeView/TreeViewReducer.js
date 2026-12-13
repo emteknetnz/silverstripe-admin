@@ -44,7 +44,9 @@ export const initialTreeState = deepFreeze({
 });
 
 function dropKeys(object, keys) {
-  const presentKeys = keys.filter((key) => Object.prototype.hasOwnProperty.call(object, key));
+  const presentKeys = keys.filter((key) =>
+    Object.prototype.hasOwnProperty.call(object, key),
+  );
   if (!presentKeys.length) {
     return object;
   }
@@ -56,7 +58,9 @@ function dropKeys(object, keys) {
 }
 
 function updateTree(tree, changes) {
-  const hasChanged = Object.keys(changes).some((key) => changes[key] !== tree[key]);
+  const hasChanged = Object.keys(changes).some(
+    (key) => changes[key] !== tree[key],
+  );
   return hasChanged ? { ...tree, ...changes } : tree;
 }
 
@@ -65,17 +69,24 @@ function dropId(ids, id) {
 }
 
 function addOnce(ids, newIds) {
-  return newIds.reduce((result, id) => (result.includes(id) ? result : [...result, id]), ids);
+  return newIds.reduce(
+    (result, id) => (result.includes(id) ? result : [...result, id]),
+    ids,
+  );
 }
 
 // Return the ids of the items that their parent no longer lists, and every item below them. The current item's chain
 // (`keptIds`) stays, so `reloadTree()` can tell that the item moved. An item that comes back is still expanded.
 function getRemovedIds(items, childIds, keptIds) {
   const removedIds = new Set();
-  const queue = Object.keys(items).map(Number).filter((id) => {
-    const siblingIds = childIds[items[id].parentId];
-    return Boolean(siblingIds) && !siblingIds.includes(id) && !keptIds.includes(id);
-  });
+  const queue = Object.keys(items)
+    .map(Number)
+    .filter((id) => {
+      const siblingIds = childIds[items[id].parentId];
+      return (
+        Boolean(siblingIds) && !siblingIds.includes(id) && !keptIds.includes(id)
+      );
+    });
   while (queue.length) {
     const id = queue.pop();
     if (!removedIds.has(id)) {
@@ -93,8 +104,15 @@ function receiveChildren(tree, parentId, received) {
   received.forEach((item) => {
     // An item received under a new parent leaves the old parent's children, or the item renders twice.
     const previous = items[item.id];
-    if (previous && previous.parentId !== parentId && childIds[previous.parentId]) {
-      childIds[previous.parentId] = dropId(childIds[previous.parentId], item.id);
+    if (
+      previous &&
+      previous.parentId !== parentId &&
+      childIds[previous.parentId]
+    ) {
+      childIds[previous.parentId] = dropId(
+        childIds[previous.parentId],
+        item.id,
+      );
     }
     // A parent that is no longer limited drops its old children and `status` entry.
     if (previous && previous.limited && !item.limited) {
@@ -105,7 +123,11 @@ function receiveChildren(tree, parentId, received) {
   });
   childIds[parentId] = received.map((item) => item.id);
 
-  const removedIds = getRemovedIds(items, childIds, getStoredChain({ items }, tree.currentId) || []);
+  const removedIds = getRemovedIds(
+    items,
+    childIds,
+    getStoredChain({ items }, tree.currentId) || [],
+  );
   removedIds.forEach((id) => {
     delete items[id];
     delete childIds[id];
@@ -131,12 +153,19 @@ function receivePath(tree, ancestorIds) {
 // shown, expanded item. Clearing their `status` makes the reducer ignore responses to requests from before the reload.
 function reload(tree, { reloadKey, parentIds = null }) {
   const isReloaded = (id) => parentIds === null || parentIds.includes(id);
-  const areChildrenKept = (id) => id === TOP_LEVEL_ID || (tree.expanded.includes(id) && isItemShown(tree, id));
-  const droppedKeys = Object.keys(tree.childIds).filter((id) => isReloaded(Number(id)) && !areChildrenKept(Number(id)));
+  const areChildrenKept = (id) =>
+    id === TOP_LEVEL_ID ||
+    (tree.expanded.includes(id) && isItemShown(tree, id));
+  const droppedKeys = Object.keys(tree.childIds).filter(
+    (id) => isReloaded(Number(id)) && !areChildrenKept(Number(id)),
+  );
   return updateTree(tree, {
     reloadKey,
     childIds: dropKeys(tree.childIds, droppedKeys),
-    status: dropKeys(tree.status, Object.keys(tree.status).filter((id) => isReloaded(Number(id)))),
+    status: dropKeys(
+      tree.status,
+      Object.keys(tree.status).filter((id) => isReloaded(Number(id))),
+    ),
   });
 }
 
@@ -145,10 +174,15 @@ function reduceTree(tree, action) {
     case ACTION_TYPES.FETCH_CHILDREN_REQUEST:
       return areChildrenLoading(tree, action.parentId)
         ? tree
-        : { ...tree, status: { ...tree.status, [action.parentId]: STATUS.LOADING } };
+        : {
+            ...tree,
+            status: { ...tree.status, [action.parentId]: STATUS.LOADING },
+          };
 
     case ACTION_TYPES.FETCH_CHILDREN_SUCCESS:
-      return areChildrenLoading(tree, action.parentId) ? receiveChildren(tree, action.parentId, action.items) : tree;
+      return areChildrenLoading(tree, action.parentId)
+        ? receiveChildren(tree, action.parentId, action.items)
+        : tree;
 
     case ACTION_TYPES.FETCH_CHILDREN_FAILURE:
       if (!areChildrenLoading(tree, action.parentId)) {
@@ -157,7 +191,10 @@ function reduceTree(tree, action) {
       // A parent whose children are loaded keeps them when a later load fails.
       return tree.childIds[action.parentId]
         ? { ...tree, status: dropKeys(tree.status, [action.parentId]) }
-        : { ...tree, status: { ...tree.status, [action.parentId]: STATUS.FAILED } };
+        : {
+            ...tree,
+            status: { ...tree.status, [action.parentId]: STATUS.FAILED },
+          };
 
     case ACTION_TYPES.EXPAND_ITEM:
       return action.id === TOP_LEVEL_ID
@@ -183,7 +220,9 @@ function reduceTree(tree, action) {
       });
 
     case ACTION_TYPES.REVEAL_SUCCESS:
-      return tree.isRevealing && tree.revealCount === action.revealCount ? receivePath(tree, action.ancestorIds) : tree;
+      return tree.isRevealing && tree.revealCount === action.revealCount
+        ? receivePath(tree, action.ancestorIds)
+        : tree;
 
     case ACTION_TYPES.REVEAL_FAILURE:
       return tree.isRevealing && tree.revealCount === action.revealCount
@@ -198,7 +237,9 @@ function reduceTree(tree, action) {
 
     // Only a failure of the latest open request clears the pending item.
     case ACTION_TYPES.OPEN_FAILURE:
-      return action.openCount === tree.openCount ? updateTree(tree, { pendingId: null }) : tree;
+      return action.openCount === tree.openCount
+        ? updateTree(tree, { pendingId: null })
+        : tree;
 
     default:
       return tree;

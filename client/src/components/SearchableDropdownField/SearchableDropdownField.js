@@ -62,9 +62,10 @@ const SearchableDropdownField = ({
     const csrfHeader = FormConstants.CSRF_HEADER;
     const headers = {};
     headers[csrfHeader] = Config.get('SecurityID');
-    return backend.get(endpoint, headers)
-      .then(response => response.json())
-      .then(responseJson => {
+    return backend
+      .get(endpoint, headers)
+      .then((response) => response.json())
+      .then((responseJson) => {
         fetchCache[term] = responseJson;
         setFetchCache(fetchCache);
         return responseJson;
@@ -100,10 +101,12 @@ const SearchableDropdownField = ({
 
   const className = classNames({
     'no-change-track': !hasChanges,
-    'ss-searchable-dropdown-field--lazy-load': lazyLoad
+    'ss-searchable-dropdown-field--lazy-load': lazyLoad,
   });
 
-  const optionsProps = lazyLoad ? { loadOptions: getLazyLoadOptions } : { options };
+  const optionsProps = lazyLoad
+    ? { loadOptions: getLazyLoadOptions }
+    : { options };
 
   const noOptionsMessage = (inputValue) => {
     if (inputValue) {
@@ -134,26 +137,28 @@ const SearchableDropdownField = ({
 
   const DynamicComponent = lazyLoad ? AsyncSelectComponent : SelectComponent;
 
-  return <EmotionCssCacheProvider>
-    <DynamicComponent
-      // passThroughProps needs to be first so that it can be overridden by the other props
-      {...passThroughProps}
-      classNamePrefix="ss-searchable-dropdown-field"
-      className={className}
-      isClearable={clearable}
-      isDisabled={disabled}
-      isMulti={multi}
-      isSearchable={searchable}
-      placeholder={placeholder}
-      onChange={handleChange}
-      onBlur={handleOnBlur}
-      {...optionsProps}
-      noOptionsMessage={noOptionsMessage}
-      {...refProps}
-      value={val}
-      inputId={inputId}
-    />
-  </EmotionCssCacheProvider>;
+  return (
+    <EmotionCssCacheProvider>
+      <DynamicComponent
+        // passThroughProps needs to be first so that it can be overridden by the other props
+        {...passThroughProps}
+        classNamePrefix="ss-searchable-dropdown-field"
+        className={className}
+        isClearable={clearable}
+        isDisabled={disabled}
+        isMulti={multi}
+        isSearchable={searchable}
+        placeholder={placeholder}
+        onChange={handleChange}
+        onBlur={handleOnBlur}
+        {...optionsProps}
+        noOptionsMessage={noOptionsMessage}
+        {...refProps}
+        value={val}
+        inputId={inputId}
+      />
+    </EmotionCssCacheProvider>
+  );
 };
 
 SearchableDropdownField.propTypes = {
@@ -169,8 +174,10 @@ SearchableDropdownField.propTypes = {
   passRef: PropTypes.bool.isRequired,
   searchable: PropTypes.bool.isRequired,
   value: PropTypes.any,
-  SelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]).isRequired,
-  AsyncSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]).isRequired,
+  SelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func])
+    .isRequired,
+  AsyncSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func])
+    .isRequired,
 };
 
 export { SearchableDropdownField as Component };

@@ -5,16 +5,16 @@ import i18n from 'i18n';
 import Loading from 'components/Loading/Loading';
 import provideUsedOnData from './provideUsedOnData';
 
-const UsedOnTable = ({
-  usedOn,
-  loading,
-  error,
-}) => {
+const UsedOnTable = ({ usedOn, loading, error }) => {
   const renderHeader = () => (
     <thead>
       <tr>
-        <th scope="col" className="used-on__col--index">{i18n._t('Admin.USED_ON_NUM', '#')}</th>
-        <th scope="col" className="used-on__col--title">{i18n._t('Admin.USED_ON', 'Used on')}</th>
+        <th scope="col" className="used-on__col--index">
+          {i18n._t('Admin.USED_ON_NUM', '#')}
+        </th>
+        <th scope="col" className="used-on__col--title">
+          {i18n._t('Admin.USED_ON', 'Used on')}
+        </th>
       </tr>
     </thead>
   );
@@ -41,13 +41,19 @@ const UsedOnTable = ({
         cssClasses.push('used-on__title-item--first');
         isFirst = false;
       }
-      return <li className={classnames(cssClasses)} key={key}>{title}</li>;
+      return (
+        <li className={classnames(cssClasses)} key={key}>
+          {title}
+        </li>
+      );
     });
     const key = `${index}-${id}`;
     return (
       <tr key={key} className="used-on__row">
         <td className="used-on__col--index">
-          <a href={cellLink} className="used-on__cell-link">{index + 1}</a>
+          <a href={cellLink} className="used-on__cell-link">
+            {index + 1}
+          </a>
         </td>
         <td className="used-on__col--title">
           <a href={cellLink} className="used-on__cell-link">
@@ -66,7 +72,10 @@ const UsedOnTable = ({
 
       if (error) {
         message = i18n.inject(
-          i18n._t('Admin.LOADING_ERROR', 'As error occured when loading the data: {message}'),
+          i18n._t(
+            'Admin.LOADING_ERROR',
+            'As error occured when loading the data: {message}',
+          ),
           { message: error },
         );
         classState = 'error';
@@ -74,7 +83,10 @@ const UsedOnTable = ({
         message = <Loading />;
         classState = 'loading';
       } else {
-        message = i18n._t('Admin.NOT_USED', 'This file is currently not in use.');
+        message = i18n._t(
+          'Admin.NOT_USED',
+          'This file is currently not in use.',
+        );
         classState = 'empty';
       }
 
@@ -86,17 +98,15 @@ const UsedOnTable = ({
       return (
         <tbody aria-live="polite">
           <tr>
-            <td className={className} colSpan="3">{message}</td>
+            <td className={className} colSpan="3">
+              {message}
+            </td>
           </tr>
         </tbody>
       );
     }
 
-    return (
-      <tbody aria-live="polite">
-        {usedOn.map(renderRow)}
-      </tbody>
-    );
+    return <tbody aria-live="polite">{usedOn.map(renderRow)}</tbody>;
   };
 
   return (
@@ -109,16 +119,20 @@ const UsedOnTable = ({
 
 UsedOnTable.propTypes = {
   loading: PropTypes.bool,
-  usedOn: PropTypes.arrayOf(PropTypes.shape({
-    id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    title: PropTypes.string,
-    type: PropTypes.string,
-    link: PropTypes.string,
-    ancestors: PropTypes.arrayOf(PropTypes.shape({
+  usedOn: PropTypes.arrayOf(
+    PropTypes.shape({
+      id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
       title: PropTypes.string,
+      type: PropTypes.string,
       link: PropTypes.string,
-    })).isRequired,
-  })),
+      ancestors: PropTypes.arrayOf(
+        PropTypes.shape({
+          title: PropTypes.string,
+          link: PropTypes.string,
+        }),
+      ).isRequired,
+    }),
+  ),
   error: PropTypes.string,
 };
 

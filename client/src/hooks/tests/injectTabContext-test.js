@@ -12,12 +12,16 @@ const TabContextPrinter = injectTabContext(({ tabContext }) => (
 
 const Tabs = (props) => {
   const [activeTab, activateTab] = useState();
-  return <StatelessTabs {...props} activeTab={activeTab} activateTab={activateTab} />;
+  return (
+    <StatelessTabs {...props} activeTab={activeTab} activateTab={activateTab} />
+  );
 };
 
 test('injectTabContext not in any tab', () => {
   const { container } = render(<TabContextPrinter />);
-  expect(JSON.parse(container.querySelector('.TabContextPrinter').innerHTML)).toBe(false);
+  expect(
+    JSON.parse(container.querySelector('.TabContextPrinter').innerHTML),
+  ).toBe(false);
 });
 
 test('injectTabContext in active tab', () => {
@@ -26,12 +30,14 @@ test('injectTabContext in active tab', () => {
       <TabItem name="active">
         <TabContextPrinter />
       </TabItem>
-    </Tabs>
+    </Tabs>,
   );
-  expect(JSON.parse(container.querySelector('.TabContextPrinter').innerHTML)).toMatchObject({
+  expect(
+    JSON.parse(container.querySelector('.TabContextPrinter').innerHTML),
+  ).toMatchObject({
     activeTab: 'active',
     currentTab: 'active',
-    isOnActiveTab: true
+    isOnActiveTab: true,
   });
 });
 
@@ -42,11 +48,13 @@ test('injectTabContext outside active tab', () => {
       <TabItem name="not-active">
         <TabContextPrinter />
       </TabItem>
-    </Tabs>
+    </Tabs>,
   );
-  expect(JSON.parse(container.querySelector('.TabContextPrinter').innerHTML)).toMatchObject({
+  expect(
+    JSON.parse(container.querySelector('.TabContextPrinter').innerHTML),
+  ).toMatchObject({
     activeTab: 'active',
     currentTab: 'not-active',
-    isOnActiveTab: false
+    isOnActiveTab: false,
   });
 });

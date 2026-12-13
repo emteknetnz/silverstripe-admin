@@ -70,13 +70,13 @@ class LegacyOptionField extends Component {
   }
 
   render() {
-    const leftTitle = this.props.leftTitle !== null
-      ? this.props.leftTitle
-      : this.props.title;
+    const leftTitle =
+      this.props.leftTitle !== null ? this.props.leftTitle : this.props.title;
 
-    const labelText = this.props.rightTitle !== null
-      ? `${leftTitle} ${this.props.rightTitle}`
-      : leftTitle;
+    const labelText =
+      this.props.rightTitle !== null
+        ? `${leftTitle} ${this.props.rightTitle}`
+        : leftTitle;
 
     return (
       <FormGroup check>
@@ -115,7 +115,7 @@ LegacyOptionField.defaultProps = {
   className: '',
   type: 'radio',
   leftTitle: null,
-  rightTitle: null
+  rightTitle: null,
 };
 
 export { LegacyOptionField as Component };

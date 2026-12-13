@@ -37,14 +37,20 @@ describe('BaseContainer', () => {
     it('should error if called after initialising', () => {
       container.initialised = true;
 
-      expect(() => container.customise({ name: 'meta' }, 'test', () => 'factory')).toThrow();
+      expect(() =>
+        container.customise({ name: 'meta' }, 'test', () => 'factory'),
+      ).toThrow();
     });
 
     it('should create a new middlewareRegistry if it does not exist', () => {
       container.customise({ name: 'meta' }, 'test', () => 'factory');
       expect(container.middlewareRegistries.test).not.toBeUndefined();
 
-      container.customise({ name: 'meta' }, 'test2.context.under', () => 'factory');
+      container.customise(
+        { name: 'meta' },
+        'test2.context.under',
+        () => 'factory',
+      );
       expect(container.middlewareRegistries.test2).not.toBeUndefined();
     });
 
@@ -59,7 +65,7 @@ describe('BaseContainer', () => {
       expect(container.middlewareRegistries.test.add).toBeCalledWith(
         meta,
         factory,
-        ['context', 'upper']
+        ['context', 'upper'],
       );
     });
   });
@@ -92,8 +98,9 @@ describe('BaseContainer', () => {
       expect(container.middlewareRegistries.test.sort).toBeCalled();
 
       container.factories.test('mycontext.here');
-      expect(container.middlewareRegistries.test.getMatchesForContext)
-        .toBeCalledWith('mycontext.here');
+      expect(
+        container.middlewareRegistries.test.getMatchesForContext,
+      ).toBeCalledWith('mycontext.here');
       expect(container.getFactory).toBeCalledWith('test', ['match']);
     });
 
@@ -102,10 +109,10 @@ describe('BaseContainer', () => {
       container.register('TestService', TestService);
       container.middlewareRegistries.TestService = {
         sort: () => {},
-        getMatchesForContext: () => ([
+        getMatchesForContext: () => [
           { factory: (next) => (num) => next(1 + num) },
           { factory: (next) => (num) => next(2 + num) },
-        ]),
+        ],
       };
       container.load();
       const service = container.get('TestService');
@@ -144,7 +151,9 @@ describe('BaseContainer', () => {
 
       const newServices = { test1: 'service', test2: 'service another' };
 
-      expect(() => container.registerMany(newServices, { force: true })).not.toThrow();
+      expect(() =>
+        container.registerMany(newServices, { force: true }),
+      ).not.toThrow();
 
       expect(container.services.test2).toBe('service another');
       expect(container.services.test1).toBe('service');
@@ -202,7 +211,7 @@ describe('BaseContainer', () => {
         return `modified ${original()}`;
       };
 
-      container.transform('test', update => update('TestComponent', HOC));
+      container.transform('test', (update) => update('TestComponent', HOC));
       container.load();
 
       const Service = container.get('TestComponent');
@@ -217,7 +226,7 @@ describe('BaseContainer', () => {
       const HOC = jest.fn();
       HOC.mockReturnValue('HOC');
 
-      container.transform('test', update => update('TestComponent', HOC));
+      container.transform('test', (update) => update('TestComponent', HOC));
       container.load();
 
       const Service = container.get('TestComponent');

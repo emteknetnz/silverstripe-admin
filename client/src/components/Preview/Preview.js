@@ -65,7 +65,7 @@ const Preview = ({
         <a key="edit" href={editUrl} className="btn btn-outline-secondary">
           <span className="font-icon-edit btn__icon" aria-hidden="true" />
           <span className="btn__title">{i18n._t('Admin.EDIT', 'Edit')}</span>
-        </a>
+        </a>,
       );
     }
     return toolbarButtons;
@@ -75,11 +75,7 @@ const Preview = ({
     if (!moreActions || moreActions.length === 0) {
       return null;
     }
-    return (
-      <ActionMenu>
-        {moreActions}
-      </ActionMenu>
-    );
+    return <ActionMenu>{moreActions}</ActionMenu>;
   };
 
   const renderBody = () => {
@@ -99,7 +95,10 @@ const Preview = ({
       return (
         <div className="preview__overlay">
           <h3 className="preview__overlay-text">
-            {i18n._t('Admin.NO_ITEM_PREVIEW', 'There is no preview available for this item.')}
+            {i18n._t(
+              'Admin.NO_ITEM_PREVIEW',
+              'There is no preview available for this item.',
+            )}
           </h3>
         </div>
       );
@@ -109,18 +108,24 @@ const Preview = ({
     if (previewType && previewType.indexOf('image/') === 0) {
       return (
         <div className="preview__file-container panel--scrollable">
-          <img alt={previewUrl} className="preview__file--fits-space" src={previewUrl} />
+          <img
+            alt={previewUrl}
+            className="preview__file--fits-space"
+            src={previewUrl}
+          />
         </div>
       );
     }
 
     // Show iframe preview
-    return (<iframe
-      style={{ visibility: frameLoaded ? 'visible' : 'hidden' }}
-      className="flexbox-area-grow preview__iframe"
-      src={previewUrl}
-      onLoad={setFrameLoadedState}
-    />);
+    return (
+      <iframe
+        style={{ visibility: frameLoaded ? 'visible' : 'hidden' }}
+        className="flexbox-area-grow preview__iframe"
+        src={previewUrl}
+        onLoad={setFrameLoadedState}
+      />
+    );
   };
 
   const classNameValue = classnames('preview', className);
@@ -130,7 +135,10 @@ const Preview = ({
       <div className="toolbar toolbar--south">
         <div className="btn-toolbar">
           {buildToolbarButtons()}
-          <ViewModeComponent id="view-mode-toggle-in-preview-nb" area="preview" />
+          <ViewModeComponent
+            id="view-mode-toggle-in-preview-nb"
+            area="preview"
+          />
           {renderMoreActions()}
         </div>
       </div>
@@ -152,7 +160,7 @@ export { Preview as Component };
 export default inject(
   ['ViewModeToggle'],
   (ViewModeToggle) => ({
-    ViewModeComponent: ViewModeToggle
+    ViewModeComponent: ViewModeToggle,
   }),
-  () => 'Admin.Preview'
+  () => 'Admin.Preview',
 )(Preview);

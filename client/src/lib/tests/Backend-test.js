@@ -45,14 +45,11 @@ describe('Backend', () => {
     it('should send a GET request to an endpoint', () => {
       backend.get('http://example.com');
 
-      expect(backend.fetch).toBeCalledWith(
-        'http://example.com',
-        {
-          method: 'get',
-          credentials: 'same-origin',
-          headers: {},
-        }
-      );
+      expect(backend.fetch).toBeCalledWith('http://example.com', {
+        method: 'get',
+        credentials: 'same-origin',
+        headers: {},
+      });
     });
   });
 
@@ -67,17 +64,14 @@ describe('Backend', () => {
 
       backend.post('http://example.com', postData);
 
-      expect(backend.fetch).toBeCalledWith(
-        'http://example.com',
-        {
-          method: 'post',
-          credentials: 'same-origin',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: JSON.stringify(postData),
-        }
-      );
+      expect(backend.fetch).toBeCalledWith('http://example.com', {
+        method: 'post',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: JSON.stringify(postData),
+      });
     });
   });
 
@@ -92,15 +86,12 @@ describe('Backend', () => {
 
       backend.put('http://example.com', putData);
 
-      expect(backend.fetch).toBeCalledWith(
-        'http://example.com',
-        {
-          method: 'put',
-          credentials: 'same-origin',
-          headers: {},
-          body: JSON.stringify(putData),
-        }
-      );
+      expect(backend.fetch).toBeCalledWith('http://example.com', {
+        method: 'put',
+        credentials: 'same-origin',
+        headers: {},
+        body: JSON.stringify(putData),
+      });
     });
   });
 
@@ -115,15 +106,12 @@ describe('Backend', () => {
 
       backend.delete('http://example.com', deleteData);
 
-      expect(backend.fetch).toBeCalledWith(
-        'http://example.com',
-        {
-          method: 'delete',
-          credentials: 'same-origin',
-          headers: {},
-          body: JSON.stringify(deleteData),
-        }
-      );
+      expect(backend.fetch).toBeCalledWith('http://example.com', {
+        method: 'delete',
+        credentials: 'same-origin',
+        headers: {},
+        body: JSON.stringify(deleteData),
+      });
     });
   });
 
@@ -149,15 +137,15 @@ describe('Backend', () => {
 
       const promise = endpoint({ id: 1, values: { a: 'aye', b: 'bee' } });
 
-      expect(mock.get)
-        .toBeCalledWith('http://example.org?id=1&values%5Ba%5D=aye&values%5Bb%5D=bee', {
+      expect(mock.get).toBeCalledWith(
+        'http://example.org?id=1&values%5Ba%5D=aye&values%5Bb%5D=bee',
+        {
           Accept: 'application/json',
           'Content-Type': 'application/x-www-form-urlencoded',
-        });
+        },
+      );
 
-      promise
-        .catch((e) => expect(e).toBeFalsy())
-        .then(done());
+      promise.catch((e) => expect(e).toBeFalsy()).then(done());
     });
 
     it('should pass a JSON payload', (done) => {
@@ -170,18 +158,16 @@ describe('Backend', () => {
 
       const promise = endpoint({ id: 1, values: { a: 'aye', b: 'bee' } });
 
-      expect(mock.post)
-        .toBeCalledWith(
-          'http://example.org',
-          '{"id":1,"values":{"a":"aye","b":"bee"}}', {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-          }
-        );
+      expect(mock.post).toBeCalledWith(
+        'http://example.org',
+        '{"id":1,"values":{"a":"aye","b":"bee"}}',
+        {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+      );
 
-      promise
-        .catch((e) => expect(e).toBeFalsy())
-        .then(done());
+      promise.catch((e) => expect(e).toBeFalsy()).then(done());
     });
 
     it('should replace url template parameters', (done) => {
@@ -199,18 +185,16 @@ describe('Backend', () => {
         three: 3,
       });
 
-      expect(mock.post)
-        .toBeCalledWith(
-          'http://example.com/1/2/?foo=bar',
-          'two=2&three=3', {
-            Accept: 'application/json',
-            'Content-Type': 'application/x-www-form-urlencoded',
-          }
-        );
+      expect(mock.post).toBeCalledWith(
+        'http://example.com/1/2/?foo=bar',
+        'two=2&three=3',
+        {
+          Accept: 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      );
 
-      promise
-        .catch((e) => expect(e).toBeFalsy())
-        .then(done());
+      promise.catch((e) => expect(e).toBeFalsy()).then(done());
     });
 
     it('should add query parameters from spec for non-GET data', (done) => {
@@ -230,18 +214,16 @@ describe('Backend', () => {
         three: 3,
       });
 
-      expect(mock.post)
-        .toBeCalledWith(
-          'http://example.com/1/2/?foo=bar&three=3',
-          '{"two":2}', {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-          }
-        );
+      expect(mock.post).toBeCalledWith(
+        'http://example.com/1/2/?foo=bar&three=3',
+        '{"two":2}',
+        {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+      );
 
-      promise
-        .catch((e) => expect(e).toBeFalsy())
-        .then(done());
+      promise.catch((e) => expect(e).toBeFalsy()).then(done());
     });
 
     it('should add query parameters from payload for GET data', (done) => {
@@ -260,15 +242,15 @@ describe('Backend', () => {
         three: 3,
       });
 
-      expect(mock.get)
-        .toBeCalledWith('http://example.com/1/2/?foo=bar&two=2&three=3', {
+      expect(mock.get).toBeCalledWith(
+        'http://example.com/1/2/?foo=bar&two=2&three=3',
+        {
           Accept: 'application/json',
           'Content-Type': 'application/x-www-form-urlencoded',
-        });
+        },
+      );
 
-      promise
-        .catch((e) => expect(e).toBeFalsy())
-        .then(done());
+      promise.catch((e) => expect(e).toBeFalsy()).then(done());
     });
 
     it('should merge defaultData into data argument', (done) => {
@@ -284,23 +266,21 @@ describe('Backend', () => {
         four: { fourTwo: true },
       });
 
-      expect(mock.post)
-        .toBeCalledWith(
-          'http://example.com/',
-          JSON.stringify({
-            one: 1,
-            two: 'updated',
-            four: { fourOne: true, fourTwo: true },
-            three: 3,
-          }), {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-          }
-        );
+      expect(mock.post).toBeCalledWith(
+        'http://example.com/',
+        JSON.stringify({
+          one: 1,
+          two: 'updated',
+          four: { fourOne: true, fourTwo: true },
+          three: 3,
+        }),
+        {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+      );
 
-      promise
-        .catch((e) => expect(e).toBeFalsy())
-        .then(done());
+      promise.catch((e) => expect(e).toBeFalsy()).then(done());
     });
 
     it('should decode a response with a parameterised Content-Type header', () => {

@@ -6,7 +6,7 @@ import {
   useState,
   useRef,
   useCallback,
-  useEffect
+  useEffect,
 } from 'react';
 import ResizeObserver from 'resize-observer-polyfill';
 import PropTypes from 'prop-types';
@@ -59,40 +59,46 @@ const ResizeAware = ({
 
   // Use a Callback Ref to manage the node and the observer.
   // This is safer than useEffect because it reacts immediately when the DOM node exists.
-  const handleNode = useCallback((node) => {
-    // Cleanup previous observer
-    if (observerRef.current) {
-      observerRef.current.disconnect();
-      observerRef.current = null;
-    }
+  const handleNode = useCallback(
+    (node) => {
+      // Cleanup previous observer
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+        observerRef.current = null;
+      }
 
-    if (node) {
-      // Create a new observer
-      observerRef.current = new ResizeObserver((entries) => {
-        entries.forEach((entry) => {
-          const { width, height } = entry.contentRect;
-          handleResize({ width, height });
+      if (node) {
+        // Create a new observer
+        observerRef.current = new ResizeObserver((entries) => {
+          entries.forEach((entry) => {
+            const { width, height } = entry.contentRect;
+            handleResize({ width, height });
+          });
         });
-      });
 
-      // Observe the element
-      observerRef.current.observe(node);
+        // Observe the element
+        observerRef.current.observe(node);
 
-      // Trigger initial sizing event (mimicking componentDidMount from original)
-      const initialSizes = {
-        width: node.offsetWidth,
-        height: node.offsetHeight,
-      };
-      handleResize(initialSizes);
-    }
-  }, [handleResize]);
+        // Trigger initial sizing event (mimicking componentDidMount from original)
+        const initialSizes = {
+          width: node.offsetWidth,
+          height: node.offsetHeight,
+        };
+        handleResize(initialSizes);
+      }
+    },
+    [handleResize],
+  );
 
   // Cleanup on unmount (failsafe)
-  useEffect(() => () => {
-    if (observerRef.current) {
-      observerRef.current.disconnect();
-    }
-  }, []);
+  useEffect(
+    () => () => {
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+      }
+    },
+    [],
+  );
 
   const hasCustomComponent = typeof component !== 'string';
   const widthProp = widthPropName;
@@ -115,10 +121,10 @@ const ResizeAware = ({
     typeof children === 'function'
       ? children({ width: sizes.width, height: sizes.height })
       : Children.map(children, (child) =>
-        (isValidElement(child)
-          ? cloneElement(child, !onlyEvent ? childSizes : null)
-          : child)
-      )
+          isValidElement(child)
+            ? cloneElement(child, !onlyEvent ? childSizes : null)
+            : child,
+        ),
   );
 };
 

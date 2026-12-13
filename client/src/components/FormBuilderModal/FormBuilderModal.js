@@ -135,11 +135,11 @@ const FormBuilderModal = ({
 
   return (
     <Modal {...modalProps}>
-      {response &&
+      {response && (
         <div className={error ? responseClassBad : responseClassGood}>
-          { castStringToElement('span', { html: response }) }
+          {castStringToElement('span', { html: response })}
         </div>
-      }
+      )}
       {schemaUrl && <FormBuilderLoaderComponent {...formBuilderLoaderProps} />}
       {children}
     </Modal>
@@ -158,7 +158,10 @@ FormBuilderModal.propTypes = {
   // Ignored and assumed true if onLoadingError is unassigned
   showErrorMessage: PropTypes.bool,
   onLoadingError: PropTypes.func,
-  FormBuilderLoaderComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
+  FormBuilderLoaderComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
   ...Modal.propTypes,
 };
 

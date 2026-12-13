@@ -3,21 +3,18 @@ import { Button as BaseButton } from 'reactstrap';
 import classnames from 'classnames';
 import PropTypes from 'prop-types';
 
-const Button = ({
-  icon,
-  className,
-  noText = false,
-  children,
-  ...props
-}) =>
-  (<BaseButton
+const Button = ({ icon, className, noText = false, children, ...props }) => (
+  <BaseButton
     className={classnames(className, { 'btn--no-text': noText })}
     aria-label={noText ? children : undefined}
     {...props}
   >
-    {icon && <span className={`btn__icon font-icon-${icon}`} aria-hidden="true" />}
+    {icon && (
+      <span className={`btn__icon font-icon-${icon}`} aria-hidden="true" />
+    )}
     {noText ? undefined : children}
-  </BaseButton>);
+  </BaseButton>
+);
 
 Button.propTypes = {
   ...BaseButton.propTypes,
@@ -27,7 +24,7 @@ Button.propTypes = {
 
 Button.defaultProps = {
   ...BaseButton.defaultProps,
-  noText: false
+  noText: false,
 };
 
 export default Button;

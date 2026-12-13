@@ -23,10 +23,10 @@ function makeProps(obj = {}) {
       reduxForm: {
         initialize: jest.fn(),
         reset: jest.fn(),
-        change: jest.fn()
-      }
+        change: jest.fn(),
+      },
     },
-    ...obj
+    ...obj,
   };
 }
 
@@ -38,55 +38,81 @@ test('Search handleChange', () => {
     actions: {
       ...props.actions,
       reduxForm: {
-        change: reduxFormChange
-      }
+        change: reduxFormChange,
+      },
     },
     formData: {
-      searchTerm: 'foo'
-    }
+      searchTerm: 'foo',
+    },
   };
-  const { container } = render(<Search {...props}/>);
+  const { container } = render(<Search {...props} />);
   const input = container.querySelector('.search-box__content-field');
   // handle change is called on initial render
-  expect(reduxFormChange).toHaveBeenCalledWith('mySchemaName', 'searchTerm', '');
+  expect(reduxFormChange).toHaveBeenCalledWith(
+    'mySchemaName',
+    'searchTerm',
+    '',
+  );
   fireEvent.change(input, { target: { value: 'foo' } });
   expect(input.value).toEqual('foo');
-  expect(reduxFormChange).toHaveBeenCalledWith('mySchemaName', 'searchTerm', 'foo');
+  expect(reduxFormChange).toHaveBeenCalledWith(
+    'mySchemaName',
+    'searchTerm',
+    'foo',
+  );
 });
 
 test('Search display NONE', () => {
-  const { container } = render(<Search {...makeProps({
-    display: 'NONE'
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        display: 'NONE',
+      })}
+    />,
+  );
   expect(container.querySelector('.search')).toBeNull();
 });
 
 test('Search display VISIBLE', () => {
-  const { container } = render(<Search {...makeProps({
-    display: 'VISIBLE'
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        display: 'VISIBLE',
+      })}
+    />,
+  );
   expect(container.querySelector('.search')).not.toBeNull();
-  expect(container.querySelector('.search-form').classList).toContain('collapse');
+  expect(container.querySelector('.search-form').classList).toContain(
+    'collapse',
+  );
 });
 
 test('Search display EXPANDED', () => {
-  const { container } = render(<Search {...makeProps({
-    display: 'EXPANDED'
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        display: 'EXPANDED',
+      })}
+    />,
+  );
   expect(container.querySelector('.search')).not.toBeNull();
-  expect(container.querySelector('.search-form').classList).toContain('collapsing');
-  expect(container.querySelector('.search-form').getAttribute('style')).toContain('height: 0px;');
+  expect(container.querySelector('.search-form').classList).toContain(
+    'collapsing',
+  );
+  expect(
+    container.querySelector('.search-form').getAttribute('style'),
+  ).toContain('height: 0px;');
 });
 
 test('Search doSearch', () => {
   const onSearch = jest.fn();
-  const { container } = render(<Search {...makeProps({
-    onSearch
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        onSearch,
+      })}
+    />,
+  );
   const input = container.querySelector('.search-box__content-field');
   fireEvent.change(input, { target: { value: 'foo' } });
   fireEvent.click(container.querySelector('.search-form__submit'));
@@ -98,8 +124,8 @@ test('Search setOverrides converts values into name/value notation', () => {
   let props = makeProps({
     filters: {
       foo: true,
-      bar: null
-    }
+      bar: null,
+    },
   });
   props = {
     ...props,
@@ -107,21 +133,21 @@ test('Search setOverrides converts values into name/value notation', () => {
       ...props.actions,
       schema: {
         ...props.actions.schema,
-        setSchemaStateOverrides: mockSetSchemaStateOverrides
-      }
-    }
+        setSchemaStateOverrides: mockSetSchemaStateOverrides,
+      },
+    },
   };
-  render(<Search {...props}/>);
+  render(<Search {...props} />);
   expect(mockSetSchemaStateOverrides).toHaveBeenCalledWith('someUrl', {
     fields: [
       { name: 'foo', value: true },
-      { name: 'bar', value: null }
-    ]
+      { name: 'bar', value: null },
+    ],
   });
 });
 
 test('Search clear button()', () => {
-  const { container } = render(<Search {...makeProps()}/>);
+  const { container } = render(<Search {...makeProps()} />);
   const input = container.querySelector('.search-box__content-field');
   expect(container.querySelector('.search-form__clear')).toBeNull();
   fireEvent.change(input, { target: { value: 'foo' } });
@@ -132,10 +158,13 @@ test('Search clear button()', () => {
 
 test('Search trailing space should be ignored', () => {
   const onSearch = jest.fn();
-  const { container } = render(<Search {...makeProps({
-    onSearch
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        onSearch,
+      })}
+    />,
+  );
   const input = container.querySelector('.search-box__content-field');
   fireEvent.change(input, { target: { value: 'Hello world ' } });
   fireEvent.click(container.querySelector('.search-form__submit'));
@@ -159,37 +188,43 @@ test('Search show() sets display to VISIBLE', () => {
   const props = makeProps({
     display: 'NONE',
     displayBehavior: 'TOGGLABLE',
-    onSearch
+    onSearch,
   });
-  const { container } = render(<Search {...props}/>);
+  const { container } = render(<Search {...props} />);
   expect(container.querySelector('.search')).toBeNull();
   expect(container.querySelector('.search-toggle')).not.toBeNull();
 });
 
 test('Search initializes searchText from term prop', () => {
-  const { container } = render(<Search {...makeProps({
-    term: 'initial-search'
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        term: 'initial-search',
+      })}
+    />,
+  );
   const input = container.querySelector('.search-box__content-field');
   expect(input.value).toBe('initial-search');
 });
 
 test('Search initializes searchText from filters with filterPrefix', () => {
-  const { container } = render(<Search {...makeProps({
-    filters: {
-      Admin_searchTerm: 'from-filter'
-    },
-    filterPrefix: 'Admin_',
-    name: 'searchTerm'
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        filters: {
+          Admin_searchTerm: 'from-filter',
+        },
+        filterPrefix: 'Admin_',
+        name: 'searchTerm',
+      })}
+    />,
+  );
   const input = container.querySelector('.search-box__content-field');
   expect(input.value).toBe('from-filter');
 });
 
 test('Search handleChange updates state when value changes', () => {
-  const { container } = render(<Search {...makeProps()}/>);
+  const { container } = render(<Search {...makeProps()} />);
   const input = container.querySelector('.search-box__content-field');
   fireEvent.change(input, { target: { value: 'new value' } });
   expect(input.value).toBe('new value');
@@ -203,18 +238,22 @@ test('Search handleChange calls redux-form change when field exists in formData'
     actions: {
       ...props.actions,
       reduxForm: {
-        change: reduxFormChange
-      }
+        change: reduxFormChange,
+      },
     },
     formData: {
-      searchTerm: ''
+      searchTerm: '',
     },
-    schemaName: 'TestSchema'
+    schemaName: 'TestSchema',
   };
-  const { container } = render(<Search {...props}/>);
+  const { container } = render(<Search {...props} />);
   const input = container.querySelector('.search-box__content-field');
   fireEvent.change(input, { target: { value: 'test' } });
-  expect(reduxFormChange).toHaveBeenCalledWith('TestSchema', 'searchTerm', 'test');
+  expect(reduxFormChange).toHaveBeenCalledWith(
+    'TestSchema',
+    'searchTerm',
+    'test',
+  );
 });
 
 test('Search getData() includes all non-empty formData fields', () => {
@@ -224,15 +263,17 @@ test('Search getData() includes all non-empty formData fields', () => {
     formData: {
       status: 'published',
       category: 'news',
-      author: ''
-    }
+      author: '',
+    },
   });
-  const { container } = render(<Search {...props}/>);
+  const { container } = render(<Search {...props} />);
   fireEvent.click(container.querySelector('.search-form__submit'));
-  expect(onSearch).toHaveBeenCalledWith(expect.objectContaining({
-    status: 'published',
-    category: 'news'
-  }));
+  expect(onSearch).toHaveBeenCalledWith(
+    expect.objectContaining({
+      status: 'published',
+      category: 'news',
+    }),
+  );
 });
 
 test('Search getData() does not include author when empty string', () => {
@@ -240,14 +281,16 @@ test('Search getData() does not include author when empty string', () => {
   const props = makeProps({
     onSearch,
     formData: {
-      author: ''
-    }
+      author: '',
+    },
   });
-  const { container } = render(<Search {...props}/>);
+  const { container } = render(<Search {...props} />);
   fireEvent.click(container.querySelector('.search-form__submit'));
-  expect(onSearch).not.toHaveBeenCalledWith(expect.objectContaining({
-    author: ''
-  }));
+  expect(onSearch).not.toHaveBeenCalledWith(
+    expect.objectContaining({
+      author: '',
+    }),
+  );
 });
 
 test('Search getData() extracts value from react-select dropdown objects', () => {
@@ -255,14 +298,16 @@ test('Search getData() extracts value from react-select dropdown objects', () =>
   const props = makeProps({
     onSearch,
     formData: {
-      authorID: { value: '42', label: 'John Doe' }
-    }
+      authorID: { value: '42', label: 'John Doe' },
+    },
   });
-  const { container } = render(<Search {...props}/>);
+  const { container } = render(<Search {...props} />);
   fireEvent.click(container.querySelector('.search-form__submit'));
-  expect(onSearch).toHaveBeenCalledWith(expect.objectContaining({
-    authorID: '42'
-  }));
+  expect(onSearch).toHaveBeenCalledWith(
+    expect.objectContaining({
+      authorID: '42',
+    }),
+  );
 });
 
 test('Search getData() handles multiple ID fields correctly', () => {
@@ -271,32 +316,40 @@ test('Search getData() handles multiple ID fields correctly', () => {
     onSearch,
     formData: {
       authorID: { value: '42', label: 'Author' },
-      publisherID: { value: '7', label: 'Publisher' }
-    }
+      publisherID: { value: '7', label: 'Publisher' },
+    },
   });
-  const { container } = render(<Search {...props}/>);
+  const { container } = render(<Search {...props} />);
   fireEvent.click(container.querySelector('.search-form__submit'));
-  expect(onSearch).toHaveBeenCalledWith(expect.objectContaining({
-    authorID: '42',
-    publisherID: '7'
-  }));
+  expect(onSearch).toHaveBeenCalledWith(
+    expect.objectContaining({
+      authorID: '42',
+      publisherID: '7',
+    }),
+  );
 });
 
 test('Search searchTermIsDirty() returns true when search text differs from initial', () => {
-  const { container } = render(<Search {...makeProps({
-    term: 'initial'
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        term: 'initial',
+      })}
+    />,
+  );
   const input = container.querySelector('.search-box__content-field');
   fireEvent.change(input, { target: { value: 'changed' } });
   expect(container.querySelector('.search-form__clear')).not.toBeNull();
 });
 
 test('Search formatTagData() returns empty array when no tagData', () => {
-  const { container } = render(<Search {...makeProps({
-    tagData: {}
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        tagData: {},
+      })}
+    />,
+  );
   const tags = container.querySelectorAll('[data-testid^="tag"]');
   expect(tags.length).toBe(0);
 });
@@ -305,12 +358,12 @@ test('Search formatTagData() excludes field matching nameKey', () => {
   const props = makeProps({
     tagData: {
       searchTerm: { key: 'searchTerm', label: 'Search Term', value: 'test' },
-      status: { key: 'status', label: 'Status', value: 'active' }
+      status: { key: 'status', label: 'Status', value: 'active' },
     },
     name: 'searchTerm',
-    filterPrefix: ''
+    filterPrefix: '',
   });
-  const { container } = render(<Search {...props}/>);
+  const { container } = render(<Search {...props} />);
   expect(container.textContent).toContain('active');
 });
 
@@ -318,20 +371,23 @@ test('Search formatTagData() preserves other tagData fields', () => {
   const props = makeProps({
     tagData: {
       status: { key: 'status', label: 'Status', value: 'active' },
-      category: { key: 'category', label: 'Category', value: 'news' }
-    }
+      category: { key: 'category', label: 'Category', value: 'news' },
+    },
   });
-  const { container } = render(<Search {...props}/>);
+  const { container } = render(<Search {...props} />);
   expect(container.textContent).toContain('Status');
   expect(container.textContent).toContain('news');
 });
 
 test('Search doSearch updates state and calls onSearch', () => {
   const onSearch = jest.fn();
-  const { container } = render(<Search {...makeProps({
-    onSearch
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        onSearch,
+      })}
+    />,
+  );
   const input = container.querySelector('.search-box__content-field');
   fireEvent.change(input, { target: { value: 'test' } });
   fireEvent.click(container.querySelector('.search-form__submit'));
@@ -342,23 +398,26 @@ test('Search setOverrides is called on mount with filters', () => {
   const setSchemaStateOverrides = jest.fn();
   const props = makeProps({
     filters: {
-      status: 'published'
+      status: 'published',
     },
     actions: {
       schema: {
-        setSchemaStateOverrides
+        setSchemaStateOverrides,
       },
       reduxForm: {
         initialize: jest.fn(),
         reset: jest.fn(),
-        change: jest.fn()
-      }
-    }
+        change: jest.fn(),
+      },
+    },
   });
-  render(<Search {...props}/>);
-  expect(setSchemaStateOverrides).toHaveBeenCalledWith('someUrl', expect.objectContaining({
-    fields: expect.any(Array)
-  }));
+  render(<Search {...props} />);
+  expect(setSchemaStateOverrides).toHaveBeenCalledWith(
+    'someUrl',
+    expect.objectContaining({
+      fields: expect.any(Array),
+    }),
+  );
 });
 
 test('Search setOverrides converts filter object to name/value pairs', () => {
@@ -366,60 +425,72 @@ test('Search setOverrides converts filter object to name/value pairs', () => {
   const props = makeProps({
     filters: {
       status: 'published',
-      author: 'John'
+      author: 'John',
     },
     actions: {
       schema: {
-        setSchemaStateOverrides
+        setSchemaStateOverrides,
       },
       reduxForm: {
         initialize: jest.fn(),
         reset: jest.fn(),
-        change: jest.fn()
-      }
-    }
+        change: jest.fn(),
+      },
+    },
   });
-  render(<Search {...props}/>);
+  render(<Search {...props} />);
   expect(setSchemaStateOverrides).toHaveBeenCalledWith('someUrl', {
     fields: expect.arrayContaining([
       { name: 'status', value: 'published' },
-      { name: 'author', value: 'John' }
-    ])
+      { name: 'author', value: 'John' },
+    ]),
   });
 });
 
 test('Search with displayBehavior HIDEABLE renders close button', () => {
-  const { container } = render(<Search {...makeProps({
-    displayBehavior: 'HIDEABLE'
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        displayBehavior: 'HIDEABLE',
+      })}
+    />,
+  );
   expect(container.querySelector('.search')).not.toBeNull();
 });
 
 test('Search with displayBehavior TOGGLABLE displays SearchToggle when hidden', () => {
-  const { container } = render(<Search {...makeProps({
-    display: 'NONE',
-    displayBehavior: 'TOGGLABLE'
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        display: 'NONE',
+        displayBehavior: 'TOGGLABLE',
+      })}
+    />,
+  );
   expect(container.querySelector('.search-toggle')).not.toBeNull();
 });
 
 test('Search with displayBehavior NONE returns empty div when hidden', () => {
-  const { container } = render(<Search {...makeProps({
-    display: 'NONE',
-    displayBehavior: 'NONE'
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        display: 'NONE',
+        displayBehavior: 'NONE',
+      })}
+    />,
+  );
   expect(container.querySelector('.search')).toBeNull();
   expect(container.querySelector('.search-toggle')).toBeNull();
 });
 
 test('Search respects placeholder prop', () => {
-  const { container } = render(<Search {...makeProps({
-    placeholder: 'Find records...'
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        placeholder: 'Find records...',
+      })}
+    />,
+  );
   const input = container.querySelector('.search-box__content-field');
   expect(input.placeholder).toBe('Find records...');
 });
@@ -429,11 +500,11 @@ test('Search merges form data with search term correctly', () => {
   const props = makeProps({
     onSearch,
     formData: {
-      Page_status: 'published'
+      Page_status: 'published',
     },
-    filterPrefix: 'Page_'
+    filterPrefix: 'Page_',
   });
-  const { container } = render(<Search {...props}/>);
+  const { container } = render(<Search {...props} />);
   const input = container.querySelector('.search-box__content-field');
   fireEvent.change(input, { target: { value: 'keyword' } });
   fireEvent.click(container.querySelector('.search-form__submit'));
@@ -447,20 +518,22 @@ test('Search only includes search term in data if not already in formData', () =
     name: 'searchTerm',
     filterPrefix: 'Page_',
     formData: {
-      Page_searchTerm: 'from-form'
-    }
+      Page_searchTerm: 'from-form',
+    },
   });
-  const { container } = render(<Search {...props}/>);
+  const { container } = render(<Search {...props} />);
   const input = container.querySelector('.search-box__content-field');
   fireEvent.change(input, { target: { value: 'from-input' } });
   fireEvent.click(container.querySelector('.search-form__submit'));
-  expect(onSearch).toHaveBeenCalledWith(expect.not.objectContaining({
-    searchTerm: 'from-input'
-  }));
+  expect(onSearch).toHaveBeenCalledWith(
+    expect.not.objectContaining({
+      searchTerm: 'from-input',
+    }),
+  );
 });
 
 test('Search displays clear button when data is present', () => {
-  const { container } = render(<Search {...makeProps()}/>);
+  const { container } = render(<Search {...makeProps()} />);
   expect(container.querySelector('.search-form__clear')).toBeNull();
   const input = container.querySelector('.search-box__content-field');
   fireEvent.change(input, { target: { value: 'data' } });
@@ -468,11 +541,14 @@ test('Search displays clear button when data is present', () => {
 });
 
 test('Search displays clear button when form data is present', () => {
-  const { container } = render(<Search {...makeProps({
-    formData: {
-      status: 'published'
-    }
-  })}
-  />);
+  const { container } = render(
+    <Search
+      {...makeProps({
+        formData: {
+          status: 'published',
+        },
+      })}
+    />,
+  );
   expect(container.querySelector('.search-form__clear')).not.toBeNull();
 });

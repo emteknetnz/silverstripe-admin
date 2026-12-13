@@ -18,7 +18,7 @@ const provideUsedOnData = (UsedOnTable) => {
     const [haveFetchedData, setHaveFetchedData] = useState(false);
 
     const fetchDataFromEndpoint = () => {
-      const { method, url } = (data.readUsageEndpoint || {});
+      const { method, url } = data.readUsageEndpoint || {};
       if (!haveFetchedData || forceFetch) {
         // see client/src/state/usedOn/usedOnActions.js
         loadUsedOnAction(identifier, method, url);
@@ -38,11 +38,7 @@ const provideUsedOnData = (UsedOnTable) => {
       fetchDataFromEndpoint();
     }, [identifier, tabContext, forceFetch]);
 
-    return <UsedOnTable
-      loading={loading}
-      usedOn={usedOn}
-      error={error}
-    />;
+    return <UsedOnTable loading={loading} usedOn={usedOn} error={error} />;
   };
 
   UsedOnDataProvider.propTypes = {
@@ -64,12 +60,10 @@ const provideUsedOnData = (UsedOnTable) => {
   };
 
   const mapStateToProps = (state, props) => {
-    const {
-      recordClass,
-      recordId,
-    } = props.data;
+    const { recordClass, recordId } = props.data;
 
-    const identifier = (recordClass && recordId) ? `${recordClass}#${recordId}` : '';
+    const identifier =
+      recordClass && recordId ? `${recordClass}#${recordId}` : '';
     const usedState = state.usedOn;
     const loading = usedState.loading.includes(identifier);
     const usedOn = usedState.usedOn[identifier] || null;
@@ -84,10 +78,9 @@ const provideUsedOnData = (UsedOnTable) => {
   };
 
   const ComponentWithTabContext = injectTabContext(UsedOnDataProvider);
-  const connectedUsedOnDataProvider = connect(
-    mapStateToProps,
-    { loadUsedOn }
-  )(ComponentWithTabContext);
+  const connectedUsedOnDataProvider = connect(mapStateToProps, { loadUsedOn })(
+    ComponentWithTabContext,
+  );
   connectedUsedOnDataProvider.Component = ComponentWithTabContext;
 
   return connectedUsedOnDataProvider;

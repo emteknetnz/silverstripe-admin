@@ -11,7 +11,7 @@ const OptionField = (_props) => {
     className: '',
     type: 'radio',
     leftTitle: null,
-    rightTitle: null
+    rightTitle: null,
   };
   const props = {
     ...defaultProps,
@@ -76,13 +76,10 @@ const OptionField = (_props) => {
     return inputProps;
   };
 
-  const leftTitle = props.leftTitle !== null
-    ? props.leftTitle
-    : props.title;
+  const leftTitle = props.leftTitle !== null ? props.leftTitle : props.title;
 
-  const labelText = props.rightTitle !== null
-    ? `${leftTitle} ${props.rightTitle}`
-    : leftTitle;
+  const labelText =
+    props.rightTitle !== null ? `${leftTitle} ${props.rightTitle}` : leftTitle;
 
   return (
     <FormGroup check>

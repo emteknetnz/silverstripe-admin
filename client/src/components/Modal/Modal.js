@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Modal as ReactStrapModal,
-  ModalHeader as ReactStrapModalHeader
+  ModalHeader as ReactStrapModalHeader,
 } from 'reactstrap';
 import i18n from 'i18n';
 import PropTypes from 'prop-types';
@@ -47,25 +47,25 @@ const Modal = ({
     size={size}
   >
     {title !== false && (
-    <ModalHeaderComponent
-      toggle={onClosed}
-      title={title}
-      close={<ModalCloseButtonComponent onClosed={onClosed} />}
-    >
-      {parseTitle(title)}
-    </ModalHeaderComponent>
+      <ModalHeaderComponent
+        toggle={onClosed}
+        title={title}
+        close={<ModalCloseButtonComponent onClosed={onClosed} />}
+      >
+        {parseTitle(title)}
+      </ModalHeaderComponent>
     )}
 
     {title === false &&
-    showCloseButton === true &&
-    typeof onClosed === 'function' && (
-      <button
-        type="button"
-        className="btn-close modal__close-button"
-        onClick={onClosed}
-        aria-label={i18n._t('Admin.CLOSE', 'Close')}
-      />
-    )}
+      showCloseButton === true &&
+      typeof onClosed === 'function' && (
+        <button
+          type="button"
+          className="btn-close modal__close-button"
+          onClick={onClosed}
+          aria-label={i18n._t('Admin.CLOSE', 'Close')}
+        />
+      )}
 
     {children}
   </ModalComponent>
@@ -77,14 +77,17 @@ Modal.propTypes = {
   modalClassName: PropTypes.string,
   ModalComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
   ModalHeaderComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  ModalCloseButtonComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
+  ModalCloseButtonComponent: PropTypes.oneOfType([
+    PropTypes.object,
+    PropTypes.func,
+  ]),
   onClosed: PropTypes.func,
   size: PropTypes.oneOf(['', 'sm', 'lg', 'xl']),
   showCloseButton: PropTypes.bool,
   title: PropTypes.oneOfType([
     PropTypes.string,
     PropTypes.bool,
-    PropTypes.shape({ html: PropTypes.string })
+    PropTypes.shape({ html: PropTypes.string }),
   ]),
 };
 

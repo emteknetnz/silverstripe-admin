@@ -1,8 +1,5 @@
 import React from 'react';
-import {
-  Input,
-  InputGroup,
-} from 'reactstrap';
+import { Input, InputGroup } from 'reactstrap';
 import PropTypes from 'prop-types';
 
 import Tip, { tipShape } from 'components/Tip/Tip';
@@ -25,7 +22,7 @@ const getInputProps = (props, handleChangeFn) => {
     maxLength: props.data && props.data.maxlength,
     type: props.type || null,
     onBlur: props.onBlur,
-    onFocus: props.onFocus
+    onFocus: props.onFocus,
   };
 
   if (props.attributes && !Array.isArray(props.attributes)) {
@@ -61,11 +58,7 @@ const renderFieldWithTip = (props, inputProps) => {
   return (
     <InputGroup>
       <Input {...inputProps} />
-      <Tip
-        {...tip}
-        fieldTitle={title}
-        id={`${id}-tip`}
-      />
+      <Tip {...tip} fieldTitle={title} id={`${id}-tip`} />
     </InputGroup>
   );
 };

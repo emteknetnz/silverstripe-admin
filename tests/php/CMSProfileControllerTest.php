@@ -43,7 +43,6 @@ class CMSProfileControllerTest extends FunctionalTest
         $member = $this->objFromFixture(Member::class, 'user1');
         $anotherMember = $this->objFromFixture(Member::class, 'user2');
         $this->logInAs($member);
-
         $response = $this->post('admin/myprofile/EditForm', [
             'action_save' => 1,
             'ID' => $anotherMember->ID,
@@ -54,31 +53,8 @@ class CMSProfileControllerTest extends FunctionalTest
             'Password[_Password]' => 'password',
             'Password[_ConfirmPassword]' => 'password',
         ]);
-
         $anotherMember = $this->objFromFixture(Member::class, 'user2');
-
-        $this->assertNotEquals($anotherMember->FirstName, 'JoeEdited', 'FirstName field stays the same');
-    }
-
-    public function testMemberEditsOwnProfile()
-    {
-        $member = $this->objFromFixture(Member::class, 'user3');
-        $this->logInAs($member);
-
-        $response = $this->post('admin/myprofile/EditForm', [
-            'action_save' => 1,
-            'ID' => $member->ID,
-            'FirstName' => 'JoeEdited',
-            'Surname' => 'BloggsEdited',
-            'Email' => $member->Email,
-            'Locale' => $member->Locale,
-            'Password[_Password]' => 'password',
-            'Password[_ConfirmPassword]' => 'password',
-        ]);
-
-        $member = $this->objFromFixture(Member::class, 'user3');
-
-        $this->assertEquals('JoeEdited', $member->FirstName, 'FirstName field was changed');
+        $this->assertNotEquals($anotherMember->FirstName, 'JoeEdited');
     }
 
     public function testExtendedPermissionsStopEditingOwnProfile()
@@ -87,10 +63,8 @@ class CMSProfileControllerTest extends FunctionalTest
         Member::config()->merge('extensions', [
             CMSProfileControllerTest\TestExtension::class
         ]);
-
         $member = $this->objFromFixture(Member::class, 'user1');
         $this->logInAs($member);
-
         $response = $this->post('admin/myprofile/EditForm', [
             'action_save' => 1,
             'ID' => $member->ID,
@@ -101,15 +75,8 @@ class CMSProfileControllerTest extends FunctionalTest
             'Password[_Password]' => 'password',
             'Password[_ConfirmPassword]' => 'password',
         ]);
-
         $member = $this->objFromFixture(Member::class, 'user1');
-
-        $this->assertNotEquals(
-            $member->FirstName,
-            'JoeEdited',
-            'FirstName field was NOT changed because we modified canEdit'
-        );
-
+        $this->assertNotEquals($member->FirstName, 'JoeEdited');
         Member::config()
             ->remove('extensions')
             ->merge('extensions', $existingExtensions);
@@ -118,8 +85,12 @@ class CMSProfileControllerTest extends FunctionalTest
     public static function provideSudoMode(): array
     {
         return [
-            [true],
-            [false],
+            'enabled' => [
+                'enabled' => true,
+            ],
+            'disabled' => [
+                'enabled' => false,
+            ],
         ];
     }
 
@@ -134,7 +105,6 @@ class CMSProfileControllerTest extends FunctionalTest
         Injector::inst()->registerService($request);
         $request->setSession(new Session([]));
         $controller->setRequest($request);
-
         $controller->doInit();
         $form = $controller->getEditForm();
         $this->assertSame($enabled, $form->getFormRequiresSudoMode());

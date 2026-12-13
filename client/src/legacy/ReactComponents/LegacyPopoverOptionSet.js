@@ -21,7 +21,7 @@ class LegacyPopoverOptionSet extends Component {
     this.focusOnTarget = this.focusOnTarget.bind(this);
 
     this.state = {
-      searchValue: ''
+      searchValue: '',
     };
   }
 
@@ -64,9 +64,7 @@ class LegacyPopoverOptionSet extends Component {
    * Handle click on clear button within search bar
    */
   handleSearchValueClear() {
-    this.setState(
-      { searchValue: '' }
-    );
+    this.setState({ searchValue: '' });
   }
 
   /**
@@ -74,9 +72,7 @@ class LegacyPopoverOptionSet extends Component {
    * @param {Event} event
    */
   handleSearchValueChange(event) {
-    this.setState(
-      { searchValue: event.target.value }
-    );
+    this.setState({ searchValue: event.target.value });
   }
 
   /**
@@ -119,7 +115,10 @@ class LegacyPopoverOptionSet extends Component {
    */
   renderSearchBox() {
     const {
-      searchPlaceholder, disableSearch, searchClassName, searchInputClassName
+      searchPlaceholder,
+      disableSearch,
+      searchClassName,
+      searchInputClassName,
     } = this.props;
     const { searchValue } = this.state;
 
@@ -149,8 +148,12 @@ class LegacyPopoverOptionSet extends Component {
    */
   renderOptionButtons() {
     const {
-      buttons, onSearch, buttonContainerClassName,
-      emptyResultClassName, buttonClassName, ButtonComponent
+      buttons,
+      onSearch,
+      buttonContainerClassName,
+      emptyResultClassName,
+      buttonClassName,
+      ButtonComponent,
     } = this.props;
     const { searchValue } = this.state;
 
@@ -175,12 +178,7 @@ class LegacyPopoverOptionSet extends Component {
         {buttonsToRender.map((button) => (
           <ButtonComponent
             {...button.buttonProps}
-            className={
-              classNames(
-                button.className,
-                buttonClassName
-              )
-            }
+            className={classNames(button.className, buttonClassName)}
             key={button.key}
             onClick={button.onClick}
             icon={button.icon}
@@ -197,7 +195,14 @@ class LegacyPopoverOptionSet extends Component {
    * @returns {Popover}
    */
   render() {
-    const { container, className, isOpen, placement, target, PopoverComponent } = this.props;
+    const {
+      container,
+      className,
+      isOpen,
+      placement,
+      target,
+      PopoverComponent,
+    } = this.props;
 
     return (
       <PopoverComponent
@@ -219,17 +224,19 @@ class LegacyPopoverOptionSet extends Component {
 }
 
 LegacyPopoverOptionSet.propTypes = {
-  buttons: PropTypes.arrayOf(PropTypes.shape({
-    key: PropTypes.string.isRequired,
-    content: PropTypes.node.isRequired,
-    onClick: PropTypes.func.isRequired,
-    className: PropTypes.oneOfType([
-      PropTypes.string,
-      PropTypes.object,
-      PropTypes.arrayOf(PropTypes.string)
-    ]),
-    buttonProps: PropTypes.object,
-  })).isRequired,
+  buttons: PropTypes.arrayOf(
+    PropTypes.shape({
+      key: PropTypes.string.isRequired,
+      content: PropTypes.node.isRequired,
+      onClick: PropTypes.func.isRequired,
+      className: PropTypes.oneOfType([
+        PropTypes.string,
+        PropTypes.object,
+        PropTypes.arrayOf(PropTypes.string),
+      ]),
+      buttonProps: PropTypes.object,
+    }),
+  ).isRequired,
   // Accepts a function that takes a search term as a first parameter and a set
   // of buttons to match against that returns a filtered set of buttons
   // Default search handler assumes button content to be plain text and performs
@@ -238,28 +245,57 @@ LegacyPopoverOptionSet.propTypes = {
   container: PropTypes.oneOfType([PropTypes.string, PropTypes.elementType]),
   isOpen: PropTypes.bool.isRequired,
   placement: PropTypes.string,
-  target: PropTypes.oneOfType([PropTypes.string, PropTypes.elementType]).isRequired,
+  target: PropTypes.oneOfType([PropTypes.string, PropTypes.elementType])
+    .isRequired,
   toggle: PropTypes.func.isRequired,
   searchPlaceholder: PropTypes.string,
   disableSearch: PropTypes.bool,
   ButtonComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
   PopoverComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
   // Various classNames that can be configured:
-  className: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
-  searchClassName: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
-  searchInputClassName: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
-  clearButtonClassName: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
-  buttonContainerClassName:
-    PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
-  emptyResultClassName: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
-  buttonClassName: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
+  className: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+    PropTypes.object,
+  ]),
+  searchClassName: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+    PropTypes.object,
+  ]),
+  searchInputClassName: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+    PropTypes.object,
+  ]),
+  clearButtonClassName: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+    PropTypes.object,
+  ]),
+  buttonContainerClassName: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+    PropTypes.object,
+  ]),
+  emptyResultClassName: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+    PropTypes.object,
+  ]),
+  buttonClassName: PropTypes.oneOfType([
+    PropTypes.string,
+    PropTypes.array,
+    PropTypes.object,
+  ]),
 };
 
 LegacyPopoverOptionSet.defaultProps = {
   searchPlaceholder: i18n._t('PopoverOptionSet.SEARCH_PLACEHOLDER', 'Search'),
-  onSearch: (query, buttons) => buttons.filter(
-    ({ content }) => content.toLowerCase().includes(query.toLowerCase())
-  ),
+  onSearch: (query, buttons) =>
+    buttons.filter(({ content }) =>
+      content.toLowerCase().includes(query.toLowerCase()),
+    ),
   disableSearch: false,
   ButtonComponent: Button,
   PopoverComponent: Popover,
@@ -270,7 +306,6 @@ LegacyPopoverOptionSet.defaultProps = {
   buttonContainerClassName: 'popover-option-set__button-container',
   emptyResultClassName: 'popover-option-set__no-results',
   buttonClassName: 'popover-option-set__button',
-
 };
 
 export default LegacyPopoverOptionSet;

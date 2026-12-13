@@ -20,9 +20,7 @@ class HiddenField extends Component {
   }
 
   render() {
-    return (
-      <Input {...this.getInputProps()} />
-    );
+    return <Input {...this.getInputProps()} />;
   }
 }
 

@@ -15,18 +15,20 @@ const selectTagHandler = (key, values, formSchema) => {
   }
 
   // Isolate the field state from the form schema for our provided key
-  const fieldState = formSchema.state.fields.find(({ name }) => (name === key));
+  const fieldState = formSchema.state.fields.find(({ name }) => name === key);
 
   if (fieldState && fieldState.source) {
     // Convert our values to their display title equivalent.
-    const labelValue = values.map((selectedValue) => {
-      const sourceEntry = fieldState.source.find(
-        ({ value }) => value.toString() === selectedValue.toString()
-      );
-      return sourceEntry && sourceEntry.title ?
-        sourceEntry.title :
-        selectedValue;
-    }).join(', ');
+    const labelValue = values
+      .map((selectedValue) => {
+        const sourceEntry = fieldState.source.find(
+          ({ value }) => value.toString() === selectedValue.toString(),
+        );
+        return sourceEntry && sourceEntry.title
+          ? sourceEntry.title
+          : selectedValue;
+      })
+      .join(', ');
 
     return labelValue || false;
   }
@@ -80,7 +82,7 @@ const defaultTagHandlers = {
     const value = selectTagHandler(tag.key, tag.value, formSchema);
     return value ? Object.assign({}, tag, { value }) : false;
   },
-  default: (tag) => (tag.value ? tag : false)
+  default: (tag) => (tag.value ? tag : false),
 };
 
 export default defaultTagHandlers;

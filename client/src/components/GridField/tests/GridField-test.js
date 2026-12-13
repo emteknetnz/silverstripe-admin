@@ -23,35 +23,39 @@ jest.mock('../GridFieldAction', () => ({
 
 test('GridFieldTable generateHeader() should return props.header if it is set', () => {
   const { container } = render(
-    <GridFieldTable {...{
-      header: <tr className="header" />
-    }}
-    />
+    <GridFieldTable
+      {...{
+        header: <tr className="header" />,
+      }}
+    />,
   );
   expect(container.querySelector('tr.header')).not.toBeNull();
 });
 
 test('GridFieldTable generateHeader() should return null if props.header and props.data are both not set', () => {
-  const { container } = render(
-    <GridFieldTable/>
-  );
+  const { container } = render(<GridFieldTable />);
   expect(container.querySelector('thead').innerHTML).toBe('');
 });
 
 test('GridFieldTable generateHeader() should return props.rows if it is set', () => {
   const { container } = render(
-    <GridFieldTable {...{
-      rows: [<tr className="row" key="row1"><td>row1</td></tr>]
-    }}
-    />
+    <GridFieldTable
+      {...{
+        rows: [
+          <tr className="row" key="row1">
+            <td>row1</td>
+          </tr>,
+        ],
+      }}
+    />,
   );
-  expect(container.querySelectorAll('tbody .row')[0].classList).toContain('row');
+  expect(container.querySelectorAll('tbody .row')[0].classList).toContain(
+    'row',
+  );
 });
 
 test('GridFieldTable generateHeader() should return null if props.rows and props.data are both not set', () => {
-  const { container } = render(
-    <GridFieldTable/>
-  );
+  const { container } = render(<GridFieldTable />);
   expect(container.querySelector('tbody').innerHTML).toBe('');
 });
 
@@ -88,24 +92,18 @@ function makeProps(obj = {}) {
 }
 
 test('GridField should render no records message when records array is empty', () => {
-  render(
-    <GridField {...makeProps({ records: [] })} />
-  );
+  render(<GridField {...makeProps({ records: [] })} />);
   expect(screen.getByText('No campaigns created yet.')).not.toBeNull();
 });
 
 test('GridField should render table with correct headers', () => {
-  render(
-    <GridField {...makeProps()} />
-  );
+  render(<GridField {...makeProps()} />);
   expect(screen.getByText('Title')).not.toBeNull();
   expect(screen.getByText('Status')).not.toBeNull();
 });
 
 test('GridField should render table rows with record data', () => {
-  render(
-    <GridField {...makeProps()} />
-  );
+  render(<GridField {...makeProps()} />);
   expect(screen.getByText('Campaign 1')).not.toBeNull();
   expect(screen.getByText('Active')).not.toBeNull();
   expect(screen.getByText('Campaign 2')).not.toBeNull();
@@ -113,9 +111,7 @@ test('GridField should render table rows with record data', () => {
 });
 
 test('GridField should render action buttons for each row', () => {
-  const { container } = render(
-    <GridField {...makeProps()} />
-  );
+  const { container } = render(<GridField {...makeProps()} />);
   const actionButtons = container.querySelectorAll('[data-testid^="action-"]');
   expect(actionButtons.length).toBeGreaterThan(0);
 });
@@ -123,30 +119,38 @@ test('GridField should render action buttons for each row', () => {
 test('GridField should call fetchRecords on mount', () => {
   const mockFetchRecords = jest.fn();
   render(
-    <GridField {...makeProps({
-      actions: {
-        fetchRecords: mockFetchRecords,
-        deleteRecord: jest.fn(),
-      }
-    })}
-    />
+    <GridField
+      {...makeProps({
+        actions: {
+          fetchRecords: mockFetchRecords,
+          deleteRecord: jest.fn(),
+        },
+      })}
+    />,
   );
-  expect(mockFetchRecords).toHaveBeenCalledWith('Campaign', 'get', '/api/campaigns');
+  expect(mockFetchRecords).toHaveBeenCalledWith(
+    'Campaign',
+    'get',
+    '/api/campaigns',
+  );
 });
 
 test('GridField should call deleteRecord when delete action is clicked after confirmation', async () => {
   window.confirm = jest.fn(() => true);
   const mockDeleteRecord = jest.fn();
   const { container } = render(
-    <GridField {...makeProps({
-      actions: {
-        fetchRecords: jest.fn(),
-        deleteRecord: mockDeleteRecord,
-      }
-    })}
-    />
+    <GridField
+      {...makeProps({
+        actions: {
+          fetchRecords: jest.fn(),
+          deleteRecord: mockDeleteRecord,
+        },
+      })}
+    />,
   );
-  const deleteButtons = container.querySelectorAll('[data-testid="action-cancel"]');
+  const deleteButtons = container.querySelectorAll(
+    '[data-testid="action-cancel"]',
+  );
   expect(deleteButtons.length).toBeGreaterThan(0);
   fireEvent.click(deleteButtons[0]);
   expect(window.confirm).toHaveBeenCalled();
@@ -155,7 +159,7 @@ test('GridField should call deleteRecord when delete action is clicked after con
     1,
     'delete',
     '/api/campaigns/{id}',
-    { 'X-SecurityID': 'test-security-id' }
+    { 'X-SecurityID': 'test-security-id' },
   );
 });
 
@@ -163,15 +167,18 @@ test('GridField should not call deleteRecord when user cancels deletion confirma
   window.confirm = jest.fn(() => false);
   const mockDeleteRecord = jest.fn();
   const { container } = render(
-    <GridField {...makeProps({
-      actions: {
-        fetchRecords: jest.fn(),
-        deleteRecord: mockDeleteRecord,
-      }
-    })}
-    />
+    <GridField
+      {...makeProps({
+        actions: {
+          fetchRecords: jest.fn(),
+          deleteRecord: mockDeleteRecord,
+        },
+      })}
+    />,
   );
-  const deleteButtons = container.querySelectorAll('[data-testid="action-cancel"]');
+  const deleteButtons = container.querySelectorAll(
+    '[data-testid="action-cancel"]',
+  );
   fireEvent.click(deleteButtons[0]);
   expect(mockDeleteRecord).not.toHaveBeenCalled();
 });
@@ -179,16 +186,17 @@ test('GridField should not call deleteRecord when user cancels deletion confirma
 test('GridField should call onEditRecord when edit action is clicked', () => {
   const mockOnEditRecord = jest.fn();
   const { container } = render(
-    <GridField {...makeProps({
-      data: {
-        recordType: 'Campaign',
-        columns: [{ name: 'Title', field: 'Title', width: 100 }],
-        collectionReadEndpoint: { method: 'get', url: '/api/campaigns' },
-        itemDeleteEndpoint: { method: 'delete', url: '/api/campaigns/{id}' },
-        onEditRecord: mockOnEditRecord,
-      }
-    })}
-    />
+    <GridField
+      {...makeProps({
+        data: {
+          recordType: 'Campaign',
+          columns: [{ name: 'Title', field: 'Title', width: 100 }],
+          collectionReadEndpoint: { method: 'get', url: '/api/campaigns' },
+          itemDeleteEndpoint: { method: 'delete', url: '/api/campaigns/{id}' },
+          onEditRecord: mockOnEditRecord,
+        },
+      })}
+    />,
   );
   const editButtons = container.querySelectorAll('[data-testid="action-cog"]');
   fireEvent.click(editButtons[0]);
@@ -198,57 +206,60 @@ test('GridField should call onEditRecord when edit action is clicked', () => {
 test('GridField should render drillable cells with correct className', () => {
   const mockOnDrillDown = jest.fn();
   const { container } = render(
-    <GridField {...makeProps({
-      data: {
-        recordType: 'Campaign',
-        columns: [{ name: 'Title', field: 'Title', width: 100 }],
-        collectionReadEndpoint: { method: 'get', url: '/api/campaigns' },
-        itemDeleteEndpoint: { method: 'delete', url: '/api/campaigns/{id}' },
-        onDrillDown: mockOnDrillDown,
-      }
-    })}
-    />
+    <GridField
+      {...makeProps({
+        data: {
+          recordType: 'Campaign',
+          columns: [{ name: 'Title', field: 'Title', width: 100 }],
+          collectionReadEndpoint: { method: 'get', url: '/api/campaigns' },
+          itemDeleteEndpoint: { method: 'delete', url: '/api/campaigns/{id}' },
+          onDrillDown: mockOnDrillDown,
+        },
+      })}
+    />,
   );
-  const drillableCells = container.querySelectorAll('.grid-field__cell--drillable');
+  const drillableCells = container.querySelectorAll(
+    '.grid-field__cell--drillable',
+  );
   expect(drillableCells.length).toBeGreaterThan(0);
 });
 
 test('GridField should not render drillable cells when onDrillDown is not provided', () => {
-  const { container } = render(
-    <GridField {...makeProps()} />
+  const { container } = render(<GridField {...makeProps()} />);
+  const drillableCells = container.querySelectorAll(
+    '.grid-field__cell--drillable',
   );
-  const drillableCells = container.querySelectorAll('.grid-field__cell--drillable');
   expect(drillableCells.length).toBe(0);
 });
 
 test('GridField should access nested field values using dot notation', () => {
   render(
-    <GridField {...makeProps({
-      data: {
-        recordType: 'Campaign',
-        columns: [{ name: 'Author.Name', field: 'Author.Name', width: 100 }],
-        collectionReadEndpoint: { method: 'get', url: '/api/campaigns' },
-        itemDeleteEndpoint: { method: 'delete', url: '/api/campaigns/{id}' },
-      },
-      records: [
-        { ID: 1, Author: { Name: 'John Doe' } },
-      ]
-    })}
-    />
+    <GridField
+      {...makeProps({
+        data: {
+          recordType: 'Campaign',
+          columns: [{ name: 'Author.Name', field: 'Author.Name', width: 100 }],
+          collectionReadEndpoint: { method: 'get', url: '/api/campaigns' },
+          itemDeleteEndpoint: { method: 'delete', url: '/api/campaigns/{id}' },
+        },
+        records: [{ ID: 1, Author: { Name: 'John Doe' } }],
+      })}
+    />,
   );
   expect(screen.getByText('John Doe')).not.toBeNull();
 });
 
 test('GridField should handle multiple records with different statuses', () => {
   render(
-    <GridField {...makeProps({
-      records: [
-        { ID: 1, Title: 'Campaign 1', Status: 'Active' },
-        { ID: 2, Title: 'Campaign 2', Status: 'Inactive' },
-        { ID: 3, Title: 'Campaign 3', Status: 'Pending' },
-      ]
-    })}
-    />
+    <GridField
+      {...makeProps({
+        records: [
+          { ID: 1, Title: 'Campaign 1', Status: 'Active' },
+          { ID: 2, Title: 'Campaign 2', Status: 'Inactive' },
+          { ID: 3, Title: 'Campaign 3', Status: 'Pending' },
+        ],
+      })}
+    />,
   );
   expect(screen.getByText('Active')).not.toBeNull();
   expect(screen.getByText('Inactive')).not.toBeNull();
@@ -256,36 +267,32 @@ test('GridField should handle multiple records with different statuses', () => {
 });
 
 test('GridField should render action placeholder in header', () => {
-  const { container } = render(
-    <GridField {...makeProps()} />
+  const { container } = render(<GridField {...makeProps()} />);
+  const actionPlaceholder = container.querySelector(
+    '.grid-field__action-placeholder',
   );
-  const actionPlaceholder = container.querySelector('.grid-field__action-placeholder');
   expect(actionPlaceholder).not.toBeNull();
 });
 
 test('GridField should render correct number of data rows', () => {
-  const { container } = render(
-    <GridField {...makeProps()} />
-  );
+  const { container } = render(<GridField {...makeProps()} />);
   const tbody = container.querySelector('tbody');
   const dataRows = tbody.querySelectorAll('tr');
   expect(dataRows.length).toBe(2);
 });
 
 test('GridField should include both edit and delete actions per row', () => {
-  const { container } = render(
-    <GridField {...makeProps()} />
-  );
+  const { container } = render(<GridField {...makeProps()} />);
   const cogActions = container.querySelectorAll('[data-testid="action-cog"]');
-  const deleteActions = container.querySelectorAll('[data-testid="action-cancel"]');
+  const deleteActions = container.querySelectorAll(
+    '[data-testid="action-cancel"]',
+  );
   expect(cogActions.length).toBe(2);
   expect(deleteActions.length).toBe(2);
 });
 
 test('GridField should render cells with correct width from column configuration', () => {
-  const { container } = render(
-    <GridField {...makeProps()} />
-  );
+  const { container } = render(<GridField {...makeProps()} />);
   const cells = container.querySelectorAll('[width]');
   expect(cells.length).toBeGreaterThan(0);
 });
@@ -293,18 +300,21 @@ test('GridField should render cells with correct width from column configuration
 test('GridField should handle onDrillDown being called with event and record', () => {
   const mockOnDrillDown = jest.fn();
   const { container } = render(
-    <GridField {...makeProps({
-      data: {
-        recordType: 'Campaign',
-        columns: [{ name: 'Title', field: 'Title', width: 100 }],
-        collectionReadEndpoint: { method: 'get', url: '/api/campaigns' },
-        itemDeleteEndpoint: { method: 'delete', url: '/api/campaigns/{id}' },
-        onDrillDown: mockOnDrillDown,
-      }
-    })}
-    />
+    <GridField
+      {...makeProps({
+        data: {
+          recordType: 'Campaign',
+          columns: [{ name: 'Title', field: 'Title', width: 100 }],
+          collectionReadEndpoint: { method: 'get', url: '/api/campaigns' },
+          itemDeleteEndpoint: { method: 'delete', url: '/api/campaigns/{id}' },
+          onDrillDown: mockOnDrillDown,
+        },
+      })}
+    />,
   );
-  const drillableCells = container.querySelectorAll('.grid-field__cell--drillable');
+  const drillableCells = container.querySelectorAll(
+    '.grid-field__cell--drillable',
+  );
   if (drillableCells.length > 0) {
     fireEvent.click(drillableCells[0]);
     expect(mockOnDrillDown).toHaveBeenCalled();
@@ -315,15 +325,18 @@ test('GridField should prevent default event behavior on delete action', () => {
   window.confirm = jest.fn(() => true);
   const mockDeleteRecord = jest.fn();
   const { container } = render(
-    <GridField {...makeProps({
-      actions: {
-        fetchRecords: jest.fn(),
-        deleteRecord: mockDeleteRecord,
-      }
-    })}
-    />
+    <GridField
+      {...makeProps({
+        actions: {
+          fetchRecords: jest.fn(),
+          deleteRecord: mockDeleteRecord,
+        },
+      })}
+    />,
   );
-  const deleteButtons = container.querySelectorAll('[data-testid="action-cancel"]');
+  const deleteButtons = container.querySelectorAll(
+    '[data-testid="action-cancel"]',
+  );
   if (deleteButtons.length > 0) {
     fireEvent.click(deleteButtons[0]);
     expect(mockDeleteRecord).toHaveBeenCalled();
@@ -331,9 +344,7 @@ test('GridField should prevent default event behavior on delete action', () => {
 });
 
 test('GridField should render data cells with correct key values', () => {
-  const { container } = render(
-    <GridField {...makeProps()} />
-  );
+  const { container } = render(<GridField {...makeProps()} />);
   const tbody = container.querySelector('tbody');
   expect(tbody).not.toBeNull();
   const rows = tbody.querySelectorAll('tr');
@@ -345,9 +356,7 @@ test('GridField should render data cells with correct key values', () => {
 });
 
 test('GridField should create proper action cells for each row', () => {
-  const { container } = render(
-    <GridField {...makeProps()} />
-  );
+  const { container } = render(<GridField {...makeProps()} />);
   const actionCells = container.querySelectorAll('.grid-field__cell--actions');
   expect(actionCells.length).toBe(2);
   actionCells.forEach((cell) => {

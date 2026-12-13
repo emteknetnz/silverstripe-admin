@@ -2,7 +2,9 @@
 
 import buildReducerContainer from '../buildReducerContainer';
 
-jest.mock('../MiddlewareRegistry', () => jest.fn().mockImplementation(() => ({ add: () => {} })));
+jest.mock('../MiddlewareRegistry', () =>
+  jest.fn().mockImplementation(() => ({ add: () => {} })),
+);
 
 describe('ReducerContainer', () => {
   let container = null;

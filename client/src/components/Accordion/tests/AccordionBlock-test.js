@@ -6,14 +6,15 @@ import AccordionBlock from '../AccordionBlock';
 
 test('AccordionBlock render() renders with children', () => {
   const { container } = render(
-    <AccordionBlock {...{
-      groupid: 123,
-      title: 'My title'
-    }}
+    <AccordionBlock
+      {...{
+        groupid: 123,
+        title: 'My title',
+      }}
     >
       <p>lorem</p>
       <p>ipsum</p>
-    </AccordionBlock>
+    </AccordionBlock>,
   );
   expect(container.querySelectorAll('div.accordion__block')).toHaveLength(1);
 });

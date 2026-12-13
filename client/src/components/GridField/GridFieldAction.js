@@ -1,11 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-const GridFieldAction = ({
-  onClick,
-  icon,
-  record,
-}) => {
+const GridFieldAction = ({ onClick, icon, record }) => {
   const handleClick = (event) => {
     onClick(event, record.ID);
   };

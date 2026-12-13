@@ -1,7 +1,6 @@
 import $ from 'jquery';
 
-$.entwine('ss', function($) {
-
+$.entwine('ss', function ($) {
   // setup jquery.entwine
   $.entwine.warningLevel = $.entwine.WARN_LEVEL_BESTPRACTISE;
 
@@ -35,7 +34,6 @@ $.entwine('ss', function($) {
    * </div>
    */
   $('.cms-panel').entwine({
-
     WidthExpanded: null,
 
     WidthCollapsed: null,
@@ -75,7 +73,10 @@ $.entwine('ss', function($) {
      */
     setPersistedCollapsedState: function (newState) {
       if (this.canSetCookie()) {
-        $.cookie('cms-panel-collapsed-' + this.attr('id'), newState, { path: '/', expires: 31 });
+        $.cookie('cms-panel-collapsed-' + this.attr('id'), newState, {
+          path: '/',
+          expires: 31,
+        });
       }
     },
 
@@ -85,7 +86,10 @@ $.entwine('ss', function($) {
      */
     clearPersistedCollapsedState: function () {
       if (this.canSetCookie()) {
-        $.cookie('cms-panel-collapsed-' + this.attr('id'), '', { path: '/', expires: -1 });
+        $.cookie('cms-panel-collapsed-' + this.attr('id'), '', {
+          path: '/',
+          expires: -1,
+        });
       }
     },
 
@@ -105,19 +109,20 @@ $.entwine('ss', function($) {
       return isCollapsed;
     },
 
-    onadd: function() {
-      if(!this.find('.cms-panel-content').length) {
+    onadd: function () {
+      if (!this.find('.cms-panel-content').length) {
         throw new Exception('Content panel for ".cms-panel" not found');
       }
 
       // Create default controls unless they already exist.
       // This is here for backwards compatibility reasons and should be removed in a future major release
-      if(!this.find('.cms-panel-toggle').length) {
+      if (!this.find('.cms-panel-toggle').length) {
         const expandedTitle = i18n._t('Admin.COLLAPSEPANEL', 'Collapse Panel');
         const collapsedTitle = i18n._t('Admin.EXPANDPANEL', 'Expand Panel');
-        const expandedLabel = '&laquo;'
-        const collapsedLabel = '&raquo;'
-        const panelToggle = $(`<div class='toolbar toolbar--south cms-panel-toggle'>
+        const expandedLabel = '&laquo;';
+        const collapsedLabel = '&raquo;';
+        const panelToggle =
+          $(`<div class='toolbar toolbar--south cms-panel-toggle'>
           <button
             class="cms-panel-toggle__button"
             title="${expandedTitle}"
@@ -138,7 +143,11 @@ $.entwine('ss', function($) {
 
       // Assumes the collapsed width is indicated by the toggle, or by an optionally collapsed view
       const collapsedContent = this.find('.cms-panel-content-collapsed');
-      this.setWidthCollapsed(collapsedContent.length ? collapsedContent.innerWidth() : this.find('.cms-panel-toggle__button').innerWidth());
+      this.setWidthCollapsed(
+        collapsedContent.length
+          ? collapsedContent.innerWidth()
+          : this.find('.cms-panel-toggle__button').innerWidth(),
+      );
 
       // Toggle visibility
       this.togglePanel(!this.getInitialCollapsedState(), true, false);
@@ -153,10 +162,10 @@ $.entwine('ss', function($) {
      * @param doSaveState - if false, the panel's state will not be persisted via cookies.
      * @desc Toggle the expanded / collapsed state of the panel.
      */
-    togglePanel: function(doExpand, silent, doSaveState) {
+    togglePanel: function (doExpand, silent, doSaveState) {
       var newWidth, collapsedContent;
 
-      if(!silent) {
+      if (!silent) {
         this.trigger('beforetoggle.sspanel', doExpand);
         this.trigger(doExpand ? 'beforeexpand' : 'beforecollapse');
       }
@@ -168,7 +177,7 @@ $.entwine('ss', function($) {
 
       // If an alternative collapsed view exists, toggle it as well
       collapsedContent = this.find('.cms-panel-content-collapsed');
-      if(collapsedContent.length) {
+      if (collapsedContent.length) {
         this.find('.cms-panel-content')[doExpand ? 'show' : 'hide']();
         this.find('.cms-panel-content-collapsed')[doExpand ? 'hide' : 'show']();
       }
@@ -185,52 +194,52 @@ $.entwine('ss', function($) {
       if (doExpand) {
         const title = button.attr('data-expanded-title');
         button.attr('aria-expanded', 'true');
-        button.attr('aria-label', title)
+        button.attr('aria-label', title);
         button.attr('title', title);
         button.html(button.attr('data-expanded-label'));
       } else {
         const title = button.attr('data-collapsed-title');
         button.attr('aria-expanded', 'false');
-        button.attr('aria-label', title)
+        button.attr('aria-label', title);
         button.attr('title', title);
         button.html(button.attr('data-collapsed-label'));
       }
     },
 
-    expandPanel: function(force) {
-      if(!force && !this.hasClass('collapsed')) return;
+    expandPanel: function (force) {
+      if (!force && !this.hasClass('collapsed')) return;
 
       this.togglePanel(true);
     },
 
-    collapsePanel: function(force) {
-      if(!force && this.hasClass('collapsed')) return;
+    collapsePanel: function (force) {
+      if (!force && this.hasClass('collapsed')) return;
 
       this.togglePanel(false);
-    }
+    },
   });
 
   $('.cms-panel *').entwine({
-    getPanel: function() {
+    getPanel: function () {
       return this.parents('.cms-panel:first');
-    }
+    },
   });
 
   $('.cms-panel .cms-panel-toggle__button').entwine({
-    onclick: function(e) {
+    onclick: function (e) {
       e.preventDefault();
       e.stopPropagation();
       const doExpand = this.attr('aria-expanded') === 'false';
       this.closest('.cms-panel').togglePanel(doExpand);
       this._super(e);
-    }
+    },
   });
 
   $('.cms-content-tools.collapsed').entwine({
     // Expand CMS' centre pane, when the pane itself is clicked somewhere
-    onclick: function(e) {
+    onclick: function (e) {
       this.expandPanel();
       this._super(e);
-    }
+    },
   });
 });

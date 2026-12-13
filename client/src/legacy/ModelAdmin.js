@@ -5,13 +5,13 @@ import $ from 'jquery';
 
 import './LeftAndMain.js';
 
-$.entwine('ss', function($){
+$.entwine('ss', function ($) {
   $('.cms-content-tools #Form_SearchForm').entwine({
-    onsubmit: function(e) {
+    onsubmit: function (e) {
       //We need to trigger handleStateChange() explicitly, otherwise handleStageChange()
       //doesn't called if landing from another section of cms
       this.trigger('beforeSubmit');
-    }
+    },
   });
 
   /**
@@ -20,18 +20,18 @@ $.entwine('ss', function($){
    * Toggle import specifications
    */
   $('.importSpec').entwine({
-    onmatch: function() {
+    onmatch: function () {
       this.find('div.details').hide();
-      this.find('a.detailsLink').click(function() {
-        $('#' + $(this).attr('href').replace(/.*#/,'')).slideToggle();
+      this.find('a.detailsLink').click(function () {
+        $('#' + $(this).attr('href').replace(/.*#/, '')).slideToggle();
         return false;
       });
 
       this._super();
     },
-    onunmatch: function() {
+    onunmatch: function () {
       this._super();
-    }
+    },
   });
 
   $('.cms .btn.clear-search').entwine({
@@ -39,6 +39,6 @@ $.entwine('ss', function($){
       e.preventDefault();
       var container = this.parents('.cms-container');
       container.loadPanel(this.attr('href'), '', {}, true, false);
-    }
+    },
   });
 });

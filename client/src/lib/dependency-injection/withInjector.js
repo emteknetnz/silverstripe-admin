@@ -8,7 +8,7 @@ const withInjector = (Component) => {
   };
   // eslint-disable-next-line no-param-reassign
   Component.displayName = `withInjector(
-    ${(Component.displayName || Component.name || 'Component')}
+    ${Component.displayName || Component.name || 'Component'}
   )`;
 
   return Component;

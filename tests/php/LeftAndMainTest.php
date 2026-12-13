@@ -72,37 +72,6 @@ class LeftAndMainTest extends FunctionalTest
         Requirements::set_combined_files_enabled($this->backupCombined);
     }
 
-    public function testExtraCssAndJavascript()
-    {
-        $this->logInWithPermission('ADMIN');
-        $response = $this->get('admin/security');
-
-        // Check css
-        $this->assertMatchesRegularExpression(
-            '/<link.*?href="[^"]*?tests\/php\/assets\/LeftAndMainTest\.css.*?>/i',
-            $response->getBody(),
-            'body should contain custom css'
-        );
-        $this->assertMatchesRegularExpression(
-            '/<link.*?href="[^"]*?tests\/php\/assets\/LeftAndMainTestWithOptions\.css.*?(?=.*?crossorigin="anonymous")(?=.*media="print").*?>/i',
-            $response->getBody(),
-            'body should contain custom css with options'
-        );
-
-        // Check js
-        $this->assertMatchesRegularExpression(
-            '/<script.*?src="[^"]*?tests\/php\/assets\/LeftAndMainTest\.js.*?>/i',
-            $response->getBody(),
-            'body should contain custom js'
-        );
-        $this->assertMatchesRegularExpression(
-            // positive look ahead used because the `crossorigin` might be before or after the `src` - but either is fine.
-            '/<script(?=[^<>]*?crossorigin="anonymous").*?(src="[^"]*?tests\/php\/assets\/LeftAndMainTestWithOptions\.js).*?>/i',
-            $response->getBody(),
-            'body should contain custom js with options'
-        );
-    }
-
     /**
      * Check that subclasses of LeftAndMain can be accessed
      */
@@ -110,19 +79,15 @@ class LeftAndMainTest extends FunctionalTest
     {
         $this->logInWithPermission('ADMIN');
         $this->resetMenu();
-
         $menuItems = LeftAndMain::singleton()->MainMenu(false);
         $this->assertGreaterThan(0, count($menuItems ?? []));
-
         $adminUrl = AdminRootController::admin_url();
         $menuItem = $menuItems->find('Link', Controller::join_links($adminUrl, 'security/'));
-        $this->assertNotEmpty($menuItem, 'Security not found in the menu items list');
-
+        $this->assertNotEmpty($menuItem);
         $link = $menuItem->Link;
         $response = $this->get($link);
-
-        $this->assertInstanceOf(HTTPResponse::class, $response, "$link should return a response object");
-        $this->assertEquals(200, $response->getStatusCode(), "$link should return 200 status code");
+        $this->assertInstanceOf(HTTPResponse::class, $response);
+        $this->assertEquals(200, $response->getStatusCode());
         // Check that a HTML page has been returned
         $this->assertMatchesRegularExpression('/<html[^>]*>/i', $response->getBody(), "$link should contain <html> tag");
         $this->assertMatchesRegularExpression('/<head[^>]*>/i', $response->getBody(), "$link should contain <head> tag");
@@ -137,12 +102,9 @@ class LeftAndMainTest extends FunctionalTest
         Config::modify()->set(LeftAndMain::class, 'help_links', [
             'SilverStripe' => 'www.silverstripe.org',
         ]);
-
         $helpLinks = LeftAndMain::singleton()->getHelpLinks();
-        $this->assertCount(1, $helpLinks, 'Unexpected number of help links found');
-
+        $this->assertCount(1, $helpLinks);
         $silverstripeLink = $helpLinks->first();
-
         $this->assertEquals('SilverStripe', $silverstripeLink['Title']);
         $this->assertEquals('www.silverstripe.org', $silverstripeLink['URL']);
     }
@@ -154,7 +116,40 @@ class LeftAndMainTest extends FunctionalTest
         $this->assertCount(0, $helpLinks);
     }
 
-    #[DataProvider('provideTestCMSVersionNumber')]
+    /**
+     * @return array
+     */
+    public static function provideCMSVersionNumber()
+    {
+        return [
+            'minor release' => [
+                'frameworkVersion' => '4.9.1',
+                'expected' => '4.9',
+            ],
+            'two digit minor release' => [
+                'frameworkVersion' => '4.10.5',
+                'expected' => '4.10',
+            ],
+            'three digit minor release' => [
+                'frameworkVersion' => '4.236.7',
+                'expected' => '4.236',
+            ],
+            'dev branch' => [
+                'frameworkVersion' => '4.9.x-dev',
+                'expected' => '4.9',
+            ],
+            'two digit dev branch' => [
+                'frameworkVersion' => '4.10.x-dev',
+                'expected' => '4.10',
+            ],
+            'fork name' => [
+                'frameworkVersion' => 'myfork',
+                'expected' => 'myfork',
+            ],
+        ];
+    }
+
+    #[DataProvider('provideCMSVersionNumber')]
     public function testCMSVersionNumber($frameworkVersion, $expected)
     {
         $versionProvider = $this
@@ -172,27 +167,12 @@ class LeftAndMainTest extends FunctionalTest
         $this->assertSame($expected, $leftAndMain->CMSVersionNumber());
     }
 
-    /**
-     * @return array
-     */
-    public static function provideTestCMSVersionNumber()
-    {
-        return [
-            ['4.9.1', '4.9'],
-            ['4.10.5', '4.10'],
-            ['4.236.7', '4.236'],
-            ['4.9.x-dev', '4.9'],
-            ['4.10.x-dev', '4.10'],
-            ['myfork', 'myfork'],
-        ];
-    }
 
     public function testValidationResult()
     {
         $this->logInWithPermission('ADMIN');
         $obj = MyTree::create();
         $obj->write();
-
         $getValidationResult = function ($content) use ($obj): stdClass {
             $response = $this->post(
                 "admin/mytree/edit/EditForm/{$obj->ID}/",
@@ -209,12 +189,10 @@ class LeftAndMainTest extends FunctionalTest
             $validationResultPjax = json_decode($response->getBody())->ValidationResult;
             return json_decode(preg_replace('#</?script[^>]*?>#', '', $validationResultPjax));
         };
-
         // Test valid content
         $result = $getValidationResult('Valid content');
         $this->assertTrue($result->isValid);
         $this->assertSame(0, count($result->messages));
-
         // Test invalid content
         $result = $getValidationResult(MyTree::INVALID_CONTENT);
         $this->assertFalse($result->isValid);

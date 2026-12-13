@@ -15,7 +15,9 @@ const BackButton = ({
     noText={noText}
     icon={icon}
     {...props}
-  >{children}</Button>
+  >
+    {children}
+  </Button>
 );
 
 BackButton.propTypes = Button.propTypes;

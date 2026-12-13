@@ -10,3 +10,6 @@ coverage/
 /storybook-static/
 /.storybook/.stories.js
 composer.lock
+/client/dist/
+.eslintcache
+.stylelintcache

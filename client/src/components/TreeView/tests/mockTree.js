@@ -22,8 +22,16 @@ export function makePage(id, parentId, treeTitle, extra = {}) {
   };
 }
 
-const modified = { key: 'modified', text: 'Modified', title: 'Item has unpublished changes' };
-const draft = { key: 'addedtodraft', text: 'Draft', title: 'Item has not been published yet' };
+const modified = {
+  key: 'modified',
+  text: 'Modified',
+  title: 'Item has unpublished changes',
+};
+const draft = {
+  key: 'addedtodraft',
+  text: 'Draft',
+  title: 'Item has not been published yet',
+};
 // A status flag from an extension that gives the flag as a plain string. The server sends no title for that flag.
 const externalLink = { key: 'externallink', text: 'External', title: null };
 
@@ -31,9 +39,15 @@ const externalLink = { key: 'externallink', text: 'External', title: null };
 // cannot view page 9.
 const server = {
   0: [
-    makePage(1, 0, 'Home', { iconClasses: 'record-icon font-icon-page class-Page homepage' }),
+    makePage(1, 0, 'Home', {
+      iconClasses: 'record-icon font-icon-page class-Page homepage',
+    }),
     makePage(2, 0, 'About us', { hasChildren: true }),
-    makePage(3, 0, 'News', { hasChildren: true, limited: true, listViewUrl: 'admin/pages?ParentID=3' }),
+    makePage(3, 0, 'News', {
+      hasChildren: true,
+      limited: true,
+      listViewUrl: 'admin/pages?ParentID=3',
+    }),
     makePage(4, 0, 'Contact us', {
       classes: 'class-Page status-modified',
       statusFlags: [modified],
@@ -41,24 +55,34 @@ const server = {
   ],
   2: [
     makePage(5, 2, 'Our team', { hasChildren: true }),
-    makePage(6, 2, 'History', { classes: 'class-Page status-addedtodraft', statusFlags: [draft] }),
+    makePage(6, 2, 'History', {
+      classes: 'class-Page status-addedtodraft',
+      statusFlags: [draft],
+    }),
   ],
   5: [
     makePage(7, 5, 'Jane Doe'),
     makePage(8, 5, 'Sam Smith'),
-    makePage(9, 5, 'Private profile', { classes: 'class-Page nochildren disabled', canView: false }),
+    makePage(9, 5, 'Private profile', {
+      classes: 'class-Page nochildren disabled',
+      canView: false,
+    }),
     makePage(10, 5, 'Staff intranet', {
       tooltip: '(Record type: Redirector Page) Staff intranet',
       recordClass: 'SilverStripe\\CMS\\Model\\RedirectorPage',
-      classes: 'class-SilverStripe_CMS_Model_RedirectorPage status-externallink',
-      iconClasses: 'record-icon font-icon-p-redirect class-SilverStripe_CMS_Model_RedirectorPage',
+      classes:
+        'class-SilverStripe_CMS_Model_RedirectorPage status-externallink',
+      iconClasses:
+        'record-icon font-icon-p-redirect class-SilverStripe_CMS_Model_RedirectorPage',
       statusFlags: [externalLink],
     }),
   ],
 };
 
 export function getItem(id) {
-  return Object.values(server).flat().find((item) => item.id === id);
+  return Object.values(server)
+    .flat()
+    .find((item) => item.id === id);
 }
 
 export function getChildren(parentId) {

@@ -10,12 +10,14 @@ function HeaderField({
   className = '',
   extraClass = '',
   id,
-  data: { headingLevel, title }
+  data: { headingLevel, title },
 }) {
   const Heading = `h${headingLevel || 3}`;
   return (
     <div className="field">
-      <Heading className={classnames(className, extraClass)} id={id}>{title}</Heading>
+      <Heading className={classnames(className, extraClass)} id={id}>
+        {title}
+      </Heading>
     </div>
   );
 }

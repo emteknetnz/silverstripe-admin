@@ -47,19 +47,20 @@ import debounceByElement from 'lib/debounceByElement';
  * @author Ingo Schommer, SilverStripe Ltd.
  * @license BSD License
  */
-(function($) {
-  $.fn.changetracker = function(_options) {
+(function ($) {
+  $.fn.changetracker = function (_options) {
     var self = this;
 
-    if(this.length > 1){
-      this.each(function(i, item) {
+    if (this.length > 1) {
+      this.each(function (i, item) {
         this.changetracker(_options);
       });
       return this;
     }
 
     this.defaults = {
-      fieldSelector: ':input:not(:button,[type="submit"],[type="search"],.gridstate)',
+      fieldSelector:
+        ':input:not(:button,[type="submit"],[type="search"],.gridstate)',
       ignoreFieldSelector: '',
       changedCssClass: 'changed',
     };
@@ -68,9 +69,13 @@ import debounceByElement from 'lib/debounceByElement';
 
     // It is mandatory to never allow the search box or markup in the preview to affect change tracking.
     // Make sure there's no leading comma
-    options.ignoreFieldSelector = `${options.ignoreFieldSelector},.no-change-track,.search-box *,.cms-navigator *`.replace(/^,/, '');
+    options.ignoreFieldSelector =
+      `${options.ignoreFieldSelector},.no-change-track,.search-box *,.cms-navigator *`.replace(
+        /^,/,
+        '',
+      );
 
-    this.initialize = function() {
+    this.initialize = function () {
       // optional metadata plugin support
       if ($.meta) options = $.extend({}, options, this.data());
 
@@ -78,14 +83,16 @@ import debounceByElement from 'lib/debounceByElement';
       self.data('dirty', false);
 
       // Get value from field for purposes of change tracking
-      var fieldValue = function($field) {
+      var fieldValue = function ($field) {
         // Get radio
         if ($field.is(':radio')) {
-          var checkedItems = self.find(':input[name=' + $field.attr('name') + ']:checked');
+          var checkedItems = self.find(
+            ':input[name=' + $field.attr('name') + ']:checked',
+          );
           return checkedItems.length ? checkedItems.val() : 0;
         }
 
-        if($field.is(':checkbox')) {
+        if ($field.is(':checkbox')) {
           return $field.is(':checked') ? 1 : 0;
         }
 
@@ -97,19 +104,19 @@ import debounceByElement from 'lib/debounceByElement';
         }
 
         return value;
-      }
+      };
 
       /**
        * Get serialised value for this form
        */
       var formValue = function () {
         var value = [];
-        self.getFields().each(function() {
+        self.getFields().each(function () {
           var name = $(this).prop('name');
           if (name) {
             value.push({
               name: name,
-              value: fieldValue($(this))
+              value: fieldValue($(this)),
             });
           }
         });
@@ -155,7 +162,9 @@ import debounceByElement from 'lib/debounceByElement';
           $field.removeClass(options.changedCssClass);
           // Unset changed state on all radio buttons of the same name
           if ($field.is(':radio')) {
-            self.find(':radio[name=' + $field.attr('name') + ']').removeClass(options.changedCssClass);
+            self
+              .find(':radio[name=' + $field.attr('name') + ']')
+              .removeClass(options.changedCssClass);
           }
 
           // Perform global change detection on the form
@@ -165,13 +174,17 @@ import debounceByElement from 'lib/debounceByElement';
 
       const debounceOptions = { leading: true, trailing: true };
       const debounceWait = 250;
-      var ondetect = debounceByElement(detectChanges, debounceWait, debounceOptions);
+      var ondetect = debounceByElement(
+        detectChanges,
+        debounceWait,
+        debounceOptions,
+      );
       var onchange = debounce(handleChanges, debounceWait, debounceOptions);
 
       // Delegate handlers
-      self.on('click.changetracker', options.fieldSelector , onchange);
-      self.on('keyup.changetracker', options.fieldSelector , onchange);
-      self.on('change.changetracker', options.fieldSelector , onchange);
+      self.on('click.changetracker', options.fieldSelector, onchange);
+      self.on('keyup.changetracker', options.fieldSelector, onchange);
+      self.on('change.changetracker', options.fieldSelector, onchange);
 
       // Bind observer to subtree
       self.on('change.changetracker', function (e) {
@@ -179,13 +192,13 @@ import debounceByElement from 'lib/debounceByElement';
       });
 
       // Set initial state
-      this.getFields().each(function() {
+      this.getFields().each(function () {
         var origVal = fieldValue($(this));
         $(this).data('changetracker.origVal', origVal);
       });
 
       // Set dirty handler
-      self.on('dirty.changetracker', function(e) {
+      self.on('dirty.changetracker', function (e) {
         self.data('dirty', true);
         ondetect(e.target)();
       });
@@ -193,24 +206,20 @@ import debounceByElement from 'lib/debounceByElement';
       this.data('changetracker', true);
     };
 
-    this.destroy = function() {
+    this.destroy = function () {
       this.reset();
-      this
-        .off('.changetracker')
-        .removeData('changetracker');
+      this.off('.changetracker').removeData('changetracker');
     };
 
     /**
      * Reset change state of all form fields and the form itself.
      */
-    this.reset = function() {
-      this.getFields().each(function() {
+    this.reset = function () {
+      this.getFields().each(function () {
         self.resetField(this);
       });
 
-      this
-        .data('dirty', false)
-        .removeClass(options.changedCssClass);
+      this.data('dirty', false).removeClass(options.changedCssClass);
     };
 
     /**
@@ -219,7 +228,7 @@ import debounceByElement from 'lib/debounceByElement';
      *
      * @param DOMElement field
      */
-    this.resetField = function(field) {
+    this.resetField = function (field) {
       return $(field)
         .removeData('changetracker.origVal')
         .removeClass(options.changedCssClass);
@@ -228,10 +237,8 @@ import debounceByElement from 'lib/debounceByElement';
     /**
      * @return jQuery Collection of fields
      */
-    this.getFields = function() {
-      return this
-        .find(options.fieldSelector)
-        .not(options.ignoreFieldSelector);
+    this.getFields = function () {
+      return this.find(options.fieldSelector).not(options.ignoreFieldSelector);
     };
 
     // Support invoking "public" methods as string arguments
@@ -249,6 +256,5 @@ import debounceByElement from 'lib/debounceByElement';
       }, 0);
       return this;
     }
-
   };
-}(jQuery));
+})(jQuery);

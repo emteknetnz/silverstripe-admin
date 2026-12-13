@@ -10,7 +10,7 @@ function makeProps(obj = {}) {
     onClick: jest.fn(),
     onClickArg: undefined,
     children: 'List item',
-    ...obj
+    ...obj,
   };
 }
 
@@ -23,7 +23,7 @@ test('ListGroupItem renders with default className', () => {
 
 test('ListGroupItem renders with custom className', () => {
   const { container } = render(
-    <ListGroupItem {...makeProps({ className: 'active' })} />
+    <ListGroupItem {...makeProps({ className: 'active' })} />,
   );
   const link = container.querySelector('.list-group-item');
   expect(link.classList.contains('active')).toBe(true);
@@ -37,7 +37,7 @@ test('ListGroupItem renders with children text', () => {
 
 test('ListGroupItem renders with multiple classes', () => {
   const { container } = render(
-    <ListGroupItem {...makeProps({ className: 'active disabled' })} />
+    <ListGroupItem {...makeProps({ className: 'active disabled' })} />,
   );
   const link = container.querySelector('.list-group-item');
   expect(link.classList.contains('active')).toBe(true);
@@ -61,7 +61,7 @@ test('ListGroupItem calls onClick with correct arguments on click', () => {
   const onClick = jest.fn();
   const onClickArg = { id: 'item-1' };
   const { container } = render(
-    <ListGroupItem {...makeProps({ onClick, onClickArg })} />
+    <ListGroupItem {...makeProps({ onClick, onClickArg })} />,
   );
   const link = container.querySelector('a');
   fireEvent.click(link);
@@ -71,7 +71,7 @@ test('ListGroupItem calls onClick with correct arguments on click', () => {
 
 test('ListGroupItem does not call onClick when not provided', () => {
   const { container } = render(
-    <ListGroupItem {...makeProps({ onClick: undefined })} />
+    <ListGroupItem {...makeProps({ onClick: undefined })} />,
   );
   const link = container.querySelector('a');
   expect(() => {
@@ -81,9 +81,7 @@ test('ListGroupItem does not call onClick when not provided', () => {
 
 test('ListGroupItem onClick receives event object', () => {
   const onClick = jest.fn();
-  const { container } = render(
-    <ListGroupItem {...makeProps({ onClick })} />
-  );
+  const { container } = render(<ListGroupItem {...makeProps({ onClick })} />);
   const link = container.querySelector('a');
   fireEvent.click(link);
   const eventArg = onClick.mock.calls[0][0];
@@ -93,9 +91,7 @@ test('ListGroupItem onClick receives event object', () => {
 
 test('ListGroupItem with complex children renders correctly', () => {
   const children = <span className="badge">5</span>;
-  const { container } = render(
-    <ListGroupItem {...makeProps({ children })} />
-  );
+  const { container } = render(<ListGroupItem {...makeProps({ children })} />);
   const badge = container.querySelector('.badge');
   expect(badge).not.toBeNull();
   expect(badge.textContent).toBe('5');
@@ -103,9 +99,7 @@ test('ListGroupItem with complex children renders correctly', () => {
 
 test('ListGroupItem onClick is called multiple times on multiple clicks', () => {
   const onClick = jest.fn();
-  const { container } = render(
-    <ListGroupItem {...makeProps({ onClick })} />
-  );
+  const { container } = render(<ListGroupItem {...makeProps({ onClick })} />);
   const link = container.querySelector('a');
   fireEvent.click(link);
   fireEvent.click(link);
@@ -117,7 +111,7 @@ test('ListGroupItem passes onClickArg to onClick handler', () => {
   const onClick = jest.fn();
   const onClickArg = { itemId: 42, name: 'test-item' };
   const { container } = render(
-    <ListGroupItem {...makeProps({ onClick, onClickArg })} />
+    <ListGroupItem {...makeProps({ onClick, onClickArg })} />,
   );
   const link = container.querySelector('a');
   fireEvent.click(link);
@@ -128,7 +122,7 @@ test('ListGroupItem passes onClickArg to onClick handler', () => {
 test('ListGroupItem with undefined onClickArg', () => {
   const onClick = jest.fn();
   const { container } = render(
-    <ListGroupItem {...makeProps({ onClick, onClickArg: undefined })} />
+    <ListGroupItem {...makeProps({ onClick, onClickArg: undefined })} />,
   );
   const link = container.querySelector('a');
   fireEvent.click(link);
@@ -138,7 +132,7 @@ test('ListGroupItem with undefined onClickArg', () => {
 test('ListGroupItem with null onClickArg', () => {
   const onClick = jest.fn();
   const { container } = render(
-    <ListGroupItem {...makeProps({ onClick, onClickArg: null })} />
+    <ListGroupItem {...makeProps({ onClick, onClickArg: null })} />,
   );
   const link = container.querySelector('a');
   fireEvent.click(link);
@@ -147,7 +141,7 @@ test('ListGroupItem with null onClickArg', () => {
 
 test('ListGroupItem with empty className string', () => {
   const { container } = render(
-    <ListGroupItem {...makeProps({ className: '' })} />
+    <ListGroupItem {...makeProps({ className: '' })} />,
   );
   const link = container.querySelector('a');
   expect(link.className).toBe('list-group-item ');

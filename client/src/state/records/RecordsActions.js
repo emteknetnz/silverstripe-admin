@@ -13,10 +13,10 @@ import ACTION_TYPES from './RecordsActionTypes';
  * @return string
  */
 function populate(template, params) {
-  return Object.keys(params)
-    .reduce((result, name) => (
-      result.replace(`:${name}`, params[name])
-    ), template);
+  return Object.keys(params).reduce(
+    (result, name) => result.replace(`:${name}`, params[name]),
+    template,
+  );
 }
 
 /**
@@ -37,13 +37,14 @@ export function fetchRecords(recordType, method, url) {
       payload,
     });
 
-    const args = methodToLowerCase === 'get'
-      ? [populate(url, payload), headers]
-      : [populate(url, payload), {}, headers];
+    const args =
+      methodToLowerCase === 'get'
+        ? [populate(url, payload), headers]
+        : [populate(url, payload), {}, headers];
 
     return backend[methodToLowerCase](...args)
-      .then(response => response.json())
-      .then(json => {
+      .then((response) => response.json())
+      .then((json) => {
         dispatch({
           type: ACTION_TYPES.FETCH_RECORDS_SUCCESS,
           payload: { recordType, data: json },
@@ -77,13 +78,14 @@ export function fetchRecord(recordType, method, url) {
       payload,
     });
 
-    const args = methodToLowerCase === 'get'
-      ? [populate(url, payload), headers]
-      : [populate(url, payload), {}, headers];
+    const args =
+      methodToLowerCase === 'get'
+        ? [populate(url, payload), headers]
+        : [populate(url, payload), {}, headers];
 
     return backend[methodToLowerCase](...args)
-      .then(response => response.json())
-      .then(json => {
+      .then((response) => response.json())
+      .then((json) => {
         dispatch({
           type: ACTION_TYPES.FETCH_RECORD_SUCCESS,
           payload: { recordType, data: json },
@@ -111,9 +113,10 @@ export function fetchRecord(recordType, method, url) {
 export function deleteRecord(recordType, id, method, url, headers = {}) {
   const payload = { recordType, id };
   const methodToLowerCase = method.toLowerCase();
-  const args = methodToLowerCase === 'get'
-    ? [populate(url, payload), headers]
-    : [populate(url, payload), {}, headers];
+  const args =
+    methodToLowerCase === 'get'
+      ? [populate(url, payload), headers]
+      : [populate(url, payload), {}, headers];
 
   return (dispatch) => {
     dispatch({

@@ -6,16 +6,17 @@ import LabelField from '../LabelField';
 
 test('LabelField render() renders', () => {
   const { container } = render(
-    <LabelField {...{
-      id: 123,
-      className: 'my-classname',
-      extraClass: 'my-extra-class',
-      title: 'my-title',
-      data: {
-        target: 'my-target'
-      }
-    }}
-    />
+    <LabelField
+      {...{
+        id: 123,
+        className: 'my-classname',
+        extraClass: 'my-extra-class',
+        title: 'my-title',
+        data: {
+          target: 'my-target',
+        },
+      }}
+    />,
   );
   expect(container.querySelectorAll('label')).toHaveLength(1);
 });

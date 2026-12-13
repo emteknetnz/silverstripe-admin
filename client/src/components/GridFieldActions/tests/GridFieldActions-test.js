@@ -21,76 +21,87 @@ const link = {
 
 test('GridFieldActions.render() should not render, if there are no actions', () => {
   const { container } = render(
-    <GridFieldActions {...{
-      schema: []
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [],
+      }}
+    />,
   );
   expect(container.querySelectorAll('.action')).toHaveLength(0);
 });
 
 test('GridFieldActions.render() should render a single button, if there is only one action', () => {
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [link]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [link],
+      }}
+    />,
   );
   expect(container.querySelectorAll('.action')).toHaveLength(1);
 });
 
 test('GridFieldActions.render() should render a menu, if there is more than one action', () => {
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [button, link]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [button, link],
+      }}
+    />,
   );
-  expect(container.querySelector('.action-menu__toggle').getAttribute('aria-label')).toBe('View actions');
+  expect(
+    container.querySelector('.action-menu__toggle').getAttribute('aria-label'),
+  ).toBe('View actions');
 });
 
 test('GridFieldActions.renderSingleAction() should render a button', () => {
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [button]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [button],
+      }}
+    />,
   );
   expect(container.querySelector('button').type).toBe('submit');
 });
 
 test('GridFieldActions.renderSingleAction() should render a link', () => {
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [link]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [link],
+      }}
+    />,
   );
   expect(container.querySelector('a').classList).toContain('action');
 });
 
 test('GridFieldActions.renderSingleAction() should render a link when type is null', () => {
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [{
-        type: null,
-        title: 'Link',
-        url: '/test-url',
-        group: 'My Group',
-        data: {},
-      }]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [
+          {
+            type: null,
+            title: 'Link',
+            url: '/test-url',
+            group: 'My Group',
+            data: {},
+          },
+        ],
+      }}
+    />,
   );
   expect(container.querySelector('a').classList).toContain('action');
 });
 
 test('GridFieldActions.renderMultipleActions() should render the correct type of element according to action type', () => {
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [button, link]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [button, link],
+      }}
+    />,
   );
   const actions = container.querySelectorAll('.action');
   expect(actions[0].innerHTML).toBe('Button');
@@ -101,34 +112,36 @@ test('GridFieldActions.renderMultipleActions() should render the correct type of
 
 test('GridFieldActions.renderMultipleActions() should not render a divider if there is only one defined', () => {
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [button, link]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [button, link],
+      }}
+    />,
   );
   expect(container.querySelector('.dropdown-divider')).toBeNull();
 });
 
 test('GridFieldActions.renderMultipleActions() should render dividers according to groups provided declared for each actions', () => {
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [
-        {
-          type: 'submit',
-          title: 'Button',
-          group: 'First Group',
-          data: {},
-        },
-        {
-          type: 'link',
-          title: 'Link',
-          url: '/test-url',
-          group: 'Second Group',
-          data: {},
-        }
-      ]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [
+          {
+            type: 'submit',
+            title: 'Button',
+            group: 'First Group',
+            data: {},
+          },
+          {
+            type: 'link',
+            title: 'Link',
+            url: '/test-url',
+            group: 'Second Group',
+            data: {},
+          },
+        ],
+      }}
+    />,
   );
   const actionMenu = container.querySelector('.action-menu__dropdown').children;
   expect(actionMenu).toHaveLength(3);
@@ -139,51 +152,52 @@ test('GridFieldActions.renderMultipleActions() should render dividers according 
 
 test('GridFieldActions.renderMultipleActions() ', () => {
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [
-        {
-          type: 'submit',
-          title: 'Button',
-          group: 'First Group',
-          data: {},
-        },
-        {
-          type: 'link',
-          title: 'Link',
-          url: '/test-url',
-          group: 'Second Group',
-          data: {},
-        },
-        {
-          type: 'link',
-          title: 'Link',
-          url: '/test-url',
-          group: 'Third Group',
-          data: {},
-        },
-        {
-          type: 'submit',
-          title: 'Button',
-          group: 'First Group',
-          data: {},
-        },
-        {
-          type: 'link',
-          title: 'Link',
-          url: '/test-url',
-          group: 'Second Group',
-          data: {},
-        },
-        {
-          type: 'link',
-          title: 'Link',
-          url: '/test-url',
-          group: 'Third Group',
-          data: {},
-        }
-      ]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [
+          {
+            type: 'submit',
+            title: 'Button',
+            group: 'First Group',
+            data: {},
+          },
+          {
+            type: 'link',
+            title: 'Link',
+            url: '/test-url',
+            group: 'Second Group',
+            data: {},
+          },
+          {
+            type: 'link',
+            title: 'Link',
+            url: '/test-url',
+            group: 'Third Group',
+            data: {},
+          },
+          {
+            type: 'submit',
+            title: 'Button',
+            group: 'First Group',
+            data: {},
+          },
+          {
+            type: 'link',
+            title: 'Link',
+            url: '/test-url',
+            group: 'Second Group',
+            data: {},
+          },
+          {
+            type: 'link',
+            title: 'Link',
+            url: '/test-url',
+            group: 'Third Group',
+            data: {},
+          },
+        ],
+      }}
+    />,
   );
   const actionMenu = container.querySelector('.action-menu__dropdown').children;
   expect(actionMenu).toHaveLength(8);
@@ -199,10 +213,11 @@ test('GridFieldActions.renderMultipleActions() ', () => {
 
 test('GridFieldActions.renderSingleAction() should render a button with submit type', () => {
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [button]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [button],
+      }}
+    />,
   );
   const buttonEl = container.querySelector('button');
   expect(buttonEl.type).toBe('submit');
@@ -215,13 +230,14 @@ test('GridFieldActions.renderSingleAction() should render a link without url att
     title: 'Submit Button',
     group: 'My Group',
     data: {},
-    url: '/some-url'
+    url: '/some-url',
   };
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [submitWithUrl]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [submitWithUrl],
+      }}
+    />,
   );
   const buttonEl = container.querySelector('button');
   expect(buttonEl.hasAttribute('href')).toBe(false);
@@ -236,14 +252,15 @@ test('GridFieldActions.renderSingleAction() should render button with data attri
       'data-url': '/action-url',
       'data-action-state': 'publish',
       name: 'action_publish',
-      classNames: 'extra-class'
-    }
+      classNames: 'extra-class',
+    },
   };
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [actionWithData]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [actionWithData],
+      }}
+    />,
   );
   const buttonEl = container.querySelector('button');
   expect(buttonEl.getAttribute('data-url')).toBe('/action-url');
@@ -263,14 +280,15 @@ test('GridFieldActions.renderSingleAction() should render link with data attribu
       'data-url': '/row-edit-url',
       'data-action-state': 'edit',
       name: 'action_edit',
-      classNames: 'btn-link'
-    }
+      classNames: 'btn-link',
+    },
   };
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [linkWithData]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [linkWithData],
+      }}
+    />,
   );
   const linkEl = container.querySelector('a');
   expect(linkEl.getAttribute('href')).toBe('/edit-url');
@@ -286,14 +304,15 @@ test('GridFieldActions.renderSingleAction() should render button with icon', () 
     title: 'Delete',
     group: 'My Group',
     data: {
-      icon: 'trash'
-    }
+      icon: 'trash',
+    },
   };
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [actionWithIcon]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [actionWithIcon],
+      }}
+    />,
   );
   const icon = container.querySelector('.font-icon-trash');
   expect(icon).not.toBeNull();
@@ -307,14 +326,15 @@ test('GridFieldActions.renderSingleAction() should render link with icon', () =>
     url: '/export',
     group: 'My Group',
     data: {
-      icon: 'download'
-    }
+      icon: 'download',
+    },
   };
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [linkWithIcon]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [linkWithIcon],
+      }}
+    />,
   );
   const icon = container.querySelector('.font-icon-download');
   expect(icon).not.toBeNull();
@@ -323,10 +343,11 @@ test('GridFieldActions.renderSingleAction() should render link with icon', () =>
 
 test('GridFieldActions.renderSingleAction() should render button with color secondary', () => {
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [button]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [button],
+      }}
+    />,
   );
   const buttonEl = container.querySelector('button');
   expect(buttonEl.classList.contains('btn-secondary')).toBe(true);
@@ -337,13 +358,14 @@ test('GridFieldActions.renderMultipleActions() should render actions without ico
     type: 'submit',
     title: 'No Icon Action',
     group: 'My Group',
-    data: {}
+    data: {},
   };
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [button, actionNoIcon]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [button, actionNoIcon],
+      }}
+    />,
   );
   const actions = container.querySelectorAll('.action');
   expect(actions[1].textContent).toBe('No Icon Action');
@@ -355,39 +377,45 @@ test('GridFieldActions.renderMultipleActions() should render actions with multip
     type: 'submit',
     title: 'Save',
     group: 'Save Group',
-    data: { icon: 'save' }
+    data: { icon: 'save' },
   };
   const action2 = {
     type: 'link',
     title: 'Preview',
     url: '/preview',
     group: 'Save Group',
-    data: { icon: 'external-link' }
+    data: { icon: 'external-link' },
   };
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [action1, action2]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [action1, action2],
+      }}
+    />,
   );
-  const actionIcons = container.querySelectorAll('.action [class*="font-icon-"]');
+  const actionIcons = container.querySelectorAll(
+    '.action [class*="font-icon-"]',
+  );
   expect(actionIcons).toHaveLength(2);
   expect(actionIcons[0].classList.contains('font-icon-save')).toBe(true);
-  expect(actionIcons[1].classList.contains('font-icon-external-link')).toBe(true);
+  expect(actionIcons[1].classList.contains('font-icon-external-link')).toBe(
+    true,
+  );
 });
 
 test('GridFieldActions.renderMultipleActions() should throw error when action has no group', () => {
   const actionNoGroup = {
     type: 'submit',
     title: 'No Group',
-    data: {}
+    data: {},
   };
   expect(() => {
     render(
-      <GridFieldActions {...{
-        schema: [button, actionNoGroup]
-      }}
-      />
+      <GridFieldActions
+        {...{
+          schema: [button, actionNoGroup],
+        }}
+      />,
     );
   }).toThrow('Action: "No Group" has no group assigned');
 });
@@ -398,14 +426,15 @@ test('GridFieldActions should merge custom classNames with action class', () => 
     title: 'Multi Class',
     group: 'My Group',
     data: {
-      classNames: 'class-one class-two'
-    }
+      classNames: 'class-one class-two',
+    },
   };
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [actionWithMultipleClasses]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [actionWithMultipleClasses],
+      }}
+    />,
   );
   const buttonEl = container.querySelector('button');
   expect(buttonEl.classList.contains('action')).toBe(true);
@@ -415,14 +444,17 @@ test('GridFieldActions should merge custom classNames with action class', () => 
 
 test('GridFieldActions.renderMultipleActions() should render action menu with correct dropdown props', () => {
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [button, link]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [button, link],
+      }}
+    />,
   );
   const dropdownMenu = container.querySelector('.action-menu__dropdown');
   expect(dropdownMenu).not.toBeNull();
-  expect(dropdownMenu.parentElement.querySelector('.action-menu__toggle')).not.toBeNull();
+  expect(
+    dropdownMenu.parentElement.querySelector('.action-menu__toggle'),
+  ).not.toBeNull();
 });
 
 test('GridFieldActions.renderMultipleActions() should group actions by group name correctly', () => {
@@ -430,26 +462,27 @@ test('GridFieldActions.renderMultipleActions() should group actions by group nam
     type: 'submit',
     title: 'First Group Action 1',
     group: 'Group A',
-    data: {}
+    data: {},
   };
   const action2 = {
     type: 'link',
     title: 'First Group Action 2',
     url: '/url',
     group: 'Group A',
-    data: {}
+    data: {},
   };
   const action3 = {
     type: 'submit',
     title: 'Second Group Action',
     group: 'Group B',
-    data: {}
+    data: {},
   };
   const { container } = render(
-    <GridFieldActions {...{
-      schema: [action1, action2, action3]
-    }}
-    />
+    <GridFieldActions
+      {...{
+        schema: [action1, action2, action3],
+      }}
+    />,
   );
   const actionMenu = container.querySelector('.action-menu__dropdown').children;
   expect(actionMenu).toHaveLength(4);

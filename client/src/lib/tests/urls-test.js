@@ -45,7 +45,10 @@ describe('urls', () => {
     });
 
     it('should retain URL scheme, host, query string, and fragment identifier', () => {
-      const value = joinUrlPaths('https://www.example.com/', 'some-path?arg=val#some-id');
+      const value = joinUrlPaths(
+        'https://www.example.com/',
+        'some-path?arg=val#some-id',
+      );
       expect(value).toBe('https://www.example.com/some-path?arg=val#some-id');
     });
 

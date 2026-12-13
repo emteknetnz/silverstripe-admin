@@ -42,12 +42,7 @@ const buildFormContainer = (base = buildBaseContainer()) => ({
    * @returns {function}
    */
   getSchema(context, ...args) {
-    return base.get.call(
-      this,
-      SCHEMA_MIDDLEWARE_SERVICE,
-      context,
-      ...args
-    );
+    return base.get.call(this, SCHEMA_MIDDLEWARE_SERVICE, context, ...args);
   },
 
   /**
@@ -57,12 +52,7 @@ const buildFormContainer = (base = buildBaseContainer()) => ({
    * @returns {function}
    */
   getValidation(context, ...args) {
-    return base.get.call(
-      this,
-      VALIDATION_MIDDLEWARE_SERVICE,
-      context,
-      ...args
-    );
+    return base.get.call(this, VALIDATION_MIDDLEWARE_SERVICE, context, ...args);
   },
 
   /**
@@ -72,14 +62,13 @@ const buildFormContainer = (base = buildBaseContainer()) => ({
    * @returns {{alterSchema, addValidation}}
    */
   createTransformer(name, priorities) {
-    const factory = (serviceName) => (context, wrapper) => (
+    const factory = (serviceName) => (context, wrapper) =>
       base.customise.call(
         this,
         { name, ...priorities },
         `${serviceName}.${context}`,
-        wrapper
-      )
-    );
+        wrapper,
+      );
 
     return {
       alterSchema: factory(SCHEMA_MIDDLEWARE_SERVICE),
@@ -94,7 +83,7 @@ const buildFormContainer = (base = buildBaseContainer()) => ({
    * @returns {function}
    */
   getFactory(key, middlewareMatches) {
-    const factories = middlewareMatches.map(middleware => middleware.factory);
+    const factories = middlewareMatches.map((middleware) => middleware.factory);
     if (key === SCHEMA_MIDDLEWARE_SERVICE) {
       return this.getSchemaReducer(factories);
     } else if (key === VALIDATION_MIDDLEWARE_SERVICE) {
@@ -132,17 +121,13 @@ const buildFormContainer = (base = buildBaseContainer()) => ({
   getValidationReducer(factories) {
     return (values, schema) => {
       const validation = new FormValidationManager(values);
-      factories.forEach(factory => factory(values, validation, schema));
+      factories.forEach((factory) => factory(values, validation, schema));
 
       return validation.getState();
     };
   },
-
 });
 
-export {
-  SCHEMA_MIDDLEWARE_SERVICE,
-  VALIDATION_MIDDLEWARE_SERVICE,
-};
+export { SCHEMA_MIDDLEWARE_SERVICE, VALIDATION_MIDDLEWARE_SERVICE };
 
 export default buildFormContainer;

@@ -2,10 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import i18n from 'i18n';
 
-function Paginator({
-  title = '',
-  ...props
-}) {
+function Paginator({ title = '', ...props }) {
   // Note that props.page is 1-based i.e. the first page is 1, not 0
   const totalPages = Math.ceil(props.totalItems / props.maxItemsPerPage);
 
@@ -16,7 +13,11 @@ function Paginator({
   function createOptions() {
     const options = [];
     for (let page = 1; page <= totalPages; page++) {
-      options.push(<option key={page} value={page}>{page}</option>);
+      options.push(
+        <option key={page} value={page}>
+          {page}
+        </option>,
+      );
     }
     return options;
   }
@@ -59,19 +60,22 @@ function Paginator({
     const ariaLabel = i18n.inject(
       i18n._t(
         'Admin.CURRENT_PAGE_CURRENTLY',
-        'Current page, currently {current} of {total}'
+        'Current page, currently {current} of {total}',
       ),
-      { current, total }
+      { current, total },
     );
-    return <>
-      <select
-        value={current}
-        onChange={(evt) => handleSelect(evt)}
-        aria-label={ariaLabel}
-      >
-        {createOptions()}
-      </select> / {totalPages}
-    </>;
+    return (
+      <>
+        <select
+          value={current}
+          onChange={(evt) => handleSelect(evt)}
+          aria-label={ariaLabel}
+        >
+          {createOptions()}
+        </select>{' '}
+        / {totalPages}
+      </>
+    );
   }
 
   /**
@@ -82,10 +86,15 @@ function Paginator({
       return null;
     }
     const label = i18n._t('Admin.PREVIOUS', 'Previous');
-    return <button type="button" onClick={() => handlePrev()}>
-      <span className="paginator-icon font-icon-angle-left" aria-hidden="true" />
-      <span className="visually-hidden">{label}</span>
-    </button>;
+    return (
+      <button type="button" onClick={() => handlePrev()}>
+        <span
+          className="paginator-icon font-icon-angle-left"
+          aria-hidden="true"
+        />
+        <span className="visually-hidden">{label}</span>
+      </button>
+    );
   }
 
   /**
@@ -96,10 +105,15 @@ function Paginator({
       return null;
     }
     const label = i18n._t('Admin.NEXT', 'Next');
-    return <button type="button" onClick={() => handleNext()}>
-      <span className="paginator-icon font-icon-angle-right" aria-hidden="true" />
-      <span className="visually-hidden">{label}</span>
-    </button>;
+    return (
+      <button type="button" onClick={() => handleNext()}>
+        <span
+          className="paginator-icon font-icon-angle-right"
+          aria-hidden="true"
+        />
+        <span className="visually-hidden">{label}</span>
+      </button>
+    );
   }
 
   /**
@@ -108,20 +122,22 @@ function Paginator({
   function getAriaLabel() {
     return title
       ? i18n.inject(
-        i18n._t('Admin.PAGINATION_FOR_TITLE', 'Pagination for {title}'),
-        { title }
-      )
+          i18n._t('Admin.PAGINATION_FOR_TITLE', 'Pagination for {title}'),
+          { title },
+        )
       : i18n._t('Admin.PAGINATION', 'Pagination');
   }
 
   // Render the paginator
-  return <nav aria-label={getAriaLabel()} className="paginator-footer">
-    <div>
-      <div className="paginator-prev">{renderPrevButton()}</div>
-      <div className="paginator-page">{renderSelect()}</div>
-      <div className="paginator-next">{renderNextButton()}</div>
-    </div>
-  </nav>;
+  return (
+    <nav aria-label={getAriaLabel()} className="paginator-footer">
+      <div>
+        <div className="paginator-prev">{renderPrevButton()}</div>
+        <div className="paginator-page">{renderSelect()}</div>
+        <div className="paginator-next">{renderNextButton()}</div>
+      </div>
+    </nav>
+  );
 }
 
 Paginator.propTypes = {

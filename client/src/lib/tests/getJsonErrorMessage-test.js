@@ -5,9 +5,10 @@ import getJsonErrorMessage from '../getJsonErrorMessage';
 test('getJsonErrorMessage known error', async () => {
   const err = {
     response: {
-      json: () => Promise.resolve({
-        errors: [{ value: 'My error message', }],
-      }),
+      json: () =>
+        Promise.resolve({
+          errors: [{ value: 'My error message' }],
+        }),
     },
   };
   const actual = await getJsonErrorMessage(err);

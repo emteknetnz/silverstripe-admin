@@ -67,8 +67,8 @@ const FormAlert = ({
         extraClass,
       ]),
       color: getMessageStyle(),
-      toggle: (closeLabel) ? handleClosed : null,
-      isOpen: (closeLabel) ? isVisible : true,
+      toggle: closeLabel ? handleClosed : null,
+      isOpen: closeLabel ? isVisible : true,
     };
   };
 
@@ -76,11 +76,7 @@ const FormAlert = ({
     // needs to be inside a div because the `Alert` component does some magic with props.children
     const body = castStringToElement('div', value);
     if (body) {
-      return (
-        <Alert {...getMessageProps()}>
-          {body}
-        </Alert>
-      );
+      return <Alert {...getMessageProps()}>{body}</Alert>;
     }
   }
   return null;

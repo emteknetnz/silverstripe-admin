@@ -5,14 +5,8 @@ import * as schemaActions from 'state/schema/SchemaActions';
 import { connect } from 'react-redux';
 
 const FileSchemaHandler = (_props) => {
-  const {
-    Component: TargetComponent,
-    ...props
-  } = _props;
-  const {
-    schemaUrl,
-    actions
-  } = props;
+  const { Component: TargetComponent, ...props } = _props;
+  const { schemaUrl, actions } = props;
 
   /**
    * Compares the current properties with received properties and determines if overrides need to be
@@ -20,28 +14,31 @@ const FileSchemaHandler = (_props) => {
    *
    * @param {object} propsParam
    */
-  const setOverrides = useCallback((propsParam = null) => {
-    if (!propsParam) {
-      // clear any overrides that may be in place
-      if (schemaUrl) {
-        actions.schema.setSchemaStateOverrides(schemaUrl, null);
+  const setOverrides = useCallback(
+    (propsParam = null) => {
+      if (!propsParam) {
+        // clear any overrides that may be in place
+        if (schemaUrl) {
+          actions.schema.setSchemaStateOverrides(schemaUrl, null);
+        }
+      } else if (propsParam.schemaUrl) {
+        const attrs = Object.assign({}, propsParam.fileAttributes);
+
+        delete attrs.ID;
+
+        const overrides = {
+          fields: Object.entries(attrs).map((field) => {
+            const [name, value] = field;
+            return { name, value };
+          }),
+        };
+        // set overrides into redux store, so that it can be accessed by FormBuilder with the same
+        // schemaUrl.
+        actions.schema.setSchemaStateOverrides(propsParam.schemaUrl, overrides);
       }
-    } else if (propsParam.schemaUrl) {
-      const attrs = Object.assign({}, propsParam.fileAttributes);
-
-      delete attrs.ID;
-
-      const overrides = {
-        fields: Object.entries(attrs).map((field) => {
-          const [name, value] = field;
-          return { name, value };
-        }),
-      };
-      // set overrides into redux store, so that it can be accessed by FormBuilder with the same
-      // schemaUrl.
-      actions.schema.setSchemaStateOverrides(propsParam.schemaUrl, overrides);
-    }
-  }, [schemaUrl, actions]);
+    },
+    [schemaUrl, actions],
+  );
 
   useEffect(() => {
     setOverrides(_props);
@@ -70,7 +67,10 @@ function mapDispatchToProps(dispatch, props) {
   };
 }
 
-const ConnectedFileSchemaHandler = connect(() => ({}), mapDispatchToProps())(FileSchemaHandler);
+const ConnectedFileSchemaHandler = connect(
+  () => ({}),
+  mapDispatchToProps(),
+)(FileSchemaHandler);
 
 function fileSchemaModalHandler(AssetAdmin) {
   function mapStateToProps() {

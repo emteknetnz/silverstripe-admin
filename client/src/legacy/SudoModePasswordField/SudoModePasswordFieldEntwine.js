@@ -14,11 +14,12 @@ jQuery.entwine('ss', ($) => {
     onmatch() {
       this._super();
       const cmsContentID = this.closest('.cms-content').attr('id');
-      const context = (cmsContentID)
-        ? { context: cmsContentID }
-        : {};
+      const context = cmsContentID ? { context: cmsContentID } : {};
 
-      const SudoModePasswordField = loadComponent('SudoModePasswordField', context);
+      const SudoModePasswordField = loadComponent(
+        'SudoModePasswordField',
+        context,
+      );
       const input = this.find('input.SudoModePasswordField')[0];
       const props = {
         autocomplete: input.getAttribute('autocomplete'),
@@ -32,7 +33,7 @@ jQuery.entwine('ss', ($) => {
         root = createRoot(this[0]);
       }
 
-      root.render(<SudoModePasswordField {...props}/>);
+      root.render(<SudoModePasswordField {...props} />);
       this.setReactRoot(root);
       this.setForGridField(input.hasAttribute('data-for-gridfield'));
     },
@@ -54,8 +55,7 @@ jQuery.entwine('ss', ($) => {
     reloadSection() {
       if (this.getForGridField()) {
         // Reload all sudo protected gridfields (not just this one)
-        const gridFields = this
-          .closest('.cms-container')
+        const gridFields = this.closest('.cms-container')
           .find('.ss-gridfield')
           .filter((_, el) => jQuery(el).find('.SudoModePasswordField').length);
         // Remove Readonly gridstate from the gridfields. This is done because they will have
@@ -69,7 +69,7 @@ jQuery.entwine('ss', ($) => {
           gridState.attr('value', JSON.stringify(json));
         });
         // Also update the window.location.search gridstate
-        gridFields.updateUrlGridState(obj => {
+        gridFields.updateUrlGridState((obj) => {
           if (obj.Readonly) {
             delete obj.Readonly;
           }

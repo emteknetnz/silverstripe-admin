@@ -9,12 +9,12 @@ function makeProps(obj = {}) {
     label: 'foo bar',
     href: 'https://silverstripe.org/',
     dismissed: false,
-    ...obj
+    ...obj,
   };
 }
 
 test('ToastActions link', () => {
-  const { container } = render(<ToastAction {...makeProps()}/>);
+  const { container } = render(<ToastAction {...makeProps()} />);
   const link = container.querySelector('a');
   expect(link.getAttribute('href')).toBe('https://silverstripe.org/');
   expect(link.innerHTML).toBe('foo bar');
@@ -24,12 +24,13 @@ test('ToastActions button', () => {
   const onClick = jest.fn();
   const onDismiss = jest.fn();
   const { container } = render(
-    <ToastAction {...makeProps({
-      href: null,
-      onClick,
-      onDismiss
-    })}
-    />
+    <ToastAction
+      {...makeProps({
+        href: null,
+        onClick,
+        onDismiss,
+      })}
+    />,
   );
   const button = container.querySelector('button');
   expect(button.innerHTML).toBe('foo bar');
@@ -42,13 +43,14 @@ test('ToastActions button toast already dismissed', () => {
   const onClick = jest.fn();
   const onDismiss = jest.fn();
   const { container } = render(
-    <ToastAction {...makeProps({
-      href: null,
-      dismissed: true,
-      onClick,
-      onDismiss
-    })}
-    />
+    <ToastAction
+      {...makeProps({
+        href: null,
+        dismissed: true,
+        onClick,
+        onDismiss,
+      })}
+    />,
   );
   const button = container.querySelector('button');
   fireEvent.click(button, {});
@@ -61,25 +63,26 @@ test('ToastActions no actions', () => {
   const onClickB = jest.fn();
   const onDismiss = jest.fn();
   const { container } = render(
-    <ToastActions {...{
-      actions: [
-        {
-          label: 'foo bar',
-          href: 'https://silverstripe.org/',
-        },
-        {
-          label: 'bar foo',
-          onClick: onClickA,
-        },
-        {
-          label: 'I will be truncated',
-          onClick: onClickB,
-        },
-      ],
-      dismissed: false,
-      onDismiss
-    }}
-    />
+    <ToastActions
+      {...{
+        actions: [
+          {
+            label: 'foo bar',
+            href: 'https://silverstripe.org/',
+          },
+          {
+            label: 'bar foo',
+            onClick: onClickA,
+          },
+          {
+            label: 'I will be truncated',
+            onClick: onClickB,
+          },
+        ],
+        dismissed: false,
+        onDismiss,
+      }}
+    />,
   );
   expect(container.querySelectorAll('a')).toHaveLength(1);
   expect(container.querySelectorAll('button')).toHaveLength(1);

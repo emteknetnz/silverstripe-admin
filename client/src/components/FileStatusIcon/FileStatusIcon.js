@@ -16,7 +16,7 @@ const FileStatusIcon = ({
   placement = 'auto',
   extraClassName,
   disableTooltip = false,
-  includeBackground
+  includeBackground,
 }) => {
   /**
    * @param {boolean} hasRestrictedAccessParam
@@ -29,13 +29,13 @@ const FileStatusIcon = ({
     const className = classNames('icon', `${cssClass}__icon`, fontIconClass);
     const dataTitle = hasRestrictedAccessParam
       ? i18n._t(
-        'SilverStripe\\Admin\\FileStatusIcon.TRACKED_FORM_UPLOAD_RESTRICTED',
-        'Form submission'
-      )
+          'SilverStripe\\Admin\\FileStatusIcon.TRACKED_FORM_UPLOAD_RESTRICTED',
+          'Form submission',
+        )
       : i18n._t(
-        'SilverStripe\\Admin\\FileStatusIcon.TRACKED_FORM_UPLOAD_UNRESTRICTED',
-        'Form submission, unrestricted access'
-      );
+          'SilverStripe\\Admin\\FileStatusIcon.TRACKED_FORM_UPLOAD_UNRESTRICTED',
+          'Form submission, unrestricted access',
+        );
     return { className, 'data-title': dataTitle, 'aria-label': dataTitle };
   };
 
@@ -43,10 +43,14 @@ const FileStatusIcon = ({
    * @returns {Object}
    */
   const buildRestrictedFileAttrs = () => {
-    const className = classNames('icon', `${cssClass}__icon`, 'font-icon-user-lock');
+    const className = classNames(
+      'icon',
+      `${cssClass}__icon`,
+      'font-icon-user-lock',
+    );
     const dataTitle = i18n._t(
       'SilverStripe\\Admin\\FileStatusIcon.ACCESS_RESTRICTED',
-      'Restricted access'
+      'Restricted access',
     );
     return { className, 'data-title': dataTitle, 'aria-label': dataTitle };
   };
@@ -58,7 +62,11 @@ const FileStatusIcon = ({
    * @returns {*}
    */
   const renderTooltip = (placementParam, id, title) => (
-    <UncontrolledTooltip placement={placementParam} target={id} delay={{ show: 300, hide: 0 }}>
+    <UncontrolledTooltip
+      placement={placementParam}
+      target={id}
+      delay={{ show: 300, hide: 0 }}
+    >
       {title}
     </UncontrolledTooltip>
   );
@@ -66,14 +74,18 @@ const FileStatusIcon = ({
   if (!isTrackedFormUpload && !hasRestrictedAccess) {
     return '';
   }
-  const backgroundClass = includeBackground ? 'file-status-icon--background' : '';
+  const backgroundClass = includeBackground
+    ? 'file-status-icon--background'
+    : '';
   const className = classNames([cssClass, backgroundClass, extraClassName]);
   const attrs = isTrackedFormUpload
     ? buildTrackedFormUpload(hasRestrictedAccess)
     : buildRestrictedFileAttrs();
   const idType = isTrackedFormUpload ? 'tracked-form-upload' : 'restricted';
   const id = `FileStatusIcon-${idType}-${fileID}`;
-  const tooltip = disableTooltip ? '' : renderTooltip(placement, id, attrs['data-title']);
+  const tooltip = disableTooltip
+    ? ''
+    : renderTooltip(placement, id, attrs['data-title']);
   return (
     <div className={className}>
       <span id={id} {...attrs} />
@@ -89,7 +101,7 @@ FileStatusIcon.propTypes = {
   placement: PropTypes.string,
   disableTooltip: PropTypes.bool,
   extraClassName: PropTypes.string,
-  includeBackground: PropTypes.bool
+  includeBackground: PropTypes.bool,
 };
 
 // Wrapping export in React.memo() because the old class component extended React.PureComponent

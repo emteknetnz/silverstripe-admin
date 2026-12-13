@@ -30,7 +30,9 @@ const buildBaseContainer = () => ({
 
   isProtected() {
     if (this.initialised) {
-      throw new Error('Cannot mutate DI container after it has been initialised');
+      throw new Error(
+        'Cannot mutate DI container after it has been initialised',
+      );
     }
   },
 
@@ -44,8 +46,7 @@ const buildBaseContainer = () => ({
     if (!this.initialised) {
       throw new Error(`
       Injector.get(): Attempted to access DI layer before it was initialised.
-      Did you forget to invoke Injector.load()?`
-      );
+      Did you forget to invoke Injector.load()?`);
     }
     const factory = this.factories[key];
     if (!factory) {
@@ -75,11 +76,7 @@ const buildBaseContainer = () => ({
         [serviceName]: registry,
       };
     }
-    registry.add(
-      meta,
-      factory,
-      context
-    );
+    registry.add(meta, factory, context);
   },
 
   /**
@@ -87,30 +84,29 @@ const buildBaseContainer = () => ({
    */
   load() {
     this.isProtected();
-    this.factories = Object.keys(this.services)
-      .reduce((factories, key) => {
-        const middleware = this.middlewareRegistries[key];
-        if (middleware) {
-          middleware.sort();
+    this.factories = Object.keys(this.services).reduce((factories, key) => {
+      const middleware = this.middlewareRegistries[key];
+      if (middleware) {
+        middleware.sort();
 
-          return {
-            ...factories,
-            [key]: (context = GLOBAL_CONTEXT) => {
-              const cacheKey = `${key}__${context}`;
-              if (!this.factoryCache[cacheKey]) {
-                const matches = middleware.getMatchesForContext(context);
-                this.factoryCache[cacheKey] = this.getFactory(key, matches);
-              }
-
-              return this.factoryCache[cacheKey];
-            },
-          };
-        }
         return {
           ...factories,
-          [key]: () => this.getFactory(key, []),
+          [key]: (context = GLOBAL_CONTEXT) => {
+            const cacheKey = `${key}__${context}`;
+            if (!this.factoryCache[cacheKey]) {
+              const matches = middleware.getMatchesForContext(context);
+              this.factoryCache[cacheKey] = this.getFactory(key, matches);
+            }
+
+            return this.factoryCache[cacheKey];
+          },
         };
-      }, {});
+      }
+      return {
+        ...factories,
+        [key]: () => this.getFactory(key, []),
+      };
+    }, {});
 
     this.initialised = true;
   },
@@ -150,9 +146,9 @@ const buildBaseContainer = () => ({
     this.isProtected();
 
     const mapKeys = Object.keys(map);
-    const existing = Object.keys(this.services).filter((service) => (
-      mapKeys.includes(service)
-    ));
+    const existing = Object.keys(this.services).filter((service) =>
+      mapKeys.includes(service),
+    );
     if (existing.length && force !== true) {
       const list = existing.join(', ');
 
@@ -206,7 +202,7 @@ const buildBaseContainer = () => ({
    */
   getFactory(key, middlewareMatches) {
     const service = this.services[key];
-    const middlewares = middlewareMatches.map(m => m.factory);
+    const middlewares = middlewareMatches.map((m) => m.factory);
     return compose(...middlewares)(service);
   },
 });

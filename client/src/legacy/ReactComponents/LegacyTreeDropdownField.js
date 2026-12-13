@@ -13,7 +13,11 @@ import TreeDropdownFieldNode from 'components/TreeDropdownField/TreeDropdownFiel
 import url from 'url';
 import { Input } from 'reactstrap';
 import { mapHighlight } from 'lib/castStringToElement';
-import { findTreeByPath, findTreeByID, findTreePath } from 'components/TreeDropdownField/treeUtils';
+import {
+  findTreeByPath,
+  findTreeByID,
+  findTreePath,
+} from 'components/TreeDropdownField/treeUtils';
 
 const SEARCH_DELAY = 500; // ms
 
@@ -23,7 +27,9 @@ const MULTI_EMPTY_VALUE = 'unchanged';
 const SINGLE_EMPTY_VALUE = 0;
 
 const Highlight = ({ children }) => (
-  <span className="treedropdownfield__option-title--highlighted">{children}</span>
+  <span className="treedropdownfield__option-title--highlighted">
+    {children}
+  </span>
 );
 
 class LegacyTreeDropdownField extends Component {
@@ -72,7 +78,7 @@ class LegacyTreeDropdownField extends Component {
     }
 
     const id = this.props.id;
-    const values = (this.props.data.multiple)
+    const values = this.props.data.multiple
       ? this.props.data.valueObjects || []
       : [this.props.data.valueObject];
     const selected = values.filter((item) => item);
@@ -139,7 +145,7 @@ class LegacyTreeDropdownField extends Component {
       if (!node.children) {
         break;
       }
-      node = node.children.find((child) => (child.id === next));
+      node = node.children.find((child) => child.id === next);
       if (!node) {
         break;
       }
@@ -158,24 +164,22 @@ class LegacyTreeDropdownField extends Component {
     const node = this.getVisibleTree();
     let options = node ? [...node.children] : [];
 
-    const selectedOptions = this.props.selectedValues
-      .filter(selected => (
+    const selectedOptions = this.props.selectedValues.filter(
+      (selected) =>
         selected.id === value ||
-        (Array.isArray(value) && value.find(item => item === selected.id))
-      ));
+        (Array.isArray(value) && value.find((item) => item === selected.id)),
+    );
 
     if (!this.state.opened && this.props.data.showSelectedPath) {
-      options = selectedOptions
-        .map(selected => ({
-          ...selected,
-          title: selected.titlePath || selected.title,
-        }));
+      options = selectedOptions.map((selected) => ({
+        ...selected,
+        title: selected.titlePath || selected.title,
+      }));
     } else if (selectedOptions.length) {
       options = [
-        ...selectedOptions
-          .filter(selected => (
-            !options.find(item => item.id === selected.id)
-          )),
+        ...selectedOptions.filter(
+          (selected) => !options.find((item) => item.id === selected.id),
+        ),
         ...options,
       ];
     }
@@ -184,7 +188,9 @@ class LegacyTreeDropdownField extends Component {
     // value is an empty string by react-select cannot find the options
     options.unshift({
       id: this.props.data.multiple ? '' : SINGLE_EMPTY_VALUE,
-      title: (this.props.data.hasEmptyDefault) ? this.props.data.emptyString : null,
+      title: this.props.data.hasEmptyDefault
+        ? this.props.data.emptyString
+        : null,
       disabled: !options.length || !this.props.data.hasEmptyDefault,
     });
 
@@ -192,11 +198,17 @@ class LegacyTreeDropdownField extends Component {
   }
 
   getPath(id) {
-    const treePath = this.props.findTreePath(this.props.tree, id, this.props.data.treeBaseId);
+    const treePath = this.props.findTreePath(
+      this.props.tree,
+      id,
+      this.props.data.treeBaseId,
+    );
     const breadcrumbs = this.getBreadcrumbs(treePath);
 
-    return breadcrumbs
-      .reduce((prev, path) => `${prev}${path.contextString || ''}${path.title}/`, '');
+    return breadcrumbs.reduce(
+      (prev, path) => `${prev}${path.contextString || ''}${path.title}/`,
+      '',
+    );
   }
 
   /**
@@ -207,24 +219,26 @@ class LegacyTreeDropdownField extends Component {
    * @return {Promise}
    */
   initialise() {
-    return this
-      .loadTree([], this.props.search)
-      .then((treeData) => {
-        // If this is the first time the tree has been loaded, then ensure
-        // the selected visible node is highlighted, or otherwise reset to root
-        let newPath = [];
-        if (!this.props.data.multiple && this.props.value) {
-          // Get path of current node
-          newPath = this.props.findTreePath(treeData, this.props.value, this.props.data.treeBaseId);
-          if (newPath) {
-            // Revert one level to show parent
-            newPath.pop();
-          } else {
-            newPath = [];
-          }
+    return this.loadTree([], this.props.search).then((treeData) => {
+      // If this is the first time the tree has been loaded, then ensure
+      // the selected visible node is highlighted, or otherwise reset to root
+      let newPath = [];
+      if (!this.props.data.multiple && this.props.value) {
+        // Get path of current node
+        newPath = this.props.findTreePath(
+          treeData,
+          this.props.value,
+          this.props.data.treeBaseId,
+        );
+        if (newPath) {
+          // Revert one level to show parent
+          newPath.pop();
+        } else {
+          newPath = [];
         }
-        this.props.actions.treeDropdownField.setVisible(this.props.id, newPath);
-      });
+      }
+      this.props.actions.treeDropdownField.setVisible(this.props.id, newPath);
+    });
   }
 
   /**
@@ -251,10 +265,11 @@ class LegacyTreeDropdownField extends Component {
     fetchURL.query.format = 'json';
     fetchURL.search = null;
     const fetchURLString = url.format(fetchURL);
-    return this.props.fetch(fetchURLString, {
-      credentials: 'same-origin',
-    })
-      .then(response => response.json());
+    return this.props
+      .fetch(fetchURLString, {
+        credentials: 'same-origin',
+      })
+      .then((response) => response.json());
   }
 
   /**
@@ -266,10 +281,11 @@ class LegacyTreeDropdownField extends Component {
    */
   lazyLoad(path) {
     // If any ancestor node in visible chain is either loading or failed then abort re-load
-    const foundPrev = path.find((pathNode) => (
-      this.props.loading.indexOf(pathNode) > -1
-      || this.props.failed.indexOf(pathNode) > -1
-    ));
+    const foundPrev = path.find(
+      (pathNode) =>
+        this.props.loading.indexOf(pathNode) > -1 ||
+        this.props.failed.indexOf(pathNode) > -1,
+    );
     if (foundPrev) {
       return Promise.resolve({});
     }
@@ -333,8 +349,11 @@ class LegacyTreeDropdownField extends Component {
    */
   filterOption(option, input = '') {
     const parent = this.getVisibleTree();
-    if ((option.value === SINGLE_EMPTY_VALUE || option.value === '') &&
-      (!this.props.data.hasEmptyDefault || this.props.visible.length || this.hasSearch())
+    if (
+      (option.value === SINGLE_EMPTY_VALUE || option.value === '') &&
+      (!this.props.data.hasEmptyDefault ||
+        this.props.visible.length ||
+        this.hasSearch())
     ) {
       return false;
     }
@@ -344,15 +363,13 @@ class LegacyTreeDropdownField extends Component {
     const search = input.toLocaleLowerCase();
 
     // need to do some checks for the selected options, so that they do not show unnecessarily
-    return (search)
-      // only show option if matches search filter
-      ? title && title.includes(search)
-      // only show option if it belongs in the current visible tree
-      : (
+    return search
+      ? // only show option if matches search filter
+        title && title.includes(search)
+      : // only show option if it belongs in the current visible tree
         !parent ||
-        !option.value ||
-        parent.children.find((child) => child.id === option.value)
-      );
+          !option.value ||
+          parent.children.find((child) => child.id === option.value);
   }
 
   handleOpen() {
@@ -400,17 +417,24 @@ class LegacyTreeDropdownField extends Component {
       mappedValue = MULTI_EMPTY_VALUE;
 
       if (value && value.length) {
-        const uniqueValues = value && value
-          .filter((item, index) => value.findIndex(next => next.id === item.id) === index);
-        mappedValue = uniqueValues.map(item => item.id);
+        const uniqueValues =
+          value &&
+          value.filter(
+            (item, index) =>
+              value.findIndex((next) => next.id === item.id) === index,
+          );
+        mappedValue = uniqueValues.map((item) => item.id);
 
-        this.props.actions.treeDropdownField.addSelectedValues(this.props.id, uniqueValues);
+        this.props.actions.treeDropdownField.addSelectedValues(
+          this.props.id,
+          uniqueValues,
+        );
       }
     } else {
       // Get node ID from object
       const id = value ? value.id : null;
       const tree = this.getVisibleTree() || this.props.tree;
-      let object = tree.children.find(item => item.id === id);
+      let object = tree.children.find((item) => item.id === id);
       if (object) {
         if (this.props.data.showSelectedPath) {
           object = {
@@ -418,7 +442,9 @@ class LegacyTreeDropdownField extends Component {
             titlePath: this.getPath(id),
           };
         }
-        this.props.actions.treeDropdownField.addSelectedValues(this.props.id, [object]);
+        this.props.actions.treeDropdownField.addSelectedValues(this.props.id, [
+          object,
+        ]);
       }
 
       mappedValue = id || SINGLE_EMPTY_VALUE;
@@ -445,7 +471,11 @@ class LegacyTreeDropdownField extends Component {
     event.preventDefault();
 
     // Find parent path
-    let path = this.props.findTreePath(this.props.tree, id, this.props.data.treeBaseId);
+    let path = this.props.findTreePath(
+      this.props.tree,
+      id,
+      this.props.data.treeBaseId,
+    );
     if (!path) {
       // Edge case: Path hasn't been loaded yet,
       // so append to current path
@@ -528,7 +558,9 @@ class LegacyTreeDropdownField extends Component {
    */
   renderInput({ children, ...props }) {
     props.id = this.props.id;
-    return <selectComponents.Input {...props}>{children}</selectComponents.Input>;
+    return (
+      <selectComponents.Input {...props}>{children}</selectComponents.Input>
+    );
   }
 
   /**
@@ -542,7 +574,9 @@ class LegacyTreeDropdownField extends Component {
 
     // Join titles with ' / '
     breadcrumbs = breadcrumbs.map((item) => item.title).join(' / ');
-    const icon = (this.hasSearch()) ? 'font-icon-search' : 'font-icon-left-open-big';
+    const icon = this.hasSearch()
+      ? 'font-icon-search'
+      : 'font-icon-left-open-big';
 
     // This allows us to get the correct css and class names that a normal react-select option uses.
     const className = cx(
@@ -550,7 +584,7 @@ class LegacyTreeDropdownField extends Component {
         option: true,
         breadcrumbs: true,
       },
-      getClassNames('option', {})
+      getClassNames('option', {}),
     );
     const StyledDiv = styled.div(getStyles('option', props));
 
@@ -607,7 +641,10 @@ class LegacyTreeDropdownField extends Component {
           onKeyDown={(event) => this.handleKeyDown(event)}
           onTouchStart={handleNavigate}
         >
-          <span className="treedropdownfield__option-count-icon font-icon-right-open-big" aria-hidden="true" />
+          <span
+            className="treedropdownfield__option-count-icon font-icon-right-open-big"
+            aria-hidden="true"
+          />
         </button>
       );
     }
@@ -617,7 +654,11 @@ class LegacyTreeDropdownField extends Component {
     if (this.hasSearch()) {
       subtitle = tree.contextString;
 
-      if (!subtitle && this.props.data.hasEmptyDefault && !this.props.visible.length) {
+      if (
+        !subtitle &&
+        this.props.data.hasEmptyDefault &&
+        !this.props.visible.length
+      ) {
         subtitle = this.props.data.emptyString;
       }
     }
@@ -626,7 +667,11 @@ class LegacyTreeDropdownField extends Component {
       <selectComponents.Option {...props}>
         <span className="treedropdownfield__option-title-box flexbox-area-grow fill-height">
           <span className="treedropdownfield__option-title">{children}</span>
-          { subtitle && <span className="treedropdownfield__option-context">{subtitle}</span> }
+          {subtitle && (
+            <span className="treedropdownfield__option-context">
+              {subtitle}
+            </span>
+          )}
         </span>
         {button}
       </selectComponents.Option>
@@ -647,18 +692,19 @@ class LegacyTreeDropdownField extends Component {
     const className = this.props.extraClass
       ? `treedropdownfield ${this.props.extraClass}`
       : 'treedropdownfield';
-    let title = (this.props.data.hasEmptyDefault) ? this.props.data.emptyString : '';
+    let title = this.props.data.hasEmptyDefault
+      ? this.props.data.emptyString
+      : '';
     const selected = this.props.selectedValues;
 
     if (this.props.data.multiple) {
-      const values = this.props.value
-        .map((value) => (
+      const values = this.props.value.map(
+        (value) =>
           // assumes all selected values had been populated into `props.selectedValues`
-          selected.find((item) => item.id === value) ||
-          value
-        ));
+          selected.find((item) => item.id === value) || value,
+      );
 
-      title = values.map(value => value.title).join(', ');
+      title = values.map((value) => value.title).join(', ');
     } else {
       const value = selected.find((item) => item.id === this.props.value);
       title = this.props.value;
@@ -675,7 +721,9 @@ class LegacyTreeDropdownField extends Component {
           role="textbox"
           aria-readonly="true"
           tabIndex="0"
-        >{title}</span>
+        >
+          {title}
+        </span>
         <Input
           type="hidden"
           name={this.props.name}
@@ -721,13 +769,17 @@ class LegacyTreeDropdownField extends Component {
 
     // The value passed in is an array of all selected option objects
     // i.e. an id and title key must be present for each selected option
-    const rawValue = Array.isArray(this.props.value) ? this.props.value : [this.props.value];
-    let value = this.props.selectedValues.filter(item => rawValue.includes(item.id));
+    const rawValue = Array.isArray(this.props.value)
+      ? this.props.value
+      : [this.props.value];
+    let value = this.props.selectedValues.filter((item) =>
+      rawValue.includes(item.id),
+    );
 
     // If there weren't any "selected" values (e.g. setting the value programatically)
     // make sure the value is valid
     if (!value.length) {
-      value = options.filter(item => rawValue.includes(item.id));
+      value = options.filter((item) => rawValue.includes(item.id));
     }
 
     // Fall back to the empty default value if there is one
@@ -735,9 +787,10 @@ class LegacyTreeDropdownField extends Component {
       value = options[0];
     }
 
-    const showSearch = (typeof this.props.data.showSearch !== 'undefined')
-      ? this.props.data.showSearch
-      : false;
+    const showSearch =
+      typeof this.props.data.showSearch !== 'undefined'
+        ? this.props.data.showSearch
+        : false;
 
     const components = {
       Input: this.renderInput,
@@ -768,10 +821,14 @@ class LegacyTreeDropdownField extends Component {
           onKeyDown={this.handleKeyDown}
           onInputChange={this.handleSearchChange}
           isLoading={isLoading}
-          loadingMessage={() => i18n._t('Admin.TREEDROPDOWN_LOADING', 'Loading...')}
+          loadingMessage={() =>
+            i18n._t('Admin.TREEDROPDOWN_LOADING', 'Loading...')
+          }
           noOptionsMessage={this.noOptionsMessage}
           value={value}
-          ref={(select) => { this.selectField = select; }}
+          ref={(select) => {
+            this.selectField = select;
+          }}
           placeholder={this.props.data.emptyString}
           getOptionLabel={({ title }) => title}
           getOptionValue={({ id }) => id}
@@ -811,12 +868,14 @@ LegacyTreeDropdownField.propTypes = {
     urlTree: PropTypes.string.isRequired,
     emptyString: PropTypes.string,
     valueObject: PropTypes.shape(TreeDropdownFieldNode.propTypes),
-    valueObjects: PropTypes.arrayOf(PropTypes.shape(TreeDropdownFieldNode.propTypes)),
+    valueObjects: PropTypes.arrayOf(
+      PropTypes.shape(TreeDropdownFieldNode.propTypes),
+    ),
     hasEmptyDefault: PropTypes.bool,
     showSearch: PropTypes.bool,
     multiple: PropTypes.bool,
     showSelectedPath: PropTypes.bool,
-    treeBaseId: PropTypes.number
+    treeBaseId: PropTypes.number,
   }),
   onLoadingError: PropTypes.func,
   search: PropTypes.string,
@@ -837,21 +896,21 @@ LegacyTreeDropdownField.defaultProps = {
   failed: [],
   findTreeByPath,
   findTreePath,
-  fetch
+  fetch,
 };
 
 function mapStateToProps(state, ownProps) {
   const id = ownProps.id;
-  const field = (state.treeDropdownField.fields[id])
+  const field = state.treeDropdownField.fields[id]
     ? state.treeDropdownField.fields[id]
     : {
-      tree: {},
-      visible: [],
-      loading: [],
-      failed: [],
-      search: '',
-      selectedValues: [],
-    };
+        tree: {},
+        visible: [],
+        loading: [],
+        failed: [],
+        search: '',
+        selectedValues: [],
+      };
 
   let value = ownProps.value;
 
@@ -874,7 +933,10 @@ function mapDispatchToProps(dispatch) {
   };
 }
 
-const ConnectedTreeDropdownField = connect(mapStateToProps, mapDispatchToProps)(LegacyTreeDropdownField);
+const ConnectedTreeDropdownField = connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(LegacyTreeDropdownField);
 
 export {
   LegacyTreeDropdownField as Component,

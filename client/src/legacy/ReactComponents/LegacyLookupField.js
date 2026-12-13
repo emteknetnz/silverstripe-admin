@@ -19,8 +19,10 @@ class LegacyLookupField extends Component {
   getValueCSV() {
     const values = this.props.value;
 
-    if (!Array.isArray(values) &&
-      (values || typeof values === 'string' || typeof values === 'number')) {
+    if (
+      !Array.isArray(values) &&
+      (values || typeof values === 'string' || typeof values === 'number')
+    ) {
       const item = this.props.source.find((next) => next.value === values);
       if (item) {
         return item.title;
@@ -60,7 +62,11 @@ class LegacyLookupField extends Component {
     const none = `('${i18n._t('Admin.NONE', 'None')}')`;
     const value = this.getValueCSV() || none;
 
-    return <Input plaintext {...this.getFieldProps()} tag="p">{value}</Input>;
+    return (
+      <Input plaintext {...this.getFieldProps()} tag="p">
+        {value}
+      </Input>
+    );
   }
 }
 
@@ -68,11 +74,13 @@ LegacyLookupField.propTypes = {
   extraClass: PropTypes.string,
   id: PropTypes.string,
   name: PropTypes.string.isRequired,
-  source: PropTypes.arrayOf(PropTypes.shape({
-    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    title: PropTypes.any,
-    disabled: PropTypes.bool,
-  })),
+  source: PropTypes.arrayOf(
+    PropTypes.shape({
+      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+      title: PropTypes.any,
+      disabled: PropTypes.bool,
+    }),
+  ),
   value: PropTypes.any,
 };
 

@@ -4,8 +4,7 @@
 import $ from 'jquery';
 import i18n from 'i18n';
 
-$.entwine('ss.tree', function($){
-
+$.entwine('ss.tree', function ($) {
   /**
    * Class: #Form_BatchActionsForm
    *
@@ -19,7 +18,6 @@ $.entwine('ss.tree', function($){
    *  unregister - Called before an action is removed.
    */
   $('#Form_BatchActionsForm').entwine({
-
     /**
      * Variable: Actions
      * (Array) Stores all actions that can be performed on the collected IDs as
@@ -28,24 +26,23 @@ $.entwine('ss.tree', function($){
      */
     Actions: [],
 
-    getTree: function() {
+    getTree: function () {
       return $('.cms-tree');
     },
 
     fromTree: {
-      oncheck_node: function(e, data){
+      oncheck_node: function (e, data) {
         this.serializeFromTree();
       },
-      onuncheck_node: function(e, data){
+      onuncheck_node: function (e, data) {
         this.serializeFromTree();
-      }
+      },
     },
 
     onmatch: function () {
       var self = this;
 
-      self.getTree()
-      .on('load_node.jstree', function (e, data) {
+      self.getTree().on('load_node.jstree', function (e, data) {
         self.refreshSelected();
       });
     },
@@ -53,73 +50,72 @@ $.entwine('ss.tree', function($){
     onunmatch: function () {
       var self = this;
 
-      self.getTree()
-        .off('load_node.jstree');
+      self.getTree().off('load_node.jstree');
     },
 
     /**
      * @func registerDefault
      * @desc Register default bulk confirmation dialogs
      */
-    registerDefault: function() {
+    registerDefault: function () {
       // Publish selected pages action
-      this.register('publish', function(ids) {
+      this.register('publish', function (ids) {
         var confirmed = confirm(
           i18n.inject(
             i18n._t(
-              "Admin.BATCH_PUBLISH_PROMPT",
-              "You have {num} page(s) selected.\n\nDo you really want to publish?"
+              'Admin.BATCH_PUBLISH_PROMPT',
+              'You have {num} page(s) selected.\n\nDo you really want to publish?',
             ),
-            {'num': ids.length}
-          )
+            { num: ids.length },
+          ),
         );
-        return (confirmed) ? ids : false;
+        return confirmed ? ids : false;
       });
 
       // Unpublish selected pages action
-      this.register('unpublish', function(ids) {
+      this.register('unpublish', function (ids) {
         var confirmed = confirm(
           i18n.inject(
             i18n._t(
-              "Admin.BATCH_UNPUBLISH_PROMPT",
-              "You have {num} page(s) selected.\n\nDo you really want to unpublish"
+              'Admin.BATCH_UNPUBLISH_PROMPT',
+              'You have {num} page(s) selected.\n\nDo you really want to unpublish',
             ),
-            {'num': ids.length}
-          )
+            { num: ids.length },
+          ),
         );
-        return (confirmed) ? ids : false;
+        return confirmed ? ids : false;
       });
 
       // Delete and archive selected pages action
-      this.register('delete', function(ids) {
+      this.register('delete', function (ids) {
         var confirmed = confirm(
           i18n.inject(
             i18n._t(
-              "Admin.BATCH_DELETE_PROMPT",
-              "You have {num} page(s) selected.\n\nAre you sure you want to delete these pages?\n\nThese pages and all of their children pages will be deleted and sent to the archive."
+              'Admin.BATCH_DELETE_PROMPT',
+              'You have {num} page(s) selected.\n\nAre you sure you want to delete these pages?\n\nThese pages and all of their children pages will be deleted and sent to the archive.',
             ),
-            {'num': ids.length}
-          )
+            { num: ids.length },
+          ),
         );
-        return (confirmed) ? ids : false;
+        return confirmed ? ids : false;
       });
 
       // Restore selected archived pages
-      this.register('restore', function(ids) {
+      this.register('restore', function (ids) {
         var confirmed = confirm(
           i18n.inject(
             i18n._t(
-              "Admin.BATCH_RESTORE_PROMPT",
-              "You have {num} page(s) selected.\n\nDo you really want to restore to stage?\n\nChildren of archived pages will be restored to the root level, unless those pages are also being restored."
+              'Admin.BATCH_RESTORE_PROMPT',
+              'You have {num} page(s) selected.\n\nDo you really want to restore to stage?\n\nChildren of archived pages will be restored to the root level, unless those pages are also being restored.',
             ),
-            {'num': ids.length}
-          )
+            { num: ids.length },
+          ),
         );
-        return (confirmed) ? ids : false;
+        return confirmed ? ids : false;
       });
     },
 
-    onadd: function() {
+    onadd: function () {
       this.registerDefault();
       this._super();
     },
@@ -129,8 +125,8 @@ $.entwine('ss.tree', function($){
      * @param {string} type
      * @param {function} callback
      */
-    register: function(type, callback) {
-      this.trigger('register', {type: type, callback: callback});
+    register: function (type, callback) {
+      this.trigger('register', { type: type, callback: callback });
       var actions = this.getActions();
       actions[type] = callback;
       this.setActions(actions);
@@ -141,11 +137,11 @@ $.entwine('ss.tree', function($){
      * @param {string} type
      * @desc Remove an existing action.
      */
-    unregister: function(type) {
-      this.trigger('unregister', {type: type});
+    unregister: function (type) {
+      this.trigger('unregister', { type: type });
 
       var actions = this.getActions();
-      if(actions[type]) delete actions[type];
+      if (actions[type]) delete actions[type];
       this.setActions(actions);
     },
 
@@ -154,7 +150,7 @@ $.entwine('ss.tree', function($){
      * @param {object} rootNode
      * @desc Ajax callbacks determine which pages is selectable in a certain batch action.
      */
-    refreshSelected : function(rootNode) {
+    refreshSelected: function (rootNode) {
       var self = this,
         st = this.getTree(),
         ids = this.getIDs(),
@@ -163,46 +159,60 @@ $.entwine('ss.tree', function($){
         actionUrl = this.find(':input[name=Action]').val();
 
       // Default to refreshing the entire tree
-      if(rootNode == null) rootNode = st;
+      if (rootNode == null) rootNode = st;
 
-      for(var idx in ids) {
-        $($(st).getNodeByID(idx)).addClass('selected').attr('selected', 'selected');
+      for (var idx in ids) {
+        $($(st).getNodeByID(idx))
+          .addClass('selected')
+          .attr('selected', 'selected');
       }
 
       // If no action is selected, enable all nodes
-      if(!actionUrl || actionUrl == -1 || !viewMode.hasClass('active')) {
-        $(rootNode).find('li').each(function() {
-          $(this).setEnabled(true);
-        });
+      if (!actionUrl || actionUrl == -1 || !viewMode.hasClass('active')) {
+        $(rootNode)
+          .find('li')
+          .each(function () {
+            $(this).setEnabled(true);
+          });
         return;
       }
 
       // Disable the nodes while the ajax request is being processed
-      $(rootNode).find('li').each(function() {
-        allIds.push($(this).data('id'));
-        $(this).addClass('treeloading').setEnabled(false);
-      });
+      $(rootNode)
+        .find('li')
+        .each(function () {
+          allIds.push($(this).data('id'));
+          $(this).addClass('treeloading').setEnabled(false);
+        });
 
       // Post to the server to ask which pages can have this batch action applied
       // Retain existing query parameters in URL before appending path
       var actionUrlParts = $.path.parseUrl(actionUrl);
-      var applicablePagesUrl = actionUrlParts.hrefNoSearch + '/applicablepages/';
-      applicablePagesUrl = $.path.addSearchParams(applicablePagesUrl, actionUrlParts.search);
-      applicablePagesUrl = $.path.addSearchParams(applicablePagesUrl, {csvIDs: allIds.join(',')});
-      jQuery.getJSON(applicablePagesUrl, function(applicableIDs) {
+      var applicablePagesUrl =
+        actionUrlParts.hrefNoSearch + '/applicablepages/';
+      applicablePagesUrl = $.path.addSearchParams(
+        applicablePagesUrl,
+        actionUrlParts.search,
+      );
+      applicablePagesUrl = $.path.addSearchParams(applicablePagesUrl, {
+        csvIDs: allIds.join(','),
+      });
+      jQuery.getJSON(applicablePagesUrl, function (applicableIDs) {
         // Set a CSS class on each tree node indicating which can be batch-actioned and which can't
-        jQuery(rootNode).find('li').each(function() {
-          $(this).removeClass('treeloading');
+        jQuery(rootNode)
+          .find('li')
+          .each(function () {
+            $(this).removeClass('treeloading');
 
-          var id = $(this).data('id');
-          if(id == 0 || $.inArray(id, applicableIDs) >= 0) {
-            $(this).setEnabled(true);
-          } else {
-            // De-select the node if it's non-applicable
-            $(this).removeClass('selected').setEnabled(false);
-            $(this).prop('selected', false);
-          }
-        });
+            var id = $(this).data('id');
+            if (id == 0 || $.inArray(id, applicableIDs) >= 0) {
+              $(this).setEnabled(true);
+            } else {
+              // De-select the node if it's non-applicable
+              $(this).removeClass('selected').setEnabled(false);
+              $(this).prop('selected', false);
+            }
+          });
 
         self.serializeFromTree();
       });
@@ -212,8 +222,9 @@ $.entwine('ss.tree', function($){
      * @func serializeFromTree
      * @return {boolean}
      */
-    serializeFromTree: function() {
-      var tree = this.getTree(), ids = tree.getSelectedIDs();
+    serializeFromTree: function () {
+      var tree = this.getTree(),
+        ids = tree.getSelectedIDs();
 
       // write IDs to the hidden field
       this.setIDs(ids);
@@ -225,7 +236,7 @@ $.entwine('ss.tree', function($){
      * @func setIDS
      * @param {array} ids
      */
-    setIDs: function(ids) {
+    setIDs: function (ids) {
       this.find(':input[name=csvIDs]').val(ids ? ids.join(',') : null);
     },
 
@@ -233,23 +244,23 @@ $.entwine('ss.tree', function($){
      * @func getIDS
      * @return {array}
      */
-    getIDs: function() {
+    getIDs: function () {
       // Map empty value to empty array
       var value = this.find(':input[name=csvIDs]').val();
-      return value
-        ? value.split(',')
-        : [];
+      return value ? value.split(',') : [];
     },
 
-    onsubmit: function(e) {
+    onsubmit: function (e) {
       var self = this,
         ids = this.getIDs(),
         tree = this.getTree(),
         actions = this.getActions();
 
       // if no nodes are selected, return with an error
-      if(!ids || !ids.length) {
-        alert(i18n._t('Admin.SELECTONEPAGE', 'Please select at least one page'));
+      if (!ids || !ids.length) {
+        alert(
+          i18n._t('Admin.SELECTONEPAGE', 'Please select at least one page'),
+        );
         e.preventDefault();
         return false;
       }
@@ -262,13 +273,16 @@ $.entwine('ss.tree', function($){
       }
 
       // Validate action
-      var type = actionURL.split('/').filter(n => !!n).pop();
-      if(actions[type]) {
+      var type = actionURL
+        .split('/')
+        .filter((n) => !!n)
+        .pop();
+      if (actions[type]) {
         ids = actions[type].apply(this, [ids]);
       }
 
       // Discontinue processing if there are no further items
-      if(!ids || !ids.length) {
+      if (!ids || !ids.length) {
         e.preventDefault();
         return false;
       }
@@ -287,7 +301,7 @@ $.entwine('ss.tree', function($){
         url: actionURL,
         type: 'POST',
         data: this.serializeArray(),
-        complete: function(xmlhttp, status) {
+        complete: function (xmlhttp, status) {
           button.removeClass('loading');
 
           // Refresh the tree.
@@ -300,41 +314,44 @@ $.entwine('ss.tree', function($){
 
           // status message (decode into UTF-8, HTTP headers don't allow multibyte)
           var msg = xmlhttp.getResponseHeader('X-Status');
-          if(msg) statusMessage(decodeURIComponent(msg), (status === 'success') ? 'success' : 'error');
+          if (msg)
+            statusMessage(
+              decodeURIComponent(msg),
+              status === 'success' ? 'success' : 'error',
+            );
         },
-        success: function(data, status) {
+        success: function (data, status) {
           var id, node;
 
-          if(data.modified) {
+          if (data.modified) {
             var modifiedNodes = [];
-            for(id in data.modified) {
+            for (id in data.modified) {
               node = tree.getNodeByID(id);
               tree.jstree('set_text', node, data.modified[id]['TreeTitle']);
               modifiedNodes.push(node);
             }
             $(modifiedNodes).effect('highlight');
           }
-          if(data.deleted) {
-            for(id in data.deleted) {
+          if (data.deleted) {
+            for (id in data.deleted) {
               node = tree.getNodeByID(id);
-              if(node.length)  tree.jstree('delete_node', node);
+              if (node.length) tree.jstree('delete_node', node);
             }
           }
-          if(data.error) {
-            for(id in data.error) {
+          if (data.error) {
+            for (id in data.error) {
               node = tree.getNodeByID(id);
               $(node).addClass('failed');
             }
           }
         },
-        dataType: 'json'
+        dataType: 'json',
       });
 
       // Never process this action; Only invoke via ajax
       e.preventDefault();
       return false;
-    }
-
+    },
   });
 
   $('.cms-content-batchactions-button').entwine({
@@ -354,7 +371,7 @@ $.entwine('ss.tree', function($){
 
       this._super();
 
-      if(this.data('active')) {
+      if (this.data('active')) {
         tree.addClass('multiple');
         tree.removeClass('draggable');
         form.serializeFromTree();
@@ -364,21 +381,20 @@ $.entwine('ss.tree', function($){
       }
 
       $('#Form_BatchActionsForm').refreshSelected();
-    }
+    },
   });
 
   /**
    * Class: #Form_BatchActionsForm :select[name=Action]
    */
   $('#Form_BatchActionsForm select[name=Action]').entwine({
-    onchange: function(e) {
+    onchange: function (e) {
       const form = $(e.target.form);
       const btn = form.find(':submit');
       const selected = $(e.target).val();
 
       // When resetting the field after a successful action, there won't be a valid "selected" option.
       if (selected) {
-
         const actionUrlParts = selected.split('/');
         const actionName = actionUrlParts[actionUrlParts.length - 1];
 
@@ -413,6 +429,6 @@ $.entwine('ss.tree', function($){
       this.trigger('chosen:updated');
 
       this._super(e);
-    }
+    },
   });
 });

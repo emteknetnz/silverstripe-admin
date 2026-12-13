@@ -3,10 +3,7 @@ import setIn from 'redux-form/lib/structure/plain/setIn';
 import { actionTypes } from 'redux-form';
 import Injector from '../Injector';
 
-const omittedActions = [
-  actionTypes.REGISTER_FIELD,
-  actionTypes.DESTROY,
-];
+const omittedActions = [actionTypes.REGISTER_FIELD, actionTypes.DESTROY];
 
 const applyFormMiddleware = (reducer) => () => (state, action) => {
   const reducedState = reducer(state, action);
@@ -30,8 +27,9 @@ const applyFormMiddleware = (reducer) => () => (state, action) => {
     ...reducedState,
   };
 
-  const schemaEntries = Object.entries(reducedState.formSchemas)
-    .filter(([, entry]) => entry.name === formName);
+  const schemaEntries = Object.entries(reducedState.formSchemas).filter(
+    ([, entry]) => entry.name === formName,
+  );
 
   if (!schemaEntries.length) {
     return reducedState;

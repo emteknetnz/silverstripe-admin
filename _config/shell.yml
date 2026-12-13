@@ -1,0 +1,8 @@
+---
+Name: admin-shell
+Before: '*'
+---
+SilverStripe\Admin\UserInterface:
+  modules:
+    admin:
+      css: 'silverstripe/admin:client/dist/esm/shell.css'

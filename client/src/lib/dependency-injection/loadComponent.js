@@ -49,7 +49,10 @@ const loadComponent = (targetName, context = {}, overrideInjector) => {
           let error = true;
           let target = null;
           try {
-            target = this.context.injector.get(targetName, context && context.context);
+            target = this.context.injector.get(
+              targetName,
+              context && context.context,
+            );
             error = false;
           } catch (e) {
             this.setState({ target, error });
@@ -82,9 +85,7 @@ const loadComponent = (targetName, context = {}, overrideInjector) => {
         if (context) {
           // allows for submitting partial store or client
           const fullContext = { ...window.ss, ...context };
-          const {
-            store,
-          } = fullContext;
+          const { store } = fullContext;
           return (
             <Provider store={store}>
               <Target {...this.props} />

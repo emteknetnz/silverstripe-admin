@@ -3,7 +3,9 @@
 import React from 'react';
 import { render, act } from '@testing-library/react';
 import fetch from 'isomorphic-fetch';
-import ListboxField, { Component as UnwrappedListboxField } from '../ListboxField';
+import ListboxField, {
+  Component as UnwrappedListboxField,
+} from '../ListboxField';
 
 jest.mock('isomorphic-fetch', () => jest.fn());
 
@@ -11,7 +13,10 @@ const makeSelect = (testId) => jest.fn(() => <div data-testid={testId} />);
 
 const makeProps = (obj = {}) => ({
   name: 'MyField',
-  options: [{ Title: 'One', Value: '1' }, { Title: 'Two', Value: '2' }],
+  options: [
+    { Title: 'One', Value: '1' },
+    { Title: 'Two', Value: '2' },
+  ],
   SelectComponent: makeSelect('select'),
   AsyncSelectComponent: makeSelect('async'),
   CreatableSelectComponent: makeSelect('creatable'),
@@ -41,7 +46,10 @@ test('ListboxField uses custom labelKey and valueKey', () => {
   const selectProps = lastProps(props.SelectComponent);
   expect(selectProps.getOptionLabel({ L: 'Label', V: 'val' })).toBe('Label');
   expect(selectProps.getOptionValue({ L: 'Label', V: 'val' })).toBe('val');
-  expect(selectProps.getNewOptionData('abc', 'ABC')).toEqual({ L: 'ABC', V: 'abc' });
+  expect(selectProps.getNewOptionData('abc', 'ABC')).toEqual({
+    L: 'ABC',
+    V: 'abc',
+  });
 });
 
 test('ListboxField passes multi and disabled to the select', () => {
@@ -96,9 +104,10 @@ test('ListboxField loadOptions fetches and maps options from optionUrl', async (
   jest.useFakeTimers();
   fetch.mockClear();
   fetch.mockResolvedValue({
-    json: () => Promise.resolve({
-      items: [{ Title: 'Apple', Value: 'a', Selected: true }],
-    }),
+    json: () =>
+      Promise.resolve({
+        items: [{ Title: 'Apple', Value: 'a', Selected: true }],
+      }),
   });
   const props = makeProps({ lazyLoad: true, optionUrl: 'admin/options' });
   render(<UnwrappedListboxField {...props} />);
@@ -129,18 +138,27 @@ test('ListboxField calls onChange with the new value when controlled', () => {
 test('ListboxField keeps its own value in state when uncontrolled', () => {
   const props = makeProps({ value: { Title: 'One', Value: '1' } });
   render(<UnwrappedListboxField {...props} />);
-  expect(lastProps(props.SelectComponent).value).toEqual({ Title: 'One', Value: '1' });
+  expect(lastProps(props.SelectComponent).value).toEqual({
+    Title: 'One',
+    Value: '1',
+  });
   act(() => {
     lastProps(props.SelectComponent).onChange({ Title: 'Two', Value: '2' });
   });
-  expect(lastProps(props.SelectComponent).value).toEqual({ Title: 'Two', Value: '2' });
+  expect(lastProps(props.SelectComponent).value).toEqual({
+    Title: 'Two',
+    Value: '2',
+  });
 });
 
 test('ListboxField unwraps a nested object value for single selects only', () => {
   const nested = { 0: { Title: 'One', Value: '1' } };
   const single = makeProps({ onChange: jest.fn(), value: nested });
   render(<UnwrappedListboxField {...single} />);
-  expect(lastProps(single.SelectComponent).value).toEqual({ Title: 'One', Value: '1' });
+  expect(lastProps(single.SelectComponent).value).toEqual({
+    Title: 'One',
+    Value: '1',
+  });
   const multi = makeProps({ onChange: jest.fn(), value: nested, multi: true });
   render(<UnwrappedListboxField {...multi} />);
   expect(lastProps(multi.SelectComponent).value).toBe(nested);

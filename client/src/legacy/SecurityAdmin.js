@@ -6,17 +6,19 @@ import $ from 'jquery';
 import './LeftAndMain.js';
 import './PermissionCheckboxSetField.js';
 
-var refreshAfterImport = function(e) {
+var refreshAfterImport = function (e) {
   // Check for a message <div>, an indication that the form has been submitted.
   var existingFormMessage = $($(this).contents()).find('.message');
-  if(existingFormMessage && existingFormMessage.html()) {
+  if (existingFormMessage && existingFormMessage.html()) {
     // Refresh member listing
-    var memberTableField = $(window.parent.document).find('#Form_EditForm_Members').get(0);
-    if(memberTableField) memberTableField.refresh();
+    var memberTableField = $(window.parent.document)
+      .find('#Form_EditForm_Members')
+      .get(0);
+    if (memberTableField) memberTableField.refresh();
 
     // Refresh tree
     var tree = $(window.parent.document).find('.cms-tree').get(0);
-    if(tree) tree.reload();
+    if (tree) tree.reload();
   }
 };
 
@@ -25,14 +27,13 @@ var refreshAfterImport = function(e) {
  * which is most likely a form submission.
  */
 $('#MemberImportFormIframe, #GroupImportFormIframe').entwine({
-  onadd: function() {
+  onadd: function () {
     this._super();
     $(this).on('load', refreshAfterImport);
-  }
+  },
 });
 
-$.entwine('ss', function($) {
-
+$.entwine('ss', function ($) {
   /**
    * Class: #Permissions .checkbox[value=ADMIN]
    *
@@ -48,29 +49,29 @@ $.entwine('ss', function($) {
     /**
      * Function: onclick
      */
-    onclick: function(e) {
+    onclick: function (e) {
       this.toggleCheckboxes();
     },
     /**
      * Function: toggleCheckboxes
      */
-    toggleCheckboxes: function() {
+    toggleCheckboxes: function () {
       var self = this,
         checkboxes = this.parents('.field:eq(0)').find('.checkbox').not(this);
 
-      if(this.is(':checked')) {
-        checkboxes.each(function() {
+      if (this.is(':checked')) {
+        checkboxes.each(function () {
           $(this).data('SecurityAdmin.oldChecked', $(this).is(':checked'));
           $(this).data('SecurityAdmin.oldDisabled', $(this).is(':disabled'));
           $(this).prop('disabled', true);
           $(this).prop('checked', true);
         });
       } else {
-        checkboxes.each(function() {
+        checkboxes.each(function () {
           $(this).prop('checked', $(this).data('SecurityAdmin.oldChecked'));
           $(this).prop('disabled', $(this).data('SecurityAdmin.oldDisabled'));
         });
       }
-    }
+    },
   });
 });

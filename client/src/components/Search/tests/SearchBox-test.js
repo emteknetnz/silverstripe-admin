@@ -29,7 +29,7 @@ function makeProps(obj = {}) {
       bottom: true,
       left: true,
     },
-    ...obj
+    ...obj,
   };
 }
 
@@ -60,7 +60,9 @@ test('SearchBox input is rendered with type search', () => {
 });
 
 test('SearchBox renders label with correct attributes', () => {
-  const { container } = render(<SearchBox {...makeProps({ id: 'my-search-id' })} />);
+  const { container } = render(
+    <SearchBox {...makeProps({ id: 'my-search-id' })} />,
+  );
   const label = container.querySelector('label');
   expect(label).not.toBeNull();
   expect(label.getAttribute('for')).toBe('my-search-id');
@@ -133,10 +135,14 @@ test('SearchBox handles focus state tracking', () => {
   fireEvent.blur(input);
   // Now blur to clear focus state
   let searchBoxElement = container.querySelector('.search-box');
-  expect(searchBoxElement.classList.contains('search-box--has-not-focus')).toBe(true);
+  expect(searchBoxElement.classList.contains('search-box--has-not-focus')).toBe(
+    true,
+  );
   fireEvent.focus(input);
   searchBoxElement = container.querySelector('.search-box');
-  expect(searchBoxElement.classList.contains('search-box--has-focus')).toBe(true);
+  expect(searchBoxElement.classList.contains('search-box--has-focus')).toBe(
+    true,
+  );
 });
 
 test('SearchBox handles blur state', () => {
@@ -159,12 +165,14 @@ test('SearchBox calls onHideFilter when input is focused', () => {
 test('SearchBox renders tags when tagData is provided', () => {
   const tagData = [
     { key: 'tag1', name: 'tag1', label: 'Tag 1' },
-    { key: 'tag2', name: 'tag2', label: 'Tag 2' }
+    { key: 'tag2', name: 'tag2', label: 'Tag 2' },
   ];
   const { container } = render(<SearchBox {...makeProps({ tagData })} />);
   expect(container.querySelector('.search-box__tags')).not.toBeNull();
   // CompactTagList renders tags in both visible and placeholder sections
-  expect(container.querySelectorAll('.tag-component').length).toBeGreaterThanOrEqual(2);
+  expect(
+    container.querySelectorAll('.tag-component').length,
+  ).toBeGreaterThanOrEqual(2);
 });
 
 test('SearchBox renders no tags when tagData is empty', () => {
@@ -177,7 +185,9 @@ test('SearchBox renders no tags when tagData is empty', () => {
 test('SearchBox calls onTagDelete when tag delete is clicked', () => {
   const onTagDelete = jest.fn();
   const tagData = [{ key: 'tag1', name: 'tag1', label: 'Tag 1' }];
-  const { container } = render(<SearchBox {...makeProps({ tagData, onTagDelete })} />);
+  const { container } = render(
+    <SearchBox {...makeProps({ tagData, onTagDelete })} />,
+  );
   const deleteBtn = container.querySelector('.tag-component__delete');
   fireEvent.click(deleteBtn);
   expect(onTagDelete).toHaveBeenCalledWith('tag1');
@@ -186,20 +196,26 @@ test('SearchBox calls onTagDelete when tag delete is clicked', () => {
 test('SearchBox calls onTagClick when tag is clicked', () => {
   const onTagClick = jest.fn();
   const tagData = [{ key: 'tag1', name: 'tag1', label: 'Tag 1' }];
-  const { container } = render(<SearchBox {...makeProps({ tagData, onTagClick })} />);
+  const { container } = render(
+    <SearchBox {...makeProps({ tagData, onTagClick })} />,
+  );
   const tag = container.querySelector('.tag-component');
   fireEvent.click(tag);
   expect(onTagClick).toHaveBeenCalledWith('tag1');
 });
 
 test('SearchBox renders hide button when hideable prop is true', () => {
-  const { container } = render(<SearchBox {...makeProps({ hideable: true })} />);
+  const { container } = render(
+    <SearchBox {...makeProps({ hideable: true })} />,
+  );
   const hideButton = container.querySelector('.search-box__cancel');
   expect(hideButton).not.toBeNull();
 });
 
 test('SearchBox does not render hide button when hideable prop is false', () => {
-  const { container } = render(<SearchBox {...makeProps({ hideable: false })} />);
+  const { container } = render(
+    <SearchBox {...makeProps({ hideable: false })} />,
+  );
   const hideButton = container.querySelector('.search-box__cancel');
   expect(hideButton).toBeNull();
 });
@@ -208,19 +224,25 @@ test('SearchBox calls onHide when hide button is clicked', () => {
   const onHide = jest.fn();
   render(<SearchBox {...makeProps({ hideable: true, onHide })} />);
   const buttons = screen.getAllByRole('button');
-  const hideButton = buttons.find(btn => btn.classList.contains('search-box__cancel'));
+  const hideButton = buttons.find((btn) =>
+    btn.classList.contains('search-box__cancel'),
+  );
   fireEvent.click(hideButton);
   expect(onHide).toHaveBeenCalled();
 });
 
 test('SearchBox renders filter button when showFilters prop is true', () => {
-  const { container } = render(<SearchBox {...makeProps({ showFilters: true })} />);
+  const { container } = render(
+    <SearchBox {...makeProps({ showFilters: true })} />,
+  );
   const filterButton = container.querySelector('.search-box__filter-trigger');
   expect(filterButton).not.toBeNull();
 });
 
 test('SearchBox does not render filter button when showFilters prop is false', () => {
-  const { container } = render(<SearchBox {...makeProps({ showFilters: false })} />);
+  const { container } = render(
+    <SearchBox {...makeProps({ showFilters: false })} />,
+  );
   const filterButton = container.querySelector('.search-box__filter-trigger');
   expect(filterButton).toBeNull();
 });
@@ -234,22 +256,30 @@ test('SearchBox calls onToggleFilter when filter button is clicked', () => {
 });
 
 test('SearchBox applies expanded class when expanded prop is true', () => {
-  const { container } = render(<SearchBox {...makeProps({ expanded: true })} />);
+  const { container } = render(
+    <SearchBox {...makeProps({ expanded: true })} />,
+  );
   expect(container.querySelector('.search-box--expanded')).not.toBeNull();
 });
 
 test('SearchBox does not apply expanded class when expanded prop is false', () => {
-  const { container } = render(<SearchBox {...makeProps({ expanded: false })} />);
+  const { container } = render(
+    <SearchBox {...makeProps({ expanded: false })} />,
+  );
   expect(container.querySelector('.search-box--expanded')).toBeNull();
 });
 
 test('SearchBox applies hideable class when hideable prop is true', () => {
-  const { container } = render(<SearchBox {...makeProps({ hideable: true })} />);
+  const { container } = render(
+    <SearchBox {...makeProps({ hideable: true })} />,
+  );
   expect(container.querySelector('.search-box--hideable')).not.toBeNull();
 });
 
 test('SearchBox applies filters class when showFilters prop is true', () => {
-  const { container } = render(<SearchBox {...makeProps({ showFilters: true })} />);
+  const { container } = render(
+    <SearchBox {...makeProps({ showFilters: true })} />,
+  );
   expect(container.querySelector('.search-box--has-filters')).not.toBeNull();
 });
 
@@ -270,7 +300,7 @@ test('SearchBox renders children when provided', () => {
   render(
     <SearchBox {...makeProps()}>
       <div data-testid="custom-child">Custom Content</div>
-    </SearchBox>
+    </SearchBox>,
   );
   expect(screen.getByTestId('custom-child')).not.toBeNull();
 });
@@ -278,7 +308,7 @@ test('SearchBox renders children when provided', () => {
 test('SearchBox focuses on last tag when ArrowLeft is pressed at start of input', () => {
   const tagData = [
     { key: 'tag1', name: 'tag1', label: 'Tag 1' },
-    { key: 'tag2', name: 'tag2', label: 'Tag 2' }
+    { key: 'tag2', name: 'tag2', label: 'Tag 2' },
   ];
   render(<SearchBox {...makeProps({ tagData })} />);
   const input = screen.getByDisplayValue('');
@@ -326,27 +356,37 @@ test('SearchBox applies border classes based on borders prop', () => {
           right: true,
           bottom: false,
           left: false,
-        }
+        },
       })}
-    />
+    />,
   );
   const input = container.querySelector('.search-box__content-field');
-  expect(input.classList.contains('search-box__content-field--top-border')).toBe(true);
-  expect(input.classList.contains('search-box__content-field--right-border')).toBe(true);
-  expect(input.classList.contains('search-box__content-field--bottom-border')).toBe(false);
+  expect(
+    input.classList.contains('search-box__content-field--top-border'),
+  ).toBe(true);
+  expect(
+    input.classList.contains('search-box__content-field--right-border'),
+  ).toBe(true);
+  expect(
+    input.classList.contains('search-box__content-field--bottom-border'),
+  ).toBe(false);
 });
 
 test('SearchBox applies default border classes when borders prop is not provided', () => {
   const { container } = render(
     <SearchBox
       {...makeProps({
-        borders: undefined
+        borders: undefined,
       })}
-    />
+    />,
   );
   const input = container.querySelector('.search-box__content-field');
-  expect(input.classList.contains('search-box__content-field--bottom-border')).toBe(true);
-  expect(input.classList.contains('search-box__content-field--left-border')).toBe(true);
+  expect(
+    input.classList.contains('search-box__content-field--bottom-border'),
+  ).toBe(true);
+  expect(
+    input.classList.contains('search-box__content-field--left-border'),
+  ).toBe(true);
 });
 
 test('SearchBox input value matches searchText prop', () => {
@@ -378,9 +418,7 @@ test('SearchBox renders with all required props', () => {
     showFilters: true,
     expanded: true,
     dirty: true,
-    tagData: [
-      { key: 'filter1', name: 'filter1', label: 'Filter 1' }
-    ]
+    tagData: [{ key: 'filter1', name: 'filter1', label: 'Filter 1' }],
   });
   const { container } = render(<SearchBox {...props} />);
   expect(container.querySelector('.search-box')).not.toBeNull();
@@ -390,7 +428,9 @@ test('SearchBox renders with all required props', () => {
 
 test('SearchBox filter button has correct aria attributes', () => {
   const { container } = render(
-    <SearchBox {...makeProps({ showFilters: true, expanded: true, formId: 'form-id' })} />
+    <SearchBox
+      {...makeProps({ showFilters: true, expanded: true, formId: 'form-id' })}
+    />,
   );
   const filterButton = container.querySelector('.search-box__filter-trigger');
   expect(filterButton.getAttribute('aria-expanded')).toBe('true');
@@ -399,7 +439,7 @@ test('SearchBox filter button has correct aria attributes', () => {
 
 test('SearchBox hide button has correct aria attributes', () => {
   const { container } = render(
-    <SearchBox {...makeProps({ hideable: true, id: 'search-id' })} />
+    <SearchBox {...makeProps({ hideable: true, id: 'search-id' })} />,
   );
   const hideButton = container.querySelector('.search-box__cancel');
   expect(hideButton.getAttribute('aria-expanded')).toBe('true');
@@ -408,12 +448,18 @@ test('SearchBox hide button has correct aria attributes', () => {
 
 test('SearchBox tags section is rendered inside search-box__tags div', () => {
   const { container } = render(
-    <SearchBox {...makeProps({ tagData: [{ key: 'tag1', name: 'tag1', label: 'Tag 1' }] })} />
+    <SearchBox
+      {...makeProps({
+        tagData: [{ key: 'tag1', name: 'tag1', label: 'Tag 1' }],
+      })}
+    />,
   );
   const tagsSection = container.querySelector('.search-box__tags');
   expect(tagsSection).not.toBeNull();
   // CompactTagList renders tags in both visible and placeholder sections
-  expect(container.querySelectorAll('.tag-component').length).toBeGreaterThanOrEqual(1);
+  expect(
+    container.querySelectorAll('.tag-component').length,
+  ).toBeGreaterThanOrEqual(1);
 });
 
 test('SearchBox input is inside search-box__group', () => {

@@ -23,7 +23,9 @@ function SudoModePasswordField(props) {
   const [responseMessage, setResponseMessage] = useState('');
   const [showVerify, setShowVerify] = useState(false);
 
-  const clientConfig = Config.getSection('SilverStripe\\Admin\\SudoModeController');
+  const clientConfig = Config.getSection(
+    'SilverStripe\\Admin\\SudoModeController',
+  );
 
   let verifyMessageValue = verifyMessage;
   if (!verifyMessageValue) {
@@ -31,25 +33,32 @@ function SudoModePasswordField(props) {
       verifyMessageValue = i18n.inject(
         i18n._t(
           'Admin.SUDO_MODE_PASSWORD_FIELD_VERIFY_SECTION_TITLE',
-          '\"{sectionTitle}\" is protected and is in read-only mode. Before editing please verify that it\'s you first.'
+          '\"{sectionTitle}\" is protected and is in read-only mode. Before editing please verify that it\'s you first.',
         ),
-        { sectionTitle }
+        { sectionTitle },
       );
     } else {
       verifyMessageValue = i18n._t(
         'Admin.SUDO_MODE_PASSWORD_FIELD_VERIFY',
-        'This section is protected and is in read-only mode. Before editing please verify that it\'s you first.'
+        "This section is protected and is in read-only mode. Before editing please verify that it's you first.",
       );
     }
   }
   const helpLink = clientConfig.helpLink;
   if (helpLink) {
-    verifyMessageValue = <>
-      {verifyMessageValue}
-      <a href={helpLink} className="sudo-mode-password-field__notice-help" target="_blank" rel="noopener noreferrer">
-        { i18n._t('Admin.WHATS_THIS', 'What is this?') }
-      </a>
-    </>;
+    verifyMessageValue = (
+      <>
+        {verifyMessageValue}
+        <a
+          href={helpLink}
+          className="sudo-mode-password-field__notice-help"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {i18n._t('Admin.WHATS_THIS', 'What is this?')}
+        </a>
+      </>
+    );
   }
 
   /**
@@ -109,21 +118,23 @@ function SudoModePasswordField(props) {
    * to enter sudo mode.
    */
   function renderConfirm() {
-    return <div className="sudo-mode__notice sudo-mode-password-field__notice--required">
-      <p className="sudo-mode-password-field__notice-message">
-        { verifyMessageValue }
-      </p>
-      { !showVerify && (
-        <Button
-          className="sudo-mode-password-field__notice-button"
-          color="info"
-          onClick={() => handleConfirmClick()}
-          icon="lock"
-        >
-          { i18n._t('Admin.VERIFY_TO_CONTINUE', 'Verify to continue') }
-        </Button>
-      ) }
-    </div>;
+    return (
+      <div className="sudo-mode__notice sudo-mode-password-field__notice--required">
+        <p className="sudo-mode-password-field__notice-message">
+          {verifyMessageValue}
+        </p>
+        {!showVerify && (
+          <Button
+            className="sudo-mode-password-field__notice-button"
+            color="info"
+            onClick={() => handleConfirmClick()}
+            icon="lock"
+          >
+            {i18n._t('Admin.VERIFY_TO_CONTINUE', 'Verify to continue')}
+          </Button>
+        )}
+      </div>
+    );
   }
 
   /**
@@ -140,49 +151,61 @@ function SudoModePasswordField(props) {
       innerRef: passwordFieldRef,
       autoFocus: true,
     };
-    const validationProps = responseMessage ? { valid: false, invalid: true } : {};
-    return <div className="sudo-mode-password-field__verify">
-      <FormGroup className="sudo-mode-password-field__verify-form-group form-group">
-        <Label for="SudoModePassword">
-          { i18n._t('Admin.ENTER_PASSWORD', 'Enter your password') }
-        </Label>
-        <InputGroup>
-          <Input {...inputProps} {...validationProps} />
-          <Button
-            className="sudo-mode-password-field__verify-button"
-            color="info"
-            onClick={() => handleVerifyClick()}
-          >
-            { i18n._t('Admin.VERIFY', 'Verify') }
-          </Button>
-          <FormFeedback>{ responseMessage }</FormFeedback>
-        </InputGroup>
-      </FormGroup>
-    </div>;
+    const validationProps = responseMessage
+      ? { valid: false, invalid: true }
+      : {};
+    return (
+      <div className="sudo-mode-password-field__verify">
+        <FormGroup className="sudo-mode-password-field__verify-form-group form-group">
+          <Label for="SudoModePassword">
+            {i18n._t('Admin.ENTER_PASSWORD', 'Enter your password')}
+          </Label>
+          <InputGroup>
+            <Input {...inputProps} {...validationProps} />
+            <Button
+              className="sudo-mode-password-field__verify-button"
+              color="info"
+              onClick={() => handleVerifyClick()}
+            >
+              {i18n._t('Admin.VERIFY', 'Verify')}
+            </Button>
+            <FormFeedback>{responseMessage}</FormFeedback>
+          </InputGroup>
+        </FormGroup>
+      </div>
+    );
   }
 
   const expanded = !initiallyCollapsed || showVerify;
 
   // Render the component
-  return <div className="sudo-mode-password-field">
-    { !expanded && <div className="sudo-mode-password-field__expander alert alert-info panel">
-      <div className="sudo-mode-password-field__expander-text-container">{ verifyMessageValue }</div>
-      <div className="sudo-mode-password-field__expander-button-container">
-        <Button
-          className="sudo-mode-password-field__expander-button"
-          color="info"
-          onClick={() => handleConfirmClick()}
-          icon="lock"
-        >
-          { i18n._t('Admin.VERIFY', 'Verify') }
-        </Button>
-      </div>
-    </div>}
-    { expanded && <div className="sudo-mode-password-field__inner alert alert-info panel panel--padded">
-      { renderConfirm() }
-      { showVerify && renderVerify() }
-    </div> }
-  </div>;
+  return (
+    <div className="sudo-mode-password-field">
+      {!expanded && (
+        <div className="sudo-mode-password-field__expander alert alert-info panel">
+          <div className="sudo-mode-password-field__expander-text-container">
+            {verifyMessageValue}
+          </div>
+          <div className="sudo-mode-password-field__expander-button-container">
+            <Button
+              className="sudo-mode-password-field__expander-button"
+              color="info"
+              onClick={() => handleConfirmClick()}
+              icon="lock"
+            >
+              {i18n._t('Admin.VERIFY', 'Verify')}
+            </Button>
+          </div>
+        </div>
+      )}
+      {expanded && (
+        <div className="sudo-mode-password-field__inner alert alert-info panel panel--padded">
+          {renderConfirm()}
+          {showVerify && renderVerify()}
+        </div>
+      )}
+    </div>
+  );
 }
 
 SudoModePasswordField.propTypes = {

@@ -11,8 +11,10 @@ const createErrorHtml = (errors) => ({
   value: {
     react: errors.map((error, index) => (
       // eslint-disable-next-line react/no-array-index-key
-      <span key={index} className="form__validation-message">{error}</span>
-    ))
+      <span key={index} className="form__validation-message">
+        {error}
+      </span>
+    )),
   },
   rawValue: errors,
 });
@@ -29,16 +31,13 @@ const createErrorBlock = (errors) =>
     if (!messages || !messages.length) {
       return prev;
     }
-    const messageList = (Array.isArray(messages)) ? messages : [messages];
+    const messageList = Array.isArray(messages) ? messages : [messages];
     return {
       ...prev,
-      [fieldName]: createErrorHtml(messageList)
+      [fieldName]: createErrorHtml(messageList),
     };
   }, {});
 
 export default createErrorBlock;
 
-export {
-  createErrorHtml,
-  createErrorBlock
-};
+export { createErrorHtml, createErrorBlock };

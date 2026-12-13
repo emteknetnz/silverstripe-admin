@@ -42,9 +42,7 @@ class Config {
   /**
    * Gets the key of the current CMS section
    */
-  static getCurrentSection() {
-
-  }
+  static getCurrentSection() {}
 }
 
 export default Config;

@@ -27,9 +27,7 @@ const HiddenField = (_props) => {
     ..._props,
   };
 
-  return (
-    <Input {...getInputProps(props)} />
-  );
+  return <Input {...getInputProps(props)} />;
 };
 
 HiddenField.propTypes = {

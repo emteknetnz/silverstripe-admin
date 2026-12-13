@@ -29,9 +29,7 @@ const AccordionBlock = (props) => {
         <span className="accordion__arrow-icon font-icon-" aria-hidden="true" />
         {props.title}
       </a>
-      <div {...groupProps}>
-        {props.children}
-      </div>
+      <div {...groupProps}>{props.children}</div>
     </div>
   );
 };

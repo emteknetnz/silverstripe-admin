@@ -32,9 +32,11 @@ describe('FormValidationManager', () => {
     expect(manager.getState().Population.length).toBe(2);
     expect(manager.getState().Population).toEqual(['qux', 'baz']);
     expect(manager.getState().CapitalCity).toEqual(['foo', 'bar']);
-    expect(() => manager.addError({
-      uncle: 'cheese'
-    })).toThrow();
+    expect(() =>
+      manager.addError({
+        uncle: 'cheese',
+      }),
+    ).toThrow();
   });
 
   it('Clears errors', () => {

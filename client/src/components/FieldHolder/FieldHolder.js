@@ -88,22 +88,16 @@ function fieldHolder(Field) {
      * @returns {object}
      */
     const renderLeftTitle = () => {
-      const labelText = props.leftTitle
-        ? props.leftTitle
-        : props.title;
+      const labelText = props.leftTitle ? props.leftTitle : props.title;
 
       if (!labelText || props.hideLabels) {
         return null;
       }
 
-      return castStringToElement(
-        Label,
-        labelText,
-        {
-          className: 'form__field-label',
-          for: props.id,
-        }
-      );
+      return castStringToElement(Label, labelText, {
+        className: 'form__field-label',
+        for: props.id,
+      });
     };
 
     /**
@@ -116,14 +110,10 @@ function fieldHolder(Field) {
         return null;
       }
 
-      return castStringToElement(
-        Label,
-        props.rightTitle,
-        {
-          className: 'form__field-label',
-          for: props.id,
-        }
-      );
+      return castStringToElement(Label, props.rightTitle, {
+        className: 'form__field-label',
+        for: props.id,
+      });
     };
 
     /**
@@ -135,10 +125,7 @@ function fieldHolder(Field) {
       const hasMessage = Boolean(getMessage());
       const fieldProps = {
         ...props,
-        extraClass: classnames(
-          props.extraClass,
-          { 'is-invalid': hasMessage }
-        ),
+        extraClass: classnames(props.extraClass, { 'is-invalid': hasMessage }),
       };
 
       const field = <Field {...fieldProps} />;
@@ -190,11 +177,9 @@ function fieldHolder(Field) {
         return null;
       }
 
-      return castStringToElement(
-        'div',
-        props.description,
-        { className: 'form__field-description' }
-      );
+      return castStringToElement('div', props.description, {
+        className: 'form__field-description',
+      });
     };
 
     if (props.noHolder) {
@@ -236,7 +221,7 @@ function fieldHolder(Field) {
         suffix: PropTypes.string,
       }),
     ]),
-    titleTip: PropTypes.shape(tipShape)
+    titleTip: PropTypes.shape(tipShape),
   };
 
   return FieldHolder;

@@ -1,13 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-const LiteralField = ({
-  className = '',
-  extraClass = '',
-  id,
-  name,
-  value,
-}) => {
+const LiteralField = ({ className = '', extraClass = '', id, name, value }) => {
   /**
    * Sets the content into a dangerouslySetInnerHTML object
    *

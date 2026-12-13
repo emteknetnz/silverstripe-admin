@@ -17,7 +17,9 @@ export const findTreeByPath = (tree, path) => {
 
   const subPath = path.slice(0);
   const nextID = subPath.shift();
-  const subTree = tree.children.find((nextSubTree) => (nextSubTree.id === nextID));
+  const subTree = tree.children.find(
+    (nextSubTree) => nextSubTree.id === nextID,
+  );
 
   // Deepen search
   if (subTree) {
@@ -87,7 +89,7 @@ export const findTreePath = (tree, id, treeBaseId = 0) => {
     // Node found in subtree, shift this id and return
     if (childPath !== null) {
       // Don't add root ID
-      if (tree.id && (tree.id !== treeBaseId)) {
+      if (tree.id && tree.id !== treeBaseId) {
         childPath.unshift(tree.id);
       }
       return childPath;

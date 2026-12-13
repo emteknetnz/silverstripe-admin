@@ -5,16 +5,15 @@ import { connect } from 'react-redux';
 import { compose, bindActionCreators } from 'redux';
 import fetch from 'isomorphic-fetch';
 import deepFreeze from 'deep-freeze-strict';
-import {
-  SubmissionError,
-  autofill,
-  initialize
-} from 'redux-form';
+import { SubmissionError, autofill, initialize } from 'redux-form';
 import schemaFieldValues from 'lib/schemaFieldValues';
 import { createErrorHtml } from 'lib/createErrorBlock';
 import * as schemaActions from 'state/schema/SchemaActions';
 import merge from 'merge';
-import FormBuilder, { basePropTypes, schemaPropType } from 'components/FormBuilder/FormBuilder';
+import FormBuilder, {
+  basePropTypes,
+  schemaPropType,
+} from 'components/FormBuilder/FormBuilder';
 import getIn from 'redux-form/lib/structure/plain/getIn';
 import { inject } from 'lib/Injector';
 import getFormState from 'lib/getFormState';
@@ -27,10 +26,10 @@ import getFormState from 'lib/getFormState';
  * @param {object} schema
  * @returns {string}
  */
-const createFormIdentifierFromProps = ({ identifier, schema = {} }) => [
-  identifier,
-  schema.schema && schema.schema.name,
-].filter(id => id).join('.');
+const createFormIdentifierFromProps = ({ identifier, schema = {} }) =>
+  [identifier, schema.schema && schema.schema.name]
+    .filter((id) => id)
+    .join('.');
 
 const FormBuilderLoader = (props) => {
   const {
@@ -75,7 +74,8 @@ const FormBuilderLoader = (props) => {
     return messages;
   };
 
-  const getIdentifier = (propsParam = propsRef.current) => createFormIdentifierFromProps(propsParam);
+  const getIdentifier = (propsParam = propsRef.current) =>
+    createFormIdentifierFromProps(propsParam);
 
   /**
    * Given a submitted schema, ensure that any errors property is merged safely into
@@ -95,7 +95,7 @@ const FormBuilderLoader = (props) => {
     if (!reduced.state) {
       reduced = {
         ...reduced,
-        state: propsRef.current.schema.state
+        state: propsRef.current.schema.state,
       };
     }
 
@@ -106,7 +106,9 @@ const FormBuilderLoader = (props) => {
         ...reduced.state,
         // Replace message property for each field
         fields: reduced.state.fields.map((field) => {
-          let message = schema.errors.find((error) => error.field === field.name);
+          let message = schema.errors.find(
+            (error) => error.field === field.name,
+          );
           if (message) {
             message = createErrorHtml([message.value]);
           }
@@ -138,32 +140,33 @@ const FormBuilderLoader = (props) => {
     let promise = null;
 
     // need to initialise form data and setSchema before any redirects by callbacks happen
-    const newSubmitFn = () => (
-      submitFn()
-        .then(formSchema => {
-          let schema = formSchema;
-          if (schema) {
-            // Before modifying schema, check if the schema state is provided explicitly
-            const explicitUpdatedState = typeof schema.state !== 'undefined';
+    const newSubmitFn = () =>
+      submitFn().then((formSchema) => {
+        let schema = formSchema;
+        if (schema) {
+          // Before modifying schema, check if the schema state is provided explicitly
+          const explicitUpdatedState = typeof schema.state !== 'undefined';
 
-            // Merge any errors into the current state to update messages and alerts
-            schema = reduceSchemaErrors(schema);
-            propsRef.current.actions.schema.setSchema(
-              propsRef.current.schemaUrl,
-              schema,
-              getIdentifier()
+          // Merge any errors into the current state to update messages and alerts
+          schema = reduceSchemaErrors(schema);
+          propsRef.current.actions.schema.setSchema(
+            propsRef.current.schemaUrl,
+            schema,
+            getIdentifier(),
+          );
+
+          // If state is updated in server response, re-initialize redux form state
+          if (explicitUpdatedState) {
+            const schemaRef = schema.schema || propsRef.current.schema.schema;
+            const formData = schemaFieldValues(schemaRef, schema.state);
+            propsRef.current.actions.reduxForm.initialize(
+              getIdentifier(),
+              formData,
             );
-
-            // If state is updated in server response, re-initialize redux form state
-            if (explicitUpdatedState) {
-              const schemaRef = schema.schema || propsRef.current.schema.schema;
-              const formData = schemaFieldValues(schemaRef, schema.state);
-              propsRef.current.actions.reduxForm.initialize(getIdentifier(), formData);
-            }
           }
-          return schema;
-        })
-    );
+        }
+        return schema;
+      });
 
     if (typeof onSubmit === 'function') {
       promise = onSubmit(data, action, newSubmitFn);
@@ -175,18 +178,17 @@ const FormBuilderLoader = (props) => {
       throw new Error('Promise was not returned for submitting');
     }
 
-    return promise
-      .then(formSchema => {
-        if (!formSchema || !formSchema.state) {
-          return formSchema;
-        }
-        const messages = getMessages(formSchema.state);
-
-        if (Object.keys(messages).length) {
-          throw new SubmissionError(messages);
-        }
+    return promise.then((formSchema) => {
+      if (!formSchema || !formSchema.state) {
         return formSchema;
-      });
+      }
+      const messages = getMessages(formSchema.state);
+
+      if (Object.keys(messages).length) {
+        throw new SubmissionError(messages);
+      }
+      return formSchema;
+    });
   };
 
   /**
@@ -207,17 +209,19 @@ const FormBuilderLoader = (props) => {
     let fields = state.fields;
     if (fieldOverrides && fields) {
       fields = fields.map((field) => {
-        const fieldOverride = fieldOverrides.find((override) => override.name === field.name);
+        const fieldOverride = fieldOverrides.find(
+          (override) => override.name === field.name,
+        );
         // need to be recursive for the unknown-sized "data" properly
-        return (fieldOverride) ? merge.recursive(true, field, fieldOverride) : field;
+        return fieldOverride
+          ? merge.recursive(true, field, fieldOverride)
+          : field;
       });
     }
 
-    return Object.assign({},
-      state,
-      propsRef.current.stateOverrides,
-      { fields }
-    );
+    return Object.assign({}, state, propsRef.current.stateOverrides, {
+      fields,
+    });
   };
 
   /**
@@ -226,19 +230,19 @@ const FormBuilderLoader = (props) => {
    * @param headerValues
    * @returns {*}
    */
-  const callFetch = (headerValues) => fetch(propsRef.current.schemaUrl, {
-    headers: {
-      'X-FormSchema-Request': headerValues.join(','),
-      Accept: 'application/json',
-    },
-    credentials: 'same-origin',
-  })
-    .then((response) => {
+  const callFetch = (headerValues) =>
+    fetch(propsRef.current.schemaUrl, {
+      headers: {
+        'X-FormSchema-Request': headerValues.join(','),
+        Accept: 'application/json',
+      },
+      credentials: 'same-origin',
+    }).then((response) => {
       if (response.status >= 200 && response.status < 300) {
         return response.json();
       }
-      return new Promise(
-        (resolve, reject) => response
+      return new Promise((resolve, reject) =>
+        response
           .json()
           .then((json) => {
             reject({
@@ -253,7 +257,7 @@ const FormBuilderLoader = (props) => {
               statusText: response.statusText,
               json: {},
             });
-          })
+          }),
       );
     });
 
@@ -283,8 +287,9 @@ const FormBuilderLoader = (props) => {
     }
 
     // Handle exception
-    const message = error.message
-      || i18n._t('Admin.UNKNOWN_ERROR', 'An unknown error has occurred.');
+    const message =
+      error.message ||
+      i18n._t('Admin.UNKNOWN_ERROR', 'An unknown error has occurred.');
     return {
       errors: [
         {
@@ -315,18 +320,24 @@ const FormBuilderLoader = (props) => {
       schema && 'schema',
       state && 'state',
       errors && 'errors',
-    ].filter(header => header);
+    ].filter((header) => header);
 
     // using `this.state.fetching` caused race-condition issues.
-    propsRef.current.actions.schema.setSchemaLoading(propsRef.current.schemaUrl, true);
+    propsRef.current.actions.schema.setSchemaLoading(
+      propsRef.current.schemaUrl,
+      true,
+    );
 
     if (typeof propsRef.current.onFetchingSchema === 'function') {
       propsRef.current.onFetchingSchema();
     }
 
     return callFetch(headerValues)
-      .then(formSchema => {
-        propsRef.current.actions.schema.setSchemaLoading(propsRef.current.schemaUrl, false);
+      .then((formSchema) => {
+        propsRef.current.actions.schema.setSchemaLoading(
+          propsRef.current.schemaUrl,
+          false,
+        );
 
         if (formSchema.errors) {
           if (typeof propsRef.current.onLoadingError === 'function') {
@@ -337,12 +348,9 @@ const FormBuilderLoader = (props) => {
         }
 
         if (typeof formSchema.id !== 'undefined' && formSchema.state) {
-          const overriddenSchema = Object.assign({},
-            formSchema,
-            {
-              state: overrideStateData(formSchema.state),
-            }
-          );
+          const overriddenSchema = Object.assign({}, formSchema, {
+            state: overrideStateData(formSchema.state),
+          });
 
           // Mock the will-be shape of the props so that the identifier is right
           const identifier = createFormIdentifierFromProps({
@@ -356,11 +364,15 @@ const FormBuilderLoader = (props) => {
           propsRef.current.actions.schema.setSchema(
             propsRef.current.schemaUrl,
             overriddenSchema,
-            identifier
+            identifier,
           );
 
-          const schemaData = formSchema.schema || propsRef.current.schema.schema;
-          const formData = schemaFieldValues(schemaData, overriddenSchema.state);
+          const schemaData =
+            formSchema.schema || propsRef.current.schema.schema;
+          const formData = schemaFieldValues(
+            schemaData,
+            overriddenSchema.state,
+          );
 
           // need to initialize the form again in case it was loaded before
           // this will re-trigger Injector.form APIs, reset values and reset pristine state as well
@@ -368,7 +380,7 @@ const FormBuilderLoader = (props) => {
             identifier,
             formData,
             false,
-            { keepSubmitSucceeded: true }
+            { keepSubmitSucceeded: true },
           );
 
           if (typeof propsRef.current.onReduxFormInit === 'function') {
@@ -381,7 +393,10 @@ const FormBuilderLoader = (props) => {
       })
       .catch((error) => {
         setDidError(true);
-        propsRef.current.actions.schema.setSchemaLoading(propsRef.current.schemaUrl, false);
+        propsRef.current.actions.schema.setSchemaLoading(
+          propsRef.current.schemaUrl,
+          false,
+        );
         if (typeof propsRef.current.onLoadingError === 'function') {
           return propsRef.current.onLoadingError(normaliseError(error));
         }
@@ -414,8 +429,9 @@ const FormBuilderLoader = (props) => {
     // This mimics componentDidUpdate() from when this was a class component.
     // We check against the previous props ref to ensure this only runs when props *actually change*,
     // preventing a duplicate fetch on mount (since useEffect always runs once on mount).
-    if (prevPropsRef.current.schemaUrl !== schemaUrl
-      || prevPropsRef.current.refetchSchemaCriteria !== refetchSchemaCriteria
+    if (
+      prevPropsRef.current.schemaUrl !== schemaUrl ||
+      prevPropsRef.current.refetchSchemaCriteria !== refetchSchemaCriteria
     ) {
       fetchSchema();
     }
@@ -429,7 +445,9 @@ const FormBuilderLoader = (props) => {
   // If the response from fetching the initial data
   // hasn't come back yet, don't render anything.
   if (!schemaProp || !schemaProp.schema || loading) {
-    return <LoadingComponent containerClass="loading--form flexbox-area-grow" />;
+    return (
+      <LoadingComponent containerClass="loading--form flexbox-area-grow" />
+    );
   }
 
   const builderProps = Object.assign({}, props, {
@@ -438,7 +456,7 @@ const FormBuilderLoader = (props) => {
     onSubmitSuccess,
     onSubmit: handleSubmit,
     onAutofill: handleAutofill,
-    autoFocus
+    autoFocus,
   });
 
   return <FormBuilder {...builderProps} />;
@@ -492,10 +510,7 @@ export default compose(
       baseFormComponent: ReduxForm,
       baseFieldComponent: ReduxFormField,
     }),
-    ({ identifier }) => identifier
+    ({ identifier }) => identifier,
   ),
-  connect(
-    mapStateToProps,
-    mapDispatchToProps
-  )
+  connect(mapStateToProps, mapDispatchToProps),
 )(FormBuilderLoader);

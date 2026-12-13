@@ -30,7 +30,7 @@ function makeProps(obj = {}) {
       'data-def': '456',
     },
     title: 'My title',
-    ...obj
+    ...obj,
   };
 }
 
@@ -49,7 +49,10 @@ test('InputField onChange calls with id and value', () => {
   render(<InputField {...makeProps({ onChange })} />);
   const input = screen.getByRole('textbox');
   fireEvent.change(input, { target: { value: 'Updated value' } });
-  expect(onChange).toHaveBeenCalledWith(expect.any(Object), { id: 'my-id', value: 'Updated value' });
+  expect(onChange).toHaveBeenCalledWith(expect.any(Object), {
+    id: 'my-id',
+    value: 'Updated value',
+  });
 });
 
 test('InputField readOnly prevents onChange handler', () => {
@@ -79,16 +82,17 @@ test('InputField renders with a tip', () => {
 });
 
 test('InputField render() renders', () => {
-  const { container } = render(<InputField {...makeProps()}/>);
+  const { container } = render(<InputField {...makeProps()} />);
   expect(container.querySelectorAll('input')).toHaveLength(1);
 });
 
 test('InputField render() renders with a null value', () => {
   const { container } = render(
-    <InputField {...makeProps({
-      value: null
-    })}
-    />
+    <InputField
+      {...makeProps({
+        value: null,
+      })}
+    />,
   );
   expect(container.querySelectorAll('input')).toHaveLength(1);
 });

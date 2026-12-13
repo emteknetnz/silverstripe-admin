@@ -1,7 +1,6 @@
 import $ from 'jquery';
 
-$.entwine('ss', function($){
-
+$.entwine('ss', function ($) {
   /**
    * Vertical CMS menu
    *
@@ -18,7 +17,6 @@ $.entwine('ss', function($){
    * - 'select': Fires when a menu item is selected.
    */
   $('.cms-panel.cms-menu').entwine({
-
     siteTreePresent: function () {
       return $('#cms-content-tools-CMSMain').length > 0;
     },
@@ -96,17 +94,18 @@ $.entwine('ss', function($){
 
       // Setup automatic expand / collapse behaviour.
       $(window).on('ajaxComplete', function (e) {
-        setTimeout(function () { // Use a timeout so this happens after the redraw
+        setTimeout(function () {
+          // Use a timeout so this happens after the redraw
           self.togglePanel(!self.getEvaluatedCollapsedState(), false, false);
         }, 0);
       });
 
       this._super();
-    }
+    },
   });
 
   $('.cms-menu__list').entwine({
-    onmatch: function() {
+    onmatch: function () {
       var self = this;
 
       // Select default element
@@ -116,49 +115,52 @@ $.entwine('ss', function($){
 
       this._super();
     },
-    onunmatch: function() {
+    onunmatch: function () {
       this._super();
     },
 
-    updateMenuFromResponse: function(xhr) {
+    updateMenuFromResponse: function (xhr) {
       var controller = xhr.getResponseHeader('X-Controller');
-      if(controller) {
-        var item = this.find('li#Menu-' + controller.replace(/\\/g, '-').replace(/[^a-zA-Z0-9\-_:.]+/, ''));
-        if(!item.hasClass('current')) item.select();
+      if (controller) {
+        var item = this.find(
+          'li#Menu-' +
+            controller.replace(/\\/g, '-').replace(/[^a-zA-Z0-9\-_:.]+/, ''),
+        );
+        if (!item.hasClass('current')) item.select();
       }
       this.updateItems();
     },
 
     'from .cms-container': {
-      onafterstatechange: function(e, data){
+      onafterstatechange: function (e, data) {
         this.updateMenuFromResponse(data.xhr);
       },
-      onaftersubmitform: function(e, data){
+      onaftersubmitform: function (e, data) {
         this.updateMenuFromResponse(data.xhr);
-      }
+      },
     },
 
     'from .cms-edit-form': {
-      onrelodeditform: function(e, data){
+      onrelodeditform: function (e, data) {
         this.updateMenuFromResponse(data.xmlhttp);
-      }
+      },
     },
 
-    getContainingPanel: function(){
+    getContainingPanel: function () {
       return this.closest('.cms-panel');
     },
 
     fromContainingPanel: {
-      ontoggle: function(e){
+      ontoggle: function (e) {
         this.toggleClass('collapsed', $(e.target).hasClass('collapsed'));
 
         // Trigger synthetic resize event. Avoid native window.resize event
         // since it causes other behaviour which should be reserved for actual window dimension changes.
         $('.cms-container').trigger('windowresize');
-      }
+      },
     },
 
-    updateItems: function() {
+    updateItems: function () {
       // Hide "edit page" commands unless the section is activated
       var editPageItem = this.find('#Menu-CMSMain');
 
@@ -166,31 +168,32 @@ $.entwine('ss', function($){
 
       // Update the menu links to reflect the page ID if the page has changed the URL.
       var currentID = $('.cms-content input[name=ID]').val();
-      if(currentID) {
-        this.find('li').each(function() {
-          if(typeof $(this).setRecordID === 'function') $(this).setRecordID(currentID);
+      if (currentID) {
+        this.find('li').each(function () {
+          if (typeof $(this).setRecordID === 'function')
+            $(this).setRecordID(currentID);
         });
       }
-    }
+    },
   });
 
   $('.cms-menu__list *').entwine({
-    getMenu: function() {
+    getMenu: function () {
       return this.parents('.cms-menu__list:first');
-    }
+    },
   });
 
   $('.cms-menu__list li *').entwine({
-    getMenuItem: function() {
+    getMenuItem: function () {
       return this.parents('li:first');
-    }
+    },
   });
 
   /**
    * Both primary and secondary nav.
    */
   $('.cms-menu__list li a').entwine({
-    onclick: function(e) {
+    onclick: function (e) {
       // Only catch left clicks, in order to allow opening in tabs.
       // Ignore external links, fallback to standard link behaviour
       var isExternal = $.path.isExternal(this.attr('href'));
@@ -198,7 +201,7 @@ $.entwine('ss', function($){
 
       // if the developer has this to open in a new window, handle
       // that
-      if(this.attr('target') == "_blank") {
+      if (this.attr('target') == '_blank') {
         return;
       }
 
@@ -207,26 +210,25 @@ $.entwine('ss', function($){
       var item = this.getMenuItem();
 
       var url = this.attr('href');
-      if(!isExternal) url = $.path.makeUrlAbsolute(url, document.baseURI);
+      if (!isExternal) url = $.path.makeUrlAbsolute(url, document.baseURI);
       document.location.href = url;
 
       item.select();
-    }
+    },
   });
 
   $('.cms .profile-link').entwine({
-    onclick: function() {
+    onclick: function () {
       $('.cms-container').loadPanel(this.attr('href'));
       $('.cms-menu__list li').removeClass('current').close();
       return false;
-    }
+    },
   });
 
   /**
    * Toggles the manual override of the left menu's automatic expand / collapse behaviour.
    */
   $('.cms-menu .sticky-toggle__button').entwine({
-
     onadd: function () {
       var isSticky = $('.cms-menu').getPersistedStickyState() ? true : false;
 
@@ -258,7 +260,10 @@ $.entwine('ss', function($){
       var $menu = this.closest('.cms-menu'),
         persistedCollapsedState = $menu.getPersistedCollapsedState(),
         persistedStickyState = $menu.getPersistedStickyState(),
-        newStickyState = persistedStickyState === void 0 ? !this.hasClass('active') : !persistedStickyState;
+        newStickyState =
+          persistedStickyState === void 0
+            ? !this.hasClass('active')
+            : !persistedStickyState;
 
       // Update the persisted collapsed state
       if (persistedCollapsedState === void 0) {
@@ -266,7 +271,10 @@ $.entwine('ss', function($){
         // This will be the case if the user has never manually expanded or collapsed the menu,
         // or the menu has previously been made unsticky.
         $menu.setPersistedCollapsedState($menu.hasClass('collapsed'));
-      } else if (persistedCollapsedState !== void 0 && newStickyState === false) {
+      } else if (
+        persistedCollapsedState !== void 0 &&
+        newStickyState === false
+      ) {
         // If there is a persisted state and the menu has been made unsticky, remove the persisted state.
         $menu.clearPersistedCollapsedState();
       }
@@ -278,15 +286,15 @@ $.entwine('ss', function($){
       this.toggleIndicator(newStickyState);
 
       this._super();
-    }
+    },
   });
 
   $('.cms-help__menu').entwine({
     onclick: function () {
-      var expandedState = (this.attr('aria-expanded') === 'true');
+      var expandedState = this.attr('aria-expanded') === 'true';
 
       this.attr('aria-expanded', !expandedState);
-      $('.cms-help__toggle').toggleClass('cms-help__toggle--show')
-    }
+      $('.cms-help__toggle').toggleClass('cms-help__toggle--show');
+    },
   });
 });

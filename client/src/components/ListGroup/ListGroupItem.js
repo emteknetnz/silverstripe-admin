@@ -1,12 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-const ListGroupItem = ({
-  onClick,
-  onClickArg,
-  className,
-  children,
-}) => {
+const ListGroupItem = ({ onClick, onClickArg, className, children }) => {
   const handleClick = (event) => {
     if (onClick) {
       onClick(event, onClickArg);
@@ -15,7 +10,12 @@ const ListGroupItem = ({
 
   const classNameStr = `list-group-item ${className}`;
   return (
-    <a role="button" tabIndex={0} className={classNameStr} onClick={handleClick}>
+    <a
+      role="button"
+      tabIndex={0}
+      className={classNameStr}
+      onClick={handleClick}
+    >
       {children}
     </a>
   );

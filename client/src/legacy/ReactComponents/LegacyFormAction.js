@@ -19,7 +19,8 @@ class FormAction extends Component {
     const { attributes, id, name } = this.props;
 
     // Merge attributes
-    const buttonAttributes = typeof attributes === 'undefined' ? {} : attributes;
+    const buttonAttributes =
+      typeof attributes === 'undefined' ? {} : attributes;
     return {
       ...buttonAttributes,
       id,
@@ -40,7 +41,7 @@ class FormAction extends Component {
 
     const buttonClasses = {
       btn: true,
-      'btn--no-text': (typeof title !== 'string'),
+      'btn--no-text': typeof title !== 'string',
       'btn--loading': loading,
       disabled: this.isDisabled(),
     };
@@ -105,7 +106,7 @@ class FormAction extends Component {
   getLoadingIcon() {
     if (this.props.loading) {
       return (
-        <div className="btn__loading-icon" >
+        <div className="btn__loading-icon">
           <span className="btn__circle btn__circle--1" />
           <span className="btn__circle btn__circle--2" />
           <span className="btn__circle btn__circle--3" />
@@ -136,7 +137,9 @@ class FormAction extends Component {
     const extraClasses = extraClass ? extraClass.split(' ') : [];
     return (
       name === 'action_save' ||
-      !!extraClasses.find(className => className === 'ss-ui-action-constructive')
+      !!extraClasses.find(
+        (className) => className === 'ss-ui-action-constructive',
+      )
     );
   }
 
@@ -158,7 +161,9 @@ class FormAction extends Component {
 
     return (
       <button {...this.getButtonProps()}>
-        {icon && <span className={`font-icon-${icon} btn__icon`} aria-hidden="true" />}
+        {icon && (
+          <span className={`font-icon-${icon} btn__icon`} aria-hidden="true" />
+        )}
         {this.getLoadingIcon()}
         {castStringToElement('span', title, { className: 'btn__title' })}
       </button>

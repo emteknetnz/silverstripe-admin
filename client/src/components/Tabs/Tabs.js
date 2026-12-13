@@ -29,24 +29,29 @@ function Tabs({
   extraClass = '',
   id,
   activateTab,
-  defaultActiveKey
+  defaultActiveKey,
 }) {
   const containerProps = { className: classnames([className, extraClass]), id };
-  const currentTab = activeTab || getDefaultActiveKey(defaultActiveKey, children);
+  const currentTab =
+    activeTab || getDefaultActiveKey(defaultActiveKey, children);
   const tabContext = useTabContext();
   const isOnActiveTab = tabContext ? tabContext.isOnActiveTab : undefined;
-  const nextTabContext = useMemo(() => (
-    {
+  const nextTabContext = useMemo(
+    () => ({
       activeTab: currentTab,
-      isOnActiveTab
+      isOnActiveTab,
     }),
-  [activeTab, isOnActiveTab]
+    [activeTab, isOnActiveTab],
   );
 
   return (
     <div {...containerProps}>
       <div className="wrapper">
-        {!hideNav && <TabNav currentTab={currentTab} onToggle={activateTab}>{children}</TabNav>}
+        {!hideNav && (
+          <TabNav currentTab={currentTab} onToggle={activateTab}>
+            {children}
+          </TabNav>
+        )}
         <TabContent activeTab={currentTab}>
           <TabContext.Provider value={nextTabContext}>
             {children}
@@ -72,11 +77,11 @@ const createFieldID = (props) => `${props.formid}__${props.id}`;
 
 function mapStateToProps(state, ownProps) {
   const fieldID = createFieldID(ownProps);
-  const field = (state.tabs.fields[fieldID])
+  const field = state.tabs.fields[fieldID]
     ? state.tabs.fields[fieldID]
     : {
-      activeTab: null,
-    };
+        activeTab: null,
+      };
 
   return { ...field };
 }
@@ -86,11 +91,8 @@ function mapDispatchToProps(dispatch, ownProps) {
   return {
     activateTab(activeTab) {
       dispatch(Actions.activateTab(fieldID, activeTab));
-    }
+    },
   };
 }
 
-export default connect(
-  mapStateToProps,
-  mapDispatchToProps
-)(Tabs);
+export default connect(mapStateToProps, mapDispatchToProps)(Tabs);

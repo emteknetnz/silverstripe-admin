@@ -29,12 +29,15 @@ export function findField(fields, name) {
     return null;
   }
 
-  return fields.reduce((prev, field) => {
-    if (prev) {
-      return prev;
-    }
-    return findField(field.children, name);
-  }, fields.find(field => field.name === name || field.name === `${name}[]`));
+  return fields.reduce(
+    (prev, field) => {
+      if (prev) {
+        return prev;
+      }
+      return findField(field.children, name);
+    },
+    fields.find((field) => field.name === name || field.name === `${name}[]`),
+  );
 }
 
 /**
@@ -48,21 +51,20 @@ export default function schemaFieldValues(schema, state) {
     return {};
   }
 
-  return state.fields
-    .reduce((prev, curr) => {
-      const match = findField(schema.fields, curr.name);
+  return state.fields.reduce((prev, curr) => {
+    const match = findField(schema.fields, curr.name);
 
-      if (!match) {
-        return prev;
-      }
+    if (!match) {
+      return prev;
+    }
 
-      // Skip non-data fields
-      if (match.type === 'Structural' || match.readOnly === true) {
-        return prev;
-      }
+    // Skip non-data fields
+    if (match.type === 'Structural' || match.readOnly === true) {
+      return prev;
+    }
 
-      return Object.assign({}, prev, {
-        [curr.name]: curr.value,
-      });
-    }, {});
+    return Object.assign({}, prev, {
+      [curr.name]: curr.value,
+    });
+  }, {});
 }

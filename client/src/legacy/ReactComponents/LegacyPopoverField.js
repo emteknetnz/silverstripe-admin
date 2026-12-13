@@ -47,7 +47,10 @@ class LegacyPopoverField extends Component {
     //
     // ignore linting rule because following the recommended replacement caused behat failures
     // eslint-disable-next-line react/no-access-state-in-setstate
-    window.setTimeout(() => this.setState({ isOpen: !this.state.isOpen }, toggleCallback), 0);
+    window.setTimeout(
+      () => this.setState({ isOpen: !this.state.isOpen }, toggleCallback),
+      0,
+    );
   }
 
   getButtonIcon() {
@@ -84,11 +87,16 @@ class LegacyPopoverField extends Component {
     const wrapperClasses = classnames({
       [this.props.className]: true,
       'popover-container': true,
-      'popover-field': true
+      'popover-field': true,
     });
 
     return (
-      <div className={wrapperClasses} ref={(wrapper) => { this.wrapper = wrapper; }}>
+      <div
+        className={wrapperClasses}
+        ref={(wrapper) => {
+          this.wrapper = wrapper;
+        }}
+      >
         <Button {...buttonProps}>{this.props.title}</Button>
         <Popover
           id={`${this.props.id}_Popover`}

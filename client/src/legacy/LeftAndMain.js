@@ -25,12 +25,12 @@ window.ss = window.ss || {};
 window.ss.debounce = function (func, wait, immediate) {
   var timeout, context, args;
 
-  var later = function() {
+  var later = function () {
     timeout = null;
     if (!immediate) func.apply(context, args);
   };
 
-  return function() {
+  return function () {
     var callNow = immediate && !timeout;
 
     context = this;
@@ -48,7 +48,7 @@ window.ss.debounce = function (func, wait, immediate) {
 /**
  * The URL to use for saving and loading tab state
  */
-window.ss.tabStateUrl = function() {
+window.ss.tabStateUrl = function () {
   return window.ss.formatTabStateUrl(window.location.href);
 };
 
@@ -58,22 +58,24 @@ window.ss.tabStateUrl = function() {
  * @param url {string} URL to format
  * @returns {*}
  */
-window.ss.formatTabStateUrl = function(url) {
+window.ss.formatTabStateUrl = function (url) {
   return url
     .replace(/\?.*/, '')
     .replace(/#.*/, '')
-    .replace(new RegExp(`^${escapeRegExp(window.ss.config.absoluteBaseUrl)}/?`), '');
+    .replace(
+      new RegExp(`^${escapeRegExp(window.ss.config.absoluteBaseUrl)}/?`),
+      '',
+    );
 };
 
-$(window).on('resize.leftandmain', function(e) {
+$(window).on('resize.leftandmain', function (e) {
   $('.cms-container').trigger('windowresize');
 });
 
 // setup jquery.entwine
 $.entwine.warningLevel = $.entwine.WARN_LEVEL_BESTPRACTISE;
 
-$.entwine('ss', function($) {
-
+$.entwine('ss', function ($) {
   /*
    * Handle messages sent via nested iframes
    * Messages should be raised via postMessage with an object with the 'type' parameter given.
@@ -83,35 +85,36 @@ $.entwine('ss', function($) {
    *  - 'event' - Will trigger the given event (specified by 'event') on the target
    *  - 'callback' - Will call the given method (specified by 'callback') on the target
    */
-  $(window).on("message", function(e) {
+  $(window).on('message', function (e) {
     var target,
       event = e.originalEvent,
       data = null;
 
-    try
-    {
-        data = typeof event.data === 'object' ? event.data : JSON.parse(event.data);
-    }
-    catch(e)
-    {
-        // Invalid json received
+    try {
+      data =
+        typeof event.data === 'object' ? event.data : JSON.parse(event.data);
+    } catch (e) {
+      // Invalid json received
     }
 
     // Reject invalid data or messages outside of the same origin
-    if(!data || $.path.parseUrl(window.location.href).domain !== $.path.parseUrl(event.origin).domain) return;
+    if (
+      !data ||
+      $.path.parseUrl(window.location.href).domain !==
+        $.path.parseUrl(event.origin).domain
+    )
+      return;
 
     // Get target of this action
-    target = typeof(data.target) === 'undefined'
-      ? $(window)
-      : $(data.target);
+    target = typeof data.target === 'undefined' ? $(window) : $(data.target);
 
     // Determine action
-    switch(data.type) {
+    switch (data.type) {
       case 'event':
         let eventType = data.event;
         let eventData = data.data;
         if (!eventType) {
-           eventType = data.message.type;
+          eventType = data.message.type;
         }
         if (!eventData) {
           eventData = data.message.payload;
@@ -127,7 +130,7 @@ $.entwine('ss', function($) {
   /**
    * Position the loading spinner animation below the ss logo
    */
-  var positionLoadingSpinner = function() {
+  var positionLoadingSpinner = function () {
     var offset = 120; // offset from the ss logo
     var spinner = $('.ss-loading-screen .loading-animation');
     var top = ($(window).height() - spinner.height()) / 2;
@@ -137,16 +140,16 @@ $.entwine('ss', function($) {
 
   // apply an select element only when it is ready, ie. when it is rendered into a template
   // with css applied and got a width value.
-  var applyChosen = function(el) {
-    if(el.is(':visible')) {
+  var applyChosen = function (el) {
+    if (el.is(':visible')) {
       el.addClass('has-chosen').chosen({
         allow_single_deselect: true,
         disable_search_threshold: 20,
         display_disabled_options: true,
-        width: '100%'
+        width: '100%',
       });
     } else {
-      setTimeout(function() {
+      setTimeout(function () {
         // Make sure it's visible before applying the ui
         el.show();
         applyChosen(el);
@@ -159,38 +162,56 @@ $.entwine('ss', function($) {
    * URL to work around routing weirdnesses in SS_HTTPRequest.
    * Also normalizes relative URLs by prefixing them with the <base>.
    */
-  var isSameUrl = function(url1, url2) {
+  var isSameUrl = function (url1, url2) {
     var baseUrl = document.baseURI;
-    url1 = $.path.isAbsoluteUrl(url1) ? url1 : $.path.makeUrlAbsolute(url1, baseUrl),
-    url2 = $.path.isAbsoluteUrl(url2) ? url2 : $.path.makeUrlAbsolute(url2, baseUrl);
-    var url1parts = $.path.parseUrl(url1), url2parts = $.path.parseUrl(url2);
+    ((url1 = $.path.isAbsoluteUrl(url1)
+      ? url1
+      : $.path.makeUrlAbsolute(url1, baseUrl)),
+      (url2 = $.path.isAbsoluteUrl(url2)
+        ? url2
+        : $.path.makeUrlAbsolute(url2, baseUrl)));
+    var url1parts = $.path.parseUrl(url1),
+      url2parts = $.path.parseUrl(url2);
     return (
-      url1parts.pathname.replace(/\/*$/, '') == url2parts.pathname.replace(/\/*$/, '') &&
+      url1parts.pathname.replace(/\/*$/, '') ==
+        url2parts.pathname.replace(/\/*$/, '') &&
       url1parts.search == url2parts.search
     );
   };
 
-  var ajaxCompleteEvent = window.ss.debounce(function () {
-    $(window).trigger('ajaxComplete');
-  }, 1000, true);
+  var ajaxCompleteEvent = window.ss.debounce(
+    function () {
+      $(window).trigger('ajaxComplete');
+    },
+    1000,
+    true,
+  );
 
   $(window).on('resize', positionLoadingSpinner).trigger('resize');
 
   // global ajax handlers
-  $(document).ajaxComplete(function(e, xhr, settings) {
+  $(document).ajaxComplete(function (e, xhr, settings) {
     // Simulates a redirect on an ajax response.
     var origUrl = document.URL,
       url = xhr.getResponseHeader('X-ControllerURL'),
       destUrl = settings.url,
-      msg = xhr.getResponseHeader('X-Status') !== null ? xhr.getResponseHeader('X-Status') : xhr.statusText, // Handle custom status message headers
-      msgType = (xhr.status < 200 || xhr.status > 399) ? 'error' : 'success',
+      msg =
+        xhr.getResponseHeader('X-Status') !== null
+          ? xhr.getResponseHeader('X-Status')
+          : xhr.statusText, // Handle custom status message headers
+      msgType = xhr.status < 200 || xhr.status > 399 ? 'error' : 'success',
       ignoredMessages = ['OK', 'success', 'load', 'HTTP/2.0 200'];
 
     // Only redirect if controller url differs to the requested or current one
-    if (url !== null && (!isSameUrl(origUrl, url) || !isSameUrl(destUrl, url))) {
+    if (
+      url !== null &&
+      (!isSameUrl(origUrl, url) || !isSameUrl(destUrl, url))
+    ) {
       window.ss.router.show(url, {
-        id: (new Date()).getTime() + String(Math.random()).replace(/\D/g,''), // Ensure that redirections are followed through by history API by handing it a unique ID
-        pjax: xhr.getResponseHeader('X-Pjax') ? xhr.getResponseHeader('X-Pjax') : settings.headers['X-Pjax']
+        id: new Date().getTime() + String(Math.random()).replace(/\D/g, ''), // Ensure that redirections are followed through by history API by handing it a unique ID
+        pjax: xhr.getResponseHeader('X-Pjax')
+          ? xhr.getResponseHeader('X-Pjax')
+          : settings.headers['X-Pjax'],
       });
     }
 
@@ -218,7 +239,6 @@ $.entwine('ss', function($) {
    *  aftersubmitform - ...
    */
   $('.cms-container').entwine({
-
     /**
      * Tracks current panel request.
      */
@@ -239,13 +259,13 @@ $.entwine('ss', function($) {
     LayoutOptions: {
       minContentWidth: 940,
       minPreviewWidth: 400,
-      mode: 'content'
+      mode: 'content',
     },
 
     /**
      * Constructor: onmatch
      */
-    onadd: function() {
+    onadd: function () {
       // Initialize layouts
       this.redraw();
 
@@ -257,23 +277,27 @@ $.entwine('ss', function($) {
       this._super();
     },
 
-    'onwindowresize': function() {
+    onwindowresize: function () {
       this.redraw();
     },
 
     'from .cms-panel': {
-      ontoggle: function(){ this.redraw(); }
+      ontoggle: function () {
+        this.redraw();
+      },
     },
 
     'from .cms-container': {
-      onaftersubmitform: function(){ this.redraw(); }
+      onaftersubmitform: function () {
+        this.redraw();
+      },
     },
 
     /**
      * Change the options of the threeColumnCompressor layout, and trigger layouting if needed.
      * You can provide any or all options. The remaining options will not be changed.
      */
-    updateLayoutOptions: function(newSpec) {
+    updateLayoutOptions: function (newSpec) {
       var spec = this.getLayoutOptions();
 
       var dirty = false;
@@ -297,36 +321,36 @@ $.entwine('ss', function($) {
     /**
      * Enable the split view - with content on the left and preview on the right.
      */
-    splitViewMode: function() {
+    splitViewMode: function () {
       this.updateLayoutOptions({
-        mode: 'split'
+        mode: 'split',
       });
     },
 
     /**
      * Content only.
      */
-    contentViewMode: function() {
+    contentViewMode: function () {
       this.updateLayoutOptions({
-        mode: 'content'
+        mode: 'content',
       });
     },
 
     /**
      * Preview only.
      */
-    previewMode: function() {
+    previewMode: function () {
       this.updateLayoutOptions({
-        mode: 'preview'
+        mode: 'preview',
       });
     },
 
     RedrawSuppression: false,
 
-    redraw: function() {
+    redraw: function () {
       if (this.getRedrawSuppression()) return;
 
-      if(window.debug) console.log('redraw', this.attr('class'), this.get(0));
+      if (window.debug) console.log('redraw', this.attr('class'), this.get(0));
 
       // disable split mode if screen is too small
       var changed = this.setProperMode();
@@ -355,12 +379,15 @@ $.entwine('ss', function($) {
       var content = this.find('.cms-container-skip-link-target');
       var preview = this.find('.cms-preview');
 
-      content.css({'min-width': 0});
-      preview.css({'min-width': 0});
+      content.css({ 'min-width': 0 });
+      preview.css({ 'min-width': 0 });
 
-      if (content.width() + preview.width() >= options.minContentWidth + options.minPreviewWidth) {
-        content.css({'min-width': options.minContentWidth});
-        preview.css({'min-width': options.minPreviewWidth});
+      if (
+        content.width() + preview.width() >=
+        options.minContentWidth + options.minPreviewWidth
+      ) {
+        content.css({ 'min-width': options.minContentWidth });
+        preview.css({ 'min-width': options.minPreviewWidth });
         preview.trigger('enable');
       } else {
         preview.trigger('disable');
@@ -381,7 +408,7 @@ $.entwine('ss', function($) {
      * @param {array} selectors Optional list of selectors
      * @returns {boolean} True if the navigation can proceed
      */
-    checkCanNavigate: function(selectors) {
+    checkCanNavigate: function (selectors) {
       // Check change tracking (can't use events as we need a way to cancel the current state change)
       var contentEls = this._findFragments(selectors || ['Content']),
         trackedEls = contentEls
@@ -389,13 +416,13 @@ $.entwine('ss', function($) {
           .add(contentEls.filter(':data(changetracker)')),
         safe = true;
 
-      if(!trackedEls.length) {
+      if (!trackedEls.length) {
         return true;
       }
 
-      trackedEls.each(function() {
+      trackedEls.each(function () {
         // See LeftAndMain.EditForm.js
-        if(!$(this).confirmUnsavedChanges()) {
+        if (!$(this).confirmUnsavedChanges()) {
           safe = false;
         }
       });
@@ -410,9 +437,17 @@ $.entwine('ss', function($) {
      * @param {Boolean} forceReload Forces the replacement of the current history state, even if the URL is the same, i.e. allows reloading.
      * @param {String} forceReferer
      */
-    loadPanel: function (url, title = '', data = {}, forceReload, forceReferer = document.URL) {
+    loadPanel: function (
+      url,
+      title = '',
+      data = {},
+      forceReload,
+      forceReferer = document.URL,
+    ) {
       // Check for unsaved changes
-      if (!this.checkCanNavigate(data.pjax ? data.pjax.split(',') : ['Content'])) {
+      if (
+        !this.checkCanNavigate(data.pjax ? data.pjax.split(',') : ['Content'])
+      ) {
         return;
       }
 
@@ -432,7 +467,7 @@ $.entwine('ss', function($) {
     /**
      * Nice wrapper for reloading current history state.
      */
-    reloadCurrentPanel: function() {
+    reloadCurrentPanel: function () {
       this.loadPanel(document.URL, '', {}, true);
     },
 
@@ -449,13 +484,13 @@ $.entwine('ss', function($) {
      * Returns:
      *  (boolean)
      */
-    submitForm: function(form, button, callback, ajaxOptions) {
+    submitForm: function (form, button, callback, ajaxOptions) {
       var self = this;
 
       // look for save button
-      if(!button) button = this.find('.btn-toolbar :submit[name=action_save]');
+      if (!button) button = this.find('.btn-toolbar :submit[name=action_save]');
       // default to first button if none given - simulates browser behaviour
-      if(!button) button = this.find('.btn-toolbar :submit:first');
+      if (!button) button = this.find('.btn-toolbar :submit:first');
 
       // set button to "submitting" state
       $(button).addClass('btn--loading loading');
@@ -468,8 +503,8 @@ $.entwine('ss', function($) {
               '<span class="btn__circle btn__circle--1"></span>' +
               '<span class="btn__circle btn__circle--2"></span>' +
               '<span class="btn__circle btn__circle--3"></span>' +
-              '</div>'
-          )
+              '</div>',
+          ),
         );
 
         $(button).css($(button).outerWidth() + 'px');
@@ -485,97 +520,121 @@ $.entwine('ss', function($) {
       };
       form.trigger('beforesubmitform', beforeSubmitFormEventData);
 
-      var clearButton = function() {
+      var clearButton = function () {
         $(button).removeClass('btn--loading loading');
         $(button).prop('disabled', false);
         $(button).find('.btn__loading-icon').remove();
         $(button).css('width', 'auto');
         $(button).text($(button).data('original-text'));
-      }
+      };
 
-      Promise.all(beforeSubmitFormEventData.promises).then(function(results) {
-
-        let success = true;
-        const reasons = [];
-        for (const result of results) {
-          if (result['success'] === false) {
-            success = false;
-            reasons.push(result['reason']);
-          }
-        }
-        if (!success) {
-          let invalid = false;
-          for (const reason of reasons) {
-            if (reason === 'invalid') {
-              invalid = true;
-              break;
+      Promise.all(beforeSubmitFormEventData.promises)
+        .then(function (results) {
+          let success = true;
+          const reasons = [];
+          for (const result of results) {
+            if (result['success'] === false) {
+              success = false;
+              reasons.push(result['reason']);
             }
           }
-          if (invalid) {
-            jQuery.noticeAdd({
-              text: window.ss.i18n._t('Admin.VALIDATIONERROR', 'Validation Error'),
-              type: 'error',
-              stayTime: 5000,
-              inEffect: {
-                left: '0',
-                opacity: 'show'
+          if (!success) {
+            let invalid = false;
+            for (const reason of reasons) {
+              if (reason === 'invalid') {
+                invalid = true;
+                break;
               }
-            });
-          }
-          clearButton();
-          return false;
-        }
-
-        self.trigger('submitform', {form: form, button: button});
-
-        // validate if required
-        var validationResult = form.validate();
-
-        if(typeof validationResult!=='undefined' && !validationResult) {
-          statusMessage("Validation failed.", "bad");
-          clearButton();
-        }
-
-        // get all data from the form
-        var formData = form.serializeArray();
-        // add button action
-        formData.push({name: $(button).attr('name'), value:'1'});
-        // Artificial HTTP referer, IE doesn't submit them via ajax.
-        // Also rewrites anchors to their page counterparts, which is important
-        // as automatic browser ajax response redirects seem to discard the hash/fragment.
-        formData.push({ name: 'BackURL', value: document.URL.replace(/\/$/, '') });
-
-        // Save tab selections so we can restore them later
-        self.saveTabState(window.ss.tabStateUrl(), false);
-
-        // Standard Pjax behaviour is to replace the submitted form with new content.
-        // The returned view isn't always decided upon when the request
-        // is fired, so the server might decide to change it based on its own logic,
-        // sending back different `X-Pjax` headers and content
-        jQuery.ajax(jQuery.extend({
-          headers: {"X-Pjax" : "CurrentForm,Breadcrumbs,ValidationResult"},
-          url: form.attr('action'),
-          data: formData,
-          type: 'POST',
-          complete: function() {
-            clearButton()
-          },
-          success: function(data, status, xhr) {
-            beforeSubmitFormEventData.onAjaxSuccessCallbacks.forEach(fn => fn());
+            }
+            if (invalid) {
+              jQuery.noticeAdd({
+                text: window.ss.i18n._t(
+                  'Admin.VALIDATIONERROR',
+                  'Validation Error',
+                ),
+                type: 'error',
+                stayTime: 5000,
+                inEffect: {
+                  left: '0',
+                  opacity: 'show',
+                },
+              });
+            }
             clearButton();
-            form.removeClass('changed');
-            if(callback) callback(data, status, xhr);
-
-            var newContentEls = self.handleAjaxResponse(data, status, xhr);
-            if(!newContentEls) return;
-
-            newContentEls.filter('form').trigger('aftersubmitform', {status: status, xhr: xhr, formData: formData});
+            return false;
           }
-        }, ajaxOptions));
-      }).catch(function() {
-    		// Handle errors from the promises
-    		clearButton();
-      });;
+
+          self.trigger('submitform', { form: form, button: button });
+
+          // validate if required
+          var validationResult = form.validate();
+
+          if (typeof validationResult !== 'undefined' && !validationResult) {
+            statusMessage('Validation failed.', 'bad');
+            clearButton();
+          }
+
+          // get all data from the form
+          var formData = form.serializeArray();
+          // add button action
+          formData.push({ name: $(button).attr('name'), value: '1' });
+          // Artificial HTTP referer, IE doesn't submit them via ajax.
+          // Also rewrites anchors to their page counterparts, which is important
+          // as automatic browser ajax response redirects seem to discard the hash/fragment.
+          formData.push({
+            name: 'BackURL',
+            value: document.URL.replace(/\/$/, ''),
+          });
+
+          // Save tab selections so we can restore them later
+          self.saveTabState(window.ss.tabStateUrl(), false);
+
+          // Standard Pjax behaviour is to replace the submitted form with new content.
+          // The returned view isn't always decided upon when the request
+          // is fired, so the server might decide to change it based on its own logic,
+          // sending back different `X-Pjax` headers and content
+          jQuery.ajax(
+            jQuery.extend(
+              {
+                headers: {
+                  'X-Pjax': 'CurrentForm,Breadcrumbs,ValidationResult',
+                },
+                url: form.attr('action'),
+                data: formData,
+                type: 'POST',
+                complete: function () {
+                  clearButton();
+                },
+                success: function (data, status, xhr) {
+                  beforeSubmitFormEventData.onAjaxSuccessCallbacks.forEach(
+                    (fn) => fn(),
+                  );
+                  clearButton();
+                  form.removeClass('changed');
+                  if (callback) callback(data, status, xhr);
+
+                  var newContentEls = self.handleAjaxResponse(
+                    data,
+                    status,
+                    xhr,
+                  );
+                  if (!newContentEls) return;
+
+                  newContentEls.filter('form').trigger('aftersubmitform', {
+                    status: status,
+                    xhr: xhr,
+                    formData: formData,
+                  });
+                },
+              },
+              ajaxOptions,
+            ),
+          );
+        })
+        .catch(function () {
+          // Handle errors from the promises
+          clearButton();
+        });
 
       return false;
     },
@@ -643,11 +702,14 @@ $.entwine('ss', function($) {
       // fetch the "Content" view instead, which is the "outermost" fragment
       // that can be reloaded without reloading the whole window.
       if (contentEls.length < fragmentsArr.length) {
-        fragments = 'Content', fragmentsArr = ['Content'];
+        ((fragments = 'Content'), (fragmentsArr = ['Content']));
         contentEls = this._findFragments(fragmentsArr);
       }
 
-      this.trigger('beforestatechange', { state: historyState, element: contentEls });
+      this.trigger('beforestatechange', {
+        state: historyState,
+        element: contentEls,
+      });
 
       // Set Pjax headers, which can declare a preference for the returned view.
       // The actually returned view isn't always decided upon when the request
@@ -661,7 +723,7 @@ $.entwine('ss', function($) {
         try {
           // Prevent double-encoding by attempting to decode
           url = decodeURI(url);
-        } catch(e) {
+        } catch (e) {
           // URL not encoded, or was encoded incorrectly, so do nothing
         } finally {
           // Set our referer header to the encoded URL
@@ -675,25 +737,34 @@ $.entwine('ss', function($) {
         headers: headers,
         url: historyState.path || document.URL,
       })
-      .fail((xhr, status, error) => {
-        // Ignoring aborts: The server request failed, so prevent a mixed UI state by rolling back to previously
-        // succesfully loaded URL (consistent with currently loaded content).
-        if (xhr.readyState !== 0 && xhr.getResponseHeader('X-Reauthenticate') !== '1') {
-          this.reverseStateChange();
-        }
-      })
-      .done((data, status, xhr) => {
-        // Request succeeded, so retain this state for future calls to this.reverseStateChange().
-        this.setLastState(historyState);
+        .fail((xhr, status, error) => {
+          // Ignoring aborts: The server request failed, so prevent a mixed UI state by rolling back to previously
+          // succesfully loaded URL (consistent with currently loaded content).
+          if (
+            xhr.readyState !== 0 &&
+            xhr.getResponseHeader('X-Reauthenticate') !== '1'
+          ) {
+            this.reverseStateChange();
+          }
+        })
+        .done((data, status, xhr) => {
+          // Request succeeded, so retain this state for future calls to this.reverseStateChange().
+          this.setLastState(historyState);
 
-        var els = self.handleAjaxResponse(data, status, xhr, historyState);
-        self.trigger('afterstatechange', {data: data, status: status, xhr: xhr, element: els, state: historyState});
-      })
-      .always(() => {
-        self.setStateChangeXHR(null);
-        // Remove loading indication from old content els (regardless of which are replaced)
-        contentEls.removeClass('loading');
-      });
+          var els = self.handleAjaxResponse(data, status, xhr, historyState);
+          self.trigger('afterstatechange', {
+            data: data,
+            status: status,
+            xhr: xhr,
+            element: els,
+            state: historyState,
+          });
+        })
+        .always(() => {
+          self.setStateChangeXHR(null);
+          // Remove loading indication from old content els (regardless of which are replaced)
+          contentEls.removeClass('loading');
+        });
 
       this.setStateChangeXHR(promise);
 
@@ -703,7 +774,7 @@ $.entwine('ss', function($) {
     /**
      * Reverts the window.history state back to the last known good state. See this.handleStateChange().
      */
-    reverseStateChange: function() {
+    reverseStateChange: function () {
       // Get last known good state
       var lastState = this.getLastState();
 
@@ -719,7 +790,6 @@ $.entwine('ss', function($) {
 
         // Can unpause state now since it's synchronous.
         this.setPauseState(false);
-
       } else {
         window.ss.router.back();
 
@@ -750,8 +820,7 @@ $.entwine('ss', function($) {
      * @param url string Relative or absolute url of the controller.
      * @param pjaxFragments string PJAX fragment(s), comma separated.
      */
-    loadFragment: function(url, pjaxFragments) {
-
+    loadFragment: function (url, pjaxFragments) {
       var self = this,
         xhr,
         headers = {},
@@ -759,39 +828,50 @@ $.entwine('ss', function($) {
         fragmentXHR = this.getFragmentXHR();
 
       // Make sure only one XHR for a specific fragment is currently in progress.
-      if(
-        typeof fragmentXHR[pjaxFragments]!=='undefined' &&
-        fragmentXHR[pjaxFragments]!==null
+      if (
+        typeof fragmentXHR[pjaxFragments] !== 'undefined' &&
+        fragmentXHR[pjaxFragments] !== null
       ) {
         fragmentXHR[pjaxFragments].abort();
         fragmentXHR[pjaxFragments] = null;
       }
 
-      url = $.path.isAbsoluteUrl(url) ? url : $.path.makeUrlAbsolute(url, baseUrl);
+      url = $.path.isAbsoluteUrl(url)
+        ? url
+        : $.path.makeUrlAbsolute(url, baseUrl);
       headers['X-Pjax'] = pjaxFragments;
 
       xhr = $.ajax({
         headers: headers,
         url: url,
-        success: function(data, status, xhr) {
+        success: function (data, status, xhr) {
           var elements = self.handleAjaxResponse(data, status, xhr, null);
 
           // We are fully done now, make it possible for others to hook in here.
-          self.trigger('afterloadfragment', { data: data, status: status, xhr: xhr, elements: elements });
+          self.trigger('afterloadfragment', {
+            data: data,
+            status: status,
+            xhr: xhr,
+            elements: elements,
+          });
         },
-        error: function(xhr, status, error) {
-          self.trigger('loadfragmenterror', { xhr: xhr, status: status, error: error });
+        error: function (xhr, status, error) {
+          self.trigger('loadfragmenterror', {
+            xhr: xhr,
+            status: status,
+            error: error,
+          });
         },
-        complete: function() {
+        complete: function () {
           // Reset the current XHR in tracking object.
           var fragmentXHR = self.getFragmentXHR();
-          if(
-            typeof fragmentXHR[pjaxFragments]!=='undefined' &&
-            fragmentXHR[pjaxFragments]!==null
+          if (
+            typeof fragmentXHR[pjaxFragments] !== 'undefined' &&
+            fragmentXHR[pjaxFragments] !== null
           ) {
             fragmentXHR[pjaxFragments] = null;
           }
-        }
+        },
       });
 
       // Store the fragment request so we can abort later, should we get a duplicate request.
@@ -811,14 +891,19 @@ $.entwine('ss', function($) {
      *   (XMLHTTPRequest) xhr
      *   (Object) state The original history state which the request was initiated with
      */
-    handleAjaxResponse: function(data, status, xhr, state) {
+    handleAjaxResponse: function (data, status, xhr, state) {
       let guessFragment, fragment, $data;
 
       // Support a full reload
-      if(xhr.getResponseHeader('X-Reload') && xhr.getResponseHeader('X-ControllerURL')) {
+      if (
+        xhr.getResponseHeader('X-Reload') &&
+        xhr.getResponseHeader('X-ControllerURL')
+      ) {
         const baseUrl = document.baseURI;
         const rawURL = xhr.getResponseHeader('X-ControllerURL');
-        const url = $.path.isAbsoluteUrl(rawURL) ? rawURL : $.path.makeUrlAbsolute(rawURL, baseUrl);
+        const url = $.path.isAbsoluteUrl(rawURL)
+          ? rawURL
+          : $.path.makeUrlAbsolute(rawURL, baseUrl);
 
         document.location.href = url;
         return;
@@ -826,25 +911,29 @@ $.entwine('ss', function($) {
 
       // Pseudo-redirects via X-ControllerURL might return empty data, in which
       // case we'll ignore the response
-      if(!data) return;
+      if (!data) return;
 
       // Update title
       var title = xhr.getResponseHeader('X-Title');
-      if(title) document.title = decodeURIComponent(title.replace(/\+/g, ' '));
+      if (title) document.title = decodeURIComponent(title.replace(/\+/g, ' '));
 
       let newFragments = {};
       let newContentEls;
       // If content type is application/json (ignoring charset and other parameters)
-      if(xhr.getResponseHeader('Content-Type').match(/^((text)|(application))\/json[ \t]*;?/i)) {
+      if (
+        xhr
+          .getResponseHeader('Content-Type')
+          .match(/^((text)|(application))\/json[ \t]*;?/i)
+      ) {
         newFragments = data;
       } else {
-
         // Fall back to replacing the content fragment if HTML is returned
         $data = $($.parseHTML(data, document, false));
 
         // Try and guess the fragment if none is provided
         guessFragment = 'Content';
-        if ($data.is('form') && !$data.is('[data-pjax-fragment~=Content]')) guessFragment = 'CurrentForm';
+        if ($data.is('form') && !$data.is('[data-pjax-fragment~=Content]'))
+          guessFragment = 'CurrentForm';
 
         newFragments[guessFragment] = $data;
       }
@@ -854,41 +943,52 @@ $.entwine('ss', function($) {
         // Replace each fragment individually
         $.each(newFragments, function (newFragment, html) {
           var contentEl = $('[data-pjax-fragment]').filter(function () {
-              return $.inArray(newFragment, $(this).data('pjaxFragment').split(' ')) != -1;
+              return (
+                $.inArray(
+                  newFragment,
+                  $(this).data('pjaxFragment').split(' '),
+                ) != -1
+              );
             }),
             newContentEl = $(html);
 
           // Add to result collection
-          if(newContentEls) newContentEls.add(newContentEl);
+          if (newContentEls) newContentEls.add(newContentEl);
           else newContentEls = newContentEl;
 
           // Update panels
-          if(newContentEl.find('.cms-container').length) {
+          if (newContentEl.find('.cms-container').length) {
             throw 'Content loaded via ajax is not allowed to contain tags matching the ".cms-container" selector to avoid infinite loops';
           }
 
           // Set loading state and store element state
           var origStyle = contentEl.attr('style');
           var origParent = contentEl.parent();
-          var layoutClasses = ['east', 'west', 'center', 'north', 'south', 'column-hidden'];
+          var layoutClasses = [
+            'east',
+            'west',
+            'center',
+            'north',
+            'south',
+            'column-hidden',
+          ];
           var elemClasses = contentEl.attr('class');
           var origLayoutClasses = [];
-          if(elemClasses) {
-            origLayoutClasses = $.grep(
-              elemClasses.split(' '),
-              function(val) { return ($.inArray(val, layoutClasses) >= 0);}
-            );
+          if (elemClasses) {
+            origLayoutClasses = $.grep(elemClasses.split(' '), function (val) {
+              return $.inArray(val, layoutClasses) >= 0;
+            });
           }
 
           newContentEl
             .removeClass(layoutClasses.join(' '))
             .addClass(origLayoutClasses.join(' '));
-          if(origStyle) newContentEl.attr('style', origStyle);
+          if (origStyle) newContentEl.attr('style', origStyle);
 
           // Allow injection of inline styles, as they're not allowed in the document body.
           // Not handling this through jQuery.ondemand to avoid parsing the DOM twice.
           var styles = newContentEl.find('style').detach();
-          if(styles.length) $(document).find('head').append(styles);
+          if (styles.length) $(document).find('head').append(styles);
 
           // Ensure declarative shadow DOMs get injected correctly
           newContentEl.find('template[shadowrootmode]').each((_, template) => {
@@ -898,42 +998,52 @@ $.entwine('ss', function($) {
             if (clonable) {
               shadowSettings['clonable'] = true;
             }
-            const delegatesFocus = template.getAttribute('shadowrootdelegatesfocus');
+            const delegatesFocus = template.getAttribute(
+              'shadowrootdelegatesfocus',
+            );
             if (delegatesFocus) {
               shadowSettings['delegatesFocus'] = true;
             }
-            const referenceTarget = template.getAttribute('shadowrootreferencetarget');
+            const referenceTarget = template.getAttribute(
+              'shadowrootreferencetarget',
+            );
             if (referenceTarget !== null) {
               shadowSettings['referenceTarget'] = referenceTarget;
             }
-            const slotAssignment = template.getAttribute('shadowrootslotassignment');
+            const slotAssignment = template.getAttribute(
+              'shadowrootslotassignment',
+            );
             if (slotAssignment !== null) {
               shadowSettings['slotAssignment'] = slotAssignment;
             }
-            const serializable = template.getAttribute('shadowrootserializable');
+            const serializable = template.getAttribute(
+              'shadowrootserializable',
+            );
             if (serializable) {
               shadowSettings['serializable'] = true;
             }
-            const shadowRoot = template.parentElement.attachShadow(shadowSettings);
+            const shadowRoot =
+              template.parentElement.attachShadow(shadowSettings);
             shadowRoot.appendChild(template.content);
             template.remove();
           });
 
           // Replace panel completely (we need to override the "layout" attribute, so can't replace the child instead)
           contentEl.replaceWith(newContentEl);
-
         });
 
         // Re-init tabs (in case the form tag itself is a tabset)
         var newForm = newContentEls.filter('form');
-        if(newForm.hasClass('cms-tabset')) newForm.removeClass('cms-tabset').addClass('cms-tabset');
-      }
-      finally {
+        if (newForm.hasClass('cms-tabset'))
+          newForm.removeClass('cms-tabset').addClass('cms-tabset');
+      } finally {
         this.setRedrawSuppression(false);
       }
 
       this.redraw();
-      this.restoreTabState((state && typeof state.tabState !== 'undefined') ? state.tabState : null);
+      this.restoreTabState(
+        state && typeof state.tabState !== 'undefined' ? state.tabState : null,
+      );
 
       return newContentEls;
     },
@@ -945,12 +1055,13 @@ $.entwine('ss', function($) {
      * - fragments {Array}
      * Returns: jQuery collection
      */
-    _findFragments: function(fragments) {
-      return $('[data-pjax-fragment]').filter(function() {
+    _findFragments: function (fragments) {
+      return $('[data-pjax-fragment]').filter(function () {
         // Allows for more than one fragment per node
-        var i, nodeFragments = $(this).data('pjaxFragment').split(' ');
-        for(i in fragments) {
-          if($.inArray(fragments[i], nodeFragments) != -1) return true;
+        var i,
+          nodeFragments = $(this).data('pjaxFragment').split(' ');
+        for (i in fragments) {
+          if ($.inArray(fragments[i], nodeFragments) != -1) return true;
         }
         return false;
       });
@@ -963,7 +1074,7 @@ $.entwine('ss', function($) {
      *
      * Returns: void
      */
-    refresh: function() {
+    refresh: function () {
       $(window).trigger('statechange');
 
       $(this).redraw();
@@ -977,30 +1088,40 @@ $.entwine('ss', function($) {
      *  (String) url used for session storage key
      *  (Boolean) resetTab true force selected tab to first, else current active
      */
-    saveTabState: function(url, resetTab) {
-      if(typeof(window.sessionStorage)=="undefined" || window.sessionStorage === null) return;
+    saveTabState: function (url, resetTab) {
+      if (
+        typeof window.sessionStorage == 'undefined' ||
+        window.sessionStorage === null
+      )
+        return;
       if (url === undefined) {
         const url = window.ss.tabStateUrl();
       }
 
       var selectedTabs = [];
-      this.find('.cms-tabset,.ss-tabset').each(function(i, el) {
+      this.find('.cms-tabset,.ss-tabset').each(function (i, el) {
         var id = $(el).attr('id');
-        if(!id) return; // we need a unique reference
-        if(!$(el).data('uiTabs')) return; // don't act on uninit'ed controls
+        if (!id) return; // we need a unique reference
+        if (!$(el).data('uiTabs')) return; // don't act on uninit'ed controls
 
         // Allow opt-out via data element or entwine property.
-        if($(el).data('ignoreTabState') || $(el).getIgnoreTabState()) return;
+        if ($(el).data('ignoreTabState') || $(el).getIgnoreTabState()) return;
 
-        selectedTabs.push({id:id, selected:resetTab ? 0 : $(el).tabs('option', 'active')});
+        selectedTabs.push({
+          id: id,
+          selected: resetTab ? 0 : $(el).tabs('option', 'active'),
+        });
       });
 
-      if(selectedTabs) {
+      if (selectedTabs) {
         var tabsUrl = 'tabs-' + url;
         try {
           window.sessionStorage.setItem(tabsUrl, JSON.stringify(selectedTabs));
-        } catch(err) {
-          if (err.code === DOMException.QUOTA_EXCEEDED_ERR && window.sessionStorage.length === 0) {
+        } catch (err) {
+          if (
+            err.code === DOMException.QUOTA_EXCEEDED_ERR &&
+            window.sessionStorage.length === 0
+          ) {
             // If this fails we ignore the error as the only issue is that it
             // does not remember the tab state.
             // This is a Safari bug which happens when private browsing is enabled.
@@ -1020,18 +1141,21 @@ $.entwine('ss', function($) {
      *   (Object) Map of tab container selectors to tab selectors.
      *   Used to mark a specific tab as active regardless of the previously saved options.
      */
-    restoreTabState: function(overrideStates) {
+    restoreTabState: function (overrideStates) {
       const tabsets = this.find('.cms-tabset, .ss-tabset');
 
       if (tabsets.length) {
-        tabsets.each(function() {
+        tabsets.each(function () {
           const tabset = $(this);
           const tabsetId = tabset.attr('id');
-          const overrideState = (overrideStates && overrideStates[tabsetId]) ? overrideStates[tabsetId] : null;
+          const overrideState =
+            overrideStates && overrideStates[tabsetId]
+              ? overrideStates[tabsetId]
+              : null;
           tabset.restoreState(overrideState);
         });
       } else {
-          $('#Form_AddForm_action_doAdd').focus();
+        $('#Form_AddForm_action_doAdd').focus();
       }
     },
 
@@ -1041,15 +1165,15 @@ $.entwine('ss', function($) {
      * Parameters:
      *  (String) url Optional (sanitized) URL to clear a specific state.
      */
-    clearTabState: function(url) {
-      if(typeof(window.sessionStorage)=="undefined") return;
+    clearTabState: function (url) {
+      if (typeof window.sessionStorage == 'undefined') return;
 
       var s = window.sessionStorage;
-      if(url) {
+      if (url) {
         s.removeItem('tabs-' + url);
       } else {
-        for(var i=0;i<s.length;i++) {
-          if(s.key(i).match(/^tabs-/)) s.removeItem(s.key(i));
+        for (var i = 0; i < s.length; i++) {
+          if (s.key(i).match(/^tabs-/)) s.removeItem(s.key(i));
         }
       }
     },
@@ -1057,11 +1181,11 @@ $.entwine('ss', function($) {
     /**
      * Remove tab state for the current URL.
      */
-    clearCurrentTabState: function() {
+    clearCurrentTabState: function () {
       this.clearTabState(window.ss.tabStateUrl());
     },
 
-    showLoginDialog: function() {
+    showLoginDialog: function () {
       // Force regeneration of any existing dialog
       let dialog = $('.leftandmain__login-dialog');
       if (dialog.length) {
@@ -1078,7 +1202,7 @@ $.entwine('ss', function($) {
   /**
    * Login dialog page
    * Selector must match string in CMSSecurity_success.ss message callback
-  */
+   */
   $('.leftandmain__login-dialog').entwine({
     ReactRoot: null,
 
@@ -1128,7 +1252,7 @@ $.entwine('ss', function($) {
           isOpen={isOpen}
           onClosed={handleClose}
           url={url}
-        />
+        />,
       );
     },
 
@@ -1137,11 +1261,11 @@ $.entwine('ss', function($) {
      */
     reauthenticate(data) {
       // Replace all SecurityID fields with the given value
-      if (typeof(data.SecurityID) !== 'undefined') {
+      if (typeof data.SecurityID !== 'undefined') {
         $(':input[name=SecurityID]').val(data.SecurityID);
       }
       // Update TempID for current user
-      if (typeof(data.TempID) !== 'undefined') {
+      if (typeof data.TempID !== 'undefined') {
         $('body').data('member-tempid', data.TempID);
       }
       this.close();
@@ -1153,9 +1277,11 @@ $.entwine('ss', function($) {
    * Not applied to all "*.loading" elements to avoid secondary regions
    * like the breadcrumbs showing unnecessary loading status.
    */
-  $('form.loading,.cms-content.loading,.cms-content-fields.loading,.cms-content-view.loading,.ss-gridfield-item.loading').entwine({
+  $(
+    'form.loading,.cms-content.loading,.cms-content-fields.loading,.cms-content-view.loading,.ss-gridfield-item.loading',
+  ).entwine({
     ReactRoot: null,
-    onmatch: function() {
+    onmatch: function () {
       this._super();
       const container = $('<div class="cms-loading-container"/>');
       this.append(container);
@@ -1163,7 +1289,7 @@ $.entwine('ss', function($) {
       root.render(<Loading />);
       this.setReactRoot(root);
     },
-    onunmatch: function() {
+    onunmatch: function () {
       this._super();
       const container = this.find('.cms-loading-container');
       if (container && container.length) {
@@ -1174,7 +1300,7 @@ $.entwine('ss', function($) {
         }
         container.remove();
       }
-    }
+    },
   });
 
   /**
@@ -1185,28 +1311,28 @@ $.entwine('ss', function($) {
    * The PJAX target can be specified via a 'data-pjax-target' attribute.
    */
   $('.cms .cms-panel-link').entwine({
-    onclick: function(e) {
-      if($(this).hasClass('external-link')) {
+    onclick: function (e) {
+      if ($(this).hasClass('external-link')) {
         e.stopPropagation();
 
         return;
       }
 
       var href = this.attr('href'),
-        url = (href && !href.match(/^#/)) ? href : this.data('href'),
-        data = {pjax: this.data('pjaxTarget')};
+        url = href && !href.match(/^#/) ? href : this.data('href'),
+        data = { pjax: this.data('pjaxTarget') };
 
       $('.cms-container').loadPanel(url, null, data);
       e.preventDefault();
-    }
+    },
   });
 
   $('.cms button.action.discard-confirmation').entwine({
-    onclick: function(e) {
+    onclick: function (e) {
       if (!$('.cms-container').checkCanNavigate()) {
         e.preventDefault();
       }
-    }
+    },
   });
 
   /**
@@ -1215,44 +1341,48 @@ $.entwine('ss', function($) {
    * without reloading the page, changing the URL, or loading in any new panel content.
    */
   $('.cms .ss-ui-button-ajax').entwine({
-    onclick: function(e) {
+    onclick: function (e) {
       $(this).removeClass('ui-button-text-only');
       $(this).addClass('ss-ui-button-loading ui-button-text-icons');
 
-      var loading = $(this).find(".ss-ui-loading-icon");
+      var loading = $(this).find('.ss-ui-loading-icon');
 
-      if(loading.length < 1) {
-        loading = $("<span></span>").addClass('ss-ui-loading-icon ui-button-icon-primary ui-icon');
+      if (loading.length < 1) {
+        loading = $('<span></span>').addClass(
+          'ss-ui-loading-icon ui-button-icon-primary ui-icon',
+        );
 
         $(this).prepend(loading);
       }
 
       loading.show();
 
-      var href = this.attr('href'), url = href ? href : this.data('href');
+      var href = this.attr('href'),
+        url = href ? href : this.data('href');
 
       jQuery.ajax({
         url: url,
         // Ensure that form view is loaded (rather than whole "Content" template)
-        complete: function(xmlhttp, status) {
-          var msg = (xmlhttp.getResponseHeader('X-Status')) ? xmlhttp.getResponseHeader('X-Status') : xmlhttp.responseText;
+        complete: function (xmlhttp, status) {
+          var msg = xmlhttp.getResponseHeader('X-Status')
+            ? xmlhttp.getResponseHeader('X-Status')
+            : xmlhttp.responseText;
 
           try {
-            if (typeof msg != "undefined" && msg !== null) eval(msg);
-          }
-          catch(e) {}
+            if (typeof msg != 'undefined' && msg !== null) eval(msg);
+          } catch (e) {}
 
           loading.hide();
 
-          $(".cms-container").refresh();
+          $('.cms-container').refresh();
 
           $(this).removeClass('ss-ui-button-loading ui-button-text-icons');
           $(this).addClass('ui-button-text-only');
         },
-        dataType: 'html'
+        dataType: 'html',
       });
       e.preventDefault();
-    }
+    },
   });
 
   /**
@@ -1260,28 +1390,33 @@ $.entwine('ss', function($) {
    */
   $('.cms .ss-ui-dialog-link').entwine({
     UUID: null,
-    onmatch: function() {
+    onmatch: function () {
       this._super();
       this.setUUID(new Date().getTime());
     },
-    onunmatch: function() {
+    onunmatch: function () {
       this._super();
     },
-    onclick: function() {
+    onclick: function () {
       this._super();
 
-      var self = this, id = 'ss-ui-dialog-' + this.getUUID();
+      var self = this,
+        id = 'ss-ui-dialog-' + this.getUUID();
       var dialog = $('#' + id);
-      if(!dialog.length) {
+      if (!dialog.length) {
         dialog = $('<div class="ss-ui-dialog" id="' + id + '" />');
         $('body').append(dialog);
       }
 
-      var extraClass = this.data('popupclass')?this.data('popupclass'):'';
+      var extraClass = this.data('popupclass') ? this.data('popupclass') : '';
 
-      dialog.ssdialog({iframeUrl: this.attr('href'), autoOpen: true, dialogExtraClass: extraClass});
+      dialog.ssdialog({
+        iframeUrl: this.attr('href'),
+        autoOpen: true,
+        dialogExtraClass: extraClass,
+      });
       return false;
-    }
+    },
   });
 
   /**
@@ -1290,15 +1425,16 @@ $.entwine('ss', function($) {
    * the field with a calendar icon
    */
   $('.cms .field.date input.text').entwine({
-    onmatch: function() {
-      var holder = $(this).parents('.field.date:first'), config = holder.data();
-      if(!config.showcalendar) {
+    onmatch: function () {
+      var holder = $(this).parents('.field.date:first'),
+        config = holder.data();
+      if (!config.showcalendar) {
         this._super();
         return;
       }
 
       config.showOn = 'button';
-      if(config.locale && $.datepicker.regional[config.locale]) {
+      if (config.locale && $.datepicker.regional[config.locale]) {
         config = $.extend(config, $.datepicker.regional[config.locale], {});
       }
 
@@ -1308,9 +1444,9 @@ $.entwine('ss', function($) {
 
       this._super();
     },
-    onunmatch: function() {
+    onunmatch: function () {
       this._super();
-    }
+    },
   });
 
   /**
@@ -1321,18 +1457,20 @@ $.entwine('ss', function($) {
    * For the CMS we also need to tell the parent div that it has a select so
    * we can fix the height cropping.
    */
-  $('.cms .field.dropdown select, .cms .field select[multiple], .form__fieldgroup-item select.dropdown').entwine({
-    onmatch: function() {
-      if(this.is('.no-chosen')) {
+  $(
+    '.cms .field.dropdown select, .cms .field select[multiple], .form__fieldgroup-item select.dropdown',
+  ).entwine({
+    onmatch: function () {
+      if (this.is('.no-chosen')) {
         this._super();
         return;
       }
 
       // Explicitly disable default placeholder if no custom one is defined
-      if(!this.data('placeholder')) this.data('placeholder', ' ');
+      if (!this.data('placeholder')) this.data('placeholder', ' ');
 
       // We could've gotten stale classes and DOM elements from deferred cache.
-      this.removeClass('has-chosen').chosen("destroy");
+      this.removeClass('has-chosen').chosen('destroy');
       this.siblings('.chosen-container').remove();
 
       // Apply Chosen
@@ -1340,15 +1478,15 @@ $.entwine('ss', function($) {
 
       this._super();
     },
-    onunmatch: function() {
+    onunmatch: function () {
       this._super();
-    }
+    },
   });
 
-  $(".cms-panel-layout").entwine({
-    redraw: function() {
-      if(window.debug) console.log('redraw', this.attr('class'), this.get(0));
-    }
+  $('.cms-panel-layout').entwine({
+    redraw: function () {
+      if (window.debug) console.log('redraw', this.attr('class'), this.get(0));
+    },
   });
 
   /**
@@ -1359,24 +1497,29 @@ $.entwine('ss', function($) {
    * attribute to the grid field.
    */
   $('.cms .grid-field:not([cms-loading-ignore-url-params])').entwine({
-    showDetailView: function(url, event) {
+    showDetailView: function (url, event) {
       this.openUrl(event, url, () => $('.cms-container').loadPanel(url));
-    }
+    },
   });
 
   /**
    * Reset button handler. IE8 does not bubble reset events to
    */
-  $(".cms-search-form button[type=reset], .cms-search-form input[type=reset]").entwine({
-    onclick: function(e) {
+  $(
+    '.cms-search-form button[type=reset], .cms-search-form input[type=reset]',
+  ).entwine({
+    onclick: function (e) {
       e.preventDefault();
 
       var form = $(this).parents('form');
 
       form.clearForm();
-      form.find(".dropdown select").prop('selectedIndex', 0).trigger("chosen:updated"); // Reset chosen.js
+      form
+        .find('.dropdown select')
+        .prop('selectedIndex', 0)
+        .trigger('chosen:updated'); // Reset chosen.js
       form.submit();
-    }
+    },
   });
 
   /**
@@ -1388,41 +1531,47 @@ $.entwine('ss', function($) {
    */
   window._panelDeferredCache = {};
   $('.cms-panel-deferred').entwine({
-    onadd: function() {
+    onadd: function () {
       this._super();
       this.redraw();
     },
-    onremove: function() {
-      if(window.debug) console.log('saving', this.data('url'), this);
+    onremove: function () {
+      if (window.debug) console.log('saving', this.data('url'), this);
 
       // Save the HTML state at the last possible moment.
       // Don't store the DOM to avoid memory leaks.
-      if(!this.data('deferredNoCache')) window._panelDeferredCache[this.data('url')] = this.html();
+      if (!this.data('deferredNoCache'))
+        window._panelDeferredCache[this.data('url')] = this.html();
       this._super();
     },
-    redraw: function() {
-      if(window.debug) console.log('redraw', this.attr('class'), this.get(0));
+    redraw: function () {
+      if (window.debug) console.log('redraw', this.attr('class'), this.get(0));
 
-      var self = this, url = this.data('url');
-      if(!url) throw 'Elements of class .cms-panel-deferred need a "data-url" attribute';
+      var self = this,
+        url = this.data('url');
+      if (!url)
+        throw 'Elements of class .cms-panel-deferred need a "data-url" attribute';
 
       this._super();
 
-      if(!this.data('deferredNoCache') && typeof window._panelDeferredCache[url] !== 'undefined') {
+      if (
+        !this.data('deferredNoCache') &&
+        typeof window._panelDeferredCache[url] !== 'undefined'
+      ) {
         this.html(window._panelDeferredCache[url]);
       } else {
         this.addClass('loading');
         $.ajax({
           url: url,
-          complete: function() {
+          complete: function () {
             self.removeClass('loading');
           },
-          success: function(data, status, xhr) {
+          success: function (data, status, xhr) {
             self.html(data);
-          }
+          },
         });
       }
-    }
+    },
   });
 
   /**
@@ -1433,45 +1582,47 @@ $.entwine('ss', function($) {
    * for forms inside the CMS layout.
    */
   $('.cms-tabset').entwine({
-    onadd: function() {
+    onadd: function () {
       // Can't name redraw() as it clashes with other CMS entwine classes
       this.redrawTabs();
       this._super();
     },
-    onremove: function() {
+    onremove: function () {
       if (this.data('uiTabs')) this.tabs('destroy');
       this._super();
     },
-    redrawTabs: function() {
+    redrawTabs: function () {
       this.rewriteHashlinks();
 
-      var id = this.attr('id'), activeTab = this.find('ul:first .ui-tabs-active');
+      var id = this.attr('id'),
+        activeTab = this.find('ul:first .ui-tabs-active');
 
-      if(!this.data('uiTabs')) this.tabs({
-        active: (activeTab.index() != -1) ? activeTab.index() : 0,
-        beforeLoad: function(e, ui) {
-          // Disable automatic ajax loading of tabs without matching DOM elements,
-          // determining if the current URL differs from the tab URL is too error prone.
-          return false;
-        },
-        beforeActivate: function (e, ui) {
-          var link = ui.oldTab.find('.cms-panel-link');
-
-          // do not activate for panel link tabs
-          if (link && link.length === 1) {
+      if (!this.data('uiTabs'))
+        this.tabs({
+          active: activeTab.index() != -1 ? activeTab.index() : 0,
+          beforeLoad: function (e, ui) {
+            // Disable automatic ajax loading of tabs without matching DOM elements,
+            // determining if the current URL differs from the tab URL is too error prone.
             return false;
-          }
-        },
-        activate: function(e, ui) {
-          // Usability: Hide actions for "readonly" tabs (which don't contain any editable fields)
-          var actions = $(this).closest('form').find('.btn-toolbar');
-          if($(ui.newTab).closest('li').hasClass('readonly')) {
-            actions.fadeOut();
-          } else {
-            actions.show();
-          }
-        }
-      });
+          },
+          beforeActivate: function (e, ui) {
+            var link = ui.oldTab.find('.cms-panel-link');
+
+            // do not activate for panel link tabs
+            if (link && link.length === 1) {
+              return false;
+            }
+          },
+          activate: function (e, ui) {
+            // Usability: Hide actions for "readonly" tabs (which don't contain any editable fields)
+            var actions = $(this).closest('form').find('.btn-toolbar');
+            if ($(ui.newTab).closest('li').hasClass('readonly')) {
+              actions.fadeOut();
+            } else {
+              actions.show();
+            }
+          },
+        });
       this.trigger('afterredrawtabs');
     },
 
@@ -1479,14 +1630,19 @@ $.entwine('ss', function($) {
      * Ensure hash links are prefixed with the current page URL,
      * otherwise jQuery interprets them as being external.
      */
-    rewriteHashlinks: function() {
-      $(this).find('ul a').each(function() {
-        if (!$(this).attr('href')) return;
-        var matches = $(this).attr('href').match(/#.*/);
-        if(!matches) return;
-        $(this).attr('href', document.location.href.replace(/#.*/, '') + matches[0]);
-      });
-    }
+    rewriteHashlinks: function () {
+      $(this)
+        .find('ul a')
+        .each(function () {
+          if (!$(this).attr('href')) return;
+          var matches = $(this).attr('href').match(/#.*/);
+          if (!matches) return;
+          $(this).attr(
+            'href',
+            document.location.href.replace(/#.*/, '') + matches[0],
+          );
+        });
+    },
   });
 
   /**
@@ -1500,19 +1656,26 @@ $.entwine('ss', function($) {
       // 1. Check that the href has a #hash component.
       if (!match || !match[1]) {
         // Use console.error instead of throwing an error, which can halt other JS.
-        console.error("Skip link error: Could not extract an ID from the href", e.target);
+        console.error(
+          'Skip link error: Could not extract an ID from the href',
+          e.target,
+        );
         return;
       }
       const id = match[1];
       const targetElement = document.getElementById(id);
       // 2. Check that the target element actually exists on the page.
       if (!targetElement) {
-        console.error(`Skip link error: Could not find element with ID "${id}"`);
+        console.error(
+          `Skip link error: Could not find element with ID "${id}"`,
+        );
         return;
       }
       // 3. Check that the target is properly configured to be focusable.
       if (targetElement.getAttribute('tabindex') !== '-1') {
-        console.error(`Skip link error: Element with ID "${id}" is not focusable. It must have tabindex="-1"`);
+        console.error(
+          `Skip link error: Element with ID "${id}" is not focusable. It must have tabindex="-1"`,
+        );
         return;
       }
       targetElement.focus();
@@ -1548,7 +1711,7 @@ $.entwine('ss', function($) {
     onclick: function (e) {
       this.showHide();
       e.preventDefault();
-    }
+    },
   });
 
   $('.js-injector-boot .search-holder').entwine({
@@ -1559,9 +1722,7 @@ $.entwine('ss', function($) {
       this._super();
 
       const cmsContent = this.closest('.cms-content').attr('id');
-      const context = (cmsContent)
-        ? { context: cmsContent }
-        : {};
+      const context = cmsContent ? { context: cmsContent } : {};
 
       const Search = loadComponent('Search', context);
       this.setComponent(Search);
@@ -1595,7 +1756,7 @@ $.entwine('ss', function($) {
       if (props.filters && Object.keys(props.filters).length) {
         const url = $('.cms-search-form').attr('action');
         const container = this.closest('.cms-container');
-        container.loadPanel(url, "", {}, true);
+        container.loadPanel(url, '', {}, true);
       }
     },
 
@@ -1603,7 +1764,7 @@ $.entwine('ss', function($) {
       this._super();
       let url = $('.cms-search-form').attr('action');
 
-      if(url && data) {
+      if (url && data) {
         const params = [];
         for (const [key, value] of Object.entries(data)) {
           if (value) {
@@ -1611,14 +1772,14 @@ $.entwine('ss', function($) {
           }
         }
         if (Object.keys(params).length === 0) {
-          params[`q[${this.data('schema').name}]`] = "";
+          params[`q[${this.data('schema').name}]`] = '';
         }
         url = $.path.addSearchParams(url, params);
 
         $('.cms-panel-deferred.cms-content-view').data('deferredNoCache', true);
 
         var container = this.closest('.cms-container');
-        container.loadPanel(url, "", {}, true);
+        container.loadPanel(url, '', {}, true);
       }
     },
 
@@ -1631,7 +1792,9 @@ $.entwine('ss', function($) {
       const Search = this.getComponent();
       const handleHide = () => this.close();
       const handleSearch = (data) => this.search(data);
-      const narrowView = this.closest('.cms-content-tools').attr('id') === 'cms-content-tools-CMSMain';
+      const narrowView =
+        this.closest('.cms-content-tools').attr('id') ===
+        'cms-content-tools-CMSMain';
 
       let root = this.getReactRoot();
       if (!root) {
@@ -1642,15 +1805,15 @@ $.entwine('ss', function($) {
           id={this.getSearchID()}
           identifier="Search"
           display="VISIBLE"
-          displayBehavior={"HIDEABLE"}
+          displayBehavior={'HIDEABLE'}
           filterPrefix="Search__"
           onHide={handleHide}
           onSearch={handleSearch}
           borders={{
-            left: !narrowView
+            left: !narrowView,
           }}
           {...props}
-        />
+        />,
       );
       this.setReactRoot(root);
     },
@@ -1658,12 +1821,17 @@ $.entwine('ss', function($) {
 });
 
 function decodeEntities(text) {
-    const textarea = document.createElement('textarea');
-    textarea.innerHTML = text;
-    return textarea.innerText;
+  const textarea = document.createElement('textarea');
+  textarea.innerHTML = text;
+  return textarea.innerText;
 }
 
-var statusMessage = function(text, type) {
+var statusMessage = function (text, type) {
   text = decodeEntities(text);
-  jQuery.noticeAdd({text: text, type: type, stayTime: 5000, inEffect: {left: '0', opacity: 'show'}});
+  jQuery.noticeAdd({
+    text: text,
+    type: type,
+    stayTime: 5000,
+    inEffect: { left: '0', opacity: 'show' },
+  });
 };

@@ -69,7 +69,7 @@ const UnsavedChangesIndicatorTimer = ({
     level,
     elapsedMinutes,
   };
-  return <UnsavedChangesIndicatorComponent {...componentProps}/>;
+  return <UnsavedChangesIndicatorComponent {...componentProps} />;
 };
 
 UnsavedChangesIndicatorTimer.propTypes = {

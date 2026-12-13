@@ -26,7 +26,9 @@ const Badge = ({
     return null;
   }
 
-  const colourClass = inverted ? `text-bg-${status}--inverted` : `text-bg-${status}`;
+  const colourClass = inverted
+    ? `text-bg-${status}--inverted`
+    : `text-bg-${status}`;
 
   const compiledClassNames = classnames(
     className,
@@ -34,11 +36,7 @@ const Badge = ({
     `badge-${status}`,
     colourClass,
   );
-  return (
-    <span className={compiledClassNames}>
-      {message}
-    </span>
-  );
+  return <span className={compiledClassNames}>{message}</span>;
 };
 
 Badge.propTypes = {

@@ -36,8 +36,9 @@ const OptionsetField = (_props) => {
   const handleChange = (event, field) => {
     if (typeof props.onChange === 'function') {
       if (field.value === 1) {
-        const sourceItem = props.source
-          .find((item, index) => getItemKey(item, index) === field.id);
+        const sourceItem = props.source.find(
+          (item, index) => getItemKey(item, index) === field.id,
+        );
 
         props.onChange(event, { id: props.id, value: sourceItem.value });
       }
@@ -74,9 +75,9 @@ const OptionsetField = (_props) => {
   }
   return (
     <div role="listbox">
-      { props.source.map((item, index) => (
+      {props.source.map((item, index) => (
         <OptionField {...getOptionProps(item, index)} hideLabels />
-      )) }
+      ))}
     </div>
   );
 };
@@ -86,11 +87,13 @@ OptionsetField.propTypes = {
   itemClass: PropTypes.string,
   id: PropTypes.string,
   name: PropTypes.string.isRequired,
-  source: PropTypes.arrayOf(PropTypes.shape({
-    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    title: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    disabled: PropTypes.bool,
-  })),
+  source: PropTypes.arrayOf(
+    PropTypes.shape({
+      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+      title: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+      disabled: PropTypes.bool,
+    }),
+  ),
   onChange: PropTypes.func,
   value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   readOnly: PropTypes.bool,

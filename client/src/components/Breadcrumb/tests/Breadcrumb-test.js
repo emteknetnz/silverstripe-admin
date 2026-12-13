@@ -6,20 +6,22 @@ import { Component as Breadcrumb } from '../Breadcrumb';
 
 test('BreadcrumbsComponent renderBreadcrumbs() should convert the props.crumbs array into jsx to be rendered', () => {
   const { container } = render(
-    <Breadcrumb {...{
-      crumbs: [
-        { text: 'breadcrumb1', href: 'href1' },
-        { text: 'breadcrumb2', href: 'href2' },
-        { text: 'breadcrumb3',
-          href: 'href3',
-          icon: {
-            className: 'breadcrumb3icon',
-            onClick: jest.fn(),
+    <Breadcrumb
+      {...{
+        crumbs: [
+          { text: 'breadcrumb1', href: 'href1' },
+          { text: 'breadcrumb2', href: 'href2' },
+          {
+            text: 'breadcrumb3',
+            href: 'href3',
+            icon: {
+              className: 'breadcrumb3icon',
+              onClick: jest.fn(),
+            },
           },
-        },
-      ]
-    }}
-    />
+        ],
+      }}
+    />,
   );
   const links = container.querySelectorAll('.breadcrumb__item-title');
   expect(links).toHaveLength(3);
@@ -31,25 +33,27 @@ test('BreadcrumbsComponent renderBreadcrumbs() should convert the props.crumbs a
 });
 
 test('BreadcrumbsComponent renderBreadcrumbs() should convert the props.crumbs array into jsx to be rendered', () => {
-  const { container } = render(<Breadcrumb/>);
+  const { container } = render(<Breadcrumb />);
   expect(container.querySelectorAll('.breadcrumb__item')).toHaveLength(0);
 });
 
 test('BreadcrumbsComponent renderBreadcrumbs() can have multiple icons for the last crumb', () => {
   const { container } = render(
-    <Breadcrumb {...{
-      crumbs: [
-        { text: 'breadcrumb1', href: 'href1' },
-        { text: 'breadcrumb2',
-          href: 'href2',
-          icons: [
-            { className: 'breadcrumb2iconA', onClick: jest.fn() },
-            { className: 'breadcrumb2iconB', onClick: jest.fn() }
-          ]
-        },
-      ]
-    }}
-    />
+    <Breadcrumb
+      {...{
+        crumbs: [
+          { text: 'breadcrumb1', href: 'href1' },
+          {
+            text: 'breadcrumb2',
+            href: 'href2',
+            icons: [
+              { className: 'breadcrumb2iconA', onClick: jest.fn() },
+              { className: 'breadcrumb2iconB', onClick: jest.fn() },
+            ],
+          },
+        ],
+      }}
+    />,
   );
   expect(container.querySelectorAll('.breadcrumb2iconA')).toHaveLength(1);
   expect(container.querySelectorAll('.breadcrumb2iconB')).toHaveLength(1);
@@ -57,11 +61,7 @@ test('BreadcrumbsComponent renderBreadcrumbs() can have multiple icons for the l
 
 test('Breadcrumb renders container with correct class names', () => {
   const { container } = render(
-    <Breadcrumb crumbs={[
-      { text: 'home', href: '/' },
-      { text: 'current' }
-    ]}
-    />
+    <Breadcrumb crumbs={[{ text: 'home', href: '/' }, { text: 'current' }]} />,
   );
   const containerEl = container.querySelector('.breadcrumb__container');
   expect(containerEl).not.toBeNull();
@@ -71,10 +71,7 @@ test('Breadcrumb renders container with correct class names', () => {
 
 test('Breadcrumb does not render breadcrumb list when only one crumb', () => {
   const { container } = render(
-    <Breadcrumb crumbs={[
-      { text: 'single-page' }
-    ]}
-    />
+    <Breadcrumb crumbs={[{ text: 'single-page' }]} />,
   );
   const listContainer = container.querySelector('.breadcrumb__list-container');
   expect(listContainer).toBeNull();
@@ -82,11 +79,7 @@ test('Breadcrumb does not render breadcrumb list when only one crumb', () => {
 
 test('Breadcrumb renders breadcrumb list when two or more crumbs', () => {
   const { container } = render(
-    <Breadcrumb crumbs={[
-      { text: 'home', href: '/' },
-      { text: 'current' }
-    ]}
-    />
+    <Breadcrumb crumbs={[{ text: 'home', href: '/' }, { text: 'current' }]} />,
   );
   const listContainer = container.querySelector('.breadcrumb__list-container');
   expect(listContainer).not.toBeNull();
@@ -96,12 +89,13 @@ test('Breadcrumb renders breadcrumb list when two or more crumbs', () => {
 
 test('Breadcrumb renders only the last crumb in the last section', () => {
   const { container } = render(
-    <Breadcrumb crumbs={[
-      { text: 'breadcrumb1', href: 'href1' },
-      { text: 'breadcrumb2', href: 'href2' },
-      { text: 'breadcrumb3', href: 'href3' }
-    ]}
-    />
+    <Breadcrumb
+      crumbs={[
+        { text: 'breadcrumb1', href: 'href1' },
+        { text: 'breadcrumb2', href: 'href2' },
+        { text: 'breadcrumb3', href: 'href3' },
+      ]}
+    />,
   );
   const lastCrumbElement = container.querySelector('.breadcrumb__item--last');
   expect(lastCrumbElement).not.toBeNull();
@@ -110,11 +104,16 @@ test('Breadcrumb renders only the last crumb in the last section', () => {
 
 test('Breadcrumb renders single icon for last crumb with icon prop', () => {
   const { container } = render(
-    <Breadcrumb crumbs={[
-      { text: 'breadcrumb1', href: 'href1' },
-      { text: 'breadcrumb2', href: 'href2', icon: { className: 'icon-class' } }
-    ]}
-    />
+    <Breadcrumb
+      crumbs={[
+        { text: 'breadcrumb1', href: 'href1' },
+        {
+          text: 'breadcrumb2',
+          href: 'href2',
+          icon: { className: 'icon-class' },
+        },
+      ]}
+    />,
   );
   const lastCrumb = container.querySelector('.breadcrumb__item--last');
   expect(lastCrumb).not.toBeNull();
@@ -129,12 +128,13 @@ test('Breadcrumb renders no list items when crumbs prop is not provided', () => 
 
 test('Breadcrumb renders links with proper href attributes', () => {
   const { container } = render(
-    <Breadcrumb crumbs={[
-      { text: 'home', href: '/home' },
-      { text: 'about', href: '/about' },
-      { text: 'current' }
-    ]}
-    />
+    <Breadcrumb
+      crumbs={[
+        { text: 'home', href: '/home' },
+        { text: 'about', href: '/about' },
+        { text: 'current' },
+      ]}
+    />,
   );
   const links = container.querySelectorAll('.breadcrumb__item-title');
   expect(links[0].href).toContain('/home');
@@ -143,11 +143,16 @@ test('Breadcrumb renders links with proper href attributes', () => {
 
 test('Breadcrumb renders icon as button when onClick is provided and nodeName is not specified', () => {
   const { container } = render(
-    <Breadcrumb crumbs={[
-      { text: 'breadcrumb1', href: 'href1' },
-      { text: 'breadcrumb2', href: 'href2', icon: { className: 'custom-icon', onClick: jest.fn() } }
-    ]}
-    />
+    <Breadcrumb
+      crumbs={[
+        { text: 'breadcrumb1', href: 'href1' },
+        {
+          text: 'breadcrumb2',
+          href: 'href2',
+          icon: { className: 'custom-icon', onClick: jest.fn() },
+        },
+      ]}
+    />,
   );
   const button = container.querySelector('.breadcrumb__icon.btn');
   expect(button).not.toBeNull();
@@ -157,11 +162,16 @@ test('Breadcrumb renders icon as button when onClick is provided and nodeName is
 
 test('Breadcrumb renders icon as span when onClick is not provided', () => {
   const { container } = render(
-    <Breadcrumb crumbs={[
-      { text: 'breadcrumb1', href: 'href1' },
-      { text: 'breadcrumb2', href: 'href2', icon: { className: 'breadcrumb__icon font-icon-home' } }
-    ]}
-    />
+    <Breadcrumb
+      crumbs={[
+        { text: 'breadcrumb1', href: 'href1' },
+        {
+          text: 'breadcrumb2',
+          href: 'href2',
+          icon: { className: 'breadcrumb__icon font-icon-home' },
+        },
+      ]}
+    />,
   );
   const span = container.querySelector('.breadcrumb__icon');
   expect(span).not.toBeNull();
@@ -170,11 +180,16 @@ test('Breadcrumb renders icon as span when onClick is not provided', () => {
 
 test('Breadcrumb extracts font-icon classes and renders them separately', () => {
   const { container } = render(
-    <Breadcrumb crumbs={[
-      { text: 'breadcrumb1', href: 'href1' },
-      { text: 'breadcrumb2', href: 'href2', icon: { className: 'breadcrumb__icon font-icon-lock other-class' } }
-    ]}
-    />
+    <Breadcrumb
+      crumbs={[
+        { text: 'breadcrumb1', href: 'href1' },
+        {
+          text: 'breadcrumb2',
+          href: 'href2',
+          icon: { className: 'breadcrumb__icon font-icon-lock other-class' },
+        },
+      ]}
+    />,
   );
   const icon = container.querySelector('.breadcrumb__icon');
   expect(icon).not.toBeNull();
@@ -186,11 +201,16 @@ test('Breadcrumb extracts font-icon classes and renders them separately', () => 
 
 test('Breadcrumb renders icon with tabIndex attribute', () => {
   const { container } = render(
-    <Breadcrumb crumbs={[
-      { text: 'breadcrumb1', href: 'href1' },
-      { text: 'breadcrumb2', href: 'href2', icon: { className: 'icon-class' } }
-    ]}
-    />
+    <Breadcrumb
+      crumbs={[
+        { text: 'breadcrumb1', href: 'href1' },
+        {
+          text: 'breadcrumb2',
+          href: 'href2',
+          icon: { className: 'icon-class' },
+        },
+      ]}
+    />,
   );
   const icon = container.querySelector('.breadcrumb__icon');
   expect(icon.getAttribute('tabIndex')).toBe('0');
@@ -199,11 +219,16 @@ test('Breadcrumb renders icon with tabIndex attribute', () => {
 test('Breadcrumb handles icon onClick callback', () => {
   const onClickMock = jest.fn();
   const { container } = render(
-    <Breadcrumb crumbs={[
-      { text: 'breadcrumb1', href: 'href1' },
-      { text: 'breadcrumb2', href: 'href2', icon: { className: 'clickable-icon', onClick: onClickMock } }
-    ]}
-    />
+    <Breadcrumb
+      crumbs={[
+        { text: 'breadcrumb1', href: 'href1' },
+        {
+          text: 'breadcrumb2',
+          href: 'href2',
+          icon: { className: 'clickable-icon', onClick: onClickMock },
+        },
+      ]}
+    />,
   );
   const button = container.querySelector('.breadcrumb__icon');
   fireEvent.click(button);
@@ -212,17 +237,20 @@ test('Breadcrumb handles icon onClick callback', () => {
 
 test('Breadcrumb renders multiple icons with proper keys', () => {
   const { container } = render(
-    <Breadcrumb crumbs={[
-      { text: 'breadcrumb1', href: 'href1' },
-      { text: 'breadcrumb2',
-        href: 'href2',
-        icons: [
-          { className: 'icon-one' },
-          { className: 'icon-two' },
-          { className: 'icon-three' }
-        ] }
-    ]}
-    />
+    <Breadcrumb
+      crumbs={[
+        { text: 'breadcrumb1', href: 'href1' },
+        {
+          text: 'breadcrumb2',
+          href: 'href2',
+          icons: [
+            { className: 'icon-one' },
+            { className: 'icon-two' },
+            { className: 'icon-three' },
+          ],
+        },
+      ]}
+    />,
   );
   const icons = container.querySelectorAll('.breadcrumb__icon');
   expect(icons).toHaveLength(3);

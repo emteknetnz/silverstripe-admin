@@ -11,7 +11,8 @@ const defaultContext = (props, injectorContext) => injectorContext;
  * @param {function} getContext Gets the name of the context to pass to Injector.
  *   Accepts the component's props as a param. (props) => `SomeContext.${props.identifier}`;
  */
-const inject = (dependencies, mapDependenciesToProps, getContext = defaultContext) => (
+const inject =
+  (dependencies, mapDependenciesToProps, getContext = defaultContext) =>
   (InjectingComponent) => {
     if (dependencies && !Array.isArray(dependencies)) {
       throw new Error(`
@@ -20,7 +21,10 @@ const inject = (dependencies, mapDependenciesToProps, getContext = defaultContex
     `);
     }
 
-    if (mapDependenciesToProps && typeof mapDependenciesToProps !== 'function') {
+    if (
+      mapDependenciesToProps &&
+      typeof mapDependenciesToProps !== 'function'
+    ) {
       throw new Error(`
       Second parameter of inject() [mapDependenciesToProps] must be a function, taking the resolved
       dependencies as enumerated arguments, and returning a map of prop names to dependencies.
@@ -66,7 +70,9 @@ const inject = (dependencies, mapDependenciesToProps, getContext = defaultContex
         let props = {};
         if (dependencies) {
           const { get } = this.context.injector;
-          const resolved = dependencies.map(dep => get(dep, this.state.context));
+          const resolved = dependencies.map((dep) =>
+            get(dep, this.state.context),
+          );
 
           if (mapDependenciesToProps) {
             props = mapDependenciesToProps(...resolved);
@@ -97,7 +103,6 @@ const inject = (dependencies, mapDependenciesToProps, getContext = defaultContex
     Injector.childContextTypes = contextType;
 
     return Injector;
-  }
-);
+  };
 
 export default inject;

@@ -13,7 +13,7 @@ export const toastShape = {
   text: PropTypes.string.isRequired,
   dismissed: PropTypes.bool.isRequired,
   type: PropTypes.string.isRequired,
-  actions: PropTypes.arrayOf(PropTypes.shape(Button.propTypes))
+  actions: PropTypes.arrayOf(PropTypes.shape(Button.propTypes)),
 };
 
 /**
@@ -24,7 +24,7 @@ const Toast = ({
   text,
   onDismiss = () => {},
   dismissed,
-  actions = []
+  actions = [],
 }) => {
   // handler for close button
   const toggle = (e) => {
@@ -32,28 +32,45 @@ const Toast = ({
     onDismiss();
   };
 
-  const className = classnames('toast', `toast--${type}`, { 'toast--dismissing': dismissed });
+  const className = classnames('toast', `toast--${type}`, {
+    'toast--dismissing': dismissed,
+  });
 
   return (
     <BsToast className={className} isOpen>
       <ToastBody className="toast__body">
-        <Button className="toast__close" icon="cancel" noText onClick={toggle} color="none">
+        <Button
+          className="toast__close"
+          icon="cancel"
+          noText
+          onClick={toggle}
+          color="none"
+        >
           {i18n._t('Admin.DISMISS', 'Dismiss')}
         </Button>
-        <div className="toast__content" role="alert" aria-live="assertive" aria-atomic="true">
+        <div
+          className="toast__content"
+          role="alert"
+          aria-live="assertive"
+          aria-atomic="true"
+        >
           {text}
         </div>
       </ToastBody>
-      {actions.length > 0 &&
-        <ToastActions actions={actions} onDismiss={onDismiss} dismissed={dismissed} />
-      }
+      {actions.length > 0 && (
+        <ToastActions
+          actions={actions}
+          onDismiss={onDismiss}
+          dismissed={dismissed}
+        />
+      )}
     </BsToast>
   );
 };
 
 Toast.propTypes = {
   ...toastShape,
-  onDismiss: PropTypes.func
+  onDismiss: PropTypes.func,
 };
 
 export default Toast;

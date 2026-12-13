@@ -5,8 +5,15 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Component as PopoverOptionSetToggle } from '../PopoverOptionSetToggle';
 
 jest.mock('../PopoverOptionSet', () => ({ toggle, isOpen, target, extra }) => (
-  <div data-testid="popover" data-open={String(isOpen)} data-target={target} data-extra={extra}>
-    <button type="button" onClick={toggle}>popover-toggle</button>
+  <div
+    data-testid="popover"
+    data-open={String(isOpen)}
+    data-target={target}
+    data-extra={extra}
+  >
+    <button type="button" onClick={toggle}>
+      popover-toggle
+    </button>
   </div>
 ));
 
@@ -29,7 +36,13 @@ test('PopoverOptionSetToggle renders custom toggleText', () => {
 });
 
 test('PopoverOptionSetToggle forwards buttonProps to the button', () => {
-  render(<PopoverOptionSetToggle {...makeProps({ buttonProps: { className: 'custom-btn', id: 'ignored' } })} />);
+  render(
+    <PopoverOptionSetToggle
+      {...makeProps({
+        buttonProps: { className: 'custom-btn', id: 'ignored' },
+      })}
+    />,
+  );
   const button = screen.getByRole('button', { name: 'Toggle' });
   expect(button.classList.contains('custom-btn')).toBe(true);
   expect(button.getAttribute('id')).toBe('my-toggle');

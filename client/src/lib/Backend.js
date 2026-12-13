@@ -123,9 +123,9 @@ function addQuerystring(url, querystring) {
  * @return {Promise}
  */
 function parseResponse(response) {
-  return response.text().then(
-    body => decode(response.headers.get('Content-Type'), body)
-  );
+  return response
+    .text()
+    .then((body) => decode(response.headers.get('Content-Type'), body));
 }
 
 /**
@@ -160,21 +160,21 @@ function applySchemaToData(payloadSchema, data) {
  * @param  {Object} opts
  * @return {string}               New URL
  */
-function applySchemaToUrl(payloadSchema, url, data, opts = { setFromData: false }) {
+function applySchemaToUrl(
+  payloadSchema,
+  url,
+  data,
+  opts = { setFromData: false },
+) {
   let newUrl = url;
 
   // Set query parameters
   const queryData = Object.keys(data).reduce((prev, key) => {
     const schema = payloadSchema[key];
-    const includeThroughSetFromData = (
-      opts.setFromData === true
-      && !(schema && schema.remove === true)
-    );
-    const includeThroughSpec = (
-      schema
-      && schema.querystring === true
-      && schema.remove !== true
-    );
+    const includeThroughSetFromData =
+      opts.setFromData === true && !(schema && schema.remove === true);
+    const includeThroughSpec =
+      schema && schema.querystring === true && schema.remove !== true;
     if (includeThroughSetFromData || includeThroughSpec) {
       return Object.assign(prev, { [key]: data[key] });
     }
@@ -183,10 +183,7 @@ function applySchemaToUrl(payloadSchema, url, data, opts = { setFromData: false 
   }, {});
   const encodedQuery = encode('application/x-www-form-urlencoded', queryData);
 
-  newUrl = addQuerystring(
-    newUrl,
-    encodedQuery
-  );
+  newUrl = addQuerystring(newUrl, encodedQuery);
 
   // Template placeholders
   newUrl = Object.keys(payloadSchema).reduce((prev, key) => {
@@ -282,24 +279,26 @@ class Backend {
    */
   createEndpointFetcher(endpointSpec) {
     // Parameter defaults
-    const refinedSpec = Object.assign({
-      method: 'get',
-      payloadFormat: 'application/x-www-form-urlencoded',
-      responseFormat: 'application/json',
-      payloadSchema: {},
-      defaultData: {},
-    }, endpointSpec);
+    const refinedSpec = Object.assign(
+      {
+        method: 'get',
+        payloadFormat: 'application/x-www-form-urlencoded',
+        responseFormat: 'application/json',
+        payloadSchema: {},
+        defaultData: {},
+      },
+      endpointSpec,
+    );
 
     // Substitute shorcut format values with their full mime types
     const formatShortcuts = {
       json: 'application/json',
       urlencoded: 'application/x-www-form-urlencoded',
     };
-    ['payloadFormat', 'responseFormat'].forEach(
-      (key) => {
-        if (formatShortcuts[refinedSpec[key]]) refinedSpec[key] = formatShortcuts[refinedSpec[key]];
-      }
-    );
+    ['payloadFormat', 'responseFormat'].forEach((key) => {
+      if (formatShortcuts[refinedSpec[key]])
+        refinedSpec[key] = formatShortcuts[refinedSpec[key]];
+    });
 
     return (data = {}, headers = {}) => {
       const mergedHeaders = Object.assign({}, headers, {
@@ -318,24 +317,27 @@ class Backend {
         // Always add full payload data to GET requests.
         // GET requests with a HTTP body are technically legal,
         // but throw an error in the WHATWG fetch() implementation.
-        { setFromData: (refinedSpec.method.toLowerCase() === 'get') }
+        { setFromData: refinedSpec.method.toLowerCase() === 'get' },
       );
 
-      const encodedData = (refinedSpec.method.toLowerCase() !== 'get')
-        ? encode(
-          refinedSpec.payloadFormat,
-          // Filter raw data through the defined schema,
-          // potentially removing keys because they're
-          applySchemaToData(refinedSpec.payloadSchema, mergedData)
-        )
-        : '';
+      const encodedData =
+        refinedSpec.method.toLowerCase() !== 'get'
+          ? encode(
+              refinedSpec.payloadFormat,
+              // Filter raw data through the defined schema,
+              // potentially removing keys because they're
+              applySchemaToData(refinedSpec.payloadSchema, mergedData),
+            )
+          : '';
 
-      const args = refinedSpec.method.toLowerCase() === 'get'
-        ? [url, mergedHeaders]
-        : [url, encodedData, mergedHeaders];
+      const args =
+        refinedSpec.method.toLowerCase() === 'get'
+          ? [url, mergedHeaders]
+          : [url, encodedData, mergedHeaders];
 
-      return this[refinedSpec.method.toLowerCase()](...args)
-        .then(parseResponse);
+      return this[refinedSpec.method.toLowerCase()](...args).then(
+        parseResponse,
+      );
     };
   }
 
@@ -354,8 +356,7 @@ class Backend {
       method: 'get',
       credentials: 'same-origin',
       headers,
-    })
-      .then(checkStatus);
+    }).then(checkStatus);
   }
 
   /**
@@ -367,14 +368,15 @@ class Backend {
    * @return object - Promise
    */
   post(url, data = {}, headers = {}) {
-    const defaultHeaders = { 'Content-Type': 'application/x-www-form-urlencoded' };
+    const defaultHeaders = {
+      'Content-Type': 'application/x-www-form-urlencoded',
+    };
     return this.fetch(url, {
       method: 'post',
       credentials: 'same-origin',
       body: encodeBody(data),
       headers: Object.assign({}, defaultHeaders, headers),
-    })
-      .then(checkStatus);
+    }).then(checkStatus);
   }
 
   /**
@@ -391,8 +393,7 @@ class Backend {
       credentials: 'same-origin',
       body: encodeBody(data),
       headers,
-    })
-      .then(checkStatus);
+    }).then(checkStatus);
   }
 
   /**
@@ -409,8 +410,7 @@ class Backend {
       credentials: 'same-origin',
       body: encodeBody(data),
       headers,
-    })
-      .then(checkStatus);
+    }).then(checkStatus);
   }
 }
 

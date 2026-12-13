@@ -58,14 +58,16 @@ const SingleSelectField = (_props) => {
    * @returns {object}
    */
   const getReadonlyField = () => {
-    let label = props.source
-      && props.source.find((item) => item.value === props.value);
+    let label =
+      props.source && props.source.find((item) => item.value === props.value);
 
-    label = typeof label === 'string'
-      ? label
-      : (props.value || '');
+    label = typeof label === 'string' ? label : props.value || '';
 
-    return <Input plaintext {...getInputProps()} tag="p">{label}</Input>;
+    return (
+      <Input plaintext {...getInputProps()} tag="p">
+        {label}
+      </Input>
+    );
   };
 
   /**
@@ -75,9 +77,7 @@ const SingleSelectField = (_props) => {
    */
   const getSelectField = () => {
     // .slice() to copy the array, because we could modify it with an empty item
-    const options = (props.source)
-      ? props.source.slice()
-      : [];
+    const options = props.source ? props.source.slice() : [];
 
     if (props.data.hasEmptyDefault && !options.find((item) => !item.value)) {
       options.unshift({
@@ -89,16 +89,21 @@ const SingleSelectField = (_props) => {
 
     return (
       <Input type="select" {...getInputProps()}>
-        { options.map((item, index) => {
+        {options.map((item, index) => {
           const key = `${props.name}-${item.value || `empty${index}`}`;
           const description = item.description || null;
 
           return (
-            <option key={key} value={item.value} disabled={item.disabled} title={description}>
+            <option
+              key={key}
+              value={item.value}
+              disabled={item.disabled}
+              title={description}
+            >
               {item.title}
             </option>
           );
-        }) }
+        })}
       </Input>
     );
   };
@@ -120,12 +125,14 @@ SingleSelectField.propTypes = {
   value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
   readOnly: PropTypes.bool,
   disabled: PropTypes.bool,
-  source: PropTypes.arrayOf(PropTypes.shape({
-    value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    title: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    description: PropTypes.string,
-    disabled: PropTypes.bool,
-  })),
+  source: PropTypes.arrayOf(
+    PropTypes.shape({
+      value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+      title: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+      description: PropTypes.string,
+      disabled: PropTypes.bool,
+    }),
+  ),
   data: PropTypes.oneOfType([
     PropTypes.array,
     PropTypes.shape({

@@ -8,10 +8,12 @@ describe('ShortcodeSerialiser', () => {
       const result1 = ShortcodeSerialiser.match(
         'image',
         false,
-        '<p>[image id=4 alt="text" name=\'some text\']</p>'
+        '<p>[image id=4 alt="text" name=\'some text\']</p>',
       );
       expect(result1.name).toBe('image');
-      expect(result1.original).toBe('[image id=4 alt="text" name=\'some text\']');
+      expect(result1.original).toBe(
+        '[image id=4 alt="text" name=\'some text\']',
+      );
       expect(result1.properties).toEqual({
         id: '4',
         alt: 'text',
@@ -24,7 +26,7 @@ describe('ShortcodeSerialiser', () => {
       const result2 = ShortcodeSerialiser.match(
         'image',
         false,
-        '<p>[page id=4 alt="text" name=\'some text\']</p>'
+        '<p>[page id=4 alt="text" name=\'some text\']</p>',
       );
       expect(result2).toBe(null);
     });
@@ -34,11 +36,11 @@ describe('ShortcodeSerialiser', () => {
       const result1 = ShortcodeSerialiser.match(
         'image',
         true,
-        '<p>[image id=4 alt="text" name=\'some text\']Content in here[/image]</p>'
+        '<p>[image id=4 alt="text" name=\'some text\']Content in here[/image]</p>',
       );
       expect(result1.name).toBe('image');
       expect(result1.original).toBe(
-        '[image id=4 alt="text" name=\'some text\']Content in here[/image]'
+        '[image id=4 alt="text" name=\'some text\']Content in here[/image]',
       );
       expect(result1.properties).toEqual({
         id: '4',
@@ -52,7 +54,7 @@ describe('ShortcodeSerialiser', () => {
       const result2 = ShortcodeSerialiser.match(
         'image',
         true,
-        '<p>[image id=4 alt="text" name=\'some text\']Content in here</p>'
+        '<p>[image id=4 alt="text" name=\'some text\']Content in here</p>',
       );
       expect(result2).toBe(null);
     });
@@ -61,10 +63,10 @@ describe('ShortcodeSerialiser', () => {
       const result1 = ShortcodeSerialiser.match(
         'page',
         false,
-        '<p><a href="[page,id=\'4\',title=\'some%20title\']">Link here!</a></p>'
+        "<p><a href=\"[page,id='4',title='some%20title']\">Link here!</a></p>",
       );
       expect(result1.name).toBe('page');
-      expect(result1.original).toBe('[page,id=\'4\',title=\'some%20title\']');
+      expect(result1.original).toBe("[page,id='4',title='some%20title']");
       expect(result1.properties).toEqual({
         id: '4',
         title: 'some%20title',
@@ -78,10 +80,12 @@ describe('ShortcodeSerialiser', () => {
       const result1 = ShortcodeSerialiser.match(
         'image',
         false,
-        '<p>[image id=4 alt="text" name=\'some text\']</p><p>[image id=5]</p>'
+        '<p>[image id=4 alt="text" name=\'some text\']</p><p>[image id=5]</p>',
       );
       expect(result1.name).toBe('image');
-      expect(result1.original).toBe('[image id=4 alt="text" name=\'some text\']');
+      expect(result1.original).toBe(
+        '[image id=4 alt="text" name=\'some text\']',
+      );
     });
   });
 
@@ -110,34 +114,44 @@ describe('ShortcodeSerialiser', () => {
           title: '\'some\' "title"',
         },
       });
-      expect(result).toBe('[image id="4" title="\'some\' title"]Some content here[/image]');
+      expect(result).toBe(
+        '[image id="4" title="\'some\' title"]Some content here[/image]',
+      );
     });
 
     it('Can serialise an unwrapped object with attributesafe', () => {
       // Ensure quote character is stripped
-      const result = ShortcodeSerialiser.serialise({
-        name: 'image',
-        wrapped: false,
-        properties: {
-          id: '4',
-          title: '\'some\' "title"',
+      const result = ShortcodeSerialiser.serialise(
+        {
+          name: 'image',
+          wrapped: false,
+          properties: {
+            id: '4',
+            title: '\'some\' "title"',
+          },
         },
-      }, true);
+        true,
+      );
       expect(result).toBe('[image,id=4,title=sometitle]');
     });
 
     it('Can serialise a wrapped object with attributesafe', () => {
       // Ensure quote character is stripped
-      const result = ShortcodeSerialiser.serialise({
-        name: 'image',
-        wrapped: true,
-        content: 'Some content here',
-        properties: {
-          id: '4',
-          title: '\'some\' "title"',
+      const result = ShortcodeSerialiser.serialise(
+        {
+          name: 'image',
+          wrapped: true,
+          content: 'Some content here',
+          properties: {
+            id: '4',
+            title: '\'some\' "title"',
+          },
         },
-      }, true);
-      expect(result).toBe('[image,id=4,title=sometitle]Some content here[/image]');
+        true,
+      );
+      expect(result).toBe(
+        '[image,id=4,title=sometitle]Some content here[/image]',
+      );
     });
   });
 });

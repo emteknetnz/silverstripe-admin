@@ -3,9 +3,7 @@ import fieldHolder from 'components/FieldHolder/FieldHolder';
 import OptionField from 'components/OptionsetField/OptionField';
 
 // Build inner field
-const Checkbox = (props) => (
-  <OptionField {...props} type="checkbox" />
-);
+const Checkbox = (props) => <OptionField {...props} type="checkbox" />;
 
 // Build holder
 const CheckboxField = (props) => {

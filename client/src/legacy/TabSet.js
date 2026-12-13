@@ -4,9 +4,8 @@ import '../../../thirdparty/jquery-ui/jquery-ui.js';
 import '../../../thirdparty/jquery-cookie/jquery.cookie.js';
 import '../../../thirdparty/jquery-entwine/jquery.entwine.js';
 
-$.entwine('ss', function($){
-  $('.ss-tabset, .cms-tabset').entwine({
-
+$.entwine('ss', function ($) {
+  ($('.ss-tabset, .cms-tabset').entwine({
     DeferRestoreState: false,
     DefferredStateOverride: null,
 
@@ -20,26 +19,29 @@ $.entwine('ss', function($){
     },
 
     onadd: function () {
-        this.on(
-            'tabsactivate',
-            function (event, { newPanel }) {
-                this.lazyLoadGridFields(newPanel);
-                this.triggerLazyLoad(newPanel);
-            }.bind(this)
-        );
-        this.on(
-            'tabscreate',
-            function (event, { panel }) {
-                this.lazyLoadGridFields(panel);
-                this.triggerLazyLoad(panel);
-            }.bind(this)
-        );
-        this._super();
+      this.on(
+        'tabsactivate',
+        function (event, { newPanel }) {
+          this.lazyLoadGridFields(newPanel);
+          this.triggerLazyLoad(newPanel);
+        }.bind(this),
+      );
+      this.on(
+        'tabscreate',
+        function (event, { panel }) {
+          this.lazyLoadGridFields(panel);
+          this.triggerLazyLoad(panel);
+        }.bind(this),
+      );
+      this._super();
     },
 
     restoreState: function (overrideState) {
-      const hasSessionStorage = (typeof(window.sessionStorage)!=="undefined" && window.sessionStorage);
-      const sessionData = hasSessionStorage ? window.sessionStorage.getItem('tabs-' + window.ss.tabStateUrl()) : null;
+      const hasSessionStorage =
+        typeof window.sessionStorage !== 'undefined' && window.sessionStorage;
+      const sessionData = hasSessionStorage
+        ? window.sessionStorage.getItem('tabs-' + window.ss.tabStateUrl())
+        : null;
       const sessionStates = sessionData ? JSON.parse(sessionData) : false;
 
       let index, tab;
@@ -61,12 +63,12 @@ $.entwine('ss', function($){
         index = forcedTab.first().index();
       } else if (overrideState) {
         tab = this.find(overrideState.tabSelector);
-        if(tab.length){
+        if (tab.length) {
           index = tab.index();
         }
       } else if (sessionStates) {
-        $.each(sessionStates, function(i, state) {
-          if(tabsetId == state.id) {
+        $.each(sessionStates, function (i, state) {
+          if (tabsetId == state.id) {
             index = state.selected;
           }
         });
@@ -84,14 +86,14 @@ $.entwine('ss', function($){
      * @param {string} selector
      */
     triggerLazyLoad: function (panel, selector = '.lazy-loadable') {
-        panel.find(selector).each((idx, el) => {
-            var $el = $(el);
-            var lazyEvent = el.dataset.lazyEvent || 'lazyload';
-            if ($el.closest('.ss-tabset, .cms-tabset').is(this)) {
-                // This should be listened only once
-                el.dispatchEvent(new Event(lazyEvent));
-            }
-        });
+      panel.find(selector).each((idx, el) => {
+        var $el = $(el);
+        var lazyEvent = el.dataset.lazyEvent || 'lazyload';
+        if ($el.closest('.ss-tabset, .cms-tabset').is(this)) {
+          // This should be listened only once
+          el.dispatchEvent(new Event(lazyEvent));
+        }
+      });
     },
 
     /**
@@ -99,7 +101,7 @@ $.entwine('ss', function($){
      * @desc Find all the lazy loadable gridfield in the panel and trigger their reload.
      * @param {Object} panel
      */
-     lazyLoadGridFields: function(panel) {
+    lazyLoadGridFields: function (panel) {
       panel.find('.grid-field--lazy-loadable').each((i, el) => {
         const gridfield = $(el);
         // Avoid triggering all gridfields when using nested tabs
@@ -145,60 +147,62 @@ $.entwine('ss', function($){
         this.setDefferredStateOverride(null);
       }
     },
-
   }),
-
-  /**
-   * Lightweight wrapper around jQuery UI tabs for generic tab set-up
-   */
-  $('.ss-tabset').entwine({
-    IgnoreTabState: false,
-
-    onadd: function() {
-      // Can't name redraw() as it clashes with other CMS entwine classes
-      this.redrawTabs();
-      this._super();
-    },
-
-    onremove: function() {
-      if(this.data('uiTabs')) this.tabs('destroy');
-      this._super();
-    },
-
-    redrawTabs: function() {
-      // If accessing a tabset from a page in the CMS module
-      // alter how the tabs are rendered
-      if ($(this).hasClass('ss-tabset')) {
-        this.rewriteHashlinks();
-        this.tabs();
-      } else {
-        this._super();
-      }
-    },
-
     /**
-     * @func rewriteHashlinks
-     * @desc Ensure hash links are prefixed with the current page URL, otherwise jQuery interprets them as being external.
+     * Lightweight wrapper around jQuery UI tabs for generic tab set-up
      */
-    rewriteHashlinks: function() {
-      $(this).find('ul a').each(function() {
-        if (!$(this).attr('href')) return;
+    $('.ss-tabset').entwine({
+      IgnoreTabState: false,
 
-        var matches = $(this).attr('href').match(/#.*/);
-        if(!matches) return;
-        $(this).attr('href', document.location.href.replace(/#.*/, '') + matches[0]);
-      });
-    }
+      onadd: function () {
+        // Can't name redraw() as it clashes with other CMS entwine classes
+        this.redrawTabs();
+        this._super();
+      },
 
-  });
+      onremove: function () {
+        if (this.data('uiTabs')) this.tabs('destroy');
+        this._super();
+      },
+
+      redrawTabs: function () {
+        // If accessing a tabset from a page in the CMS module
+        // alter how the tabs are rendered
+        if ($(this).hasClass('ss-tabset')) {
+          this.rewriteHashlinks();
+          this.tabs();
+        } else {
+          this._super();
+        }
+      },
+
+      /**
+       * @func rewriteHashlinks
+       * @desc Ensure hash links are prefixed with the current page URL, otherwise jQuery interprets them as being external.
+       */
+      rewriteHashlinks: function () {
+        $(this)
+          .find('ul a')
+          .each(function () {
+            if (!$(this).attr('href')) return;
+
+            var matches = $(this).attr('href').match(/#.*/);
+            if (!matches) return;
+            $(this).attr(
+              'href',
+              document.location.href.replace(/#.*/, '') + matches[0],
+            );
+          });
+      },
+    }));
 
   // adding bootstrap theme classes to corresponding jQueryUI elements
   $('.ui-tabs-active .ui-tabs-anchor').entwine({
-    onmatch: function() {
+    onmatch: function () {
       this.addClass('nav-link active');
     },
-    onunmatch: function() {
+    onunmatch: function () {
       this.removeClass('active');
-    }
+    },
   });
 });

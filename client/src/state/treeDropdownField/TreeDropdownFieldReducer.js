@@ -46,11 +46,9 @@ function mergeTree(base, path, tree) {
 
   return deepFreeze({
     ...base,
-    children: base.children.map((subTree) => (
-      (subTree.id === nextID)
-        ? mergeTree(subTree, subPath, tree)
-        : subTree
-    )),
+    children: base.children.map((subTree) =>
+      subTree.id === nextID ? mergeTree(subTree, subPath, tree) : subTree,
+    ),
   });
 }
 
@@ -67,7 +65,10 @@ function idFromPath(path) {
   return 0;
 }
 
-export default function treeDropdownFieldReducer(state = initialState, action = null) {
+export default function treeDropdownFieldReducer(
+  state = initialState,
+  action = null,
+) {
   // Get field reducer
   const reduceField = getFieldReducer(state, action, initialFieldState);
 
@@ -78,9 +79,8 @@ export default function treeDropdownFieldReducer(state = initialState, action = 
    * @param {*} remove Item ID to remove
    * @return {Array} new loading array
    */
-  const removeFromList = (list, remove) => (
-    list.filter((next) => (next !== remove))
-  );
+  const removeFromList = (list, remove) =>
+    list.filter((next) => next !== remove);
 
   /**
    * Add item to array
@@ -91,13 +91,10 @@ export default function treeDropdownFieldReducer(state = initialState, action = 
    */
   const addToList = (list, add) => {
     // alreading loading
-    if (list.find((next) => (next === add))) {
+    if (list.find((next) => next === add)) {
       return list;
     }
-    const newList = [
-      ...list,
-      add,
-    ];
+    const newList = [...list, add];
     // Ensure arrays of equivalent items are identically sorted
     return newList.sort();
   };
@@ -113,14 +110,8 @@ export default function treeDropdownFieldReducer(state = initialState, action = 
     case ACTION_TYPES.TREEFIELD_UPDATING_TREE: {
       // Mark as loading, remove from failed
       return reduceField((field) => ({
-        loading: addToList(
-          field.loading,
-          idFromPath(action.payload.path)
-        ),
-        failed: removeFromList(
-          field.failed,
-          idFromPath(action.payload.path)
-        ),
+        loading: addToList(field.loading, idFromPath(action.payload.path)),
+        failed: removeFromList(field.failed, idFromPath(action.payload.path)),
       }));
     }
 
@@ -129,14 +120,8 @@ export default function treeDropdownFieldReducer(state = initialState, action = 
       return reduceField((field) => ({
         tree: mergeTree(field.tree, action.payload.path, action.payload.tree),
         // Remove from both loading / failed
-        loading: removeFromList(
-          field.loading,
-          idFromPath(action.payload.path)
-        ),
-        failed: removeFromList(
-          field.failed,
-          idFromPath(action.payload.path)
-        ),
+        loading: removeFromList(field.loading, idFromPath(action.payload.path)),
+        failed: removeFromList(field.failed, idFromPath(action.payload.path)),
       }));
     }
 
@@ -144,14 +129,8 @@ export default function treeDropdownFieldReducer(state = initialState, action = 
     case ACTION_TYPES.TREEFIELD_UPDATE_FAILED: {
       return reduceField((field) => ({
         // Remove from loading, but add to failed
-        loading: removeFromList(
-          field.loading,
-          idFromPath(action.payload.path)
-        ),
-        failed: addToList(
-          field.failed,
-          idFromPath(action.payload.path)
-        ),
+        loading: removeFromList(field.loading, idFromPath(action.payload.path)),
+        failed: addToList(field.failed, idFromPath(action.payload.path)),
       }));
     }
 
@@ -164,11 +143,11 @@ export default function treeDropdownFieldReducer(state = initialState, action = 
 
     case ACTION_TYPES.TREEFIELD_ADD_SELECTED_VALUES: {
       const values = action.payload.values || [];
-      return reduceField(field => ({
+      return reduceField((field) => ({
         ...field,
         selectedValues: [
-          ...field.selectedValues.filter(value =>
-            !values.find(item => item.id === value.id)
+          ...field.selectedValues.filter(
+            (value) => !values.find((item) => item.id === value.id),
           ),
           ...values,
         ].sort((a, b) => a.id - b.id),

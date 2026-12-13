@@ -22,9 +22,7 @@ const IframeDialog = ({
 
   const renderHeader = () => {
     if (title) {
-      return (
-        <ModalHeader toggle={handleClosed}>{title}</ModalHeader>
-      );
+      return <ModalHeader toggle={handleClosed}>{title}</ModalHeader>;
     }
     return null;
   };

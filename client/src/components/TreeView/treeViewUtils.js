@@ -8,11 +8,13 @@ export const itemPropType = PropTypes.shape({
   recordClass: PropTypes.string,
   classes: PropTypes.string,
   iconClasses: PropTypes.string,
-  statusFlags: PropTypes.arrayOf(PropTypes.shape({
-    key: PropTypes.string.isRequired,
-    text: PropTypes.string,
-    title: PropTypes.string,
-  })),
+  statusFlags: PropTypes.arrayOf(
+    PropTypes.shape({
+      key: PropTypes.string.isRequired,
+      text: PropTypes.string,
+      title: PropTypes.string,
+    }),
+  ),
   hasChildren: PropTypes.bool,
   limited: PropTypes.bool,
   listViewUrl: PropTypes.string,
@@ -28,14 +30,22 @@ export function parseItemId(value) {
 
 // Check whether `event` is a click of the main button with no modifier key. The browser handles any other click.
 export function isPlainClick(event) {
-  return event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+  return (
+    event.button === 0 &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.shiftKey &&
+    !event.altKey
+  );
 }
 
 // Get the element that scrolls the tree: the nearest element from `element` up that scrolls, or else the page. In the
 // CMS this is the panel around the tree, as for the legacy tree.
 export function getScrollContainer(element) {
   for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {
-    if (['auto', 'scroll'].includes(window.getComputedStyle(ancestor).overflowY)) {
+    if (
+      ['auto', 'scroll'].includes(window.getComputedStyle(ancestor).overflowY)
+    ) {
       return ancestor;
     }
   }

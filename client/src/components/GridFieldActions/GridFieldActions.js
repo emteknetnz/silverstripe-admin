@@ -6,15 +6,15 @@ import GridFieldDropdownAction from './GridFieldDropdownAction';
 import ActionMenu from '../ActionMenu/ActionMenu';
 import GridFieldDropdownActionType from './GridFieldDropdownActionType';
 
-const GridFieldActions = ({
-  schema
-}) => {
+const GridFieldActions = ({ schema }) => {
   const renderMultipleActions = (schemaInput) => {
     const groupedActions = schemaInput.reduce((groups, action) => {
       const groupsList = groups;
       const groupName = action.group;
 
-      if (!groupName) { throw new Error(`Action: \"${action.title}\" has no group assigned`); }
+      if (!groupName) {
+        throw new Error(`Action: \"${action.title}\" has no group assigned`);
+      }
 
       if (!groupsList[groupName]) {
         groupsList[groupName] = [];
@@ -38,20 +38,18 @@ const GridFieldActions = ({
         dropdownMenuProps={dropdownMenuProps}
         dropdownToggleClassNames={dropdownToggleClassNames}
       >
-        {Object.keys(groupedActions).map(
-          (group, groupIndex) => [
-            groupIndex !== 0 && <DropdownItem divider key={group} />,
-            groupedActions[group].map((action, actionIndex) =>
-              (<GridFieldDropdownAction
-                data={action.data}
-                title={action.title}
-                type={action.type}
-                url={action.url}
-                key={actionIndex} // eslint-disable-line react/no-array-index-key
-              />)
-            )
-          ]
-        )}
+        {Object.keys(groupedActions).map((group, groupIndex) => [
+          groupIndex !== 0 && <DropdownItem divider key={group} />,
+          groupedActions[group].map((action, actionIndex) => (
+            <GridFieldDropdownAction
+              data={action.data}
+              title={action.title}
+              type={action.type}
+              url={action.url}
+              key={actionIndex} // eslint-disable-line react/no-array-index-key
+            />
+          )),
+        ])}
       </ActionMenu>
     );
   };
@@ -75,7 +73,9 @@ const GridFieldActions = ({
         name={data.name}
         color="secondary"
       >
-        {data.icon && <span className={`font-icon-${data.icon}`} aria-hidden="true" />}
+        {data.icon && (
+          <span className={`font-icon-${data.icon}`} aria-hidden="true" />
+        )}
         {title}
       </Button>
     );
@@ -93,7 +93,7 @@ const actionShape = GridFieldDropdownActionType;
 actionShape.group = PropTypes.string;
 
 GridFieldActions.propTypes = PropTypes.arrayOf(
-  PropTypes.shape(actionShape)
+  PropTypes.shape(actionShape),
 ).isRequired;
 
 // Wrapping export in React.memo() because the old class component extended React.PureComponent

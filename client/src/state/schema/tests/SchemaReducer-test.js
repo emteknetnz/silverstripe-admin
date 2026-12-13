@@ -6,7 +6,7 @@ import ACTION_TYPES from '../SchemaActionTypes';
 describe('schemaReducer', () => {
   describe('SET_SCHEMA', () => {
     it('should create a new form', () => {
-      const initialState = { };
+      const initialState = {};
       const schema = {
         id: 'MySchema',
         schema: { id: 'TestForm' },
@@ -27,7 +27,7 @@ describe('schemaReducer', () => {
     const type = ACTION_TYPES.SET_SCHEMA_STATE_OVERRIDES;
 
     it('should set the stateOverride for a given form', () => {
-      const initialState = { };
+      const initialState = {};
 
       const stateOverride = {
         fields: [
@@ -52,7 +52,7 @@ describe('schemaReducer', () => {
     const type = ACTION_TYPES.SET_SCHEMA_LOADING;
 
     it('should mark the form as loading', () => {
-      const initialState = { };
+      const initialState = {};
 
       const newState = schemaReducer(initialState, {
         type,
@@ -63,7 +63,7 @@ describe('schemaReducer', () => {
     });
 
     it('should mark the form as no longer loading', () => {
-      const initialState = { };
+      const initialState = {};
 
       const newState = schemaReducer(initialState, {
         type,

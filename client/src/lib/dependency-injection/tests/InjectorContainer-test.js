@@ -19,7 +19,9 @@ describe('InjectorContainer', () => {
   describe('ready()', () => {
     it('should throw exceptions when a function is not provided', () => {
       expect(() => container.ready('bob was here')).toThrow();
-      expect(() => container.ready({ callback: () => 'contained callback' })).toThrow();
+      expect(() =>
+        container.ready({ callback: () => 'contained callback' }),
+      ).toThrow();
       expect(() => container.ready(() => 'this is a callback')).not.toThrow();
     });
 
@@ -54,7 +56,9 @@ describe('InjectorContainer', () => {
   describe('init()', () => {
     it('should throw exceptions when a function is not provided', () => {
       expect(() => container.init('bob was here')).toThrow();
-      expect(() => container.init({ callback: () => 'contained callback' })).toThrow();
+      expect(() =>
+        container.init({ callback: () => 'contained callback' }),
+      ).toThrow();
       expect(() => container.init(() => 'this is a callback')).not.toThrow();
     });
 
@@ -119,7 +123,9 @@ describe('InjectorContainer', () => {
     it('should not error if key already exists but force flag is on', () => {
       expect(() => container.register('test', service)).not.toThrow();
 
-      expect(() => container.register('test', service, { force: true })).not.toThrow();
+      expect(() =>
+        container.register('test', service, { force: true }),
+      ).not.toThrow();
       expect(container.services.test).toBe(service);
       expect(container.test).toBe(service);
     });
@@ -164,7 +170,9 @@ describe('InjectorContainer', () => {
     it('should call the callback providing each registered service update method', () => {
       container.services = {
         test1: { createTransformer: jest.fn((name) => `test1-${name}`) },
-        testanother: { createTransformer: jest.fn((name) => `testanother-${name}`) },
+        testanother: {
+          createTransformer: jest.fn((name) => `testanother-${name}`),
+        },
       };
       const callback = jest.fn((update) => {
         expect(container.services.test1.createTransformer).toBeCalled();

@@ -50,18 +50,26 @@ function Tip({
   id,
   importance = TIP_IMPORTANCE_LEVELS.NORMAL,
   type = TIP_TYPES.INPUT_GROUP,
-  extraClass
+  extraClass,
 }) {
   const { iconColor, description } = tipImportanceMap[importance];
-  const label = i18n.inject(i18n._t('Admin.TIP_LABEL', '{description} for {fieldTitle}'), {
-    description,
-    fieldTitle
-  });
+  const label = i18n.inject(
+    i18n._t('Admin.TIP_LABEL', '{description} for {fieldTitle}'),
+    {
+      description,
+      fieldTitle,
+    },
+  );
   const classes = ['tip', extraClass];
   if (type === TIP_TYPES.TITLE) {
     classes.push('tip--title');
   } else if (type === TIP_TYPES.INPUT_GROUP) {
-    classes.push('tip--input-group', 'btn--last', 'btn-outline-secondary', `text-${iconColor}`);
+    classes.push(
+      'tip--input-group',
+      'btn--last',
+      'btn-outline-secondary',
+      `text-${iconColor}`,
+    );
   }
   const buttonId = `${id}-tip`;
   const buttonProps = {
@@ -69,13 +77,17 @@ function Tip({
     onClick: () => {},
     className: classNames(classes),
     noText: true,
-    icon
+    icon,
   };
 
   return (
     <>
       <Button {...buttonProps}>{label}</Button>
-      <UncontrolledPopover trigger="legacy" placement="top-end" target={buttonId}>
+      <UncontrolledPopover
+        trigger="legacy"
+        placement="top-end"
+        target={buttonId}
+      >
         <PopoverBody>{content}</PopoverBody>
       </UncontrolledPopover>
     </>

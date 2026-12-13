@@ -27,7 +27,7 @@ export function mapHighlight(haystack, needle, Tag) {
       if (start.length) {
         results.push(start);
       }
-      results.push((Tag) ? <Tag key={results.length / 2}>{found}</Tag> : found);
+      results.push(Tag ? <Tag key={results.length / 2}>{found}</Tag> : found);
       search = end;
     }
   }

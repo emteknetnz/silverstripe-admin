@@ -10,18 +10,19 @@ function makeProps(obj = {}) {
     title: '',
     name: '',
     value: '',
-    ...obj
+    ...obj,
   };
 }
 
 test('TextField should render input with value by default', () => {
   render(
-    <TextField {...makeProps({
-      id: 'Field',
-      name: 'Field',
-      value: 'Hello'
-    })}
-    />
+    <TextField
+      {...makeProps({
+        id: 'Field',
+        name: 'Field',
+        value: 'Hello',
+      })}
+    />,
   );
   const input = screen.getByRole('textbox');
   expect(input.getAttribute('type')).toBe('text');
@@ -35,12 +36,13 @@ test('TextField uses InputField propTypes', () => {
 test('TextField onChange should pass id and value', () => {
   const onChange = jest.fn();
   render(
-    <TextField {...makeProps({
-      id: 'Field',
-      name: 'Field',
-      onChange
-    })}
-    />
+    <TextField
+      {...makeProps({
+        id: 'Field',
+        name: 'Field',
+        onChange,
+      })}
+    />,
   );
   const input = screen.getByRole('textbox');
   fireEvent.change(input, { target: { value: 'value' } });
@@ -51,13 +53,14 @@ test('TextField onChange should pass id and value', () => {
 test('TextField should not call onChange when readOnly', () => {
   const onChange = jest.fn();
   render(
-    <TextField {...makeProps({
-      id: 'Field',
-      name: 'Field',
-      onChange,
-      readOnly: true
-    })}
-    />
+    <TextField
+      {...makeProps({
+        id: 'Field',
+        name: 'Field',
+        onChange,
+        readOnly: true,
+      })}
+    />,
   );
   const input = screen.getByRole('textbox');
   fireEvent.change(input, { target: { value: 'value' } });
@@ -67,12 +70,13 @@ test('TextField should not call onChange when readOnly', () => {
 test('TextField should pass through onBlur handler', () => {
   const onBlur = jest.fn();
   render(
-    <TextField {...makeProps({
-      id: 'Field',
-      name: 'Field',
-      onBlur
-    })}
-    />
+    <TextField
+      {...makeProps({
+        id: 'Field',
+        name: 'Field',
+        onBlur,
+      })}
+    />,
   );
   const input = screen.getByRole('textbox');
   fireEvent.blur(input);
@@ -81,13 +85,14 @@ test('TextField should pass through onBlur handler', () => {
 
 test('TextField multiLine() should include columns when provided', () => {
   const { container } = render(
-    <TextField {...makeProps({
-      data: {
-        rows: 2,
-        columns: 5
-      }
-    })}
-    />
+    <TextField
+      {...makeProps({
+        data: {
+          rows: 2,
+          columns: 5,
+        },
+      })}
+    />,
   );
   const textarea = container.querySelector('textarea');
   expect(textarea.getAttribute('rows')).toBe('2');
@@ -96,12 +101,13 @@ test('TextField multiLine() should include columns when provided', () => {
 
 test('TextField multiLine() should not be multi-line for one row', () => {
   const { container } = render(
-    <TextField {...makeProps({
-      data: {
-        rows: 1
-      }
-    })}
-    />
+    <TextField
+      {...makeProps({
+        data: {
+          rows: 1,
+        },
+      })}
+    />,
   );
   expect(container.querySelectorAll('textarea')).toHaveLength(0);
   const input = screen.getByRole('textbox');
@@ -110,12 +116,13 @@ test('TextField multiLine() should not be multi-line for one row', () => {
 
 test('TextField fieldHolder wrapper should render a form group', () => {
   const { container } = render(
-    <TextFieldWrapper {...makeProps({
-      id: 'Field',
-      name: 'Field',
-      title: 'Field'
-    })}
-    />
+    <TextFieldWrapper
+      {...makeProps({
+        id: 'Field',
+        name: 'Field',
+        title: 'Field',
+      })}
+    />,
   );
   expect(container.querySelectorAll('.form-group')).toHaveLength(1);
   expect(container.querySelector('input')).not.toBeNull();
@@ -124,10 +131,11 @@ test('TextField fieldHolder wrapper should render a form group', () => {
 test('TextField onChange() should call the onChange function on props', () => {
   const onChange = jest.fn();
   const { container } = render(
-    <TextField {...makeProps({
-      onChange
-    })}
-    />
+    <TextField
+      {...makeProps({
+        onChange,
+      })}
+    />,
   );
   const input = container.querySelector('input');
   fireEvent.change(input, { target: { value: 'x' } });
@@ -135,7 +143,7 @@ test('TextField onChange() should call the onChange function on props', () => {
 });
 
 test('TextField multiLine() should not be multi-line for empty data', () => {
-  const { container } = render(<TextField {...makeProps()}/>);
+  const { container } = render(<TextField {...makeProps()} />);
   const input = container.querySelector('input');
   expect(input.getAttribute('type')).toBe('text');
   expect(input.hasAttribute('multiline')).toBe(false);
@@ -143,12 +151,13 @@ test('TextField multiLine() should not be multi-line for empty data', () => {
 
 test('TextField multiLine() should be multi-line for three rows', () => {
   const { container } = render(
-    <TextField {...makeProps({
-      data: {
-        rows: 3
-      }
-    })}
-    />
+    <TextField
+      {...makeProps({
+        data: {
+          rows: 3,
+        },
+      })}
+    />,
   );
   expect(container.querySelectorAll('textarea')).toHaveLength(1);
   expect(container.querySelector('textarea').getAttribute('rows')).toBe('3');
@@ -156,12 +165,15 @@ test('TextField multiLine() should be multi-line for three rows', () => {
 
 test('TextField attributs should assign placeholder', () => {
   const { container } = render(
-    <TextField {...makeProps({
-      attributes: {
-        placeholder: 'txt'
-      }
-    })}
-    />
+    <TextField
+      {...makeProps({
+        attributes: {
+          placeholder: 'txt',
+        },
+      })}
+    />,
   );
-  expect(container.querySelector('input').getAttribute('placeholder')).toBe('txt');
+  expect(container.querySelector('input').getAttribute('placeholder')).toBe(
+    'txt',
+  );
 });

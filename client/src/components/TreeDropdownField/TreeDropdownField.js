@@ -23,7 +23,9 @@ const MULTI_EMPTY_VALUE = 'unchanged';
 const SINGLE_EMPTY_VALUE = 0;
 
 const Highlight = ({ children }) => (
-  <span className="treedropdownfield__option-title--highlighted">{children}</span>
+  <span className="treedropdownfield__option-title--highlighted">
+    {children}
+  </span>
 );
 
 const TreeDropdownField = (_props) => {
@@ -38,7 +40,7 @@ const TreeDropdownField = (_props) => {
     failed: [],
     findTreeByPath,
     findTreePath,
-    fetch
+    fetch,
   };
   const props = {
     ...defaultProps,
@@ -70,13 +72,16 @@ const TreeDropdownField = (_props) => {
     }
 
     const id = propsRef.current.id;
-    const values = (propsRef.current.data.multiple)
+    const values = propsRef.current.data.multiple
       ? propsRef.current.data.valueObjects || []
       : [propsRef.current.data.valueObject];
     const selected = values.filter((item) => item);
 
     if (selected.length) {
-      propsRef.current.actions.treeDropdownField.addSelectedValues(id, selected);
+      propsRef.current.actions.treeDropdownField.addSelectedValues(
+        id,
+        selected,
+      );
     }
   }, []);
 
@@ -118,10 +123,11 @@ const TreeDropdownField = (_props) => {
    *
    * @return {Object}
    */
-  const getVisibleTree = () => propsRef.current.findTreeByPath(
-    propsRef.current.tree,
-    propsRef.current.visible
-  );
+  const getVisibleTree = () =>
+    propsRef.current.findTreeByPath(
+      propsRef.current.tree,
+      propsRef.current.visible,
+    );
 
   /**
    * Get array of breadcrumb nodes
@@ -142,7 +148,7 @@ const TreeDropdownField = (_props) => {
       if (!node.children) {
         break;
       }
-      node = node.children.find((child) => (child.id === next));
+      node = node.children.find((child) => child.id === next);
       if (!node) {
         break;
       }
@@ -161,24 +167,22 @@ const TreeDropdownField = (_props) => {
     const node = getVisibleTree();
     let options = node ? [...node.children] : [];
 
-    const selectedOptions = propsRef.current.selectedValues
-      .filter(selected => (
+    const selectedOptions = propsRef.current.selectedValues.filter(
+      (selected) =>
         selected.id === value ||
-        (Array.isArray(value) && value.find(item => item === selected.id))
-      ));
+        (Array.isArray(value) && value.find((item) => item === selected.id)),
+    );
 
     if (!opened && propsRef.current.data.showSelectedPath) {
-      options = selectedOptions
-        .map(selected => ({
-          ...selected,
-          title: selected.titlePath || selected.title,
-        }));
+      options = selectedOptions.map((selected) => ({
+        ...selected,
+        title: selected.titlePath || selected.title,
+      }));
     } else if (selectedOptions.length) {
       options = [
-        ...selectedOptions
-          .filter(selected => (
-            !options.find(item => item.id === selected.id)
-          )),
+        ...selectedOptions.filter(
+          (selected) => !options.find((item) => item.id === selected.id),
+        ),
         ...options,
       ];
     }
@@ -187,7 +191,9 @@ const TreeDropdownField = (_props) => {
     // value is an empty string by react-select cannot find the options
     options.unshift({
       id: propsRef.current.data.multiple ? '' : SINGLE_EMPTY_VALUE,
-      title: (propsRef.current.data.hasEmptyDefault) ? propsRef.current.data.emptyString : null,
+      title: propsRef.current.data.hasEmptyDefault
+        ? propsRef.current.data.emptyString
+        : null,
       disabled: !options.length || !propsRef.current.data.hasEmptyDefault,
     });
 
@@ -198,12 +204,14 @@ const TreeDropdownField = (_props) => {
     const treePath = propsRef.current.findTreePath(
       propsRef.current.tree,
       id,
-      propsRef.current.data.treeBaseId
+      propsRef.current.data.treeBaseId,
     );
     const breadcrumbs = getBreadcrumbs(treePath);
 
-    return breadcrumbs
-      .reduce((prev, path) => `${prev}${path.contextString || ''}${path.title}/`, '');
+    return breadcrumbs.reduce(
+      (prev, path) => `${prev}${path.contextString || ''}${path.title}/`,
+      '',
+    );
   };
 
   /**
@@ -214,8 +222,8 @@ const TreeDropdownField = (_props) => {
    * @return {Promise}
    */
   // eslint-disable-next-line no-use-before-define
-  const initialise = () => loadTree([], propsRef.current.search)
-    .then((treeData) => {
+  const initialise = () =>
+    loadTree([], propsRef.current.search).then((treeData) => {
       // If this is the first time the tree has been loaded, then ensure
       // the selected visible node is highlighted, or otherwise reset to root
       let newPath = [];
@@ -224,7 +232,7 @@ const TreeDropdownField = (_props) => {
         newPath = propsRef.current.findTreePath(
           treeData,
           propsRef.current.value,
-          propsRef.current.data.treeBaseId
+          propsRef.current.data.treeBaseId,
         );
         if (newPath) {
           // Revert one level to show parent
@@ -233,7 +241,10 @@ const TreeDropdownField = (_props) => {
           newPath = [];
         }
       }
-      propsRef.current.actions.treeDropdownField.setVisible(propsRef.current.id, newPath);
+      propsRef.current.actions.treeDropdownField.setVisible(
+        propsRef.current.id,
+        newPath,
+      );
     });
 
   /**
@@ -260,10 +271,11 @@ const TreeDropdownField = (_props) => {
     fetchURL.query.format = 'json';
     fetchURL.search = null;
     const fetchURLString = url.format(fetchURL);
-    return propsRef.current.fetch(fetchURLString, {
-      credentials: 'same-origin',
-    })
-      .then(response => response.json());
+    return propsRef.current
+      .fetch(fetchURLString, {
+        credentials: 'same-origin',
+      })
+      .then((response) => response.json());
   };
 
   /**
@@ -275,16 +287,20 @@ const TreeDropdownField = (_props) => {
    */
   const lazyLoad = (path) => {
     // If any ancestor node in visible chain is either loading or failed then abort re-load
-    const foundPrev = path.find((pathNode) => (
-      propsRef.current.loading.indexOf(pathNode) > -1
-      || propsRef.current.failed.indexOf(pathNode) > -1
-    ));
+    const foundPrev = path.find(
+      (pathNode) =>
+        propsRef.current.loading.indexOf(pathNode) > -1 ||
+        propsRef.current.failed.indexOf(pathNode) > -1,
+    );
     if (foundPrev) {
       return Promise.resolve({});
     }
 
     // If ancestor node is already loaded (and non-empty) then don't re-trigger
-    const foundTree = propsRef.current.findTreeByPath(propsRef.current.tree, path);
+    const foundTree = propsRef.current.findTreeByPath(
+      propsRef.current.tree,
+      path,
+    );
     // Return if there are no children, or they are loaded
     if (foundTree && (foundTree.count === 0 || foundTree.children.length)) {
       return Promise.resolve({});
@@ -309,12 +325,19 @@ const TreeDropdownField = (_props) => {
     return callFetch(path, search, loadProps)
       .then((treeData) => {
         // Populate tree
-        loadProps.actions.treeDropdownField.updateTree(loadProps.id, path, treeData);
+        loadProps.actions.treeDropdownField.updateTree(
+          loadProps.id,
+          path,
+          treeData,
+        );
 
         return treeData;
       })
       .catch((error) => {
-        loadProps.actions.treeDropdownField.updateTreeFailed(loadProps.id, path);
+        loadProps.actions.treeDropdownField.updateTreeFailed(
+          loadProps.id,
+          path,
+        );
         if (typeof loadProps.onLoadingError === 'function') {
           return loadProps.onLoadingError({
             errors: [
@@ -334,15 +357,19 @@ const TreeDropdownField = (_props) => {
    *
    * @return {Boolean}
    */
-  const hasSearch = () => propsRef.current.data.showSearch && Boolean(propsRef.current.search);
+  const hasSearch = () =>
+    propsRef.current.data.showSearch && Boolean(propsRef.current.search);
 
   /**
    * A filter for the list of options to determine what is shown and what isn't
    */
   const filterOption = (option, input = '') => {
     const parent = getVisibleTree();
-    if ((option.value === SINGLE_EMPTY_VALUE || option.value === '') &&
-      (!propsRef.current.data.hasEmptyDefault || propsRef.current.visible.length || hasSearch())
+    if (
+      (option.value === SINGLE_EMPTY_VALUE || option.value === '') &&
+      (!propsRef.current.data.hasEmptyDefault ||
+        propsRef.current.visible.length ||
+        hasSearch())
     ) {
       return false;
     }
@@ -352,15 +379,13 @@ const TreeDropdownField = (_props) => {
     const search = input.toLocaleLowerCase();
 
     // need to do some checks for the selected options, so that they do not show unnecessarily
-    return (search)
-      // only show option if matches search filter
-      ? title && title.includes(search)
-      // only show option if it belongs in the current visible tree
-      : (
+    return search
+      ? // only show option if matches search filter
+        title && title.includes(search)
+      : // only show option if it belongs in the current visible tree
         !parent ||
-        !option.value ||
-        parent.children.find((child) => child.id === option.value)
-      );
+          !option.value ||
+          parent.children.find((child) => child.id === option.value);
   };
 
   const handleOpen = () => {
@@ -379,7 +404,10 @@ const TreeDropdownField = (_props) => {
    */
   const handleSearchReset = () => {
     clearTimeout(searchTimer.current);
-    propsRef.current.actions.treeDropdownField.setSearch(propsRef.current.id, '');
+    propsRef.current.actions.treeDropdownField.setSearch(
+      propsRef.current.id,
+      '',
+    );
   };
 
   /**
@@ -392,7 +420,10 @@ const TreeDropdownField = (_props) => {
     clearTimeout(searchTimer.current);
     // delay setting a search value, so ajax requests do not hammer the server
     searchTimer.current = setTimeout(() => {
-      propsRef.current.actions.treeDropdownField.setSearch(propsRef.current.id, value);
+      propsRef.current.actions.treeDropdownField.setSearch(
+        propsRef.current.id,
+        value,
+      );
     }, SEARCH_DELAY);
   };
 
@@ -409,20 +440,24 @@ const TreeDropdownField = (_props) => {
       mappedValue = MULTI_EMPTY_VALUE;
 
       if (value && value.length) {
-        const uniqueValues = value && value
-          .filter((item, index) => value.findIndex(next => next.id === item.id) === index);
-        mappedValue = uniqueValues.map(item => item.id);
+        const uniqueValues =
+          value &&
+          value.filter(
+            (item, index) =>
+              value.findIndex((next) => next.id === item.id) === index,
+          );
+        mappedValue = uniqueValues.map((item) => item.id);
 
         propsRef.current.actions.treeDropdownField.addSelectedValues(
           propsRef.current.id,
-          uniqueValues
+          uniqueValues,
         );
       }
     } else {
       // Get node ID from object
       const id = value ? value.id : null;
       const tree = getVisibleTree() || propsRef.current.tree;
-      let object = tree.children.find(item => item.id === id);
+      let object = tree.children.find((item) => item.id === id);
       if (object) {
         if (propsRef.current.data.showSelectedPath) {
           object = {
@@ -432,7 +467,7 @@ const TreeDropdownField = (_props) => {
         }
         propsRef.current.actions.treeDropdownField.addSelectedValues(
           propsRef.current.id,
-          [object]
+          [object],
         );
       }
 
@@ -463,7 +498,7 @@ const TreeDropdownField = (_props) => {
     let path = propsRef.current.findTreePath(
       propsRef.current.tree,
       id,
-      propsRef.current.data.treeBaseId
+      propsRef.current.data.treeBaseId,
     );
     if (!path) {
       // Edge case: Path hasn't been loaded yet,
@@ -474,7 +509,10 @@ const TreeDropdownField = (_props) => {
 
     // Lazy-load children and update visibility
     lazyLoad(path);
-    propsRef.current.actions.treeDropdownField.setVisible(propsRef.current.id, path);
+    propsRef.current.actions.treeDropdownField.setVisible(
+      propsRef.current.id,
+      path,
+    );
   };
 
   /**
@@ -539,7 +577,10 @@ const TreeDropdownField = (_props) => {
 
     // Lazy-load children and update visibility
     lazyLoad(path);
-    propsRef.current.actions.treeDropdownField.setVisible(propsRef.current.id, path);
+    propsRef.current.actions.treeDropdownField.setVisible(
+      propsRef.current.id,
+      path,
+    );
   };
 
   /**
@@ -548,21 +589,28 @@ const TreeDropdownField = (_props) => {
    */
   const renderInput = ({ children, ...selectProps }) => {
     selectProps.id = propsRef.current.id;
-    return <selectComponents.Input {...selectProps}>{children}</selectComponents.Input>;
+    return (
+      <selectComponents.Input {...selectProps}>
+        {children}
+      </selectComponents.Input>
+    );
   };
 
   /**
    * Render the breadcrumbs.
    * This sits above the options in nested trees, as a way to navigate back
    */
-  const renderBreadcrumbs = (breadcrumbs, { cx, getStyles, getClassNames, ...selectProps }) => {
+  const renderBreadcrumbs = (
+    breadcrumbs,
+    { cx, getStyles, getClassNames, ...selectProps },
+  ) => {
     if (breadcrumbs.length === 0) {
       return null;
     }
 
     // Join titles with ' / '
     breadcrumbs = breadcrumbs.map((item) => item.title).join(' / ');
-    const icon = (hasSearch()) ? 'font-icon-search' : 'font-icon-left-open-big';
+    const icon = hasSearch() ? 'font-icon-search' : 'font-icon-left-open-big';
 
     // This allows us to get the correct css and class names that a normal react-select option uses.
     const className = cx(
@@ -570,7 +618,7 @@ const TreeDropdownField = (_props) => {
         option: true,
         breadcrumbs: true,
       },
-      getClassNames('option', {})
+      getClassNames('option', {}),
     );
     const StyledDiv = styled.div(getStyles('option', selectProps));
 
@@ -627,7 +675,10 @@ const TreeDropdownField = (_props) => {
           onKeyDown={(event) => handleKeyDown(event)}
           onTouchStart={handleNavigateClick}
         >
-          <span className="treedropdownfield__option-count-icon font-icon-right-open-big" aria-hidden="true" />
+          <span
+            className="treedropdownfield__option-count-icon font-icon-right-open-big"
+            aria-hidden="true"
+          />
         </button>
       );
     }
@@ -637,7 +688,11 @@ const TreeDropdownField = (_props) => {
     if (hasSearch()) {
       subtitle = tree.contextString;
 
-      if (!subtitle && propsRef.current.data.hasEmptyDefault && !propsRef.current.visible.length) {
+      if (
+        !subtitle &&
+        propsRef.current.data.hasEmptyDefault &&
+        !propsRef.current.visible.length
+      ) {
         subtitle = propsRef.current.data.emptyString;
       }
     }
@@ -646,7 +701,11 @@ const TreeDropdownField = (_props) => {
       <selectComponents.Option {...selectProps}>
         <span className="treedropdownfield__option-title-box flexbox-area-grow fill-height">
           <span className="treedropdownfield__option-title">{children}</span>
-          { subtitle && <span className="treedropdownfield__option-context">{subtitle}</span> }
+          {subtitle && (
+            <span className="treedropdownfield__option-context">
+              {subtitle}
+            </span>
+          )}
         </span>
         {button}
       </selectComponents.Option>
@@ -667,18 +726,17 @@ const TreeDropdownField = (_props) => {
     const className = props.extraClass
       ? `treedropdownfield ${props.extraClass}`
       : 'treedropdownfield';
-    let title = (props.data.hasEmptyDefault) ? props.data.emptyString : '';
+    let title = props.data.hasEmptyDefault ? props.data.emptyString : '';
     const selected = props.selectedValues;
 
     if (props.data.multiple) {
-      const values = props.value
-        .map((value) => (
+      const values = props.value.map(
+        (value) =>
           // assumes all selected values had been populated into `props.selectedValues`
-          selected.find((item) => item.id === value) ||
-          value
-        ));
+          selected.find((item) => item.id === value) || value,
+      );
 
-      title = values.map(value => value.title).join(', ');
+      title = values.map((value) => value.title).join(', ');
     } else {
       const value = selected.find((item) => item.id === props.value);
       title = props.value;
@@ -695,7 +753,9 @@ const TreeDropdownField = (_props) => {
           role="textbox"
           aria-readonly="true"
           tabIndex="0"
-        >{title}</span>
+        >
+          {title}
+        </span>
         <Input
           type="hidden"
           name={props.name}
@@ -743,12 +803,12 @@ const TreeDropdownField = (_props) => {
   // The value passed in is an array of all selected option objects
   // i.e. an id and title key must be present for each selected option
   const rawValue = Array.isArray(props.value) ? props.value : [props.value];
-  let value = props.selectedValues.filter(item => rawValue.includes(item.id));
+  let value = props.selectedValues.filter((item) => rawValue.includes(item.id));
 
   // If there weren't any "selected" values (e.g. setting the value programatically)
   // make sure the value is valid
   if (!value.length) {
-    value = options.filter(item => rawValue.includes(item.id));
+    value = options.filter((item) => rawValue.includes(item.id));
   }
 
   // Fall back to the empty default value if there is one
@@ -756,9 +816,10 @@ const TreeDropdownField = (_props) => {
     value = options[0];
   }
 
-  const showSearch = (typeof props.data.showSearch !== 'undefined')
-    ? props.data.showSearch
-    : false;
+  const showSearch =
+    typeof props.data.showSearch !== 'undefined'
+      ? props.data.showSearch
+      : false;
 
   const visibleTree = getVisibleTree() || {};
   // Only show loading message for the currently visible tree or root
@@ -783,7 +844,9 @@ const TreeDropdownField = (_props) => {
         onKeyDown={handleKeyDown}
         onInputChange={handleSearchChange}
         isLoading={isLoading}
-        loadingMessage={() => i18n._t('Admin.TREEDROPDOWN_LOADING', 'Loading...')}
+        loadingMessage={() =>
+          i18n._t('Admin.TREEDROPDOWN_LOADING', 'Loading...')
+        }
         noOptionsMessage={noOptionsMessage}
         value={value}
         ref={selectField}
@@ -825,12 +888,14 @@ TreeDropdownField.propTypes = {
     urlTree: PropTypes.string.isRequired,
     emptyString: PropTypes.string,
     valueObject: PropTypes.shape(TreeDropdownFieldNode.propTypes),
-    valueObjects: PropTypes.arrayOf(PropTypes.shape(TreeDropdownFieldNode.propTypes)),
+    valueObjects: PropTypes.arrayOf(
+      PropTypes.shape(TreeDropdownFieldNode.propTypes),
+    ),
     hasEmptyDefault: PropTypes.bool,
     showSearch: PropTypes.bool,
     multiple: PropTypes.bool,
     showSelectedPath: PropTypes.bool,
-    treeBaseId: PropTypes.number
+    treeBaseId: PropTypes.number,
   }),
   onLoadingError: PropTypes.func,
   search: PropTypes.string,
@@ -842,16 +907,16 @@ TreeDropdownField.propTypes = {
 
 function mapStateToProps(state, ownProps) {
   const id = ownProps.id;
-  const field = (state.treeDropdownField.fields[id])
+  const field = state.treeDropdownField.fields[id]
     ? state.treeDropdownField.fields[id]
     : {
-      tree: {},
-      visible: [],
-      loading: [],
-      failed: [],
-      search: '',
-      selectedValues: [],
-    };
+        tree: {},
+        visible: [],
+        loading: [],
+        failed: [],
+        search: '',
+        selectedValues: [],
+      };
 
   let value = ownProps.value;
 
@@ -874,7 +939,10 @@ function mapDispatchToProps(dispatch) {
   };
 }
 
-const ConnectedTreeDropdownField = connect(mapStateToProps, mapDispatchToProps)(TreeDropdownField);
+const ConnectedTreeDropdownField = connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(TreeDropdownField);
 
 export {
   TreeDropdownField as Component,

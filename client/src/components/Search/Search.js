@@ -23,7 +23,7 @@ const DISPLAY = {
 const BEHAVIOR = {
   NONE: 'NONE',
   HIDEABLE: 'HIDEABLE',
-  TOGGLABLE: 'TOGGLABLE'
+  TOGGLABLE: 'TOGGLABLE',
 };
 
 /**
@@ -31,7 +31,7 @@ const BEHAVIOR = {
  * @returns {boolean}
  */
 function hasFilters(filters) {
-  return (filters && Object.keys(filters).length > 0);
+  return filters && Object.keys(filters).length > 0;
 }
 
 /**
@@ -75,14 +75,12 @@ const Search = (_props) => {
     filterPrefix,
     forceFilters,
     identifier,
-    addFilterPrefix
+    addFilterPrefix,
   };
 
   const containerRef = useRef(null);
 
-  const termInit = term
-    || (filters && filters[`${filterPrefix}${name}`])
-    || '';
+  const termInit = term || (filters && filters[`${filterPrefix}${name}`]) || '';
 
   const [displayState, setDisplayState] = useState(display);
   const [searchText, setSearchText] = useState(termInit);
@@ -95,9 +93,11 @@ const Search = (_props) => {
    * @param {Object} propsArg
    */
   const setOverrides = (propsArg) => {
-    if (propsArg && (
-      !hasFilters(propsArg.filters) || formSchemaUrl !== propsArg.formSchemaUrl
-    )) {
+    if (
+      propsArg &&
+      (!hasFilters(propsArg.filters) ||
+        formSchemaUrl !== propsArg.formSchemaUrl)
+    ) {
       // clear any overrides that may be in place
       const schemaUrl = (propsArg && propsArg.formSchemaUrl) || formSchemaUrl;
       if (schemaUrl) {
@@ -105,15 +105,13 @@ const Search = (_props) => {
       }
     }
 
-    if (propsArg && (hasFilters(propsArg.filters) && propsArg.formSchemaUrl)) {
+    if (propsArg && hasFilters(propsArg.filters) && propsArg.formSchemaUrl) {
       const filtersArg = propsArg.filters || {};
       const overrides = {
-        fields: Object
-          .keys(filtersArg)
-          .map((mapName) => {
-            const value = filtersArg[mapName];
-            return { name: mapName, value };
-          }),
+        fields: Object.keys(filtersArg).map((mapName) => {
+          const value = filtersArg[mapName];
+          return { name: mapName, value };
+        }),
       };
 
       // set overrides into redux store, so that it can be accessed by FormBuilder with the same
@@ -136,9 +134,10 @@ const Search = (_props) => {
         data[key] = value;
         // For has_one relations an autoscaffoled SearchableDropdownField will be used that itself
         // uses a react-select field which uses objects as values. We need to extract the value
-        if (key.substring(key.length - 2) === 'ID'
-            && typeof value === 'object'
-            && value.hasOwnProperty('value')
+        if (
+          key.substring(key.length - 2) === 'ID' &&
+          typeof value === 'object' &&
+          value.hasOwnProperty('value')
         ) {
           data[key] = value.value;
         }
@@ -147,9 +146,9 @@ const Search = (_props) => {
 
     // Merge data from redux-forms with text field
     if (
-      !ignoreSearchTerm
-      && searchText
-      && typeof formData[`${filterPrefix}${name}`] === 'undefined'
+      !ignoreSearchTerm &&
+      searchText &&
+      typeof formData[`${filterPrefix}${name}`] === 'undefined'
     ) {
       data[`${filterPrefix}${name}`] = searchText.trim();
     }
@@ -198,7 +197,9 @@ const Search = (_props) => {
   /**
    * Try to find the first form field in the advanced form and focus on it.
    */
-  const focusFirstFormField = (filter = 'input:not([type=hidden]), textarea, select, button') => {
+  const focusFirstFormField = (
+    filter = 'input:not([type=hidden]), textarea, select, button',
+  ) => {
     if (displayState !== DISPLAY.EXPANDED) {
       return;
     }
@@ -232,7 +233,8 @@ const Search = (_props) => {
       setSearchText('');
     }
 
-    const formSchemaUrlArg = (propsArg && propsArg.formSchemaUrl) || formSchemaUrl;
+    const formSchemaUrlArg =
+      (propsArg && propsArg.formSchemaUrl) || formSchemaUrl;
     if (formSchemaUrlArg) {
       const identifierArg = (propsArg && propsArg.identifier) || identifier;
       actions.schema.setSchemaStateOverrides(formSchemaUrlArg, { fields: [] });
@@ -260,9 +262,9 @@ const Search = (_props) => {
       }
       // Avoid adding prefixed and unprefixed keys, preferring the prefixed
       if (
-        !filterPrefix.length > 0
-        || key !== name
-        || typeof fieldData[`${filterPrefix}${name}`] === 'undefined'
+        !filterPrefix.length > 0 ||
+        key !== name ||
+        typeof fieldData[`${filterPrefix}${name}`] === 'undefined'
       ) {
         searchData[newKey] = newValue;
       }
@@ -293,12 +295,14 @@ const Search = (_props) => {
       ...props,
       filters: {
         ...filters,
-        [key]: undefined
-      }
+        [key]: undefined,
+      },
     });
 
     if (Array.isArray(tagItem.linkedFields)) {
-      tagItem.linkedFields.forEach(linkFieldkey => { clearables[linkFieldkey] = undefined; });
+      tagItem.linkedFields.forEach((linkFieldkey) => {
+        clearables[linkFieldkey] = undefined;
+      });
     }
     doSearch(clearables);
   };
@@ -365,7 +369,9 @@ const Search = (_props) => {
     // end up making lots of unnecessary AJAX requests to the form schema endpoint
     const buttonEl = evt.target;
     const $componentEl = window.jQuery(containerRef.current);
-    const filterButtonClicked = buttonEl.matches('#filters-button, .font-icon-search, .filter-open');
+    const filterButtonClicked = buttonEl.matches(
+      '#filters-button, .font-icon-search, .filter-open',
+    );
     // The visibility check is needed to avoid loading the form for hidden tabs (e.g. in ModelAdmin)
     if (filterButtonClicked && $componentEl.is(':visible')) {
       const buttonGridField = window.jQuery(buttonEl).closest('.grid-field');
@@ -395,7 +401,7 @@ const Search = (_props) => {
         show();
         break;
       default:
-        // noop
+      // noop
     }
   };
 
@@ -403,7 +409,8 @@ const Search = (_props) => {
    * Determine if the search term has changed since the last search.
    * @returns {boolean}
    */
-  const searchTermIsDirty = () => searchText.trim() !== initialSearchText.trim();
+  const searchTermIsDirty = () =>
+    searchText.trim() !== initialSearchText.trim();
 
   /**
    * Clear the Search component and focus on the first filter field.
@@ -427,17 +434,21 @@ const Search = (_props) => {
     }
 
     // Convert the tag data to a plain array and remove un-needed attributes.
-    return tagDataCopy ?
-      Object.values(tagDataCopy).map(({ key, label, value }) => ({ key, label, value })) :
-      [];
+    return tagDataCopy
+      ? Object.values(tagDataCopy).map(({ key, label, value }) => ({
+          key,
+          label,
+          value,
+        }))
+      : [];
   };
 
   // If the box is not to be displayed
   if (displayState === DISPLAY.NONE) {
     if (displayBehavior === BEHAVIOR.TOGGLABLE) {
-      return (<SearchToggle onToggle={show} />);
+      return <SearchToggle onToggle={show} />;
     }
-    return (<div />);
+    return <div />;
   }
 
   // Used to get the container element from Focusedzone
@@ -459,15 +470,20 @@ const Search = (_props) => {
   const expanded = displayState === DISPLAY.EXPANDED;
 
   // Decide if we display the X button
-  const hideable =
-    [BEHAVIOR.HIDEABLE, BEHAVIOR.TOGGLABLE].includes(displayBehavior);
+  const hideable = [BEHAVIOR.HIDEABLE, BEHAVIOR.TOGGLABLE].includes(
+    displayBehavior,
+  );
 
   const dirty = formIsDirty || searchTermIsDirty();
   const data = getData();
-  const clearable = (Object.keys(data).length > 0);
+  const clearable = Object.keys(data).length > 0;
 
   return (
-    <Focusedzone onClickOut={onClickOut} className="search" passBackContainer={passBackContainer}>
+    <Focusedzone
+      onClickOut={onClickOut}
+      className="search"
+      passBackContainer={passBackContainer}
+    >
       <SearchBox
         {...props}
         name={`SearchBox__${name}`}
@@ -528,17 +544,22 @@ Search.propTypes = {
     right: PropTypes.bool,
     bottom: PropTypes.bool,
     left: PropTypes.bool,
-  })
+  }),
 };
 
 function mapStateToProps(state, ownProps) {
   let filters = ownProps.filters;
   // Add filter prefix if needed.
-  if (ownProps.addFilterPrefix && ownProps.filterPrefix && hasFilters(ownProps.filters)) {
+  if (
+    ownProps.addFilterPrefix &&
+    ownProps.filterPrefix &&
+    hasFilters(ownProps.filters)
+  ) {
     filters = Object.fromEntries(
-      Object.entries(ownProps.filters).map(
-        ([key, value]) => [`${ownProps.filterPrefix}${key}`, value]
-      )
+      Object.entries(ownProps.filters).map(([key, value]) => [
+        `${ownProps.filterPrefix}${key}`,
+        value,
+      ]),
     );
   }
 
@@ -552,7 +573,11 @@ function mapStateToProps(state, ownProps) {
   const form = getIn(getFormState(state), schemaName);
 
   const formData = (form && form.values) || {};
-  const tagData = mapFormSchemaToTags(schema, filters, ownProps.tagHandlers || {});
+  const tagData = mapFormSchemaToTags(
+    schema,
+    filters,
+    ownProps.tagHandlers || {},
+  );
   const formIsDirty = isDirty(schemaName, getFormState)(state);
 
   return { filters, formData, formIsDirty, schemaName, tagData };

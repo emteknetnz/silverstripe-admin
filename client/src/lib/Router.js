@@ -40,9 +40,8 @@ function resolveURLToBase(path) {
  * @return {Function} Replacement function for show
  */
 function show(pageShow) {
-  return (path, state, dispatch, push) => (
-    pageShow(page.resolveURLToBase(path), state, dispatch, push)
-  );
+  return (path, state, dispatch, push) =>
+    pageShow(page.resolveURLToBase(path), state, dispatch, push);
 }
 
 /**

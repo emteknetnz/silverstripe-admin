@@ -1,5 +1,8 @@
 import React from 'react';
-import CompositeField, { defaultProps as compositeDefaultProps, getClassName as getCompositeFieldClassName } from 'components/CompositeField/CompositeField';
+import CompositeField, {
+  defaultProps as compositeDefaultProps,
+  getClassName as getCompositeFieldClassName,
+} from 'components/CompositeField/CompositeField';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
 
@@ -17,7 +20,7 @@ const getClassName = (_props = {}) => {
   return classnames(
     'field-group-component',
     { 'field-group-component__small-holder': props.smallholder },
-    getCompositeFieldClassName(props)
+    getCompositeFieldClassName(props),
   );
 };
 
@@ -28,11 +31,7 @@ const FieldGroup = (_props) => {
   };
 
   return (
-    <CompositeField
-      {...props}
-      className={getClassName(props)}
-      extraClass=""
-    />
+    <CompositeField {...props} className={getClassName(props)} extraClass="" />
   );
 };
 
@@ -41,7 +40,7 @@ const FieldGroup = (_props) => {
 
 FieldGroup.propTypes = {
   ...CompositeField.propTypes,
-  smallholder: PropTypes.bool
+  smallholder: PropTypes.bool,
 };
 
 // Exported for use by HistoricElementView which overrides this method.

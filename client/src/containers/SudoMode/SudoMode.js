@@ -24,7 +24,7 @@ const configSectionKey = 'SilverStripe\\Admin\\SudoModeController';
 const withSudoMode = (WrappedComponent) => {
   const ComponentWithSudoMode = (props) => {
     const [active, setActive] = useState(
-      Config.getSection(configSectionKey).sudoModeActive || false
+      Config.getSection(configSectionKey).sudoModeActive || false,
     );
 
     /**
@@ -35,11 +35,16 @@ const withSudoMode = (WrappedComponent) => {
     const isSudoModeActive = () => active === true;
 
     if (!isSudoModeActive()) {
-      return <SudoModePasswordField
-        verifyMessage={i18n._t('Admin.VERIFY_ITS_YOU', 'Verify it\'s you first.')}
-        onSuccess={() => setActive(true)}
-        autocomplete="off"
-      />; // this.renderSudoMode();
+      return (
+        <SudoModePasswordField
+          verifyMessage={i18n._t(
+            'Admin.VERIFY_ITS_YOU',
+            "Verify it's you first.",
+          )}
+          onSuccess={() => setActive(true)}
+          autocomplete="off"
+        />
+      ); // this.renderSudoMode();
     }
     return <WrappedComponent {...props} />;
   };

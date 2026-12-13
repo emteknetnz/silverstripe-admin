@@ -21,9 +21,10 @@ const BACKWARD = false;
  * @returns {boolean} Whatever a sibling was found in the requested direction.
  */
 const moveFocus = (direction) => {
-  const sibling = document.activeElement[
-    direction ? 'nextElementSibling' : 'previousElementSibling'
-  ];
+  const sibling =
+    document.activeElement[
+      direction ? 'nextElementSibling' : 'previousElementSibling'
+    ];
 
   if (sibling) {
     sibling.focus();
@@ -58,7 +59,7 @@ const TagList = ({
   focusable = true,
   onTagDelete = () => {},
   onTagClick = () => {},
-  onHolderFocus = () => {}
+  onHolderFocus = () => {},
 }) => {
   const onDeleteKey = (key) => {
     // eslint-disable-next-line  no-unused-expressions
@@ -85,8 +86,12 @@ const TagList = ({
           onDeleteKey={deletable && onTagDelete ? onDeleteKey : undefined}
           onBackSpace={deletable && onTagDelete ? onBackSpace : undefined}
           // eslint-disable-next-line  no-unused-expressions
-          onNext={() => { moveFocus(FORWARD) || onHolderFocus(); }}
-          onPrevious={() => { moveFocus(BACKWARD); }}
+          onNext={() => {
+            moveFocus(FORWARD) || onHolderFocus();
+          }}
+          onPrevious={() => {
+            moveFocus(BACKWARD);
+          }}
           onClick={onTagClick}
         />
       ))}
