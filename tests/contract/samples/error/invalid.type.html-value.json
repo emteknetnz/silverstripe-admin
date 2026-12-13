@@ -1,0 +1,10 @@
+{
+  "status": "error",
+  "errors": [
+    {
+      "type": "error",
+      "code": "not_found",
+      "value": { "html": "<b>Not found.</b>" }
+    }
+  ]
+}

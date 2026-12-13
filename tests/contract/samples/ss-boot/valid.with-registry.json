@@ -1,0 +1,7 @@
+{
+  "apiUrl": "/admin/api",
+  "routerBase": "/admin",
+  "registry": {
+    "SilverStripe\\Forms\\TextField": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=0123456789ab"
+  }
+}

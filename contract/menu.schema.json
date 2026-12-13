@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/menu.schema.json",
+  "title": "Menu",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/menuEntry" }
+    }
+  },
+  "required": ["items"],
+  "additionalProperties": false,
+  "$defs": {
+    "menuResource": {
+      "title": "MenuResource",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "title": { "type": "string" }
+      },
+      "required": ["name", "title"],
+      "additionalProperties": false
+    },
+    "menuEntry": {
+      "title": "MenuEntry",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "type": { "enum": ["model", "placeholder", "link"] },
+        "resources": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/menuResource" }
+        },
+        "componentFile": { "type": "string" }
+      },
+      "required": ["code", "title", "url", "type"],
+      "additionalProperties": false,
+      "if": {
+        "properties": { "type": { "const": "model" } },
+        "required": ["type"]
+      },
+      "then": { "required": ["resources"] }
+    }
+  }
+}

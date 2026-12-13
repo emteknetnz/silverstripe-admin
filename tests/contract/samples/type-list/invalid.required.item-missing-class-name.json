@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "className": "Page",
+      "title": "Page",
+      "description": "Generic content page"
+    },
+    {
+      "title": "Redirector Page"
+    }
+  ],
+  "total": 2
+}

@@ -1,0 +1,251 @@
+{
+  "schema": {
+    "name": "ApiForm_pages_12",
+    "id": "ApiForm_pages_12",
+    "action": "/admin/api/cms/pages/12",
+    "method": "POST",
+    "attributes": {
+      "id": "ApiForm_pages_12",
+      "method": "POST",
+      "enctype": "application/x-www-form-urlencoded",
+      "class": "cms-edit-form"
+    },
+    "fields": [
+      {
+        "name": "Root",
+        "id": "ApiForm_pages_12_Root",
+        "type": "text",
+        "schemaType": "Structural",
+        "component": "Tabs",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/js/fields/Tabs.js",
+        "holderId": "ApiForm_pages_12_Root_Holder",
+        "title": null,
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "source": null,
+        "extraClass": "ss-tabset",
+        "readOnly": false,
+        "disabled": false,
+        "autoFocus": false,
+        "attributes": {},
+        "data": {
+          "tag": "div"
+        },
+        "children": [
+          {
+            "name": "Main",
+            "id": "ApiForm_pages_12_Root_Main",
+            "type": "text",
+            "schemaType": "Structural",
+            "component": "Tab",
+            "holderId": "ApiForm_pages_12_Root_Main_Holder",
+            "title": "Main content",
+            "description": null,
+            "rightTitle": null,
+            "leftTitle": null,
+            "source": null,
+            "extraClass": "tab",
+            "readOnly": false,
+            "disabled": false,
+            "autoFocus": false,
+            "attributes": {},
+            "data": {},
+            "children": [
+              {
+                "name": "Title",
+                "id": "ApiForm_pages_12_Title",
+                "type": "text",
+                "schemaType": "String",
+                "component": "TextField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/js/fields/TextField.js",
+                "holderId": "ApiForm_pages_12_Title_Holder",
+                "title": "Page name",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "source": null,
+                "extraClass": "text",
+                "readOnly": false,
+                "disabled": false,
+                "autoFocus": false,
+                "attributes": {
+                  "maxlength": 255
+                },
+                "data": {},
+                "titleTip": {
+                  "content": "The name shown in the site menu",
+                  "icon": "information",
+                  "importance": "normal"
+                },
+                "validation": {
+                  "required": true
+                }
+              },
+              {
+                "name": "ClassName",
+                "id": "ApiForm_pages_12_ClassName",
+                "type": "text",
+                "schemaType": "SingleSelect",
+                "component": "SingleSelectField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/js/fields/SingleSelectField.js",
+                "holderId": "ApiForm_pages_12_ClassName_Holder",
+                "title": {
+                  "html": "Page <em>type</em>"
+                },
+                "description": {
+                  "html": "<p>Changes the <strong>layout</strong>.</p>"
+                },
+                "rightTitle": null,
+                "leftTitle": null,
+                "source": null,
+                "extraClass": "dropdown",
+                "readOnly": false,
+                "disabled": false,
+                "autoFocus": false,
+                "attributes": {},
+                "data": {
+                  "emptyString": "",
+                  "hasEmptyDefault": false
+                }
+              },
+              {
+                "name": "Notice",
+                "id": "ApiForm_pages_12_Notice",
+                "type": "text",
+                "schemaType": null,
+                "component": null,
+                "holderId": "ApiForm_pages_12_Notice_Holder",
+                "title": null,
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "source": null,
+                "extraClass": "",
+                "readOnly": true,
+                "disabled": false,
+                "autoFocus": false,
+                "attributes": {},
+                "data": {}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "name": "action_save",
+        "id": "ApiForm_pages_12_action_save",
+        "type": "submit",
+        "schemaType": "Custom",
+        "component": "FormAction",
+        "holderId": "ApiForm_pages_12_action_save_Holder",
+        "title": "Save",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "source": null,
+        "extraClass": "btn-primary",
+        "readOnly": false,
+        "disabled": false,
+        "autoFocus": false,
+        "attributes": {
+          "type": "submit"
+        },
+        "data": {
+          "icon": "save"
+        }
+      }
+    ],
+    "data": {
+      "recordId": 12
+    }
+  },
+  "state": {
+    "id": "ApiForm_pages_12",
+    "fields": [
+      {
+        "id": "ApiForm_pages_12_Root",
+        "name": "Root",
+        "value": null,
+        "message": null,
+        "data": {},
+        "hideNav": false
+      },
+      {
+        "id": "ApiForm_pages_12_Root_Main",
+        "name": "Main",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "id": "ApiForm_pages_12_Title",
+        "name": "Title",
+        "value": "About us",
+        "message": null,
+        "data": {}
+      },
+      {
+        "id": "ApiForm_pages_12_ClassName",
+        "name": "ClassName",
+        "value": "Page",
+        "message": {
+          "value": "Changing the type keeps the content.",
+          "type": "warning"
+        },
+        "data": {},
+        "source": [
+          {
+            "value": "Page",
+            "title": "Page",
+            "disabled": false
+          },
+          {
+            "value": 2,
+            "title": "Redirector page",
+            "disabled": true,
+            "inherited": true
+          }
+        ]
+      },
+      {
+        "id": "ApiForm_pages_12_Notice",
+        "name": "Notice",
+        "value": {
+          "html": "<p>This page is <strong>published</strong>.</p>"
+        },
+        "message": null,
+        "data": {}
+      },
+      {
+        "id": "ApiForm_pages_12_action_save",
+        "name": "action_save",
+        "value": null,
+        "message": null,
+        "data": {}
+      }
+    ],
+    "messages": [
+      {
+        "value": {
+          "html": "<p>Saved <em>draft</em>.</p>"
+        },
+        "type": "good"
+      }
+    ],
+    "notifyUnsavedChanges": true
+  },
+  "etag": "\"5f2c9a\"",
+  "meta": {
+    "extensions": [
+      "/_resources/vendor/silverstripe/cms/client/dist/js/extensions/page.js"
+    ],
+    "slots": {
+      "record-actions": [
+        "/_resources/vendor/silverstripe/cms/client/dist/js/slots/publish.js"
+      ]
+    }
+  }
+}

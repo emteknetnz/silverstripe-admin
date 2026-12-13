@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "ID": 1,
+      "Title": "Home",
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": true,
+          "publish": true
+        },
+        "status": "published"
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/1"
+      }
+    }
+  ],
+  "removed": ["14"],
+  "errors": [
+    {
+      "type": "error",
+      "code": "not_found",
+      "value": "The record does not exist.",
+      "id": 99
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "locale": "en_NZ",
+      "title": "English",
+      "isDefault": true,
+      "localised": true,
+      "published": true,
+      "modified": false
+    },
+    {
+      "locale": "de_DE",
+      "title": "German",
+      "isDefault": false,
+      "localised": false,
+      "published": false,
+      "modified": false
+    }
+  ]
+}

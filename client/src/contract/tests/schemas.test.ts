@@ -1,0 +1,166 @@
+// @vitest-environment node
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test } from 'vitest';
+import { createContractValidator } from '../validate';
+
+const schemaNames = [
+    'error',
+    'paged-list',
+    'type-list',
+    'plain-list',
+    'job',
+    'batch-action-result',
+    'list-batch-result',
+    'tree-node',
+    'tree-children',
+    'ss-boot',
+    'api-root',
+    'menu',
+    'form-schema',
+];
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const schemaDir = path.resolve(here, '../../../../contract');
+const samplesDir = path.resolve(here, '../../../../tests/contract/samples');
+
+const validPattern = /^valid\.[a-z0-9-]+\.json$/;
+const invalidPattern = /^invalid\.[A-Za-z]+\.[a-z0-9-]+\.json$/;
+
+const samplePairs = schemaNames.flatMap((name) =>
+    fs.existsSync(path.join(samplesDir, name))
+        ? fs
+              .readdirSync(path.join(samplesDir, name))
+              .map((file) => [name, file])
+        : [],
+);
+
+test.each(schemaNames)('%s has a schema file and samples', (name) => {
+    expect(fs.existsSync(path.join(schemaDir, `${name}.schema.json`))).toBe(
+        true,
+    );
+    const files = fs.readdirSync(path.join(samplesDir, name));
+    expect(files.some((file) => validPattern.test(file))).toBe(true);
+    expect(files.some((file) => invalidPattern.test(file))).toBe(true);
+    files.forEach((file) => {
+        expect(validPattern.test(file) || invalidPattern.test(file)).toBe(true);
+    });
+});
+
+test('no schema file is unlisted', () => {
+    const names = fs
+        .readdirSync(schemaDir)
+        .filter((file) => file.endsWith('.schema.json'))
+        .map((file) => file.slice(0, -'.schema.json'.length));
+    expect(names).toContain('common');
+    expect(names.filter((name) => name !== 'common').sort()).toEqual(
+        [...schemaNames].sort(),
+    );
+});
+
+test('every schema file declares the draft and its absolute id', () => {
+    const files = fs
+        .readdirSync(schemaDir)
+        .filter((file) => file.endsWith('.schema.json'));
+    expect(files.length).toBeGreaterThan(0);
+    files.forEach((file) => {
+        const name = file.slice(0, -'.schema.json'.length);
+        const schema: unknown = JSON.parse(
+            fs.readFileSync(path.join(schemaDir, file), 'utf8'),
+        );
+        expect(schema).toMatchObject({
+            $schema: 'https://json-schema.org/draft/2020-12/schema',
+            $id: `https://schemas.silverstripe.org/admin/contract/${name}.schema.json`,
+        });
+    });
+});
+
+test('every listed schema compiles', () => {
+    const validator = createContractValidator();
+    schemaNames.forEach((name) => {
+        expect(validator.schemaNames).toContain(name);
+        expect(Array.isArray(validator.validate(name, {}))).toBe(true);
+    });
+});
+
+test.each(samplePairs)('%s/%s', (name, file) => {
+    const data = JSON.parse(
+        fs.readFileSync(path.join(samplesDir, name, file), 'utf8'),
+    ) as unknown;
+    const result = createContractValidator().validate(name, data);
+    if (file.startsWith('valid.')) {
+        expect(result).toEqual([]);
+        return;
+    }
+    const keyword = file.split('.')[1];
+    expect(result.length).toBeGreaterThan(0);
+    expect(result.map((error) => error.keyword)).toContain(keyword);
+});
+
+const readSchema = (file: string): Record<string, unknown> => {
+    const parsed: unknown = JSON.parse(
+        fs.readFileSync(path.join(schemaDir, file), 'utf8'),
+    );
+    if (typeof parsed !== 'object' || parsed === null) {
+        throw new Error(`The schema ${file} is not an object`);
+    }
+    return Object.fromEntries(Object.entries(parsed));
+};
+
+const readDefs = (schema: Record<string, unknown>): Record<string, unknown> => {
+    const defs = schema.$defs;
+    if (typeof defs !== 'object' || defs === null) {
+        throw new Error('The schema has no $defs');
+    }
+    return Object.fromEntries(Object.entries(defs));
+};
+
+const readDefTitle = (defs: Record<string, unknown>, name: string): unknown => {
+    const def = defs[name];
+    return typeof def === 'object' && def !== null && 'title' in def
+        ? def.title
+        : undefined;
+};
+
+test('the list schemas and their shared defs carry the type names', () => {
+    expect(readSchema('paged-list.schema.json').title).toBe('PagedList');
+    expect(readSchema('type-list.schema.json').title).toBe('TypeList');
+    expect(readSchema('plain-list.schema.json').title).toBe('PlainList');
+    const defs = readDefs(readSchema('common.schema.json'));
+    expect(readDefTitle(defs, 'meta')).toBe('Meta');
+    expect(readDefTitle(defs, 'lightItem')).toBe('LightItem');
+    expect(defs.anyValue).toEqual({ title: 'AnyValue', tsType: 'unknown' });
+});
+
+test('the action result schemas and recordLinks carry the type names', () => {
+    expect(readSchema('job.schema.json').title).toBe('JobBody');
+    expect(readSchema('batch-action-result.schema.json').title).toBe(
+        'BatchActionResult',
+    );
+    expect(readSchema('list-batch-result.schema.json').title).toBe(
+        'ListBatchResult',
+    );
+    const defs = readDefs(readSchema('common.schema.json'));
+    expect(readDefTitle(defs, 'recordLinks')).toBe('RecordLinks');
+});
+
+test('the tree schemas carry the type names', () => {
+    expect(readSchema('tree-node.schema.json').title).toBe('TreeNode');
+    expect(readSchema('tree-children.schema.json').title).toBe('TreeChildren');
+});
+
+test('the boot schemas carry the type names', () => {
+    expect(readSchema('ss-boot.schema.json').title).toBe('SsBoot');
+    expect(readSchema('api-root.schema.json').title).toBe('ApiRoot');
+});
+
+test('the menu schema carries the type name', () => {
+    expect(readSchema('menu.schema.json').title).toBe('Menu');
+});
+
+test('the form schema carries the type names', () => {
+    const schema = readSchema('form-schema.schema.json');
+    expect(schema.title).toBe('FormSchemaAnswer');
+    expect(readDefTitle(readDefs(schema), 'formField')).toBe('FormField');
+});

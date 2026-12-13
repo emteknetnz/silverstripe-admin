@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/paged-list.schema.json",
+  "title": "PagedList",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/lightItem"
+      }
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "can": {
+      "$ref": "common.schema.json#/$defs/collectionCan"
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "ancestors": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/ancestor"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["items", "total", "limit", "offset"],
+  "additionalProperties": false
+}

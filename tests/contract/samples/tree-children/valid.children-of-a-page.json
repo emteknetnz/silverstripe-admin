@@ -1,0 +1,85 @@
+{
+  "items": [
+    {
+      "ID": 5,
+      "Title": "Team",
+      "MenuTitle": "Our team",
+      "URLSegment": "team",
+      "ParentID": 2,
+      "Sort": 1,
+      "ShowInMenus": false,
+      "meta": {
+        "className": "Page",
+        "status": "draft",
+        "hasChildren": false,
+        "access": {
+          "view": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/cms/pages/2"
+          },
+          "edit": {
+            "type": "OnlyTheseUsers",
+            "from": "/admin/api/cms/pages/5"
+          }
+        },
+        "can": {
+          "edit": false,
+          "delete": false,
+          "addChildren": false
+        }
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/5"
+      }
+    },
+    {
+      "ID": 6,
+      "Title": "Careers",
+      "MenuTitle": null,
+      "URLSegment": "careers",
+      "ParentID": 2,
+      "Sort": 2,
+      "ShowInMenus": true,
+      "meta": {
+        "className": "Page",
+        "status": "modified",
+        "hasChildren": true,
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "can": {
+          "edit": true,
+          "delete": true,
+          "addChildren": true,
+          "publish": true,
+          "unpublish": true
+        }
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/6"
+      }
+    }
+  ],
+  "total": 2,
+  "limit": 20,
+  "offset": 0,
+  "meta": {
+    "ancestors": [
+      {
+        "ID": 1,
+        "Title": "Home"
+      },
+      {
+        "ID": 2,
+        "Title": "About us"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "ID": 12,
+      "Title": "About us",
+      "MenuTitle": null,
+      "ShowInMenus": true,
+      "ParentID": 0,
+      "ViewerGroups": [1, 2],
+      "Price": {
+        "Amount": 12.5,
+        "Currency": "NZD"
+      },
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": false
+        },
+        "etag": "\"a1b2c3\"",
+        "status": "modified",
+        "ownedChanges": true
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/12",
+        "schema": "/admin/api/cms/pages/12/schema",
+        "edit": "/admin/pages/edit/show/12"
+      }
+    }
+  ],
+  "errors": [
+    {
+      "type": "error",
+      "code": "edit_conflict",
+      "value": "The record was changed by someone else.",
+      "index": 1,
+      "id": 14
+    }
+  ]
+}

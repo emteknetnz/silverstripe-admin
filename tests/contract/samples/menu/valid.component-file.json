@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "code": "SilverStripe-CMS-Controllers-CMSPagesController",
+      "title": "Pages",
+      "url": "/admin/pages/",
+      "type": "placeholder",
+      "componentFile": "/_resources/vendor/silverstripe/cms/client/dist/esm/sections/PagesSection.js?h=0123456789ab"
+    },
+    {
+      "code": "App-Admin-ProductAdmin",
+      "title": "Products",
+      "url": "/admin/products/",
+      "type": "model",
+      "resources": [{ "name": "products", "title": "Products" }],
+      "componentFile": "/_resources/app/client/dist/ProductSection.js?h=ba9876543210"
+    }
+  ]
+}

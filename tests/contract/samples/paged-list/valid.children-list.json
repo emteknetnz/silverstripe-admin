@@ -1,0 +1,47 @@
+{
+  "items": [
+    {
+      "ID": 5,
+      "Title": "Team",
+      "Sort": 1,
+      "ShowInMenus": true,
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "status": "not_localised",
+        "hasChildren": false,
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/cms/pages/2"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        }
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/5"
+      }
+    }
+  ],
+  "total": 1,
+  "limit": 20,
+  "offset": 0,
+  "meta": {
+    "ancestors": [
+      {
+        "ID": 1,
+        "Title": "Home"
+      },
+      {
+        "ID": 2,
+        "Title": "About us"
+      }
+    ]
+  }
+}

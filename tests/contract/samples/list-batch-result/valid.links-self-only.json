@@ -1,0 +1,12 @@
+{
+  "items": [
+    {
+      "ID": 5,
+      "Title": "Contact",
+      "links": {
+        "self": "/admin/api/cms/pages/5"
+      }
+    }
+  ],
+  "errors": []
+}

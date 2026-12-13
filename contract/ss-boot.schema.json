@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/ss-boot.schema.json",
+  "title": "SsBoot",
+  "type": "object",
+  "properties": {
+    "apiUrl": {
+      "type": "string"
+    },
+    "routerBase": {
+      "type": "string"
+    },
+    "registry": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "required": ["apiUrl", "routerBase", "registry"],
+  "additionalProperties": false
+}

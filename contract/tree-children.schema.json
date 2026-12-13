@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/tree-children.schema.json",
+  "title": "TreeChildren",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "tree-node.schema.json"
+      }
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "can": {
+      "$ref": "common.schema.json#/$defs/collectionCan"
+    },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "ancestors": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/ancestor"
+          }
+        }
+      },
+      "required": ["ancestors"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["items", "total", "limit", "offset", "meta"],
+  "additionalProperties": false
+}

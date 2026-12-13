@@ -1,0 +1,32 @@
+{
+  "ID": 5,
+  "Title": "Team",
+  "MenuTitle": "Our team",
+  "URLSegment": "team",
+  "ParentID": 2,
+  "Sort": 1,
+  "ShowInMenus": false,
+  "meta": {
+    "className": "Page",
+    "status": "draft",
+    "hasChildren": false,
+    "access": {
+      "view": {
+        "type": "LoggedInUsers",
+        "from": "/admin/api/cms/pages/2"
+      },
+      "edit": {
+        "type": "OnlyTheseUsers",
+        "from": "/admin/api/cms/pages/5"
+      }
+    },
+    "can": {
+      "edit": false,
+      "delete": false,
+      "addChildren": false
+    }
+  },
+  "links": {
+    "self": "/admin/api/cms/pages/5"
+  }
+}

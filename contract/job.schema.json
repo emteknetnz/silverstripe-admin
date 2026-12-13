@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/job.schema.json",
+  "title": "JobBody",
+  "type": "object",
+  "properties": {
+    "id": { "type": "integer" },
+    "status": {
+      "enum": ["queued", "running", "complete", "failed", "cancelled"]
+    },
+    "progress": {
+      "type": "object",
+      "properties": {
+        "processed": { "type": "integer" },
+        "total": { "type": "integer" }
+      },
+      "required": ["processed", "total"],
+      "additionalProperties": false
+    },
+    "links": {
+      "type": "object",
+      "properties": {
+        "self": { "type": "string" },
+        "result": { "type": "string" },
+        "target": { "type": "string" }
+      },
+      "required": ["self"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["id", "status", "progress", "links"],
+  "additionalProperties": false,
+  "if": {
+    "properties": { "status": { "not": { "const": "complete" } } }
+  },
+  "then": {
+    "properties": {
+      "links": { "not": { "type": "object", "required": ["result"] } }
+    }
+  }
+}

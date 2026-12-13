@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/tree-node.schema.json",
+  "title": "TreeNode",
+  "type": "object",
+  "properties": {
+    "ID": {
+      "type": "integer"
+    },
+    "Title": {
+      "type": "string"
+    },
+    "MenuTitle": {
+      "type": ["string", "null"]
+    },
+    "URLSegment": {
+      "type": "string"
+    },
+    "ParentID": {
+      "type": "integer"
+    },
+    "Sort": {
+      "type": "integer"
+    },
+    "ShowInMenus": {
+      "type": "boolean"
+    },
+    "meta": {
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/meta"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "can": {
+              "type": "object",
+              "required": ["edit", "delete", "addChildren"]
+            }
+          },
+          "required": ["className", "status", "hasChildren", "access", "can"]
+        }
+      ]
+    },
+    "links": {
+      "$ref": "common.schema.json#/$defs/links"
+    }
+  },
+  "required": [
+    "ID",
+    "Title",
+    "MenuTitle",
+    "URLSegment",
+    "ParentID",
+    "Sort",
+    "ShowInMenus",
+    "meta",
+    "links"
+  ],
+  "additionalProperties": false
+}

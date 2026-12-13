@@ -1,0 +1,4 @@
+{
+  "status": "success",
+  "errors": [{ "type": "error", "code": "not_found", "value": "Not found." }]
+}

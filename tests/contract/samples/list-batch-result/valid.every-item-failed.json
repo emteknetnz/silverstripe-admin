@@ -1,0 +1,20 @@
+{
+  "items": [],
+  "errors": [
+    {
+      "type": "error",
+      "code": "not_found",
+      "value": "The record does not exist.",
+      "index": 0,
+      "id": 99
+    },
+    {
+      "type": "error",
+      "code": "field_not_writable",
+      "value": "The \"Nope\" field does not exist or cannot be changed.",
+      "field": "Nope",
+      "index": 1,
+      "id": 12
+    }
+  ]
+}

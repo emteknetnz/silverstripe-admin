@@ -1,0 +1,209 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/form-schema.schema.json",
+  "title": "FormSchemaAnswer",
+  "type": "object",
+  "properties": {
+    "schema": { "$ref": "#/$defs/formSchema" },
+    "state": { "$ref": "#/$defs/formState" },
+    "etag": { "type": "string" },
+    "meta": { "$ref": "#/$defs/formSchemaMeta" }
+  },
+  "required": ["schema", "state"],
+  "additionalProperties": false,
+  "$defs": {
+    "nullableText": {
+      "title": "NullableText",
+      "anyOf": [
+        { "type": "null" },
+        { "$ref": "common.schema.json#/$defs/plainOrHtml" }
+      ]
+    },
+    "formSchemaMeta": {
+      "title": "FormSchemaMeta",
+      "type": "object",
+      "properties": {
+        "extensions": { "type": "array", "items": { "type": "string" } },
+        "slots": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "warnings": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "formSchema": {
+      "title": "FormSchema",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "id": { "type": "string" },
+        "action": { "type": "string" },
+        "method": { "type": "string" },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/formField" } },
+        "actions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/formField" }
+        },
+        "data": { "type": "object" }
+      },
+      "required": [
+        "name",
+        "id",
+        "action",
+        "method",
+        "attributes",
+        "fields",
+        "actions",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "titleTip": {
+      "title": "TitleTip",
+      "type": "object",
+      "properties": {
+        "content": { "type": "string" },
+        "icon": { "type": "string" },
+        "importance": { "type": "string" }
+      },
+      "required": ["content", "icon", "importance"],
+      "additionalProperties": false
+    },
+    "formField": {
+      "title": "FormField",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "id": { "type": "string" },
+        "type": { "type": "string" },
+        "schemaType": {
+          "type": ["string", "null"],
+          "enum": [
+            "String",
+            "Hidden",
+            "Text",
+            "HTML",
+            "Integer",
+            "Decimal",
+            "MultiSelect",
+            "SingleSelect",
+            "Date",
+            "Datetime",
+            "Time",
+            "Boolean",
+            "Custom",
+            "Structural",
+            "StructuralCustom",
+            null
+          ]
+        },
+        "component": { "type": ["string", "null"] },
+        "componentFile": { "type": "string" },
+        "holderId": { "type": "string" },
+        "title": { "$ref": "#/$defs/nullableText" },
+        "description": { "$ref": "#/$defs/nullableText" },
+        "rightTitle": { "$ref": "#/$defs/nullableText" },
+        "leftTitle": { "$ref": "#/$defs/nullableText" },
+        "source": { "const": null },
+        "extraClass": { "type": "string" },
+        "readOnly": { "type": "boolean" },
+        "disabled": { "type": "boolean" },
+        "autoFocus": { "type": "boolean" },
+        "attributes": { "type": "object" },
+        "data": { "type": "object" },
+        "titleTip": { "$ref": "#/$defs/titleTip" },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/formField" }
+        }
+      },
+      "required": [
+        "name",
+        "id",
+        "type",
+        "schemaType",
+        "component",
+        "holderId",
+        "title",
+        "description",
+        "rightTitle",
+        "leftTitle",
+        "source",
+        "extraClass",
+        "readOnly",
+        "disabled",
+        "autoFocus",
+        "attributes",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "formMessage": {
+      "title": "FormMessage",
+      "type": "object",
+      "properties": {
+        "value": { "$ref": "common.schema.json#/$defs/plainOrHtml" },
+        "type": { "type": "string" }
+      },
+      "required": ["value", "type"],
+      "additionalProperties": false
+    },
+    "stateOption": {
+      "title": "StateOption",
+      "type": "object",
+      "properties": {
+        "value": { "type": ["string", "integer"] },
+        "title": { "type": "string" },
+        "disabled": { "type": "boolean" }
+      },
+      "required": ["value", "title", "disabled"],
+      "additionalProperties": { "$ref": "common.schema.json#/$defs/anyValue" }
+    },
+    "fieldState": {
+      "title": "FieldState",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "value": { "$ref": "common.schema.json#/$defs/anyValue" },
+        "message": {
+          "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/formMessage" }]
+        },
+        "data": { "type": "object" },
+        "source": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/stateOption" }
+        },
+        "hideNav": { "type": "boolean" }
+      },
+      "required": ["id", "name", "value", "message", "data"],
+      "additionalProperties": false
+    },
+    "formState": {
+      "title": "FormState",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "fields": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/fieldState" }
+        },
+        "messages": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/formMessage" }
+        },
+        "notifyUnsavedChanges": { "type": "boolean" }
+      },
+      "required": ["id", "fields", "messages", "notifyUnsavedChanges"],
+      "additionalProperties": false
+    }
+  }
+}

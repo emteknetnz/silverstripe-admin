@@ -1,0 +1,5 @@
+{
+  "apiUrl": "/admin/api",
+  "routerBase": "/admin",
+  "registry": {}
+}

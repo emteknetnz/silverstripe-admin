@@ -4,6 +4,7 @@ namespace SilverStripe\Admin\Tests;
 
 use stdClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Admin\Tests\Contract\ContractAssertions;
 use SilverStripe\Admin\UserInterface;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
@@ -12,6 +13,8 @@ use SilverStripe\Security\SecurityToken;
 
 class AdminShellControllerTest extends FunctionalTest
 {
+    use ContractAssertions;
+
     protected $usesDatabase = true;
 
     protected $autoFollowRedirection = false;
@@ -86,15 +89,25 @@ class AdminShellControllerTest extends FunctionalTest
         $this->assertLessThan(strpos($body, 'id="ss-boot"'), $links[2]['offset']);
     }
 
-    public function testBootPayloadHasApiUrlAndEmptyRegistry(): void
+    public function testBootPayloadHasExactlyItsThreeKeys(): void
     {
         $body = $this->getShellBody();
         $this->assertSame(1, preg_match_all('#<script type="application/json" id="ss-boot">#', $body));
         preg_match('#<script type="application/json" id="ss-boot">(.*?)</script>#s', $body, $matches);
         $payload = json_decode($matches[1]);
+        $this->assertSame(['apiUrl', 'routerBase', 'registry'], array_keys(get_object_vars($payload)));
         $this->assertSame('/admin/api', $payload->apiUrl);
+        $this->assertSame('/admin', $payload->routerBase);
         $this->assertInstanceOf(stdClass::class, $payload->registry);
         $this->assertSame([], get_object_vars($payload->registry));
+    }
+
+    public function testBootPayloadMatchesItsSchema(): void
+    {
+        $body = $this->getShellBody();
+        preg_match('#<script type="application/json" id="ss-boot">(.*?)</script>#s', $body, $matches);
+        $this->assertMatchesContract($matches[1], 'ss-boot');
+        $this->recordContractFixture($matches[1], 'ss-boot', 'shell-page');
     }
 
     public function testInlineConfigHasExactlyItsKeys(): void

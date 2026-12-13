@@ -1,0 +1,10 @@
+{
+  "items": [
+    {
+      "code": "App-Admin-ProductAdmin",
+      "title": "Products",
+      "url": "/admin/products/",
+      "type": "model"
+    }
+  ]
+}

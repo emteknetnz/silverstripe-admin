@@ -1,0 +1,11 @@
+{
+  "status": "error",
+  "errors": [
+    {
+      "type": "error",
+      "code": "field_not_writable",
+      "value": "The \"Nope\" field does not exist or cannot be changed.",
+      "field": "Nope"
+    }
+  ]
+}

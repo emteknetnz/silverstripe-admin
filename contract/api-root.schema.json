@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/api-root.schema.json",
+  "title": "ApiRoot",
+  "type": "object",
+  "properties": {
+    "csrfToken": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "baseUrl": {
+          "type": "string"
+        },
+        "absoluteBaseUrl": {
+          "type": "string"
+        },
+        "adminUrl": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "debugging": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "baseUrl",
+        "absoluteBaseUrl",
+        "adminUrl",
+        "environment",
+        "debugging"
+      ],
+      "additionalProperties": false
+    },
+    "modules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "resources": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "can": {
+                  "$ref": "common.schema.json#/$defs/collectionCan"
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["name", "title"],
+                    "additionalProperties": false
+                  }
+                },
+                "actions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "collectionActions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "needsBody": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["name", "needsBody"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["can", "columns", "actions", "collectionActions"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["resources"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["csrfToken", "version", "config", "modules"],
+  "additionalProperties": false
+}

@@ -1,0 +1,41 @@
+# exports
+bootShell
+
+# error codes
+400 invalid_json
+400 invalid_stage
+400 invalid_paging
+400 invalid_filter
+400 invalid_sort
+400 invalid_locale
+400 invalid_variant
+401 unauthenticated
+401 invalid_token
+403 forbidden
+403 sudo_required
+403 invalid_csrf_token
+403 locale_forbidden
+403 session_required
+404 not_found
+409 job_not_complete
+409 already_localised
+409 not_archived
+412 edit_conflict
+415 unsupported_media_type
+422 field_not_writable
+422 field_not_scalar
+422 field_not_supported
+422 validation_failed
+422 value_not_allowed
+422 class_not_served
+422 class_not_allowed
+422 action_not_available
+422 not_localised
+422 version_not_found
+422 invalid_parent
+422 not_published
+422 action_failed
+428 precondition_required
+500 server_error
+
+# routes

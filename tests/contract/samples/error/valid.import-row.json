@@ -1,0 +1,11 @@
+{
+  "status": "error",
+  "errors": [
+    {
+      "type": "error",
+      "code": "validation_failed",
+      "value": "Title is required.",
+      "row": 3
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema": {
+    "name": "ApiForm_pages_new",
+    "id": "ApiForm_pages_new",
+    "action": "/admin/api/cms/pages",
+    "method": "POST",
+    "attributes": {
+      "id": "ApiForm_pages_new",
+      "method": "POST"
+    },
+    "fields": [
+      {
+        "name": "Title",
+        "id": "ApiForm_pages_new_Title",
+        "type": "text",
+        "schemaType": "Textarea",
+        "component": "TextField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/js/fields/TextField.js",
+        "holderId": "ApiForm_pages_new_Title_Holder",
+        "title": "Page name",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "source": null,
+        "extraClass": "text",
+        "readOnly": false,
+        "disabled": false,
+        "autoFocus": true,
+        "attributes": {},
+        "data": {}
+      }
+    ],
+    "actions": [],
+    "data": {}
+  },
+  "state": {
+    "id": "ApiForm_pages_new",
+    "fields": [
+      {
+        "id": "ApiForm_pages_new_Title",
+        "name": "Title",
+        "value": "",
+        "message": null,
+        "data": {}
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  },
+  "meta": {
+    "extensions": [],
+    "slots": {},
+    "warnings": ["The field \"Widgets\" is served as unsupported."]
+  }
+}

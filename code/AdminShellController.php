@@ -37,7 +37,7 @@ class AdminShellController extends AdminController
     {
         $builder = ImportMapBuilder::create();
         $importMap = $this->encodeJson($builder->build());
-        $boot = $this->encodeJson(['apiUrl' => $this->createApiUrl(), 'registry' => new stdClass()]);
+        $boot = $this->encodeJson(['apiUrl' => $this->createApiUrl(), 'routerBase' => $this->createRouterBase(), 'registry' => new stdClass()]);
         $config = $this->encodeJson($this->createClientConfig());
         $head = '<script type="importmap">' . $importMap . '</script>' . "\n"
             . '<link rel="modulepreload" href="' . htmlspecialchars($builder->getAdminUrl()) . '">' . "\n"

@@ -1,0 +1,12 @@
+{
+  "id": 12,
+  "status": "running",
+  "progress": {
+    "processed": 3,
+    "total": 10
+  },
+  "links": {
+    "self": "/admin/api/admin/jobs/12",
+    "result": "/admin/api/admin/jobs/12/result"
+  }
+}

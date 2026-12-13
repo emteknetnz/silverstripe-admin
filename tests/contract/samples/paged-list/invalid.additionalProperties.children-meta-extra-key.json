@@ -1,0 +1,72 @@
+{
+  "items": [
+    {
+      "ID": 1,
+      "Title": "Home",
+      "Sort": 1,
+      "ShowInMenus": true,
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": true,
+          "publish": true,
+          "addChildren": true
+        },
+        "status": "published",
+        "ownedChanges": false,
+        "hasChildren": true,
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/cms/pages/1"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        }
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/1"
+      }
+    },
+    {
+      "ID": 2,
+      "Title": "About us",
+      "Sort": 2,
+      "ShowInMenus": false,
+      "MenuTitle": null,
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": false,
+          "delete": false
+        },
+        "status": "draft",
+        "ownedChanges": true,
+        "hasChildren": false,
+        "access": {
+          "view": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/cms/pages/2"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        }
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/2"
+      }
+    }
+  ],
+  "total": 2,
+  "limit": 20,
+  "offset": 0,
+  "meta": {
+    "ancestors": [],
+    "hasChildren": true
+  }
+}

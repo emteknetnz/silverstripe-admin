@@ -1,0 +1,40 @@
+{
+  "400": [
+    "invalid_json",
+    "invalid_stage",
+    "invalid_paging",
+    "invalid_filter",
+    "invalid_sort",
+    "invalid_locale",
+    "invalid_variant"
+  ],
+  "401": ["unauthenticated", "invalid_token"],
+  "403": [
+    "forbidden",
+    "sudo_required",
+    "invalid_csrf_token",
+    "locale_forbidden",
+    "session_required"
+  ],
+  "404": ["not_found"],
+  "409": ["job_not_complete", "already_localised", "not_archived"],
+  "412": ["edit_conflict"],
+  "415": ["unsupported_media_type"],
+  "422": [
+    "field_not_writable",
+    "field_not_scalar",
+    "field_not_supported",
+    "validation_failed",
+    "value_not_allowed",
+    "class_not_served",
+    "class_not_allowed",
+    "action_not_available",
+    "not_localised",
+    "version_not_found",
+    "invalid_parent",
+    "not_published",
+    "action_failed"
+  ],
+  "428": ["precondition_required"],
+  "500": ["server_error"]
+}

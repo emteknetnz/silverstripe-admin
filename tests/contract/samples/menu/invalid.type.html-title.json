@@ -1,0 +1,10 @@
+{
+  "items": [
+    {
+      "code": "SilverStripe-SiteConfig-SiteConfigLeftAndMain",
+      "title": { "html": "<em>Settings</em>" },
+      "url": "/admin/settings/",
+      "type": "placeholder"
+    }
+  ]
+}

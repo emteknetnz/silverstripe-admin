@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "className": "Page",
+      "title": "Page",
+      "description": "Generic content page"
+    },
+    {
+      "className": "SilverStripe\\CMS\\Model\\RedirectorPage",
+      "title": "Redirector Page"
+    }
+  ]
+}

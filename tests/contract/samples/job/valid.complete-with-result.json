@@ -1,0 +1,13 @@
+{
+  "id": 12,
+  "status": "complete",
+  "progress": {
+    "processed": 10,
+    "total": 10
+  },
+  "links": {
+    "self": "/admin/api/admin/jobs/12",
+    "result": "/admin/api/admin/jobs/12/result",
+    "target": "/admin/api/cms/pages/42"
+  }
+}

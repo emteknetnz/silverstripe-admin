@@ -1,0 +1,250 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/common.schema.json",
+  "$defs": {
+    "html": {
+      "title": "Html",
+      "type": "object",
+      "properties": {
+        "html": {
+          "type": "string",
+          "tsType": "CastHtml"
+        }
+      },
+      "required": ["html"],
+      "additionalProperties": false
+    },
+    "plainOrHtml": {
+      "title": "PlainOrHtml",
+      "oneOf": [
+        {
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/html"
+        }
+      ]
+    },
+    "errorItem": {
+      "title": "ErrorItem",
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "error"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string"
+        },
+        "field": {
+          "type": "string"
+        },
+        "index": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "row": {
+          "type": "integer"
+        }
+      },
+      "required": ["type", "code", "value"],
+      "additionalProperties": false
+    },
+    "links": {
+      "title": "Links",
+      "type": "object",
+      "properties": {
+        "self": {
+          "type": "string"
+        }
+      },
+      "required": ["self"],
+      "additionalProperties": false
+    },
+    "recordLinks": {
+      "title": "RecordLinks",
+      "type": "object",
+      "properties": {
+        "self": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "string"
+        }
+      },
+      "required": ["self"],
+      "additionalProperties": false
+    },
+    "collectionCan": {
+      "title": "CollectionCan",
+      "type": "object",
+      "properties": {
+        "view": {
+          "type": "boolean"
+        },
+        "create": {
+          "type": "boolean"
+        }
+      },
+      "required": ["view", "create"],
+      "additionalProperties": false
+    },
+    "listValue": {
+      "title": "ListValue",
+      "type": ["string", "number", "boolean", "null"],
+      "tsType": "unknown"
+    },
+    "anyValue": {
+      "title": "AnyValue",
+      "tsType": "unknown"
+    },
+    "ancestor": {
+      "title": "Ancestor",
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "integer"
+        },
+        "Title": {
+          "type": "string"
+        }
+      },
+      "required": ["ID", "Title"],
+      "additionalProperties": false
+    },
+    "meta": {
+      "title": "Meta",
+      "type": "object",
+      "properties": {
+        "className": {
+          "type": "string"
+        },
+        "can": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "etag": {
+          "type": "string"
+        },
+        "status": {
+          "enum": ["draft", "modified", "published", "not_localised"]
+        },
+        "ownedChanges": {
+          "type": "boolean"
+        },
+        "componentFile": {
+          "type": "string"
+        },
+        "extensions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "slots": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "confirm": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "hasChildren": {
+          "type": "boolean"
+        },
+        "ancestors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ancestor"
+          }
+        },
+        "access": {
+          "type": "object",
+          "properties": {
+            "view": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                }
+              },
+              "required": ["type", "from"],
+              "additionalProperties": false
+            },
+            "edit": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                }
+              },
+              "required": ["type", "from"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["view", "edit"],
+          "additionalProperties": false
+        },
+        "thumbnail": {
+          "type": "string"
+        },
+        "locale": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "localised": {
+              "type": "boolean"
+            },
+            "sourceLocale": {
+              "type": ["string", "null"]
+            }
+          },
+          "required": ["code", "localised", "sourceLocale"],
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "lightItem": {
+      "title": "LightItem",
+      "type": "object",
+      "properties": {
+        "ID": {
+          "type": "integer"
+        },
+        "meta": {
+          "$ref": "#/$defs/meta"
+        },
+        "links": {
+          "$ref": "#/$defs/links"
+        }
+      },
+      "required": ["ID", "meta", "links"],
+      "additionalProperties": {
+        "$ref": "#/$defs/listValue"
+      }
+    }
+  }
+}

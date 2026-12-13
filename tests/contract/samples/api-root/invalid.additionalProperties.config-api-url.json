@@ -1,0 +1,37 @@
+{
+  "csrfToken": "<token>",
+  "version": "<admin version>",
+  "config": {
+    "baseUrl": "/",
+    "absoluteBaseUrl": "https://example.com/",
+    "adminUrl": "admin/",
+    "environment": "dev",
+    "debugging": false,
+    "apiUrl": "/admin/api"
+  },
+  "modules": {
+    "cms": {
+      "resources": {
+        "pages": {
+          "can": {
+            "view": true,
+            "create": true
+          },
+          "columns": [
+            {
+              "name": "Title",
+              "title": "Title"
+            }
+          ],
+          "actions": ["publish", "unpublish"],
+          "collectionActions": [
+            {
+              "name": "export",
+              "needsBody": false
+            }
+          ]
+        }
+      }
+    }
+  }
+}

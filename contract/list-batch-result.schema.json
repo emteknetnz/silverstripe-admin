@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/list-batch-result.schema.json",
+  "title": "ListBatchResult",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ID": { "type": "integer" },
+          "meta": { "$ref": "common.schema.json#/$defs/meta" },
+          "links": { "$ref": "common.schema.json#/$defs/recordLinks" }
+        },
+        "required": ["ID"],
+        "additionalProperties": { "$ref": "common.schema.json#/$defs/anyValue" }
+      }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/errorItem",
+        "type": "object",
+        "required": ["index", "id"]
+      }
+    }
+  },
+  "required": ["items", "errors"],
+  "additionalProperties": false
+}

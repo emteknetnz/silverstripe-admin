@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "code": "App-Admin-ProductAdmin",
+      "title": "Products",
+      "url": "/admin/products/",
+      "type": "model",
+      "resources": [
+        { "name": "products", "title": "Products" },
+        { "name": "categories", "title": "Categories" }
+      ]
+    },
+    {
+      "code": "SilverStripe-SiteConfig-SiteConfigLeftAndMain",
+      "title": "Settings",
+      "url": "/admin/settings/",
+      "type": "placeholder"
+    },
+    {
+      "code": "Help",
+      "title": "Help",
+      "url": "https://docs.silverstripe.org/",
+      "type": "link"
+    }
+  ]
+}

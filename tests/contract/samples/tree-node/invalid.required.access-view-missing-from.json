@@ -1,0 +1,33 @@
+{
+  "ID": 1,
+  "Title": "Home",
+  "MenuTitle": null,
+  "URLSegment": "home",
+  "ParentID": 0,
+  "Sort": 1,
+  "ShowInMenus": true,
+  "meta": {
+    "className": "Page",
+    "status": "published",
+    "hasChildren": true,
+    "ownedChanges": false,
+    "access": {
+      "view": {
+        "type": "Anyone"
+      },
+      "edit": {
+        "type": "LoggedInUsers",
+        "from": "/admin/api/siteconfig/site-config"
+      }
+    },
+    "can": {
+      "edit": true,
+      "delete": true,
+      "addChildren": true,
+      "publish": true
+    }
+  },
+  "links": {
+    "self": "/admin/api/cms/pages/1"
+  }
+}
