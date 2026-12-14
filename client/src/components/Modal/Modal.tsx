@@ -1,29 +1,67 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
+import type {
+    ComponentType,
+    KeyboardEventHandler,
+    MouseEventHandler,
+    ReactNode,
+} from 'react';
 import {
     Modal as ReactStrapModal,
     ModalHeader as ReactStrapModalHeader,
 } from 'reactstrap';
-import i18n from 'i18n';
-import PropTypes from 'prop-types';
+import { _t } from '../../lib/i18n';
 import ModalCloseButton from './ModalCloseButton';
 
+export type ModalTitle = string | boolean | { html: string } | null;
+
+export type ModalComponentProps = {
+    isOpen?: boolean;
+    toggle?: KeyboardEventHandler | MouseEventHandler;
+    className?: string;
+    modalClassName?: string;
+    size?: string;
+    children?: ReactNode;
+};
+
+export type ModalHeaderComponentProps = {
+    toggle?: MouseEventHandler;
+    title?: string;
+    close?: ReactNode;
+    children?: ReactNode;
+};
+
+export type ModalCloseButtonComponentProps = {
+    onClosed?: () => void;
+};
+
+export type ModalProps = {
+    children?: ReactNode;
+    className?: string;
+    isOpen?: boolean;
+    modalClassName?: string;
+    ModalComponent?: ComponentType<ModalComponentProps>;
+    ModalHeaderComponent?: ComponentType<ModalHeaderComponentProps>;
+    ModalCloseButtonComponent?: ComponentType<ModalCloseButtonComponentProps>;
+    onClosed?: () => void;
+    size?: '' | 'sm' | 'lg' | 'xl';
+    showCloseButton?: boolean;
+    title?: ModalTitle;
+};
+
 /**
- * The modal title can be pass as a string or an object with a html property.
- * This utility method parse the title back to a string.
- * @param string|object title
- * @returns string
+ * The modal title can be a string or an object with an html property.
+ * Returns the title as plain text.
  */
-function parseTitle(title) {
-    if (typeof title === 'object') {
+const parseTitle = (title: ModalTitle): string => {
+    if (typeof title === 'string') {
+        return title;
+    }
+    if (title !== null && typeof title === 'object') {
         // FormSchema title occasionally contains html, only render text for modal title
         const doc = new DOMParser().parseFromString(title.html, 'text/html');
         return doc.body.textContent || '';
     }
-
-    return title;
-}
+    return '';
+};
 
 /**
  * Component to render a modal
@@ -40,7 +78,7 @@ const Modal = ({
     showCloseButton,
     size,
     title = null,
-}) => (
+}: ModalProps) => (
     <ModalComponent
         isOpen={isOpen}
         toggle={onClosed}
@@ -51,7 +89,7 @@ const Modal = ({
         {title !== false && (
             <ModalHeaderComponent
                 toggle={onClosed}
-                title={title}
+                title={parseTitle(title)}
                 close={<ModalCloseButtonComponent onClosed={onClosed} />}
             >
                 {parseTitle(title)}
@@ -65,35 +103,12 @@ const Modal = ({
                     type="button"
                     className="btn-close modal__close-button"
                     onClick={onClosed}
-                    aria-label={i18n._t('Admin.CLOSE', 'Close')}
+                    aria-label={_t('Admin.CLOSE', 'Close')}
                 />
             )}
 
         {children}
     </ModalComponent>
 );
-
-Modal.propTypes = {
-    className: PropTypes.string,
-    isOpen: PropTypes.bool,
-    modalClassName: PropTypes.string,
-    ModalComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-    ModalHeaderComponent: PropTypes.oneOfType([
-        PropTypes.object,
-        PropTypes.func,
-    ]),
-    ModalCloseButtonComponent: PropTypes.oneOfType([
-        PropTypes.object,
-        PropTypes.func,
-    ]),
-    onClosed: PropTypes.func,
-    size: PropTypes.oneOf(['', 'sm', 'lg', 'xl']),
-    showCloseButton: PropTypes.bool,
-    title: PropTypes.oneOfType([
-        PropTypes.string,
-        PropTypes.bool,
-        PropTypes.shape({ html: PropTypes.string }),
-    ]),
-};
 
 export default Modal;

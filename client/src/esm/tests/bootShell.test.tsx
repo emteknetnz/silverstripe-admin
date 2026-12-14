@@ -72,8 +72,16 @@ test('importing library adds nothing to #shell-root', async () => {
     expect(screen.queryAllByRole('main')).toHaveLength(0);
 });
 
-test('the library exports bootShell and nothing else', async () => {
+test('the library exports bootShell and the six names other modules import', async () => {
     const mod = await import('../library');
-    expect(Object.keys(mod).sort()).toEqual(['bootShell']);
+    expect(Object.keys(mod).sort()).toEqual([
+        'BackButton',
+        'Button',
+        'ModalCloseButton',
+        '_t',
+        'bootShell',
+        'inject',
+        'sprintf',
+    ]);
     expect(typeof mod.bootShell).toBe('function');
 });

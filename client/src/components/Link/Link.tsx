@@ -1,7 +1,4 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
-import PropTypes from 'prop-types';
+import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { useInRouterContext, Link as RouterLink } from 'react-router-dom';
 
 /**
@@ -9,25 +6,30 @@ import { useInRouterContext, Link as RouterLink } from 'react-router-dom';
  * might be rendered in both context within a router (e.g. asset admin) and
  * contexts without a router (e.g. inside an image upload modal).
  */
-function Link({ children, href, ...props }) {
+export type LinkProps = Omit<
+    AnchorHTMLAttributes<HTMLAnchorElement>,
+    'href' | 'children'
+> & {
+    children: ReactNode;
+    href: string;
+};
+
+const Link = ({ children, href, ...props }: LinkProps) => {
     const hasRouter = useInRouterContext();
-    const LinkComponent = hasRouter ? RouterLink : 'a';
+
+    if (hasRouter) {
+        return (
+            <RouterLink {...props} to={href}>
+                {children}
+            </RouterLink>
+        );
+    }
 
     return (
-        <LinkComponent
-            // eslint-disable-next-line react/jsx-props-no-spreading
-            {...props}
-            to={hasRouter ? href : undefined}
-            href={hasRouter ? undefined : href}
-        >
+        <a {...props} href={href}>
             {children}
-        </LinkComponent>
+        </a>
     );
-}
-
-Link.propTypes = {
-    children: PropTypes.node.isRequired,
-    href: PropTypes.string.isRequired,
 };
 
 export default Link;

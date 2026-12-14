@@ -1,9 +1,5 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
-import Tag from 'components/Tag/Tag';
-import PropTypes from 'prop-types';
-import TagPropType from './TagPropType';
+import Tag from './Tag';
+import type { TagData } from './TagPropType';
 
 /**
  * Whatever the focus should move forward.
@@ -22,18 +18,27 @@ const BACKWARD = false;
  * @param bool direction Whatever the focus should move backwards or forwards.
  * @returns {boolean} Whatever a sibling was found in the requested direction.
  */
-const moveFocus = (direction) => {
+const moveFocus = (direction: boolean): boolean => {
     const sibling =
-        document.activeElement[
+        document.activeElement?.[
             direction ? 'nextElementSibling' : 'previousElementSibling'
         ];
 
-    if (sibling) {
+    if (sibling instanceof HTMLElement) {
         sibling.focus();
         return true;
     }
 
     return false;
+};
+
+export type TagListProps = {
+    tags: TagData[];
+    deletable?: boolean;
+    focusable?: boolean;
+    onTagDelete?: (key: string) => void;
+    onTagClick?: (key: string) => void;
+    onHolderFocus?: () => void;
 };
 
 /**
@@ -62,38 +67,38 @@ const TagList = ({
     onTagDelete = () => {},
     onTagClick = () => {},
     onHolderFocus = () => {},
-}) => {
-    const onDeleteKey = (key) => {
-        // eslint-disable-next-line  no-unused-expressions
-        moveFocus(FORWARD) || onHolderFocus();
+}: TagListProps) => {
+    const onDeleteKey = (key: string) => {
+        if (!moveFocus(FORWARD)) {
+            onHolderFocus();
+        }
         onTagDelete(key);
     };
 
-    const onBackSpace = (key) => {
-        // eslint-disable-next-line  no-unused-expressions
-        moveFocus(BACKWARD) || moveFocus(FORWARD) || onHolderFocus();
+    const onBackSpace = (key: string) => {
+        if (!moveFocus(BACKWARD) && !moveFocus(FORWARD)) {
+            onHolderFocus();
+        }
         onTagDelete(key);
     };
 
     return (
         <ul className="tag-list">
-            {tags.map((props) => (
+            {tags.map(({ key, ...props }) => (
                 <Tag
                     {...props}
+                    key={key}
                     tag="li"
                     deletable={deletable}
-                    dataKey={props.key}
+                    dataKey={key}
                     focusable={focusable}
                     onDelete={onTagDelete}
-                    onDeleteKey={
-                        deletable && onTagDelete ? onDeleteKey : undefined
-                    }
-                    onBackSpace={
-                        deletable && onTagDelete ? onBackSpace : undefined
-                    }
-                    // eslint-disable-next-line  no-unused-expressions
+                    onDeleteKey={deletable ? onDeleteKey : undefined}
+                    onBackSpace={deletable ? onBackSpace : undefined}
                     onNext={() => {
-                        moveFocus(FORWARD) || onHolderFocus();
+                        if (!moveFocus(FORWARD)) {
+                            onHolderFocus();
+                        }
                     }}
                     onPrevious={() => {
                         moveFocus(BACKWARD);
@@ -103,15 +108,6 @@ const TagList = ({
             ))}
         </ul>
     );
-};
-
-TagList.propTypes = {
-    onTagClick: PropTypes.func,
-    onTagDelete: PropTypes.func,
-    onHolderFocus: PropTypes.func,
-    deletable: PropTypes.bool,
-    tags: PropTypes.arrayOf(TagPropType),
-    focusable: PropTypes.bool,
 };
 
 export { TagList as Component };

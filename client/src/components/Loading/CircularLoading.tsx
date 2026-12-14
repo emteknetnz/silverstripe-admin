@@ -1,21 +1,22 @@
-/* eslint-disable */
-// @ts-nocheck
-import React, { memo } from 'react';
-import PropTypes from 'prop-types';
+import { memo } from 'react';
 import classnames from 'classnames';
 
-const CircularLoading = ({ className, size = '6em', block = false }) => {
+export type CircularLoadingProps = {
+    className?: string;
+    block?: boolean;
+    size?: string;
+};
+
+const CircularLoading = ({
+    className,
+    size = '6em',
+    block = false,
+}: CircularLoadingProps) => {
     const classNames = classnames('ss-circular-loading-indicator', className, {
         'ss-circular-loading-indicator--block': block,
     });
 
     return <div style={{ height: size, width: size }} className={classNames} />;
-};
-
-CircularLoading.propTypes = {
-    className: PropTypes.string,
-    block: PropTypes.bool,
-    size: PropTypes.string,
 };
 
 // Wrapping export in React.memo() because the old class component extended React.PureComponent

@@ -1,23 +1,28 @@
-/* eslint-disable */
-// @ts-nocheck
-import React, { useState } from 'react';
-import PropTypes from 'prop-types';
-import Toast from './Toast';
+import { useState } from 'react';
+import Toast, { type ToastProps } from './Toast';
 
-/**
- * Time in milliseconds to wait before we action the pause/resume calls.
- * @type {number}
- */
+/** Time in milliseconds to wait before we action the pause/resume calls. */
 const debounceTime = 100;
+
+export type ToastEntry = Omit<ToastProps, 'onDismiss'> & { id: string };
+
+export type ToastsProps = {
+    toasts: ToastEntry[];
+    onDismiss: (id: string) => void;
+    onPause: () => void;
+    onResume: () => void;
+};
 
 /**
  * Display a list of toasts notifications in the top right corner.
  */
-const Toasts = ({ toasts, onDismiss, onPause, onResume }) => {
+const Toasts = ({ toasts, onDismiss, onPause, onResume }: ToastsProps) => {
     // This timeout is used to debounce the pause/resume calls
-    const [timeoutRef, setTimeoutRef] = useState(undefined);
+    const [timeoutRef, setTimeoutRef] = useState<
+        ReturnType<typeof setTimeout> | undefined
+    >(undefined);
 
-    const debounce = (fn) => () => {
+    const debounce = (fn: () => void) => () => {
         if (timeoutRef) {
             clearTimeout(timeoutRef);
         }
@@ -54,13 +59,6 @@ const Toasts = ({ toasts, onDismiss, onPause, onResume }) => {
             </div>
         </div>
     );
-};
-
-Toasts.propTypes = {
-    toasts: PropTypes.arrayOf(PropTypes.shape(Toast.propTypes)).isRequired,
-    onDismiss: PropTypes.func.isRequired,
-    onPause: PropTypes.func.isRequired,
-    onResume: PropTypes.func.isRequired,
 };
 
 export default Toasts;

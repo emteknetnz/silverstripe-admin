@@ -1,15 +1,22 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
+import type { MouseEvent } from 'react';
 import classnames from 'classnames';
-import PropTypes from 'prop-types';
 
-const MobileMenuToggle = ({ isOpen, onClick, controls = '' }) => {
-    const handleClick = (e) => {
-        e.preventDefault();
+export type MobileMenuToggleProps = {
+    isOpen: boolean;
+    onClick: (event: MouseEvent<HTMLButtonElement>) => void;
+    controls?: string;
+};
+
+const MobileMenuToggle = ({
+    isOpen,
+    onClick,
+    controls = '',
+}: MobileMenuToggleProps) => {
+    const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
+        event.preventDefault();
 
         if (typeof onClick === 'function') {
-            onClick(e);
+            onClick(event);
         }
     };
 
@@ -22,7 +29,7 @@ const MobileMenuToggle = ({ isOpen, onClick, controls = '' }) => {
         <button
             type="button"
             className={classes}
-            href="#toggle-mobile-menu"
+            {...{ href: '#toggle-mobile-menu' }}
             onClick={handleClick}
             aria-controls={controls}
             aria-expanded={Boolean(isOpen)}
@@ -33,12 +40,6 @@ const MobileMenuToggle = ({ isOpen, onClick, controls = '' }) => {
             <span />
         </button>
     );
-};
-
-MobileMenuToggle.propTypes = {
-    isOpen: PropTypes.bool.isRequired,
-    onClick: PropTypes.func.isRequired,
-    controls: PropTypes.string,
 };
 
 export default MobileMenuToggle;

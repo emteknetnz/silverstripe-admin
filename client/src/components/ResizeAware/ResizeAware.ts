@@ -1,17 +1,61 @@
-/* eslint-disable */
-// @ts-nocheck
 import {
     createElement,
+    type ElementType,
+    type ReactNode,
     Children,
     cloneElement,
     isValidElement,
     useState,
-    useRef,
     useCallback,
     useEffect,
 } from 'react';
-import ResizeObserver from 'resize-observer-polyfill';
-import PropTypes from 'prop-types';
+
+export type ResizeSizes = {
+    width: number | undefined;
+    height: number | undefined;
+};
+
+export type ResizeAwareProps = {
+    children?: ReactNode | ((sizes: ResizeSizes) => ReactNode);
+    onlyEvent?: boolean;
+    component?: ElementType;
+    onResize?: (sizes: { width: number; height: number }) => void;
+    widthPropName?: string;
+    heightPropName?: string;
+    [prop: string]: unknown;
+};
+
+type SizeHandler = (sizes: { width: number; height: number }) => void;
+
+const createObservation = (initialOnResize?: SizeHandler) => {
+    let observer: ResizeObserver | null = null;
+    let onResize = initialOnResize;
+    return {
+        setOnResize: (handler?: SizeHandler) => {
+            onResize = handler;
+        },
+        notify: (sizes: { width: number; height: number }) => {
+            onResize?.(sizes);
+        },
+        start: (node: HTMLElement, onSizes: SizeHandler) => {
+            // jsdom has no ResizeObserver
+            if (typeof ResizeObserver === 'undefined') {
+                return;
+            }
+            observer = new ResizeObserver((entries) => {
+                entries.forEach((entry) => {
+                    const { width, height } = entry.contentRect;
+                    onSizes({ width, height });
+                });
+            });
+            observer.observe(node);
+        },
+        stop: () => {
+            observer?.disconnect();
+            observer = null;
+        },
+    };
+};
 
 /**
  * Can be wrapped around a component to detect dimension changes.
@@ -24,62 +68,48 @@ const ResizeAware = ({
     widthPropName = 'width',
     heightPropName = 'height',
     ...props
-}) => {
+}: ResizeAwareProps) => {
     // Consolidate size into a single state object to prevent double re-renders
-    const [sizes, setSizes] = useState({ width: undefined, height: undefined });
+    const [sizes, setSizes] = useState<ResizeSizes>({
+        width: undefined,
+        height: undefined,
+    });
 
-    // Keep the latest onResize prop in a ref.
-    // This allows the Observer callback to access the latest function
-    // without needing to restart the observer when the prop changes.
-    const onResizeRef = useRef(onResize);
+    // Not a ref: the lint rules forbid passing on a function that reads a ref as a prop
+    const [observation] = useState(() => createObservation(onResize));
 
-    // Update the ref whenever the prop changes
+    // The observer callback reads the latest onResize without being restarted when the prop changes
     useEffect(() => {
-        onResizeRef.current = onResize;
-    }, [onResize]);
-
-    // Store the observer instance so we can clean it up
-    const observerRef = useRef(null);
+        observation.setOnResize(onResize);
+    }, [observation, onResize]);
 
     // Shared resize handler
-    const handleResize = useCallback((newSizes) => {
-        setSizes((prevSizes) => {
-            if (
-                prevSizes.width === newSizes.width &&
-                prevSizes.height === newSizes.height
-            ) {
-                // Bail out if dimensions haven't changed
-                return prevSizes;
-            }
-            return { width: newSizes.width, height: newSizes.height };
-        });
+    const handleResize = useCallback(
+        (newSizes: { width: number; height: number }) => {
+            setSizes((prevSizes) => {
+                if (
+                    prevSizes.width === newSizes.width &&
+                    prevSizes.height === newSizes.height
+                ) {
+                    // Bail out if dimensions haven't changed
+                    return prevSizes;
+                }
+                return { width: newSizes.width, height: newSizes.height };
+            });
 
-        if (onResizeRef.current) {
-            onResizeRef.current(newSizes);
-        }
-    }, []);
+            observation.notify(newSizes);
+        },
+        [observation],
+    );
 
     // Use a Callback Ref to manage the node and the observer.
     // This is safer than useEffect because it reacts immediately when the DOM node exists.
     const handleNode = useCallback(
-        (node) => {
-            // Cleanup previous observer
-            if (observerRef.current) {
-                observerRef.current.disconnect();
-                observerRef.current = null;
-            }
+        (node: HTMLElement | null) => {
+            observation.stop();
 
             if (node) {
-                // Create a new observer
-                observerRef.current = new ResizeObserver((entries) => {
-                    entries.forEach((entry) => {
-                        const { width, height } = entry.contentRect;
-                        handleResize({ width, height });
-                    });
-                });
-
-                // Observe the element
-                observerRef.current.observe(node);
+                observation.start(node, handleResize);
 
                 // Trigger initial sizing event (mimicking componentDidMount from original)
                 const initialSizes = {
@@ -89,52 +119,33 @@ const ResizeAware = ({
                 handleResize(initialSizes);
             }
         },
-        [handleResize],
+        [handleResize, observation],
     );
 
     // Cleanup on unmount (failsafe)
-    useEffect(
-        () => () => {
-            if (observerRef.current) {
-                observerRef.current.disconnect();
-            }
-        },
-        [],
-    );
+    useEffect(() => observation.stop, [observation]);
 
     const hasCustomComponent = typeof component !== 'string';
-    const widthProp = widthPropName;
-    const heightProp = heightPropName;
-
     const childSizes = {
-        [widthProp]: sizes.width,
-        [heightProp]: sizes.height,
+        [widthPropName]: sizes.width,
+        [heightPropName]: sizes.height,
     };
+    const nodeProps = hasCustomComponent
+        ? { getRef: handleNode, ...childSizes }
+        : { ref: handleNode };
 
     return createElement(
         component,
-        {
-            // If it's a custom component, we assume it accepts a prop (getRef)
-            // If it's a string ('div'), we use the standard 'ref'
-            [hasCustomComponent ? 'getRef' : 'ref']: handleNode,
-            ...(hasCustomComponent && childSizes),
-            ...props,
-        },
+        // A custom component takes the node through getRef, a tag name through ref
+        { ...nodeProps, ...props },
         typeof children === 'function'
             ? children({ width: sizes.width, height: sizes.height })
             : Children.map(children, (child) =>
-                  isValidElement(child)
-                      ? cloneElement(child, !onlyEvent ? childSizes : null)
+                  isValidElement<Record<string, unknown>>(child)
+                      ? cloneElement(child, !onlyEvent ? childSizes : undefined)
                       : child,
               ),
     );
-};
-
-ResizeAware.propTypes = {
-    component: PropTypes.oneOfType([PropTypes.string, PropTypes.elementType]),
-    onResize: PropTypes.func,
-    widthPropName: PropTypes.string,
-    heightPropName: PropTypes.string,
 };
 
 export default ResizeAware;

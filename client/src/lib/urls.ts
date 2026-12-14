@@ -1,15 +1,12 @@
-/* eslint-disable */
-// @ts-nocheck
-export const joinUrlPaths = (...urlPaths) => {
+export const joinUrlPaths = (...urlPaths: string[]): string => {
     // Just return a blank string if there's no paths passed in
     if (!urlPaths.length) {
         return '';
     }
 
     // Combine paths with a single '/' between them.
-    let result = urlPaths.shift();
-    // eslint-disable-next-line no-restricted-syntax
-    for (const path of urlPaths) {
+    let result = urlPaths[0];
+    for (const path of urlPaths.slice(1)) {
         result = `${result.replace(/\/$/, '')}/${path.replace(/^\//, '')}`;
     }
     return result;

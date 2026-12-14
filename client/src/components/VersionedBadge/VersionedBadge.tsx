@@ -1,41 +1,26 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
 import classnames from 'classnames';
-import PropTypes from 'prop-types';
-import Badge from 'components/Badge/Badge';
-import i18n from 'i18n';
+import Badge from '../Badge/Badge';
+import { _t } from '../../lib/i18n';
 
-/**
- * List of valid versioned statuses for a Badge
- * @type {string[]}
- */
-export const statuses = ['draft', 'modified', 'live', 'archived'];
+export const statuses = ['draft', 'modified', 'live', 'archived'] as const;
 
-/**
- * Capitalise the first letter
- * @param {string} str
- * @returns {string}
- */
-const toTitleCase = (str) => str.replace(/^\w/, (c) => c.toUpperCase());
+export type VersionedBadgeProps = {
+    status: (typeof statuses)[number];
+    className?: string;
+};
 
-const VersionedBadge = ({ status, className }) => {
-    const props = {
-        className: classnames(
+const toTitleCase = (str: string) => str.replace(/^\w/, (c) => c.toUpperCase());
+
+const VersionedBadge = ({ status, className }: VersionedBadgeProps) => (
+    <Badge
+        className={classnames(
             className,
             'versioned-badge',
             `versioned-badge--${status}`,
-        ),
-        message: i18n._t(`ADMIN.${status.toUpperCase()}`, toTitleCase(status)),
-        status: 'default',
-    };
-
-    return <Badge {...props} />;
-};
-
-VersionedBadge.propTypes = {
-    status: PropTypes.oneOf(statuses).isRequired,
-    className: PropTypes.string,
-};
+        )}
+        message={_t(`ADMIN.${status.toUpperCase()}`, toTitleCase(status))}
+        status="default"
+    />
+);
 
 export default VersionedBadge;

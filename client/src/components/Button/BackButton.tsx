@@ -1,17 +1,16 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
-import Button from 'components/Button/Button';
 import classnames from 'classnames';
-import i18n from 'i18n';
+import Button, { type ButtonProps } from './Button';
+import { _t } from '../../lib/i18n';
+
+export type BackButtonProps = ButtonProps;
 
 const BackButton = ({
     className,
     noText = true,
     icon = 'left-open-big',
-    children = i18n._t('Admin.BACK', 'Back'),
+    children = _t('Admin.BACK', 'Back'),
     ...props
-}) => (
+}: BackButtonProps) => (
     <Button
         className={classnames(className, 'back-button')}
         noText={noText}
@@ -21,7 +20,5 @@ const BackButton = ({
         {children}
     </Button>
 );
-
-BackButton.propTypes = Button.propTypes;
 
 export default BackButton;

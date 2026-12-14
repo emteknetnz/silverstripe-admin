@@ -1,10 +1,28 @@
-/* eslint-disable */
-// @ts-nocheck
-import React, { memo, useState } from 'react';
-import PropTypes from 'prop-types';
-import { Dropdown, DropdownToggle, DropdownMenu } from 'reactstrap';
-import i18n from 'i18n';
+import { memo, useState } from 'react';
+import type { ReactNode, SyntheticEvent } from 'react';
+import {
+    Dropdown,
+    DropdownToggle,
+    DropdownMenu,
+    type DropdownProps,
+    type DropdownToggleProps,
+    type DropdownMenuProps,
+} from 'reactstrap';
 import classnames from 'classnames';
+import { _t } from '../../lib/i18n';
+
+export type ActionMenuProps = Omit<
+    DropdownProps,
+    'toggle' | 'isOpen' | 'children' | 'className'
+> & {
+    className?: string;
+    dropdownToggleClassNames?: string[];
+    dropdownToggleProps?: DropdownToggleProps;
+    dropdownToggleChildren?: ReactNode;
+    dropdownMenuProps?: DropdownMenuProps;
+    toggleCallback?: (event: SyntheticEvent) => void;
+    children?: ReactNode;
+};
 
 const ActionMenu = ({
     className = '',
@@ -22,10 +40,10 @@ const ActionMenu = ({
     toggleCallback,
     children,
     ...restProps
-}) => {
+}: ActionMenuProps) => {
     const [isOpen, setIsOpen] = useState(false);
 
-    const toggle = (event) => {
+    const toggle = (event: SyntheticEvent) => {
         if (toggleCallback) {
             toggleCallback(event);
         }
@@ -42,7 +60,7 @@ const ActionMenu = ({
         'action-menu__dropdown',
         dropdownMenuProps.className,
     );
-    const toggleText = i18n._t('Admin.ACTIONS', 'View actions');
+    const toggleText = _t('Admin.ACTIONS', 'View actions');
 
     return (
         <Dropdown
@@ -66,14 +84,5 @@ const ActionMenu = ({
     );
 };
 
-ActionMenu.propTypes = {
-    toggleCallback: PropTypes.func,
-    dropdownToggleClassNames: PropTypes.arrayOf(PropTypes.string),
-    dropdownToggleChildren: PropTypes.oneOfType([
-        PropTypes.arrayOf(PropTypes.node),
-        PropTypes.node,
-    ]),
-};
-
-// Wrapping export in React.memo() because the old class component extended React.PureComponent
+// Wrapping export in memo() because the old class component extended React.PureComponent
 export default memo(ActionMenu);

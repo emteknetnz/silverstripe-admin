@@ -10,14 +10,14 @@ Relies on the `SilverStripe\Admin\Forms\UsedOnTable` FormField class on the PHP 
 import UsedOnTable from 'components/UsedOnTable/UsedOnTable';
 
 const metadata = {
-  recordClass: 'Page',
-  recordId: 2,
-  readUsageEndpoint: {
-    method: 'get',
-    url: '/admin/form/20/field/UsedOnTable',
-  },
+    recordClass: 'Page',
+    recordId: 2,
+    readUsageEndpoint: {
+        method: 'get',
+        url: '/admin/form/20/field/UsedOnTable',
+    },
 };
-<UsedOnTable data={metadata} />
+<UsedOnTable data={metadata} />;
 ```
 
 ## Independent usage example
@@ -26,11 +26,17 @@ const metadata = {
 import { Component as UsedOnTable } from 'components/UsedOnTable/UsedOnTable';
 
 const metadata = {
-  loading: false,
-  usedOn: [
-    { id: 'id1', title: 'My custom item', type: 'Gallery', state: 'modified', link: 'http://www.google.co.nz' }
-  ],
-  error: null,
+    loading: false,
+    usedOn: [
+        {
+            id: 'id1',
+            title: 'My custom item',
+            type: 'Gallery',
+            state: 'modified',
+            link: 'http://www.google.co.nz',
+        },
+    ],
+    error: null,
 };
-<UsedOnTable data={metadata} />
+<UsedOnTable data={metadata} />;
 ```

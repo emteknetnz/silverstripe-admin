@@ -11,10 +11,10 @@ The icon and tooltip text is controlled via boolean props on the component rathe
 
 ## Properties
 
- * `fileID (number)`: The database ID of the file,
- * `hasRestrictedAccess (boolean)`: Whether the file has restricted access / permissions,
- * `isTrackedFormUpload (boolean)`: Whether the file is associated with a tracked form upload,
- * `placement (string)`: Reactstramp tooltip position,
- * `disableTooltip (boolean)`: Disable the reactstrap tooltip,
- * `extraClassName (string)`: Extra class the component should have,
- * `includeBackground (boolean)`: Whether to render the icon on a white circle background
+- `fileID (number)`: The database ID of the file,
+- `hasRestrictedAccess (boolean)`: Whether the file has restricted access / permissions,
+- `isTrackedFormUpload (boolean)`: Whether the file is associated with a tracked form upload,
+- `placement (string)`: Reactstramp tooltip position,
+- `disableTooltip (boolean)`: Disable the reactstrap tooltip,
+- `extraClassName (string)`: Extra class the component should have,
+- `includeBackground (boolean)`: Whether to render the icon on a white circle background

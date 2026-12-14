@@ -1,24 +1,43 @@
-/* eslint-disable */
-// @ts-nocheck
-import i18n from 'i18n';
-import qs from 'qs';
+import { _t } from './i18n';
+
+export type DecodedQuery = { [key: string]: string | DecodedQuery };
+
+const UNSAFE_KEYS = ['__proto__', 'constructor', 'prototype'];
 
 /**
- * Turn flatterned querystring object into recursive nested objects,
- * similarly to how PHP handles nested querystring objects.
- *
- * Example:
- * `decodeQuery('query[val]=bob')` returns `{query: { val: bob }}`
- *
- * @param {String} query - Querystring string
- * @return {Object} - Unflattened query object
+ * Turn a flat querystring into nested objects, as PHP does:
+ * `decodeQuery('query[val]=bob')` returns `{ query: { val: 'bob' } }`.
  */
-export function decodeQuery(query) {
-    return qs.parse(query.replace(/^\?/, ''));
-}
+export const decodeQuery = (query: string): DecodedQuery => {
+    const result: DecodedQuery = {};
+    new URLSearchParams(query.replace(/^\?/, '')).forEach((value, rawKey) => {
+        const path = [...rawKey.matchAll(/^[^[]+|\[([^\]]*)\]/g)].map(
+            (part) => part[1] ?? part[0],
+        );
+        if (
+            path.length === 0 ||
+            path.some((key) => UNSAFE_KEYS.includes(key))
+        ) {
+            return;
+        }
+        let target = result;
+        path.slice(0, -1).forEach((key) => {
+            const next = target[key];
+            if (typeof next === 'object') {
+                target = next;
+                return;
+            }
+            const created: DecodedQuery = {};
+            target[key] = created;
+            target = created;
+        });
+        target[path[path.length - 1]] = value;
+    });
+    return result;
+};
 
-export function fileSize(size) {
-    let number = null;
+export const fileSize = (size: number): string => {
+    let number: number | null = null;
     let metric = '';
 
     if (size < 1024) {
@@ -42,12 +61,11 @@ export function fileSize(size) {
         metric = 'GB';
     }
 
-    if (isNaN(number)) {
-        return i18n._t('Admin.NO_SIZE', 'N/A');
+    if (number === null || Number.isNaN(number)) {
+        return _t('Admin.NO_SIZE', 'N/A');
     }
     return `${number} ${metric}`;
-}
+};
 
-export function getFileExtension(filename) {
-    return /[.]/.exec(filename) ? filename.replace(/^.+[.]/, '') : '';
-}
+export const getFileExtension = (filename: string): string =>
+    /[.]/.exec(filename) ? filename.replace(/^.+[.]/, '') : '';

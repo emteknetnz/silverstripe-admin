@@ -1,5 +1,11 @@
 # exports
+BackButton
+Button
+ModalCloseButton
+_t
 bootShell
+inject
+sprintf
 
 # error codes
 400 invalid_json

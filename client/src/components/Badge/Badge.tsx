@@ -1,13 +1,7 @@
-/* eslint-disable */
-// @ts-nocheck
-import React, { memo } from 'react';
+import type { ReactNode } from 'react';
+import { memo } from 'react';
 import classnames from 'classnames';
-import PropTypes from 'prop-types';
 
-/**
- * List of valid status for a Badge
- * @type {string[]}
- */
 export const statuses = [
     'default',
     'info',
@@ -16,14 +10,23 @@ export const statuses = [
     'danger',
     'primary',
     'secondary',
-];
+] as const;
+
+export type BadgeStatus = (typeof statuses)[number];
+
+export type BadgeProps = {
+    message?: ReactNode;
+    status?: BadgeStatus | null | '';
+    className?: string;
+    inverted?: boolean;
+};
 
 const Badge = ({
     status = 'default',
     inverted = false,
     className = 'rounded-pill',
     message,
-}) => {
+}: BadgeProps) => {
     if (!status) {
         return null;
     }
@@ -39,13 +42,6 @@ const Badge = ({
         colourClass,
     );
     return <span className={compiledClassNames}>{message}</span>;
-};
-
-Badge.propTypes = {
-    message: PropTypes.node,
-    status: PropTypes.oneOf(statuses),
-    className: PropTypes.string,
-    inverted: PropTypes.bool,
 };
 
 // Wrapping export in React.memo() because the old class component extended React.PureComponent

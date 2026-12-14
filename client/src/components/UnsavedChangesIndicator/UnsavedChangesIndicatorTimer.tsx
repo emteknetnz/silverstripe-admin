@@ -1,19 +1,35 @@
-/* eslint-disable */
-// @ts-nocheck
-import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
+import { useState, useEffect, useRef, type ComponentType } from 'react';
+
+export type UnsavedChangesLevel = 'none' | 'notice' | 'warning';
+
+export type UnsavedChangesIndicatorState = {
+    level: UnsavedChangesLevel;
+    elapsedMinutes: number;
+};
+
+export type UnsavedChangesIndicatorTimerProps = {
+    isDirty?: boolean;
+    minutes: { notice?: number; warning?: number };
+    UnsavedChangesIndicatorComponent: ComponentType<UnsavedChangesIndicatorState>;
+};
 
 const UnsavedChangesIndicatorTimer = ({
     isDirty = false,
     minutes,
     UnsavedChangesIndicatorComponent,
-}) => {
-    const [level, setLevel] = useState('none');
-    const [startTime, setStartTime] = useState(null);
+}: UnsavedChangesIndicatorTimerProps) => {
+    const [level, setLevel] = useState<UnsavedChangesLevel>('none');
+    const startTimeRef = useRef<number | null>(null);
     const [elapsedMinutes, setElapsedMinutes] = useState(0);
 
     const noticeMin = minutes.notice;
     const warningMin = minutes.warning;
+
+    // Reset if pristine
+    if (!isDirty && (level !== 'none' || elapsedMinutes !== 0)) {
+        setLevel('none');
+        setElapsedMinutes(0);
+    }
 
     useEffect(() => {
         // Do nothing if there are no minutes configured
@@ -23,21 +39,13 @@ const UnsavedChangesIndicatorTimer = ({
             return () => {};
         }
 
-        // Reset if pristine
         if (!isDirty) {
-            setStartTime(null);
-            setLevel('none');
-            setElapsedMinutes(0);
+            startTimeRef.current = null;
             return () => {};
         }
 
-        // Set start time if not set
-        // Use a local variable for calculation to avoid waiting for the state update
-        let currentStartTime = startTime;
-        if (currentStartTime === null) {
-            currentStartTime = Date.now();
-            setStartTime(currentStartTime);
-        }
+        startTimeRef.current ??= Date.now();
+        const currentStartTime = startTimeRef.current;
 
         // Function to check elapsed time and update state
         const checkTimeSinceDirty = () => {
@@ -65,7 +73,7 @@ const UnsavedChangesIndicatorTimer = ({
         const interval = setInterval(checkTimeSinceDirty, 1000);
         // Clear interval on cleanup
         return () => clearInterval(interval);
-    }, [isDirty, startTime, noticeMin, warningMin]);
+    }, [isDirty, noticeMin, warningMin]);
 
     const componentProps = {
         level,
@@ -74,22 +82,23 @@ const UnsavedChangesIndicatorTimer = ({
     return <UnsavedChangesIndicatorComponent {...componentProps} />;
 };
 
-UnsavedChangesIndicatorTimer.propTypes = {
-    isDirty: PropTypes.bool,
-    minutes: PropTypes.shape({
-        notice: PropTypes.oneOfType([PropTypes.number]),
-        warning: PropTypes.oneOfType([PropTypes.number]),
-    }).isRequired,
-    UnsavedChangesIndicatorComponent: PropTypes.elementType.isRequired,
-};
-
 // Export a HOC that wraps a component with UnsavedChangesIndicatorTimer
-const withUnsavedChangesIndicatorTimer = (WrappedComponent) => (props) => (
-    <UnsavedChangesIndicatorTimer
-        {...props}
-        UnsavedChangesIndicatorComponent={WrappedComponent}
-    />
-);
+const withUnsavedChangesIndicatorTimer = (
+    WrappedComponent: ComponentType<UnsavedChangesIndicatorState>,
+) => {
+    const WithTimer = (
+        props: Omit<
+            UnsavedChangesIndicatorTimerProps,
+            'UnsavedChangesIndicatorComponent'
+        >,
+    ) => (
+        <UnsavedChangesIndicatorTimer
+            {...props}
+            UnsavedChangesIndicatorComponent={WrappedComponent}
+        />
+    );
+    return WithTimer;
+};
 export { withUnsavedChangesIndicatorTimer };
 
 export default UnsavedChangesIndicatorTimer;

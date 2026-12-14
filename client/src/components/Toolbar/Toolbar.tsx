@@ -1,18 +1,23 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
-import PropTypes from 'prop-types';
-import BackButton from 'components/Button/BackButton';
+import type { MouseEvent, ReactNode } from 'react';
+import BackButton from '../Button/BackButton';
+
+export type ToolbarProps = {
+    showBackButton?: boolean;
+    children?: ReactNode;
+    onBackButtonClick?: (e: MouseEvent) => void;
+};
 
 /**
  * Display a toolbar with some children, usually a breadcrumb or some actions.
  */
-const Toolbar = ({ showBackButton = false, children, onBackButtonClick }) => {
-    const onClick = (e) => {
+const Toolbar = ({
+    showBackButton = false,
+    children,
+    onBackButtonClick,
+}: ToolbarProps) => {
+    const onClick = (e: MouseEvent) => {
         e.preventDefault();
-        if (typeof onBackButtonClick === 'function') {
-            onBackButtonClick(e);
-        }
+        onBackButtonClick?.(e);
     };
 
     return (
@@ -28,11 +33,6 @@ const Toolbar = ({ showBackButton = false, children, onBackButtonClick }) => {
             </div>
         </div>
     );
-};
-
-Toolbar.propTypes = {
-    onBackButtonClick: PropTypes.func,
-    showBackButton: PropTypes.bool,
 };
 
 export default Toolbar;

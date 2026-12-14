@@ -1,22 +1,23 @@
-/* eslint-disable */
-// @ts-nocheck
-import i18n from 'i18n';
-import React from 'react';
-import Button from 'components/Button/Button';
 import classnames from 'classnames';
-import PropTypes from 'prop-types';
+import Button from '../Button/Button';
+import { _t } from '../../lib/i18n';
 
-const label = i18n._t('Admin.SHOW_SEARCH', 'Show search');
+const label = _t('Admin.SHOW_SEARCH', 'Show search');
 
-const toggleBtnClasses = (toggled) =>
+const toggleBtnClasses = (toggled?: boolean) =>
     classnames('btn--no-text', 'search-toggle', 'btn--icon-lg', {
         'search-toggle__active': toggled,
     });
 
+export type SearchToggleProps = {
+    onToggle?: () => void;
+    toggled?: boolean;
+};
+
 /**
  * Simple Search toggle than can be use to enable/disable a Search component.
  */
-const SearchToggle = ({ onToggle, toggled }) => (
+const SearchToggle = ({ onToggle, toggled }: SearchToggleProps) => (
     <Button
         title={label}
         onClick={onToggle}
@@ -26,11 +27,6 @@ const SearchToggle = ({ onToggle, toggled }) => (
         <span className="visually-hidden">{label}</span>
     </Button>
 );
-
-SearchToggle.propTypes = {
-    onToggle: PropTypes.func,
-    toggled: PropTypes.bool,
-};
 
 export { SearchToggle as Component };
 

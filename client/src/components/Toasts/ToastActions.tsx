@@ -1,33 +1,51 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
-import PropTypes from 'prop-types';
-import Button from 'components/Button/Button';
+import type { MouseEvent } from 'react';
+import Button from '../Button/Button';
+
+export type ToastActionDefinition = {
+    label: string;
+    href?: string | null;
+    onClick?: () => void;
+};
+
+export type ToastActionProps = ToastActionDefinition & {
+    dismissed: boolean;
+    onDismiss: () => void;
+};
+
+export type ToastActionsProps = {
+    dismissed: boolean;
+    actions?: ToastActionDefinition[];
+    onDismiss: () => void;
+};
 
 /**
  * Display an individual toast action. Actions can be button or links.
  * When an href prop is provided, we assume the action is meant to be a link.
  */
-const ToastAction = ({ label, href, onClick, dismissed, onDismiss }) => {
-    const props = href
-        ? { href, tag: 'a' }
-        : {
-              onClick: (e) => {
-                  e.preventDefault();
+const ToastAction = ({
+    label,
+    href,
+    onClick,
+    dismissed,
+    onDismiss,
+}: ToastActionProps) => {
+    const handleClick = (e: MouseEvent) => {
+        e.preventDefault();
 
-                  // When the toast is in the process of being dismiss, suppress action
-                  if (!dismissed) {
-                      if (onClick) {
-                          onClick();
-                      }
-                      // Dismiss the toast after it has fired its action
-                      onDismiss();
-                  }
-              },
-          };
+        // When the toast is in the process of being dismiss, suppress action
+        if (!dismissed) {
+            onClick?.();
+            // Dismiss the toast after it has fired its action
+            onDismiss();
+        }
+    };
 
-    return (
-        <Button color="link" className="toast__action" {...props}>
+    return href ? (
+        <Button color="link" className="toast__action" href={href} tag="a">
+            {label}
+        </Button>
+    ) : (
+        <Button color="link" className="toast__action" onClick={handleClick}>
             {label}
         </Button>
     );
@@ -36,13 +54,17 @@ const ToastAction = ({ label, href, onClick, dismissed, onDismiss }) => {
 /**
  * Display a list of toast actions. Up to 2 actions can be displayed.
  */
-const ToastActions = ({ actions = [], dismissed, onDismiss }) =>
+const ToastActions = ({
+    actions = [],
+    dismissed,
+    onDismiss,
+}: ToastActionsProps) =>
     actions.length === 0 ? null : (
         <div className="toast__actions">
-            {actions.slice(0, 2).map((props, index) => (
-                // eslint-disable-next-line react/no-array-index-key
+            {actions.slice(0, 2).map(({ label, ...props }) => (
                 <ToastAction
-                    key={index}
+                    key={label}
+                    label={label}
                     {...props}
                     onDismiss={onDismiss}
                     dismissed={dismissed}
@@ -50,18 +72,6 @@ const ToastActions = ({ actions = [], dismissed, onDismiss }) =>
             ))}
         </div>
     );
-
-ToastActions.propTypes = {
-    dismissed: PropTypes.bool.isRequired,
-    actions: PropTypes.arrayOf(
-        PropTypes.shape({
-            label: PropTypes.string.isRequired,
-            href: PropTypes.string,
-            onClick: PropTypes.func,
-        }),
-    ),
-    onDismiss: PropTypes.func.isRequired,
-};
 
 export { ToastAction, ToastActions };
 

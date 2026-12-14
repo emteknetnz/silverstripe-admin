@@ -1,40 +1,42 @@
-/* eslint-disable */
-// @ts-nocheck
-import React, { useRef, useMemo } from 'react';
-import PropTypes from 'prop-types';
-import i18n from 'i18n';
-import { withUnsavedChangesIndicatorTimer } from './UnsavedChangesIndicatorTimer';
+import { useState } from 'react';
+import { _t, inject } from '../../lib/i18n';
+import {
+    withUnsavedChangesIndicatorTimer,
+    type UnsavedChangesIndicatorState,
+    type UnsavedChangesLevel,
+} from './UnsavedChangesIndicatorTimer';
 
-const showComponent = (level) => ['notice', 'warning'].includes(level);
+const showComponent = (level: UnsavedChangesLevel) =>
+    ['notice', 'warning'].includes(level);
 
-const UnsavedChangesIndicator = ({ level = 'none', elapsedMinutes = 0 }) => {
-    // Use a ref instead of state to track previous level without causing re-renders
-    const prevLevelRef = useRef(level);
-
-    const ariaLive = useMemo(() => {
-        if (!showComponent(level)) {
-            prevLevelRef.current = level;
-            return 'off';
-        }
-        if (level !== prevLevelRef.current) {
-            prevLevelRef.current = level;
-            return 'polite';
-        } else {
-            return 'off';
-        }
-    }, [level, elapsedMinutes]);
+const UnsavedChangesIndicator = ({
+    level = 'none',
+    elapsedMinutes = 0,
+}: Partial<UnsavedChangesIndicatorState>) => {
+    // aria-live is polite only for the render where the level changed to a shown level
+    const [seen, setSeen] = useState<{
+        level: UnsavedChangesLevel;
+        elapsedMinutes: number;
+        ariaLive: 'off' | 'polite';
+    }>({ level, elapsedMinutes, ariaLive: 'off' });
+    let { ariaLive } = seen;
+    if (level !== seen.level || elapsedMinutes !== seen.elapsedMinutes) {
+        ariaLive =
+            level !== seen.level && showComponent(level) ? 'polite' : 'off';
+        setSeen({ level, elapsedMinutes, ariaLive });
+    }
 
     if (!showComponent(level)) {
         return null;
     }
     // String '0' is required for i18n.inject() to work correctly if using a value of 0
     const mins = elapsedMinutes || '0';
-    const message = i18n.inject(
-        i18n._t('Admin.UNSAVED_CHANGES_FULL', 'Unsaved changes: {mins} mins'),
+    const message = inject(
+        _t('Admin.UNSAVED_CHANGES_FULL', 'Unsaved changes: {mins} mins'),
         { mins },
     );
-    const shortMessage = i18n.inject(
-        i18n._t('Admin.UNSAVED_CHANGES_SHORT', '{mins} mins'),
+    const shortMessage = inject(
+        _t('Admin.UNSAVED_CHANGES_SHORT', '{mins} mins'),
         { mins },
     );
     const icon =
@@ -60,11 +62,6 @@ const UnsavedChangesIndicator = ({ level = 'none', elapsedMinutes = 0 }) => {
             </span>
         </div>
     );
-};
-
-UnsavedChangesIndicator.propTypes = {
-    level: PropTypes.oneOf(['none', 'notice', 'warning']),
-    elapsedMinutes: PropTypes.number,
 };
 
 export { UnsavedChangesIndicator as Component };

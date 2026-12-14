@@ -1,10 +1,14 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
-import Button from 'components/Button/Button';
+import type {
+    ButtonHTMLAttributes,
+    ElementType,
+    FocusEvent,
+    KeyboardEvent,
+    MouseEvent,
+    ReactNode,
+} from 'react';
+import Button from '../Button/Button';
 import classnames from 'classnames';
-import i18n from 'i18n';
-import PropTypes from 'prop-types';
+import { _t } from '../../lib/i18n';
 
 /**
  * High jack some keys to fire off matching events.
@@ -14,7 +18,16 @@ import PropTypes from 'prop-types';
  * @param onBackSpace Function to trigger when the backspace key is press.
  * @return void
  */
-const onKeyDown = (e, key, onDeleteKey, onBackSpace, onPrevious, onNext) => {
+type KeyHandler = (key: string) => void;
+
+const onKeyDown = (
+    e: KeyboardEvent,
+    key: string,
+    onDeleteKey: KeyHandler,
+    onBackSpace: KeyHandler,
+    onPrevious: KeyHandler,
+    onNext: KeyHandler,
+) => {
     switch (e.key) {
         case 'Backspace':
             e.preventDefault();
@@ -45,8 +58,27 @@ const onKeyDown = (e, key, onDeleteKey, onBackSpace, onPrevious, onNext) => {
  * @param value Optional value attached to the tag.
  * @returns {string}
  */
-const makeLabel = (key, label, value) =>
+const makeLabel = (key: string, label?: string, value?: string) =>
     (label || key) + (value ? `: ${value}` : '');
+
+export type TagProps = Omit<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    'onClick' | 'children' | 'label' | 'value'
+> & {
+    onClick?: KeyHandler;
+    onDelete?: KeyHandler;
+    onDeleteKey?: KeyHandler;
+    onBackSpace?: KeyHandler;
+    onPrevious?: KeyHandler;
+    onNext?: KeyHandler;
+    deletable?: boolean;
+    dataKey: string;
+    label?: string;
+    value?: string;
+    focusable?: boolean;
+    tag?: ElementType;
+    children?: ReactNode;
+};
 
 /**
  * Component to display a tag the user can interact with.
@@ -66,7 +98,7 @@ const Tag = ({
     focusable = true,
     tag = 'span',
     ...props
-}) => {
+}: TagProps) => {
     const title = makeLabel(dataKey, label, value);
     return (
         <Button
@@ -76,12 +108,12 @@ const Tag = ({
             className={classnames('tag-component', 'btn-sm', {
                 'tag-component--deletable': deletable,
             })}
-            onClick={(e) => {
+            onClick={(e: MouseEvent) => {
                 e.preventDefault();
                 onClick(dataKey);
             }}
             tabIndex={focusable ? 0 : undefined}
-            onKeyDown={(e) => {
+            onKeyDown={(e: KeyboardEvent) => {
                 onKeyDown(
                     e,
                     dataKey,
@@ -105,8 +137,8 @@ const Tag = ({
  * Move focus to parent element. We don't want delete button to be focusable.
  * @param e
  */
-const focusOnParent = (e) => {
-    e.target.parentElement.focus();
+const focusOnParent = (e: FocusEvent<HTMLElement>) => {
+    e.target.parentElement?.focus();
 };
 
 /**
@@ -117,34 +149,26 @@ const focusOnParent = (e) => {
  * @returns {*}
  * @constructor
  */
-const DeleteButton = ({ dataKey, onDelete }) => (
+const DeleteButton = ({
+    dataKey,
+    onDelete,
+}: {
+    dataKey: string;
+    onDelete: KeyHandler;
+}) => (
     <Button
-        onClick={(e) => {
+        onClick={(e: MouseEvent) => {
             e.stopPropagation();
             e.preventDefault();
             onDelete(dataKey);
         }}
-        aria-label={i18n._t('Admin.REMOVE_TAG', 'Remove Tag')}
-        title={i18n._t('Admin.REMOVE_TAG', 'Remove Tag')}
+        aria-label={_t('Admin.REMOVE_TAG', 'Remove Tag')}
+        title={_t('Admin.REMOVE_TAG', 'Remove Tag')}
         onFocus={focusOnParent}
         tabIndex={-1}
         className="tag-component__delete btn--no-text btn--icon-sm"
         icon="cancel"
     />
 );
-
-Tag.propTypes = {
-    onClick: PropTypes.func,
-    onDelete: PropTypes.func,
-    onDeleteKey: PropTypes.func,
-    onBackSpace: PropTypes.func,
-    onPrevious: PropTypes.func,
-    onNext: PropTypes.func,
-    deletable: PropTypes.bool,
-    dataKey: PropTypes.string,
-    label: PropTypes.string,
-    value: PropTypes.string,
-    focusable: PropTypes.bool,
-};
 
 export default Tag;

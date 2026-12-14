@@ -42,7 +42,7 @@ test('the snapshot has the exact section layout with an empty routes section', (
     const text = buildSnapshot();
     expect(
         text.startsWith(
-            '# exports\nbootShell\n\n# error codes\n400 invalid_json\n400 invalid_stage\n',
+            '# exports\nBackButton\nButton\nModalCloseButton\n_t\nbootShell\ninject\nsprintf\n\n# error codes\n400 invalid_json\n400 invalid_stage\n',
         ),
     ).toBe(true);
     expect(text.endsWith('\n500 server_error\n\n# routes\n')).toBe(true);
@@ -53,8 +53,16 @@ test('the snapshot has the exact section layout with an empty routes section', (
     ]);
 });
 
-test('the exports section is exactly bootShell', () => {
-    expect(sectionLines(buildSnapshot(), '# exports')).toEqual(['bootShell']);
+test('the exports section is exactly the seven library names', () => {
+    expect(sectionLines(buildSnapshot(), '# exports')).toEqual([
+        'BackButton',
+        'Button',
+        'ModalCloseButton',
+        '_t',
+        'bootShell',
+        'inject',
+        'sprintf',
+    ]);
 });
 
 test('every code in error-codes.json appears once, in file order', () => {

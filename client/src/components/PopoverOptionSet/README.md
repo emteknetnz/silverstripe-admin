@@ -7,39 +7,42 @@ This component can be viewed in the bundled pattern library
 Additionally a toggle component is provided as a basic implementation or example to get started.
 
 ### Example
+
 ```js
 const buttons = [
-  {
-    content: 'Button A',
-    key: 'A'
-  },
-  {
-    content: 'Button B',
-    key: 'B'
-  },
-  {
-    content: 'Button C',
-    key: 'C'
-  }
+    {
+        content: 'Button A',
+        key: 'A',
+    },
+    {
+        content: 'Button B',
+        key: 'B',
+    },
+    {
+        content: 'Button C',
+        key: 'C',
+    },
 ];
 
 const { isOpen } = state;
 
 // Example code - setting state should not be done in render
 const toggle = () => {
-  // Force setting state to the end of the execution queue to clear a potential race condition
-  // with entwine click handlers
-  window.setTimeout(() => this.setState({ isOpen: !this.state.isOpen }), 0);
+    // Force setting state to the end of the execution queue to clear a potential race condition
+    // with entwine click handlers
+    window.setTimeout(() => this.setState({ isOpen: !this.state.isOpen }), 0);
 };
 
 return (
-  <PopoverOptionSet
-    buttons={buttons}
-    target="someButtonID"
-    isOpen={isOpen}
-    toggle={toggle}
-    provideButtonClickHandler={button => event => { console.log('Clicked button:', button) }}
-  />
+    <PopoverOptionSet
+        buttons={buttons}
+        target="someButtonID"
+        isOpen={isOpen}
+        toggle={toggle}
+        provideButtonClickHandler={(button) => (event) => {
+            console.log('Clicked button:', button);
+        }}
+    />
 );
 ```
 
@@ -101,7 +104,7 @@ disableSearch: PropTypes.bool,
 ButtonComponent: PropTypes.elementType,
 
 // Various classNames that can be configured
-// NOTE that styles are applied to the defaults for these props. If you are not intending to add your own styles then 
+// NOTE that styles are applied to the defaults for these props. If you are not intending to add your own styles then
 // you MUST include the default values in your new props.
 // The values provided to these props is passed through the classnames helper function
 className: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
@@ -121,23 +124,25 @@ This component is provided to get started with a PopoverOptionSet
 
 ```js
 const buttons = [
-  {
-    content: 'Button A',
-    key: 'A'
-  },
-  {
-    content: 'Button B',
-    key: 'B'
-  },
-  {
-    content: 'Button C',
-    key: 'C'
-  }
+    {
+        content: 'Button A',
+        key: 'A',
+    },
+    {
+        content: 'Button B',
+        key: 'B',
+    },
+    {
+        content: 'Button C',
+        key: 'C',
+    },
 ];
 
 <PopoverOptionSetToggle
-  buttons={buttons}
-  provideButtonClickHandler={button => event => { console.log('Clicked button:', button) }}
-  id="Sample"
-/>
+    buttons={buttons}
+    provideButtonClickHandler={(button) => (event) => {
+        console.log('Clicked button:', button);
+    }}
+    id="Sample"
+/>;
 ```

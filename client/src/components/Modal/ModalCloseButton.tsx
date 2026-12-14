@@ -1,26 +1,25 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
-import PropTypes from 'prop-types';
-import Button from 'components/Button/Button';
-import i18n from 'i18n';
+import Button from '../Button/Button';
+import { _t } from '../../lib/i18n';
+
+export type ModalCloseButtonProps = {
+    classNames?: string;
+    onClosed?: () => void;
+};
 
 /**
  * Close button for inside a modal header
  */
-const ModalCloseButton = ({ onClosed, classNames }) => (
+const ModalCloseButton = ({
+    onClosed,
+    classNames = '',
+}: ModalCloseButtonProps) => (
     <Button
         className={`btn btn-close btn--icon-xl btn--no-text modal__close-button ${classNames}`}
         onClick={onClosed}
-        aria-label={i18n._t('Admin.CLOSE', 'Close')}
-        title={i18n._t('Admin.CLOSE', 'Close')}
+        aria-label={_t('Admin.CLOSE', 'Close')}
+        title={_t('Admin.CLOSE', 'Close')}
         icon="cancel"
     />
 );
-
-ModalCloseButton.propTypes = {
-    classNames: PropTypes.string,
-    onClosed: PropTypes.func,
-};
 
 export default ModalCloseButton;

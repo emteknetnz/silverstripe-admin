@@ -1,14 +1,29 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
-import { Button as BaseButton } from 'reactstrap';
+import type { ReactNode } from 'react';
+import {
+    Button as BaseButton,
+    type ButtonProps as BaseButtonProps,
+} from 'reactstrap';
 import classnames from 'classnames';
-import PropTypes from 'prop-types';
 
-const Button = ({ icon, className, noText = false, children, ...props }) => (
+export type ButtonProps = Omit<BaseButtonProps, 'children' | 'className'> & {
+    noText?: boolean;
+    icon?: string;
+    className?: string;
+    children?: ReactNode;
+};
+
+const Button = ({
+    icon,
+    className,
+    noText = false,
+    children,
+    ...props
+}: ButtonProps) => (
     <BaseButton
         className={classnames(className, { 'btn--no-text': noText })}
-        aria-label={noText ? children : undefined}
+        aria-label={
+            noText && typeof children === 'string' ? children : undefined
+        }
         {...props}
     >
         {icon && (
@@ -20,16 +35,5 @@ const Button = ({ icon, className, noText = false, children, ...props }) => (
         {noText ? undefined : children}
     </BaseButton>
 );
-
-Button.propTypes = {
-    ...BaseButton.propTypes,
-    noText: PropTypes.bool,
-    icon: PropTypes.string,
-};
-
-Button.defaultProps = {
-    ...BaseButton.defaultProps,
-    noText: false,
-};
 
 export default Button;

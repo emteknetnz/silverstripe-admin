@@ -1,6 +1,10 @@
-/* eslint-disable */
-// @ts-nocheck
 import PropTypes from 'prop-types';
+
+export type TagData = {
+    key: string;
+    label?: string;
+    value?: string;
+};
 
 const TagPropType = PropTypes.shape({
     key: PropTypes.string.isRequired,

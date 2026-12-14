@@ -1,11 +1,13 @@
-/* eslint-disable */
-// @ts-nocheck
-import React, { useState, useEffect, useRef } from 'react';
-import TagList from 'components/Tag/TagList';
-import ResizeAware from 'components/ResizeAware/ResizeAware';
+import { useState } from 'react';
 import classnames from 'classnames';
-import PropTypes from 'prop-types';
+import TagList, { type TagListProps } from './TagList';
+import ResizeAware from '../ResizeAware/ResizeAware';
 import SummaryTag from './SummaryTag';
+
+export type CompactTagListProps = TagListProps & {
+    maxSize?: number;
+    onSummary?: () => void;
+};
 
 /**
  * Extension of TagList that is aware of its size and switch to a summary view if greater than a
@@ -15,21 +17,15 @@ const CompactTagList = ({
     maxSize = 0,
     onSummary = () => {},
     ...listProps
-}) => {
+}: CompactTagListProps) => {
     const [showSummaryView, setShowSummaryView] = useState(false);
-    const nodeRef = useRef(null);
 
     /**
      * Measure the width of the root node. This will tell us what the maximum size our tag list can
      * be.
      * @returns {number}
      */
-    const getPlaceholderSize = () => {
-        const node = nodeRef.current;
-        if (!node) {
-            return 0;
-        }
-
+    const getPlaceholderSize = (node: HTMLElement) => {
         const placeholder = node.querySelector(
             '.compact-tag-list__placeholder',
         );
@@ -43,9 +39,8 @@ const CompactTagList = ({
 
     /**
      * Compare placeholderWidth to the max width and decide if we should the showSummaryView state.
-     * @param placeholderWidth
      */
-    const refreshShowSummaryView = (placeholderWidth) => {
+    const refreshShowSummaryView = (placeholderWidth: number) => {
         const newShowSummaryView = maxSize < placeholderWidth;
 
         if (showSummaryView !== newShowSummaryView) {
@@ -56,16 +51,17 @@ const CompactTagList = ({
     /**
      * Detect resizing of the TagList placeholder and compare it to the max width our component can
      * occupy. If it's bigger, the summary view is triggered.
-     * @param tagListDimension
      */
-    const onResize = (tagListDimension) => {
+    const onResize = (tagListDimension: { width: number }) => {
         refreshShowSummaryView(tagListDimension.width);
     };
 
-    useEffect(() => {
-        const placeholderWidth = getPlaceholderSize();
-        refreshShowSummaryView(placeholderWidth);
-    });
+    // A ref callback, because it needs the node and runs after every commit
+    const measureNode = (node: HTMLDivElement | null) => {
+        if (node) {
+            refreshShowSummaryView(getPlaceholderSize(node));
+        }
+    };
 
     const count = listProps.tags.length;
     const classes = classnames('compact-tag-list', {
@@ -73,7 +69,7 @@ const CompactTagList = ({
     });
 
     return (
-        <div className={classes} ref={nodeRef}>
+        <div className={classes} ref={measureNode}>
             <ResizeAware
                 onResize={onResize}
                 className="compact-tag-list__placeholder"
@@ -95,10 +91,5 @@ const CompactTagList = ({
         </div>
     );
 };
-
-CompactTagList.propTypes = Object.assign({}, TagList.propTypes, {
-    maxSize: PropTypes.number,
-    onSummary: PropTypes.func,
-});
 
 export default CompactTagList;

@@ -1,8 +1,4 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
-import PropTypes from 'prop-types';
-import { v4 as uuid } from 'uuid';
+import { useId } from 'react';
 
 /**
  * Renders a Silverstripe loading animation styled after the Silverstripe logo
@@ -18,10 +14,14 @@ import { v4 as uuid } from 'uuid';
  * the dash offset. That's what's actually animated to create the illusion
  * that the paths are being "drawn".
  */
-function Loading({ containerClass = 'flexbox-area-grow' }) {
+export type LoadingProps = {
+    containerClass?: string;
+};
+
+const Loading = ({ containerClass = 'flexbox-area-grow' }: LoadingProps) => {
     // If we are displaying many loading indicators at the same time, we need to have a unique ID.
-    // The ID does not need to be the same each time this component renders.
-    const id = uuid();
+    // useId gives each instance one stable id for its life.
+    const id = useId();
 
     return (
         <div className={containerClass}>
@@ -98,10 +98,6 @@ function Loading({ containerClass = 'flexbox-area-grow' }) {
             </div>
         </div>
     );
-}
-
-Loading.propTypes = {
-    containerClass: PropTypes.string,
 };
 
 export default Loading;

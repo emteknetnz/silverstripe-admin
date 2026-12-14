@@ -1,21 +1,19 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
-import PropTypes from 'prop-types';
-import i18n from 'i18n';
+import type { MouseEvent } from 'react';
 import { Toast as BsToast, ToastBody } from 'reactstrap';
 import classnames from 'classnames';
-import Button from 'components/Button/Button';
-import { ToastActions } from './ToastActions';
+import Button from '../Button/Button';
+import { _t } from '../../lib/i18n';
+import { ToastActions, type ToastActionDefinition } from './ToastActions';
 
-/**
- * Props for an individual Toast
- */
-export const toastShape = {
-    text: PropTypes.string.isRequired,
-    dismissed: PropTypes.bool.isRequired,
-    type: PropTypes.string.isRequired,
-    actions: PropTypes.arrayOf(PropTypes.shape(Button.propTypes)),
+// reactstrap's own default; its Fade has no default timeout under React 19
+const FADE_TIMEOUT_MS = 150;
+
+export type ToastProps = {
+    text: string;
+    dismissed: boolean;
+    type: string;
+    actions?: ToastActionDefinition[];
+    onDismiss?: () => void;
 };
 
 /**
@@ -27,9 +25,8 @@ const Toast = ({
     onDismiss = () => {},
     dismissed,
     actions = [],
-}) => {
-    // handler for close button
-    const toggle = (e) => {
+}: ToastProps) => {
+    const toggle = (e: MouseEvent) => {
         e.preventDefault();
         onDismiss();
     };
@@ -39,7 +36,11 @@ const Toast = ({
     });
 
     return (
-        <BsToast className={className} isOpen>
+        <BsToast
+            className={className}
+            isOpen
+            transition={{ timeout: FADE_TIMEOUT_MS, unmountOnExit: true }}
+        >
             <ToastBody className="toast__body">
                 <Button
                     className="toast__close"
@@ -48,7 +49,7 @@ const Toast = ({
                     onClick={toggle}
                     color="none"
                 >
-                    {i18n._t('Admin.DISMISS', 'Dismiss')}
+                    {_t('Admin.DISMISS', 'Dismiss')}
                 </Button>
                 <div
                     className="toast__content"
@@ -68,11 +69,6 @@ const Toast = ({
             )}
         </BsToast>
     );
-};
-
-Toast.propTypes = {
-    ...toastShape,
-    onDismiss: PropTypes.func,
 };
 
 export default Toast;

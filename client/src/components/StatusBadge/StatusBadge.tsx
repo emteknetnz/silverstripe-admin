@@ -1,12 +1,15 @@
-/* eslint-disable */
-// @ts-nocheck
-import React from 'react';
-import PropTypes from 'prop-types';
+import type { ReactNode } from 'react';
 import classnames from 'classnames';
 
-export const STATUSES = ['archived', 'draft', 'modified'];
+export const STATUSES = ['archived', 'draft', 'modified'] as const;
 
-const StatusBadge = ({ status, text, title }) => (
+export type StatusBadgeProps = {
+    status?: (typeof STATUSES)[number];
+    text: ReactNode;
+    title?: string;
+};
+
+const StatusBadge = ({ status, text, title }: StatusBadgeProps) => (
     <span
         className={classnames(
             'status-badge',
@@ -17,11 +20,5 @@ const StatusBadge = ({ status, text, title }) => (
         {text}
     </span>
 );
-
-StatusBadge.propTypes = {
-    status: PropTypes.oneOf(STATUSES),
-    text: PropTypes.node.isRequired,
-    title: PropTypes.string,
-};
 
 export default StatusBadge;
