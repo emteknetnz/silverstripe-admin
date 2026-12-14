@@ -1,17 +1,8 @@
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeAll, expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import Tip, { TIP_IMPORTANCE_LEVELS, TIP_TYPES, tipShape } from '../Tip';
 
 const baseProps = { content: 'Test content', fieldTitle: 'Test', id: 'test' };
-
-beforeAll(() => {
-    // reactstrap's Popover warns about defaultProps once per module load, so the
-    // first render would fail whichever test runs it. Take that render here.
-    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    render(<Tip {...baseProps} />);
-    cleanup();
-    spy.mockRestore();
-});
 
 afterEach(() => {
     cleanup();

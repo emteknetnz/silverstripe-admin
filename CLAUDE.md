@@ -8,7 +8,7 @@ This module is the core of the admin, and the module that the other seven build 
 
 ## Old code that remains
 
-keep 33, port 68, rewrite 82, delete 75 (258 files in all). The folders are `client/src/boot`, `components`, `containers`, `hooks`, `legacy`, `lib` and `state`; the SCSS in `styles` is outside the counts. `keep` files are converted to strict TypeScript in E0f. Epics for the rest: port E2 15, E3 14, E4 27, E5 11, E6 1; rewrite E2 21, E3 2, E4 42, E5 12, E6 5; delete E2 67, E4 1, E5 6, E6 1. Jest tests of converted files stay until E0f deletes them. `client/src/i18n.js` stays JavaScript.
+keep 33, port 68, rewrite 82, delete 75 (258 files in all). The folders are `client/src/boot`, `components`, `containers`, `hooks`, `legacy`, `lib` and `state`; the SCSS in `styles` is outside the counts. The `keep` files are strict TypeScript since E0f, with Vitest tests beside them. Epics for the rest: port E2 15, E3 14, E4 27, E5 11, E6 1; rewrite E2 21, E3 2, E4 42, E5 12, E6 5; delete E2 67, E4 1, E5 6, E6 1. `client/src/i18n.js` stays JavaScript.
 
 ## Skills
 
