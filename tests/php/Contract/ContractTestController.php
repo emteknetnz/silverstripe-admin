@@ -39,6 +39,9 @@ class ContractTestController extends Controller implements TestOnly
         if (!$isValid || !is_file($path)) {
             return $response->setStatusCode(404)->addHeader('Content-Type', 'text/plain')->setBody('Not found');
         }
+        if ($request->getVar('status')) {
+            $response->setStatusCode((int) $request->getVar('status'));
+        }
         return $response->addHeader('Content-Type', 'application/json')->setBody(file_get_contents($path));
     }
 }

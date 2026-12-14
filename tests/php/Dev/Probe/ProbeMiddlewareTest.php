@@ -15,7 +15,7 @@ use SilverStripe\Dev\FunctionalTest;
 
 class ProbeMiddlewareTest extends FunctionalTest
 {
-    protected $usesDatabase = false;
+    protected $usesDatabase = true;
 
     private const ID_PATTERN = '/^[0-9a-f]{16}$/';
 
@@ -135,6 +135,18 @@ class ProbeMiddlewareTest extends FunctionalTest
         $this->assertNull(Probe::requestId());
     }
 
+    public function testEscapingExceptionKeepsTheRoleOnTheRequestLine(): void
+    {
+        try {
+            $this->get('probe-middleware-test/fail', null, ['X-Jig-Role' => 'editor']);
+        } catch (RuntimeException) {
+        }
+        $lines = $this->linesOfType('request');
+        $this->assertCount(1, $lines);
+        $this->assertSame(500, $lines[0]['status']);
+        $this->assertSame('editor', $lines[0]['role'] ?? null);
+    }
+
     public function testPassesThroughOutsideDev(): void
     {
         $expected = HTTPResponse::create('ok', 200);
@@ -152,5 +164,76 @@ class ProbeMiddlewareTest extends FunctionalTest
         $this->assertNull($response->getHeader('X-Request-Id'));
         $this->assertSame([], Probe::collected());
         $this->assertNull(Probe::requestId());
+    }
+
+    public static function provideValidRoleIsRecorded(): array
+    {
+        return [
+            'administrator' => ['role' => 'administrator'],
+            'editor' => ['role' => 'editor'],
+            'viewer' => ['role' => 'viewer'],
+            'no-permissions' => ['role' => 'no-permissions'],
+            'anonymous' => ['role' => 'anonymous'],
+        ];
+    }
+
+    #[DataProvider('provideValidRoleIsRecorded')]
+    public function testValidRoleIsRecorded(string $role): void
+    {
+        $response = $this->get('probe-middleware-test/item/1', null, ['X-Jig-Role' => $role]);
+        $this->assertSame(200, $response->getStatusCode());
+        $lines = $this->linesOfType('request');
+        $this->assertCount(1, $lines);
+        $this->assertSame($role, $lines[0]['role'] ?? null);
+    }
+
+    public static function provideInvalidRoleIsLeftOut(): array
+    {
+        return [
+            'unknown role' => ['role' => 'superuser'],
+            'wrong case' => ['role' => 'Editor'],
+            'empty' => ['role' => ''],
+            'padded' => ['role' => ' editor'],
+        ];
+    }
+
+    #[DataProvider('provideInvalidRoleIsLeftOut')]
+    public function testInvalidRoleIsLeftOut(string $role): void
+    {
+        $response = $this->get('probe-middleware-test/item/1', null, ['X-Jig-Role' => $role]);
+        $this->assertSame(200, $response->getStatusCode());
+        $lines = $this->linesOfType('request');
+        $this->assertCount(1, $lines);
+        $this->assertArrayNotHasKey('role', $lines[0]);
+    }
+
+    public function testErrorResponseRecordsItsErrorCodes(): void
+    {
+        $response = $this->get('probe-middleware-test/invalid');
+        $this->assertSame(400, $response->getStatusCode());
+        $lines = $this->linesOfType('request');
+        $this->assertCount(1, $lines);
+        $this->assertSame(400, $lines[0]['status']);
+        $this->assertSame(['first-code', 'second-code'], $lines[0]['errorCodes'] ?? null);
+    }
+
+    public function testNonJsonErrorAndMissingRoleHeaderLeaveBothFieldsOut(): void
+    {
+        $response = $this->get('probe-middleware-test/missing');
+        $this->assertSame(404, $response->getStatusCode());
+        $lines = $this->linesOfType('request');
+        $this->assertCount(1, $lines);
+        $this->assertSame(404, $lines[0]['status']);
+        $this->assertArrayNotHasKey('errorCodes', $lines[0]);
+        $this->assertArrayNotHasKey('role', $lines[0]);
+    }
+
+    public function testErrorEnvelopeBelowStatus400RecordsNoErrorCodes(): void
+    {
+        $response = $this->get('probe-middleware-test/notAnError');
+        $this->assertSame(200, $response->getStatusCode());
+        $lines = $this->linesOfType('request');
+        $this->assertCount(1, $lines);
+        $this->assertArrayNotHasKey('errorCodes', $lines[0]);
     }
 }

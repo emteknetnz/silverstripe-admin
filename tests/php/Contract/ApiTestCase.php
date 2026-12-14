@@ -3,14 +3,70 @@
 namespace SilverStripe\Admin\Tests\Contract;
 
 use SilverStripe\Admin\Dev\Probe\Probe;
+use SilverStripe\Admin\Dev\Sabotage;
+use SilverStripe\Admin\Tests\Checks\TableChecksums;
 use SilverStripe\Admin\Tests\Dev\Probe\ProbeLogAssertions;
+use InvalidArgumentException;
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Dev\FunctionalTest;
+use SilverStripe\Security\Group;
+use SilverStripe\Security\Member;
+use SilverStripe\Security\Permission;
 
 abstract class ApiTestCase extends FunctionalTest
 {
     use ContractAssertions;
     use ProbeLogAssertions;
+
+    /**
+     * Copied from app/src/Jig/JigUsers.php, which admin may not use
+     */
+    private const ROLE_PERMISSIONS = [
+        'administrator' => ['ADMIN'],
+        'editor' => [
+            'CMS_ACCESS_CMSMain',
+            'CMS_ACCESS_AssetAdmin',
+            'CMS_ACCESS_ReportAdmin',
+            'SITETREE_REORGANISE',
+            'EDIT_SITECONFIG',
+        ],
+        'viewer' => ['CMS_ACCESS_CMSMain', 'CMS_ACCESS_AssetAdmin', 'CMS_ACCESS_ReportAdmin'],
+        'no-permissions' => [],
+    ];
+
+    private string $role = '';
+
+    /**
+     * @var array<string, Member>
+     */
+    private array $roleMembers = [];
+
+    protected function actAs(string $role): void
+    {
+        if ($role !== 'anonymous' && !isset(ApiTestCase::ROLE_PERMISSIONS[$role])) {
+            throw new InvalidArgumentException("Unknown role \"$role\"");
+        }
+        $this->role = $role;
+        if ($role === 'anonymous') {
+            $this->logOut();
+            return;
+        }
+        if (!isset($this->roleMembers[$role])) {
+            $member = Member::create(['Email' => "jig-$role@example.com"]);
+            $member->write();
+            $permissions = ApiTestCase::ROLE_PERMISSIONS[$role];
+            if ($permissions) {
+                $group = Group::create(['Title' => "Jig $role"]);
+                $group->write();
+                foreach ($permissions as $code) {
+                    Permission::grant($group->ID, $code);
+                }
+                $group->Members()->add($member);
+            }
+            $this->roleMembers[$role] = $member;
+        }
+        $this->logInAs($this->roleMembers[$role]);
+    }
 
     protected function assertStatus(int $expected, HTTPResponse $response, string $message = ''): void
     {
@@ -46,18 +102,30 @@ abstract class ApiTestCase extends FunctionalTest
         string $schema,
         array|object|null $body = null,
         array $headers = [],
-        ?string $fixture = null
+        ?string $fixture = null,
+        bool $writesLive = false
     ): HTTPResponse {
         $headers = array_merge(['Content-Type' => 'application/json', 'Accept' => 'application/json'], $headers);
+        if ($this->role !== '') {
+            $headers['X-Jig-Role'] = $this->role;
+        }
         $json = $body === null ? null : json_encode($body);
+        $checkTables = !in_array($method, ['GET', 'HEAD'], true) && !Sabotage::isOn('table-check');
+        $liveBefore = $checkTables ? TableChecksums::of(TableChecksums::liveTables()) : [];
         $response = $this->mainSession->sendRequest($method, $url, [], $headers, null, $json);
+        if ($checkTables && !$writesLive) {
+            $changed = array_keys(array_diff_assoc(TableChecksums::of(TableChecksums::liveTables()), $liveBefore));
+            if ($changed) {
+                $this->fail("$method $url changed $changed[0] without declaring that it writes the live stage");
+            }
+        }
         if ($response->getStatusCode() === 204) {
             return $response;
         }
         $responseBody = (string) $response->getBody();
         json_decode($responseBody);
         $this->assertSame(JSON_ERROR_NONE, json_last_error(), "The response body of $method $url is not JSON");
-        $this->assertMatchesContract($responseBody, $schema);
+        $this->assertMatchesContract($responseBody, $response->getStatusCode() >= 400 ? 'error' : $schema);
         if ($fixture !== null) {
             $this->recordContractFixture($responseBody, $schema, $fixture);
         }
@@ -69,23 +137,35 @@ abstract class ApiTestCase extends FunctionalTest
         return $this->apiRequest('GET', $url, $schema);
     }
 
-    protected function apiPost(string $url, string $schema, array|object|null $body = null): HTTPResponse
-    {
-        return $this->apiRequest('POST', $url, $schema, $body);
+    protected function apiPost(
+        string $url,
+        string $schema,
+        array|object|null $body = null,
+        bool $writesLive = false
+    ): HTTPResponse {
+        return $this->apiRequest('POST', $url, $schema, $body, writesLive: $writesLive);
     }
 
-    protected function apiPatch(string $url, string $schema, array|object|null $body = null): HTTPResponse
-    {
-        return $this->apiRequest('PATCH', $url, $schema, $body);
+    protected function apiPatch(
+        string $url,
+        string $schema,
+        array|object|null $body = null,
+        bool $writesLive = false
+    ): HTTPResponse {
+        return $this->apiRequest('PATCH', $url, $schema, $body, writesLive: $writesLive);
     }
 
-    protected function apiPut(string $url, string $schema, array|object|null $body = null): HTTPResponse
-    {
-        return $this->apiRequest('PUT', $url, $schema, $body);
+    protected function apiPut(
+        string $url,
+        string $schema,
+        array|object|null $body = null,
+        bool $writesLive = false
+    ): HTTPResponse {
+        return $this->apiRequest('PUT', $url, $schema, $body, writesLive: $writesLive);
     }
 
-    protected function apiDelete(string $url, string $schema): HTTPResponse
+    protected function apiDelete(string $url, string $schema, bool $writesLive = false): HTTPResponse
     {
-        return $this->apiRequest('DELETE', $url, $schema);
+        return $this->apiRequest('DELETE', $url, $schema, writesLive: $writesLive);
     }
 }

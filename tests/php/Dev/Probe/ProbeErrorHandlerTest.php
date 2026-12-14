@@ -47,6 +47,18 @@ class ProbeErrorHandlerTest extends SapphireTest
         $this->assertSame([], $this->linesOfType('deprecation'));
     }
 
+    public function testWarningsBreakStopsTheHandlerThrowing(): void
+    {
+        $original = getenv('SS_JIG_SABOTAGE');
+        putenv('SS_JIG_SABOTAGE=warnings');
+        try {
+            $result = ProbeErrorHandler::handleError(E_WARNING, 'probe handler sabotage message', __FILE__, 123);
+            $this->assertIsBool($result);
+        } finally {
+            putenv($original === false ? 'SS_JIG_SABOTAGE' : 'SS_JIG_SABOTAGE=' . $original);
+        }
+    }
+
     public static function provideDeprecationIsCounted(): array
     {
         return [

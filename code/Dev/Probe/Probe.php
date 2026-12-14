@@ -5,6 +5,7 @@ namespace SilverStripe\Admin\Dev\Probe;
 use DateTimeImmutable;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
+use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Environment;
 use stdClass;
 use Throwable;
@@ -17,6 +18,8 @@ class Probe
     private const REQUEST_ID_PATTERN = '/^[A-Za-z0-9-]{8,64}$/';
 
     private const LOG_NAME_PATTERN = '/^[a-z0-9-]+$/';
+
+    private const ROLES = ['administrator', 'editor', 'viewer', 'no-permissions', 'anonymous'];
 
     private const SKIPPED_PREFIXES = [
         'vendor/silverstripe/framework/',
@@ -58,6 +61,10 @@ class Probe
             'url' => '/' . ltrim($request->getURL(true), '/'),
             'route' => Probe::routeTemplate($path),
         ];
+        $role = $request->getHeader('X-Jig-Role');
+        if (is_string($role) && in_array($role, Probe::ROLES, true)) {
+            Probe::$requestData['role'] = $role;
+        }
         return $id;
     }
 
@@ -81,6 +88,32 @@ class Probe
         Probe::$requestData = [];
         Probe::$queries = [];
         Probe::$notes = [];
+    }
+
+    /**
+     * Adds the optional `errorCodes` field to the request line.
+     */
+    public static function recordResponse(HTTPRequest $request, HTTPResponse $response): void
+    {
+        if (!Director::isDev() || Probe::$requestId === null) {
+            return;
+        }
+        if ($response->getStatusCode() < 400) {
+            return;
+        }
+        $body = json_decode((string) $response->getBody(), true);
+        if (!is_array($body) || ($body['status'] ?? null) !== 'error' || !is_array($body['errors'] ?? null)) {
+            return;
+        }
+        $codes = [];
+        foreach ($body['errors'] as $error) {
+            if (is_array($error) && is_string($error['code'] ?? null)) {
+                $codes[] = $error['code'];
+            }
+        }
+        if ($codes) {
+            Probe::$requestData['errorCodes'] = $codes;
+        }
     }
 
     public static function requestId(): ?string
@@ -148,7 +181,10 @@ class Probe
         }
         if (Probe::$collected !== null) {
             Probe::$collected[] = json_decode($json, true);
-            return;
+            $name = Environment::getEnv('SS_PROBE_LOG');
+            if (!is_string($name) || $name === '') {
+                return;
+            }
         }
         $directory = BASE_PATH . '/jig/.state/probe';
         if (!is_dir($directory)) {

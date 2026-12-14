@@ -11,7 +11,7 @@ use stdClass;
 
 class ApiTestCaseTest extends ApiTestCase
 {
-    protected $usesDatabase = false;
+    protected $usesDatabase = true;
 
     private const SS_BOOT_BYTES = <<<'JSON'
 {

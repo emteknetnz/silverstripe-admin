@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { onIdle } from '../../lib/probe';
 import './AdminShell.css';
 
 export const AdminShell = () => {
@@ -6,9 +7,8 @@ export const AdminShell = () => {
 
     useEffect(() => {
         // Later epics' scripts wait for this attribute
-        frameRef.current
-            ?.closest('#shell-root')
-            ?.setAttribute('data-ss-ready', 'true');
+        const root = frameRef.current?.closest('#shell-root');
+        return onIdle(() => root?.setAttribute('data-ss-ready', 'true'));
     }, []);
 
     return <main className="admin-shell" ref={frameRef} />;

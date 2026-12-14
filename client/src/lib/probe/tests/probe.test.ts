@@ -1,11 +1,16 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import {
     REQUEST_ID_HEADER,
+    apiCallFinished,
+    apiCallStarted,
     clearProbeEvents,
     createRequestId,
     getProbeEvents,
+    inFlight,
+    onIdle,
     probe,
     type ProbeEvent,
+    type TimedProbeEvent,
 } from '../index';
 
 const now = 1700000000000;
@@ -14,12 +19,20 @@ const mockDebug = () => vi.spyOn(console, 'debug').mockImplementation(() => {});
 
 let debugSpy = mockDebug();
 
+const drain = () => {
+    while (inFlight() > 0) {
+        apiCallFinished();
+    }
+};
+
 beforeEach(() => {
+    drain();
     clearProbeEvents();
     debugSpy = mockDebug();
 });
 
 afterEach(() => {
+    drain();
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
 });
@@ -127,4 +140,113 @@ test('probe does nothing outside dev', () => {
     probe({ type: 'component-load', name: 'x', ms: 1 });
     expect(getProbeEvents()).toEqual([]);
     expect(debugSpy).not.toHaveBeenCalled();
+});
+
+test('probe emits when NODE_ENV is development even though DEV is false', () => {
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('NODE_ENV', 'development');
+    vi.spyOn(Date, 'now').mockReturnValue(now);
+    probe({ type: 'component-load', name: 'x', ms: 1 });
+    expect(getProbeEvents()).toEqual([
+        { type: 'component-load', name: 'x', ms: 1, t: now },
+    ]);
+    expect(debugSpy).toHaveBeenCalledTimes(1);
+    expect(debugSpy.mock.calls[0]?.[0]).toBe('[ss-probe]');
+});
+
+test('probe stays silent when DEV is false and NODE_ENV is production', () => {
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('NODE_ENV', 'production');
+    probe({ type: 'component-load', name: 'x', ms: 1 });
+    expect(getProbeEvents()).toEqual([]);
+    expect(debugSpy).not.toHaveBeenCalled();
+});
+
+test('getProbeEvents items carry t', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(now);
+    probe({ type: 'slot-run', slot: 'S', count: 1 });
+    const first: TimedProbeEvent | undefined = getProbeEvents()[0];
+    const t: number | undefined = first?.t;
+    expect(t).toBe(now);
+});
+
+test('inFlight starts at 0 and follows started and finished calls', () => {
+    const reads: number[] = [inFlight()];
+    apiCallStarted();
+    apiCallStarted();
+    reads.push(inFlight());
+    apiCallFinished();
+    reads.push(inFlight());
+    apiCallFinished();
+    reads.push(inFlight());
+    expect(reads).toEqual([0, 2, 1, 0]);
+});
+
+test('apiCallFinished never takes the count below 0', () => {
+    apiCallFinished();
+    apiCallFinished();
+    expect(inFlight()).toBe(0);
+    apiCallStarted();
+    expect(inFlight()).toBe(1);
+});
+
+test('the counter works when probes do not emit', () => {
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('NODE_ENV', 'production');
+    apiCallStarted();
+    expect(inFlight()).toBe(1);
+    const callback = vi.fn();
+    onIdle(callback);
+    apiCallFinished();
+    expect(inFlight()).toBe(0);
+    expect(callback).toHaveBeenCalledTimes(1);
+    expect(getProbeEvents()).toEqual([]);
+});
+
+test('onIdle with nothing in flight calls back at once', () => {
+    const callback = vi.fn();
+    const unsubscribe = onIdle(callback);
+    expect(callback).toHaveBeenCalledTimes(1);
+    expect(callback).toHaveBeenCalledWith();
+    expect(typeof unsubscribe).toBe('function');
+    expect(() => unsubscribe()).not.toThrow();
+    apiCallStarted();
+    apiCallFinished();
+    expect(callback).toHaveBeenCalledTimes(1);
+});
+
+test('onIdle with one call in flight waits until it finishes, then fires once', () => {
+    apiCallStarted();
+    const callback = vi.fn();
+    onIdle(callback);
+    expect(callback).not.toHaveBeenCalled();
+    apiCallFinished();
+    expect(callback).toHaveBeenCalledTimes(1);
+    apiCallStarted();
+    apiCallFinished();
+    expect(callback).toHaveBeenCalledTimes(1);
+});
+
+test('onIdle waits for the count to reach 0, not for any one call', () => {
+    apiCallStarted();
+    apiCallStarted();
+    const callback = vi.fn();
+    onIdle(callback);
+    apiCallFinished();
+    expect(inFlight()).toBe(1);
+    expect(callback).not.toHaveBeenCalled();
+    apiCallFinished();
+    expect(callback).toHaveBeenCalledTimes(1);
+});
+
+test('an unsubscribed onIdle callback never fires', () => {
+    apiCallStarted();
+    const kept = vi.fn();
+    const dropped = vi.fn();
+    onIdle(kept);
+    const unsubscribe = onIdle(dropped);
+    unsubscribe();
+    apiCallFinished();
+    expect(dropped).not.toHaveBeenCalled();
+    expect(kept).toHaveBeenCalledTimes(1);
 });

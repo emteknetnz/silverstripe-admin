@@ -12,6 +12,10 @@ class ContractValidator
 {
     private const ID_PREFIX = 'https://schemas.silverstripe.org/admin/contract/';
 
+    private const TEST_PREFIX = 'test:';
+
+    private const TEST_ID_PREFIX = 'https://schemas.silverstripe.org/admin/test/';
+
     private const SCHEMA_SUFFIX = '.schema.json';
 
     private Validator $validator;
@@ -25,6 +29,7 @@ class ContractValidator
         $this->validator->setStopAtFirstError(false);
         $this->validator->setMaxErrors(100);
         $this->validator->resolver()->registerPrefix(ContractValidator::ID_PREFIX, $this->schemaDir . '/');
+        $this->validator->resolver()->registerPrefix(ContractValidator::TEST_ID_PREFIX, __DIR__ . '/../Checks/schemas/');
     }
 
     /**
@@ -52,13 +57,19 @@ class ContractValidator
      */
     public function validate(mixed $data, string $schema): array
     {
-        if (!in_array($schema, $this->getSchemaNames(), true)) {
+        if (str_starts_with($schema, ContractValidator::TEST_PREFIX)) {
+            $name = substr($schema, strlen(ContractValidator::TEST_PREFIX));
+            $isKnown = preg_match('/^[a-z0-9-]+$/', $name)
+                && is_file(__DIR__ . '/../Checks/schemas/' . $name . ContractValidator::SCHEMA_SUFFIX);
+            $uri = ContractValidator::TEST_ID_PREFIX . $name . ContractValidator::SCHEMA_SUFFIX;
+        } else {
+            $isKnown = in_array($schema, $this->getSchemaNames(), true);
+            $uri = ContractValidator::ID_PREFIX . $schema . ContractValidator::SCHEMA_SUFFIX;
+        }
+        if (!$isKnown) {
             throw new LogicException("Unknown contract schema \"$schema\"");
         }
-        $result = $this->validator->validate(
-            $this->toJsonValue($data),
-            ContractValidator::ID_PREFIX . $schema . ContractValidator::SCHEMA_SUFFIX
-        );
+        $result = $this->validator->validate($this->toJsonValue($data), $uri);
         $error = $result->error();
         if ($error === null) {
             return [];

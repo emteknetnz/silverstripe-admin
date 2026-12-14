@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "JigCheckRecord",
+  "type": "object",
+  "properties": {
+    "id": { "type": "integer" },
+    "title": { "type": "string" },
+    "content": { "type": "string" },
+    "code": { "type": "string" }
+  },
+  "required": ["id", "title", "content", "code"],
+  "additionalProperties": false
+}

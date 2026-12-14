@@ -16,7 +16,11 @@ export type ProbeEvent =
     | { type: 'slot-run'; slot: string; count: number }
     | { type: 'error-boundary'; boundary: string; message: string };
 
-let events: ProbeEvent[] = [];
+export type TimedProbeEvent = ProbeEvent & { t: number };
+
+let events: TimedProbeEvent[] = [];
+let pending = 0;
+let idleCallbacks: Array<() => void> = [];
 
 export const createRequestId = (): string => {
     const bytes = crypto.getRandomValues(new Uint8Array(8));
@@ -26,10 +30,10 @@ export const createRequestId = (): string => {
 };
 
 export const probe = (event: ProbeEvent): void => {
-    if (!import.meta.env.DEV) {
+    if (!import.meta.env.DEV && process.env.NODE_ENV !== 'development') {
         return;
     }
-    const eventWithTime = { ...event, t: Date.now() };
+    const eventWithTime: TimedProbeEvent = { ...event, t: Date.now() };
     events.push(eventWithTime);
     if (events.length > MAX_EVENTS) {
         events.shift();
@@ -37,8 +41,34 @@ export const probe = (event: ProbeEvent): void => {
     console.debug('[ss-probe]', JSON.stringify(eventWithTime));
 };
 
-export const getProbeEvents = (): readonly ProbeEvent[] => events;
+export const getProbeEvents = (): readonly TimedProbeEvent[] => events;
 
 export const clearProbeEvents = (): void => {
     events = [];
+};
+
+export const inFlight = (): number => pending;
+
+export const apiCallStarted = (): void => {
+    pending += 1;
+};
+
+export const apiCallFinished = (): void => {
+    pending = Math.max(0, pending - 1);
+    if (pending === 0) {
+        const callbacks = idleCallbacks;
+        idleCallbacks = [];
+        callbacks.forEach((callback) => callback());
+    }
+};
+
+export const onIdle = (callback: () => void): (() => void) => {
+    if (pending === 0) {
+        callback();
+        return () => {};
+    }
+    idleCallbacks.push(callback);
+    return () => {
+        idleCallbacks = idleCallbacks.filter((item) => item !== callback);
+    };
 };

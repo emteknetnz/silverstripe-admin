@@ -24,6 +24,7 @@ class ProbeMiddleware implements HTTPMiddleware
             $response = $delegate($request);
             if ($response instanceof HTTPResponse) {
                 $status = $response->getStatusCode();
+                Probe::recordResponse($request, $response);
                 $response->addHeader('X-Request-Id', $requestId);
             }
             return $response;

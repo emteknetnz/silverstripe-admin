@@ -5,6 +5,7 @@ namespace SilverStripe\Admin\Tests\Dev\Probe;
 use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\Assert;
 use SilverStripe\Admin\Dev\Probe\Probe;
+use SilverStripe\Admin\Dev\Sabotage;
 
 /**
  * Fails a test on a probe line at warning or above that it did not expect.
@@ -40,7 +41,7 @@ trait ProbeLogAssertions
             $unexpected[] = json_encode($line, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         }
         $this->addToAssertionCount(1);
-        if ($unexpected) {
+        if ($unexpected && !Sabotage::isOn('log-lines')) {
             Assert::fail("Unexpected probe lines:\n" . implode("\n", $unexpected));
         }
     }

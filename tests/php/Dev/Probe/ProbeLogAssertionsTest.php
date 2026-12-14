@@ -53,6 +53,20 @@ class ProbeLogAssertionsTest extends SapphireTest
         $this->assertStringContainsString('probe assertions unexpected line', $message);
     }
 
+    public function testLogLinesBreakStopsTheUnexpectedLineCheck(): void
+    {
+        $original = getenv('SS_JIG_SABOTAGE');
+        putenv('SS_JIG_SABOTAGE=log-lines');
+        try {
+            $this->writeLog('warning', 'probe assertions sabotage line');
+            $message = $this->catchFailureMessage();
+            Probe::startCollecting();
+            $this->assertNull($message);
+        } finally {
+            putenv($original === false ? 'SS_JIG_SABOTAGE' : 'SS_JIG_SABOTAGE=' . $original);
+        }
+    }
+
     public function testExceptionLineFails(): void
     {
         Probe::exception(new RuntimeException('probe assertions boom'));

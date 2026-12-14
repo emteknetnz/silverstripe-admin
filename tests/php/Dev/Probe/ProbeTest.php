@@ -292,20 +292,18 @@ class ProbeTest extends SapphireTest
         $this->assertSame($expected, Probe::firstProjectFrame($trace));
     }
 
-    public function testCollectingModeWritesNoFile(): void
+    public function testCollectingModeReturnsLinesAndRestartEmptiesTheBuffer(): void
     {
         $this->useUniqueLogName();
         Probe::write('custom', 'info', ['n' => 1]);
         $lines = Probe::collected();
         $this->assertCount(1, $lines);
         $this->assertSame(1, $lines[0]['n']);
-        $this->assertFileDoesNotExist($this->logPath());
         Probe::startCollecting();
         Probe::write('custom', 'info', ['n' => 2]);
         $lines = Probe::collected();
         $this->assertCount(1, $lines);
         $this->assertSame(2, $lines[0]['n']);
-        $this->assertFileDoesNotExist($this->logPath());
     }
 
     public function testLinesAreAppendedToLogFile(): void

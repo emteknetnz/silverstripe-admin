@@ -3,6 +3,7 @@
 namespace SilverStripe\Admin\Dev\Probe;
 
 use ErrorException;
+use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Logging\MonologErrorHandler;
 
@@ -40,6 +41,9 @@ class ProbeErrorHandler extends MonologErrorHandler
                 Probe::write('log', 'warning', ['message' => $errstr, 'channel' => 'probe-error-handler']);
                 return true;
             }
+        }
+        if (Sabotage::isOn('warnings')) {
+            return true;
         }
         throw new ErrorException($errstr, 0, $errno, $errfile, $errline);
     }
