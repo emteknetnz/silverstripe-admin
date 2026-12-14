@@ -23,17 +23,17 @@ const BACKWARD = false;
  * @returns {boolean} Whatever a sibling was found in the requested direction.
  */
 const moveFocus = (direction) => {
-  const sibling =
-    document.activeElement[
-      direction ? 'nextElementSibling' : 'previousElementSibling'
-    ];
+    const sibling =
+        document.activeElement[
+            direction ? 'nextElementSibling' : 'previousElementSibling'
+        ];
 
-  if (sibling) {
-    sibling.focus();
-    return true;
-  }
+    if (sibling) {
+        sibling.focus();
+        return true;
+    }
 
-  return false;
+    return false;
 };
 
 /**
@@ -56,58 +56,62 @@ const moveFocus = (direction) => {
  * @constructor
  */
 const TagList = ({
-  tags,
-  deletable = false,
-  focusable = true,
-  onTagDelete = () => {},
-  onTagClick = () => {},
-  onHolderFocus = () => {},
+    tags,
+    deletable = false,
+    focusable = true,
+    onTagDelete = () => {},
+    onTagClick = () => {},
+    onHolderFocus = () => {},
 }) => {
-  const onDeleteKey = (key) => {
-    // eslint-disable-next-line  no-unused-expressions
-    moveFocus(FORWARD) || onHolderFocus();
-    onTagDelete(key);
-  };
+    const onDeleteKey = (key) => {
+        // eslint-disable-next-line  no-unused-expressions
+        moveFocus(FORWARD) || onHolderFocus();
+        onTagDelete(key);
+    };
 
-  const onBackSpace = (key) => {
-    // eslint-disable-next-line  no-unused-expressions
-    moveFocus(BACKWARD) || moveFocus(FORWARD) || onHolderFocus();
-    onTagDelete(key);
-  };
+    const onBackSpace = (key) => {
+        // eslint-disable-next-line  no-unused-expressions
+        moveFocus(BACKWARD) || moveFocus(FORWARD) || onHolderFocus();
+        onTagDelete(key);
+    };
 
-  return (
-    <ul className="tag-list">
-      {tags.map((props) => (
-        <Tag
-          {...props}
-          tag="li"
-          deletable={deletable}
-          dataKey={props.key}
-          focusable={focusable}
-          onDelete={onTagDelete}
-          onDeleteKey={deletable && onTagDelete ? onDeleteKey : undefined}
-          onBackSpace={deletable && onTagDelete ? onBackSpace : undefined}
-          // eslint-disable-next-line  no-unused-expressions
-          onNext={() => {
-            moveFocus(FORWARD) || onHolderFocus();
-          }}
-          onPrevious={() => {
-            moveFocus(BACKWARD);
-          }}
-          onClick={onTagClick}
-        />
-      ))}
-    </ul>
-  );
+    return (
+        <ul className="tag-list">
+            {tags.map((props) => (
+                <Tag
+                    {...props}
+                    tag="li"
+                    deletable={deletable}
+                    dataKey={props.key}
+                    focusable={focusable}
+                    onDelete={onTagDelete}
+                    onDeleteKey={
+                        deletable && onTagDelete ? onDeleteKey : undefined
+                    }
+                    onBackSpace={
+                        deletable && onTagDelete ? onBackSpace : undefined
+                    }
+                    // eslint-disable-next-line  no-unused-expressions
+                    onNext={() => {
+                        moveFocus(FORWARD) || onHolderFocus();
+                    }}
+                    onPrevious={() => {
+                        moveFocus(BACKWARD);
+                    }}
+                    onClick={onTagClick}
+                />
+            ))}
+        </ul>
+    );
 };
 
 TagList.propTypes = {
-  onTagClick: PropTypes.func,
-  onTagDelete: PropTypes.func,
-  onHolderFocus: PropTypes.func,
-  deletable: PropTypes.bool,
-  tags: PropTypes.arrayOf(TagPropType),
-  focusable: PropTypes.bool,
+    onTagClick: PropTypes.func,
+    onTagDelete: PropTypes.func,
+    onHolderFocus: PropTypes.func,
+    deletable: PropTypes.bool,
+    tags: PropTypes.arrayOf(TagPropType),
+    focusable: PropTypes.bool,
 };
 
 export { TagList as Component };

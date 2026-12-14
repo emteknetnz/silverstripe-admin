@@ -10,24 +10,24 @@ import { useInRouterContext, Link as RouterLink } from 'react-router-dom';
  * contexts without a router (e.g. inside an image upload modal).
  */
 function Link({ children, href, ...props }) {
-  const hasRouter = useInRouterContext();
-  const LinkComponent = hasRouter ? RouterLink : 'a';
+    const hasRouter = useInRouterContext();
+    const LinkComponent = hasRouter ? RouterLink : 'a';
 
-  return (
-    <LinkComponent
-      // eslint-disable-next-line react/jsx-props-no-spreading
-      {...props}
-      to={hasRouter ? href : undefined}
-      href={hasRouter ? undefined : href}
-    >
-      {children}
-    </LinkComponent>
-  );
+    return (
+        <LinkComponent
+            // eslint-disable-next-line react/jsx-props-no-spreading
+            {...props}
+            to={hasRouter ? href : undefined}
+            href={hasRouter ? undefined : href}
+        >
+            {children}
+        </LinkComponent>
+    );
 }
 
 Link.propTypes = {
-  children: PropTypes.node.isRequired,
-  href: PropTypes.string.isRequired,
+    children: PropTypes.node.isRequired,
+    href: PropTypes.string.isRequired,
 };
 
 export default Link;

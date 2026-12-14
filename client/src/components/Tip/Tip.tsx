@@ -12,8 +12,8 @@ import Button from '../Button/Button';
  * @type {{TITLE: string, INPUT_GROUP: string}}
  */
 export const TIP_TYPES = {
-  TITLE: 'title',
-  INPUT_GROUP: 'input-group',
+    TITLE: 'title',
+    INPUT_GROUP: 'input-group',
 };
 
 /**
@@ -22,22 +22,22 @@ export const TIP_TYPES = {
  * @type {{NORMAL: string, HIGH: string}}
  */
 export const TIP_IMPORTANCE_LEVELS = {
-  NORMAL: 'normal',
-  HIGH: 'high',
+    NORMAL: 'normal',
+    HIGH: 'high',
 };
 
 /**
  * Unique attributes related to each `TIP_IMPORTANCE_LEVEL`.
  */
 const tipImportanceMap = {
-  [TIP_IMPORTANCE_LEVELS.NORMAL]: {
-    iconColor: 'muted',
-    description: i18n._t('Admin.NORMAL_TIP', 'Tip'),
-  },
-  [TIP_IMPORTANCE_LEVELS.HIGH]: {
-    iconColor: 'danger',
-    description: i18n._t('Admin.IMPORTANT_TIP', 'Important tip'),
-  },
+    [TIP_IMPORTANCE_LEVELS.NORMAL]: {
+        iconColor: 'muted',
+        description: i18n._t('Admin.NORMAL_TIP', 'Tip'),
+    },
+    [TIP_IMPORTANCE_LEVELS.HIGH]: {
+        iconColor: 'danger',
+        description: i18n._t('Admin.IMPORTANT_TIP', 'Important tip'),
+    },
 };
 
 /**
@@ -46,71 +46,71 @@ const tipImportanceMap = {
  * The INPUT_GROUP type is designed to be used as an 'input group suffix'.
  */
 function Tip({
-  content,
-  fieldTitle,
-  icon = 'lamp',
-  id,
-  importance = TIP_IMPORTANCE_LEVELS.NORMAL,
-  type = TIP_TYPES.INPUT_GROUP,
-  extraClass,
+    content,
+    fieldTitle,
+    icon = 'lamp',
+    id,
+    importance = TIP_IMPORTANCE_LEVELS.NORMAL,
+    type = TIP_TYPES.INPUT_GROUP,
+    extraClass,
 }) {
-  const { iconColor, description } = tipImportanceMap[importance];
-  const label = i18n.inject(
-    i18n._t('Admin.TIP_LABEL', '{description} for {fieldTitle}'),
-    {
-      description,
-      fieldTitle,
-    },
-  );
-  const classes = ['tip', extraClass];
-  if (type === TIP_TYPES.TITLE) {
-    classes.push('tip--title');
-  } else if (type === TIP_TYPES.INPUT_GROUP) {
-    classes.push(
-      'tip--input-group',
-      'btn--last',
-      'btn-outline-secondary',
-      `text-${iconColor}`,
+    const { iconColor, description } = tipImportanceMap[importance];
+    const label = i18n.inject(
+        i18n._t('Admin.TIP_LABEL', '{description} for {fieldTitle}'),
+        {
+            description,
+            fieldTitle,
+        },
     );
-  }
-  const buttonId = `${id}-tip`;
-  const buttonProps = {
-    id: buttonId,
-    onClick: () => {},
-    className: classNames(classes),
-    noText: true,
-    icon,
-  };
+    const classes = ['tip', extraClass];
+    if (type === TIP_TYPES.TITLE) {
+        classes.push('tip--title');
+    } else if (type === TIP_TYPES.INPUT_GROUP) {
+        classes.push(
+            'tip--input-group',
+            'btn--last',
+            'btn-outline-secondary',
+            `text-${iconColor}`,
+        );
+    }
+    const buttonId = `${id}-tip`;
+    const buttonProps = {
+        id: buttonId,
+        onClick: () => {},
+        className: classNames(classes),
+        noText: true,
+        icon,
+    };
 
-  return (
-    <>
-      <Button {...buttonProps}>{label}</Button>
-      <UncontrolledPopover
-        trigger="legacy"
-        placement="top-end"
-        target={buttonId}
-      >
-        <PopoverBody>{content}</PopoverBody>
-      </UncontrolledPopover>
-    </>
-  );
+    return (
+        <>
+            <Button {...buttonProps}>{label}</Button>
+            <UncontrolledPopover
+                trigger="legacy"
+                placement="top-end"
+                target={buttonId}
+            >
+                <PopoverBody>{content}</PopoverBody>
+            </UncontrolledPopover>
+        </>
+    );
 }
 
 /**
  * Core PropType shape for a Tip when used with a form field.
  */
 export const tipShape = {
-  content: PropTypes.string.isRequired,
-  importance: PropTypes.oneOf(Object.values(TIP_IMPORTANCE_LEVELS)),
-  type: PropTypes.oneOf(Object.values(TIP_TYPES)),
-  icon: PropTypes.string,
+    content: PropTypes.string.isRequired,
+    importance: PropTypes.oneOf(Object.values(TIP_IMPORTANCE_LEVELS)),
+    type: PropTypes.oneOf(Object.values(TIP_TYPES)),
+    icon: PropTypes.string,
 };
 
 Tip.propTypes = {
-  ...tipShape,
-  extraClass: PropTypes.string,
-  fieldTitle: PropTypes.string.isRequired,
-  id: PropTypes.string.isRequired,
+    ...tipShape,
+    extraClass: PropTypes.string,
+    fieldTitle: PropTypes.string.isRequired,
+    id: PropTypes.string.isRequired,
 };
 
 export default Tip;

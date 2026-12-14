@@ -15,27 +15,27 @@ import PropTypes from 'prop-types';
  * @return void
  */
 const onKeyDown = (e, key, onDeleteKey, onBackSpace, onPrevious, onNext) => {
-  switch (e.key) {
-    case 'Backspace':
-      e.preventDefault();
-      onBackSpace(key);
-      break;
-    case 'Delete':
-      e.preventDefault();
-      onDeleteKey(key);
-      break;
-    case 'ArrowLeft':
-      e.preventDefault();
-      onPrevious(key);
-      break;
-    case 'ArrowRight':
-      e.preventDefault();
-      onNext(key);
-      break;
-    default:
-      // Let the browser handle all other cases natively.
-      break;
-  }
+    switch (e.key) {
+        case 'Backspace':
+            e.preventDefault();
+            onBackSpace(key);
+            break;
+        case 'Delete':
+            e.preventDefault();
+            onDeleteKey(key);
+            break;
+        case 'ArrowLeft':
+            e.preventDefault();
+            onPrevious(key);
+            break;
+        case 'ArrowRight':
+            e.preventDefault();
+            onNext(key);
+            break;
+        default:
+            // Let the browser handle all other cases natively.
+            break;
+    }
 };
 
 /**
@@ -46,50 +46,59 @@ const onKeyDown = (e, key, onDeleteKey, onBackSpace, onPrevious, onNext) => {
  * @returns {string}
  */
 const makeLabel = (key, label, value) =>
-  (label || key) + (value ? `: ${value}` : '');
+    (label || key) + (value ? `: ${value}` : '');
 
 /**
  * Component to display a tag the user can interact with.
  */
 const Tag = ({
-  onClick = () => {},
-  onDelete = () => {},
-  onDeleteKey = () => {},
-  onBackSpace = () => {},
-  onPrevious = () => {},
-  onNext = () => {},
-  deletable = false,
-  dataKey,
-  label,
-  value,
-  children,
-  focusable = true,
-  tag = 'span',
-  ...props
+    onClick = () => {},
+    onDelete = () => {},
+    onDeleteKey = () => {},
+    onBackSpace = () => {},
+    onPrevious = () => {},
+    onNext = () => {},
+    deletable = false,
+    dataKey,
+    label,
+    value,
+    children,
+    focusable = true,
+    tag = 'span',
+    ...props
 }) => {
-  const title = makeLabel(dataKey, label, value);
-  return (
-    <Button
-      {...props}
-      tag={tag}
-      role="button"
-      className={classnames('tag-component', 'btn-sm', {
-        'tag-component--deletable': deletable,
-      })}
-      onClick={(e) => {
-        e.preventDefault();
-        onClick(dataKey);
-      }}
-      tabIndex={focusable ? 0 : undefined}
-      onKeyDown={(e) => {
-        onKeyDown(e, dataKey, onDeleteKey, onBackSpace, onPrevious, onNext);
-      }}
-      title={title}
-    >
-      {deletable && <DeleteButton onDelete={onDelete} dataKey={dataKey} />}
-      {children || title}
-    </Button>
-  );
+    const title = makeLabel(dataKey, label, value);
+    return (
+        <Button
+            {...props}
+            tag={tag}
+            role="button"
+            className={classnames('tag-component', 'btn-sm', {
+                'tag-component--deletable': deletable,
+            })}
+            onClick={(e) => {
+                e.preventDefault();
+                onClick(dataKey);
+            }}
+            tabIndex={focusable ? 0 : undefined}
+            onKeyDown={(e) => {
+                onKeyDown(
+                    e,
+                    dataKey,
+                    onDeleteKey,
+                    onBackSpace,
+                    onPrevious,
+                    onNext,
+                );
+            }}
+            title={title}
+        >
+            {deletable && (
+                <DeleteButton onDelete={onDelete} dataKey={dataKey} />
+            )}
+            {children || title}
+        </Button>
+    );
 };
 
 /**
@@ -97,7 +106,7 @@ const Tag = ({
  * @param e
  */
 const focusOnParent = (e) => {
-  e.target.parentElement.focus();
+    e.target.parentElement.focus();
 };
 
 /**
@@ -109,33 +118,33 @@ const focusOnParent = (e) => {
  * @constructor
  */
 const DeleteButton = ({ dataKey, onDelete }) => (
-  <Button
-    onClick={(e) => {
-      e.stopPropagation();
-      e.preventDefault();
-      onDelete(dataKey);
-    }}
-    aria-label={i18n._t('Admin.REMOVE_TAG', 'Remove Tag')}
-    title={i18n._t('Admin.REMOVE_TAG', 'Remove Tag')}
-    onFocus={focusOnParent}
-    tabIndex={-1}
-    className="tag-component__delete btn--no-text btn--icon-sm"
-    icon="cancel"
-  />
+    <Button
+        onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            onDelete(dataKey);
+        }}
+        aria-label={i18n._t('Admin.REMOVE_TAG', 'Remove Tag')}
+        title={i18n._t('Admin.REMOVE_TAG', 'Remove Tag')}
+        onFocus={focusOnParent}
+        tabIndex={-1}
+        className="tag-component__delete btn--no-text btn--icon-sm"
+        icon="cancel"
+    />
 );
 
 Tag.propTypes = {
-  onClick: PropTypes.func,
-  onDelete: PropTypes.func,
-  onDeleteKey: PropTypes.func,
-  onBackSpace: PropTypes.func,
-  onPrevious: PropTypes.func,
-  onNext: PropTypes.func,
-  deletable: PropTypes.bool,
-  dataKey: PropTypes.string,
-  label: PropTypes.string,
-  value: PropTypes.string,
-  focusable: PropTypes.bool,
+    onClick: PropTypes.func,
+    onDelete: PropTypes.func,
+    onDeleteKey: PropTypes.func,
+    onBackSpace: PropTypes.func,
+    onPrevious: PropTypes.func,
+    onNext: PropTypes.func,
+    deletable: PropTypes.bool,
+    dataKey: PropTypes.string,
+    label: PropTypes.string,
+    value: PropTypes.string,
+    focusable: PropTypes.bool,
 };
 
 export default Tag;
