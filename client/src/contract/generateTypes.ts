@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import ts from 'typescript';
 import { compile } from 'json-schema-to-typescript';
 import type { JSONSchema } from 'json-schema-to-typescript';
 import { format, resolveConfig } from 'prettier';
 
 const baseUrl = 'https://schemas.silverstripe.org/admin/contract/';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const contractDir = path.resolve(here, '../../../contract');
+const defaultContractDir = path.resolve(here, '../../../contract');
 const typesPath = path.resolve(here, 'types.ts');
 
 const bannerComment =
@@ -23,7 +24,7 @@ type Schema = JSONSchema & { $defs?: Record<string, JSONSchema> };
 const isSchema = (value: unknown): value is Schema =>
     typeof value === 'object' && value !== null;
 
-const readSchemas = (): Map<string, Schema> =>
+const readSchemas = (contractDir: string): Map<string, Schema> =>
     new Map(
         fs
             .readdirSync(contractDir)
@@ -40,8 +41,42 @@ const readSchemas = (): Map<string, Schema> =>
             }),
     );
 
-export const generateTypes = async (): Promise<string> => {
-    const schemas = readSchemas();
+// Compiles the text as types.ts beside the real CastHtml.ts, so a type the schemas name but the generator dropped shows up
+const checkTypes = (source: string): void => {
+    const options: ts.CompilerOptions = {
+        strict: true,
+        noEmit: true,
+        target: ts.ScriptTarget.ES2022,
+        module: ts.ModuleKind.ESNext,
+        moduleResolution: ts.ModuleResolutionKind.Bundler,
+        allowImportingTsExtensions: true,
+        skipLibCheck: true,
+        types: [],
+    };
+    const host = ts.createCompilerHost(options);
+    const getSourceFile = host.getSourceFile.bind(host);
+    host.getSourceFile = (fileName, languageVersion, ...rest) =>
+        path.resolve(fileName) === typesPath
+            ? ts.createSourceFile(fileName, source, languageVersion)
+            : getSourceFile(fileName, languageVersion, ...rest);
+    const program = ts.createProgram(
+        [typesPath, path.resolve(here, 'CastHtml.ts')],
+        options,
+        host,
+    );
+    const diagnostics = ts.getPreEmitDiagnostics(program);
+    if (diagnostics.length > 0) {
+        const lines = diagnostics.map((diagnostic) =>
+            ts.flattenDiagnosticMessageText(diagnostic.messageText, ' '),
+        );
+        throw new Error(`types.ts does not typecheck: ${lines.join('; ')}`);
+    }
+};
+
+export const generateTypes = async (
+    contractDir: string = defaultContractDir,
+): Promise<string> => {
+    const schemas = readSchemas(contractDir);
     const resolver = {
         order: 1,
         canRead: (file: { url: string }) => schemas.has(file.url),
@@ -73,6 +108,7 @@ export const generateTypes = async (): Promise<string> => {
     }
     const source = `${bannerComment}\n\n${[...statements.values()].join('\n\n')}\n`;
     const options = await resolveConfig(typesPath, { editorconfig: true });
+    checkTypes(source);
     return format(source, { ...options, parser: 'typescript' });
 };
 

@@ -1,0 +1,43 @@
+---
+Name: admin-probe
+After: '#requestprocessors'
+Only:
+  environment: dev
+---
+SilverStripe\Core\Injector\Injector:
+  SilverStripe\Control\Director:
+    properties:
+      Middlewares:
+        ProbeMiddleware: '%$SilverStripe\Admin\Dev\Probe\ProbeMiddleware'
+---
+Name: admin-probe-database
+After: '#databaseconnectors'
+Only:
+  environment: dev
+---
+SilverStripe\Core\Injector\Injector:
+  MySQLDatabase:
+    class: 'SilverStripe\Admin\Dev\Probe\ProbeDatabase'
+---
+Name: admin-probe-errors
+After: '#logging'
+Only:
+  environment: dev
+---
+SilverStripe\Core\Injector\Injector:
+  SilverStripe\Logging\ErrorHandler:
+    class: 'SilverStripe\Admin\Dev\Probe\ProbeErrorHandler'
+  Psr\Log\LoggerInterface:
+    calls:
+      pushProbeLogHandler: [ pushHandler, [ '%$SilverStripe\Admin\Dev\Probe\ProbeLogHandler' ] ]
+---
+Name: admin-probe-teststate
+After: '#sapphiretest'
+Only:
+  environment: dev
+---
+SilverStripe\Core\Injector\Injector:
+  SilverStripe\Dev\State\SapphireTestState:
+    properties:
+      States:
+        probestate: '%$SilverStripe\Admin\Dev\Probe\ProbeTestState'
