@@ -350,7 +350,14 @@ class JigCheckControllerTest extends ApiTestCase
             $label = $route['method'] . ' ' . $route['template'];
             $keys = array_keys($route);
             sort($keys);
-            $this->assertSame(['body', 'method', 'schema', 'template', 'writesLive'], $keys);
+            $isList = $label === 'GET /jig-check/records';
+            $this->assertSame(
+                $isList ? ['body', 'list', 'method', 'schema', 'template', 'writesLive'] : ['body', 'method', 'schema', 'template', 'writesLive'],
+                $keys
+            );
+            if ($isList) {
+                $this->assertTrue($route['list']);
+            }
             $this->assertSame($label === 'POST /jig-check/records/{id}/publish', $route['writesLive']);
             $this->assertSame(
                 $label === 'GET /jig-check/records' ? 'test:jig-check-list' : 'test:jig-check-record',

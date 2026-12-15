@@ -6,7 +6,9 @@ use DateTimeImmutable;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse;
+use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Environment;
+use SilverStripe\Security\Security;
 use stdClass;
 use Throwable;
 
@@ -15,6 +17,13 @@ use Throwable;
  */
 class Probe
 {
+    use Configurable;
+
+    /**
+     * Maps the email of each jig member to its role.
+     */
+    private static array $role_emails = [];
+
     private const REQUEST_ID_PATTERN = '/^[A-Za-z0-9-]{8,64}$/';
 
     private const LOG_NAME_PATTERN = '/^[a-z0-9-]+$/';
@@ -42,6 +51,8 @@ class Probe
 
     private static ?array $collected = null;
 
+    private static ?string $headerRole = null;
+
     public static function beginRequest(HTTPRequest $request): string
     {
         if (!Director::isDev()) {
@@ -62,9 +73,7 @@ class Probe
             'route' => Probe::routeTemplate($path),
         ];
         $role = $request->getHeader('X-Jig-Role');
-        if (is_string($role) && in_array($role, Probe::ROLES, true)) {
-            Probe::$requestData['role'] = $role;
-        }
+        Probe::$headerRole = is_string($role) ? $role : null;
         return $id;
     }
 
@@ -74,6 +83,10 @@ class Probe
             return;
         }
         $data = Probe::$requestData;
+        $role = Probe::currentRole();
+        if ($role !== null) {
+            $data['role'] = $role;
+        }
         if (isset(Probe::$notes['route']) && is_string(Probe::$notes['route'])) {
             $data['route'] = Probe::$notes['route'];
         }
@@ -88,6 +101,7 @@ class Probe
         Probe::$requestData = [];
         Probe::$queries = [];
         Probe::$notes = [];
+        Probe::$headerRole = null;
     }
 
     /**
@@ -246,6 +260,22 @@ class Probe
     {
         $name = Environment::getEnv('SS_PROBE_LOG');
         return is_string($name) && preg_match(Probe::LOG_NAME_PATTERN, $name) ? $name : 'dev';
+    }
+
+    /**
+     * The role of the current member from role_emails, or anonymous when there is no member and the header says so.
+     * Reading the member must not add a query to the request line.
+     */
+    private static function currentRole(): ?string
+    {
+        $queries = Probe::$queries;
+        $member = Security::getCurrentUser();
+        Probe::$queries = $queries;
+        if ($member === null) {
+            return Probe::$headerRole === 'anonymous' ? 'anonymous' : null;
+        }
+        $role = Probe::config()->get('role_emails')[$member->Email] ?? null;
+        return is_string($role) && in_array($role, Probe::ROLES, true) ? $role : null;
     }
 
     private static function routeTemplate(string $path): string

@@ -9,6 +9,12 @@ SilverStripe\Core\Injector\Injector:
     properties:
       Middlewares:
         ProbeMiddleware: '%$SilverStripe\Admin\Dev\Probe\ProbeMiddleware'
+SilverStripe\Admin\Dev\Probe\Probe:
+  role_emails:
+    jig-admin@example.com: administrator
+    jig-editor@example.com: editor
+    jig-viewer@example.com: viewer
+    jig-none@example.com: no-permissions
 ---
 Name: admin-probe-database
 After: '#databaseconnectors'
@@ -18,6 +24,14 @@ Only:
 SilverStripe\Core\Injector\Injector:
   MySQLDatabase:
     class: 'SilverStripe\Admin\Dev\Probe\ProbeDatabase'
+---
+Name: admin-probe-forms
+Only:
+  environment: dev
+---
+SilverStripe\Core\Injector\Injector:
+  SilverStripe\Forms\Form:
+    class: 'SilverStripe\Admin\Dev\Probe\ProbeForm'
 ---
 Name: admin-probe-errors
 After: '#logging'

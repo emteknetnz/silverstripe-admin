@@ -6,6 +6,7 @@ use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Control\Middleware\HTTPMiddleware;
+use SilverStripe\Security\Permission;
 use Throwable;
 
 /**
@@ -19,6 +20,12 @@ class ProbeMiddleware implements HTTPMiddleware
             return $delegate($request);
         }
         $requestId = Probe::beginRequest($request);
+        Permission::observeChecks(
+            fn ($code, $result) => Probe::addToSummary(
+                'permissions',
+                (is_array($code) ? implode('|', $code) : $code) . '=' . ($result ? 'yes' : 'no')
+            )
+        );
         $status = 500;
         try {
             $response = $delegate($request);
@@ -32,6 +39,7 @@ class ProbeMiddleware implements HTTPMiddleware
             Probe::exception($exception);
             throw $exception;
         } finally {
+            Permission::observeChecks(null);
             Probe::endRequest($status);
         }
     }

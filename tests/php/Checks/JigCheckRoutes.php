@@ -10,6 +10,7 @@ class JigCheckRoutes
             [
                 'method' => 'GET',
                 'template' => '/jig-check/records',
+                'list' => true,
                 'writesLive' => false,
                 'schema' => 'test:jig-check-list',
                 'body' => null,

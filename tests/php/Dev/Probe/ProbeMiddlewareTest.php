@@ -12,6 +12,7 @@ use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Core\Kernel;
 use SilverStripe\Dev\FunctionalTest;
+use SilverStripe\Security\Member;
 
 class ProbeMiddlewareTest extends FunctionalTest
 {
@@ -137,8 +138,11 @@ class ProbeMiddlewareTest extends FunctionalTest
 
     public function testEscapingExceptionKeepsTheRoleOnTheRequestLine(): void
     {
+        $member = Member::create(['Email' => 'jig-editor@example.com']);
+        $member->write();
+        $this->logInAs($member);
         try {
-            $this->get('probe-middleware-test/fail', null, ['X-Jig-Role' => 'editor']);
+            $this->get('probe-middleware-test/fail');
         } catch (RuntimeException) {
         }
         $lines = $this->linesOfType('request');
@@ -169,10 +173,6 @@ class ProbeMiddlewareTest extends FunctionalTest
     public static function provideValidRoleIsRecorded(): array
     {
         return [
-            'administrator' => ['role' => 'administrator'],
-            'editor' => ['role' => 'editor'],
-            'viewer' => ['role' => 'viewer'],
-            'no-permissions' => ['role' => 'no-permissions'],
             'anonymous' => ['role' => 'anonymous'],
         ];
     }

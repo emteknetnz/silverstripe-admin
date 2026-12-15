@@ -2,6 +2,7 @@
 
 namespace SilverStripe\Admin;
 
+use LogicException;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
@@ -41,6 +42,11 @@ class AdminRootController extends Controller implements TemplateGlobalProvider
      * @internal
      */
     private static ?array $adminRules = null;
+
+    /**
+     * Set by withLegacyRouting() while the jig's golden capture drives the old section controllers
+     */
+    private static bool $legacyRouting = false;
 
     /**
      * Convenience function to return the admin route config.
@@ -105,10 +111,56 @@ class AdminRootController extends Controller implements TemplateGlobalProvider
         }
     }
 
+    /**
+     * Dev-only, in-process switch for the jig's golden capture: while the callback runs, requests are
+     * dispatched to the old LeftAndMain section controllers instead of the shell page.
+     * Delete it when the old controllers go.
+     *
+     * @throws LogicException when the environment type is not dev
+     */
+    public static function withLegacyRouting(callable $callback): mixed
+    {
+        if (!Director::isDev()) {
+            throw new LogicException('Legacy routing only runs when the environment type is dev.');
+        }
+        AdminRootController::$legacyRouting = true;
+        try {
+            return $callback();
+        } finally {
+            AdminRootController::$legacyRouting = false;
+        }
+    }
+
     public function handleRequest(HTTPRequest $request): HTTPResponse
     {
+        if (AdminRootController::$legacyRouting) {
+            return $this->handleLegacyRequest($request);
+        }
         // Every URL under /admin, including bare /admin, gets the shell page
         return Injector::inst()->create(AdminShellController::class)->handleRequest($request);
+    }
+
+    private function handleLegacyRequest(HTTPRequest $request): HTTPResponse
+    {
+        // If this is the final portion of the request (i.e. the URL is just /admin), direct to the default panel
+        if ($request->allParsed()) {
+            $segment = Config::forClass($this->config()->get('default_panel'))
+                ->get('url_segment');
+
+            $this->redirect(Controller::join_links(AdminRootController::admin_url(), $segment, '/'));
+            return $this->getResponse();
+        }
+
+        foreach (AdminRootController::rules() as $pattern => $controller) {
+            if ($request->match($pattern, true) !== false) {
+                /** @var LeftAndMain $controllerObj */
+                $controllerObj = Injector::inst()->create($controller);
+                return $controllerObj->handleRequest($request);
+            }
+        }
+
+        // Fall back to methods defined on LeftAndMain
+        return Injector::inst()->create(LeftAndMain::class)->handleRequest($request);
     }
 
     /**

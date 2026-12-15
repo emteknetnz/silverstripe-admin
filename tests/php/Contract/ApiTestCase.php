@@ -21,6 +21,16 @@ abstract class ApiTestCase extends FunctionalTest
     /**
      * Copied from app/src/Jig/JigUsers.php, which admin may not use
      */
+    private const ROLE_EMAILS = [
+        'administrator' => 'jig-admin@example.com',
+        'editor' => 'jig-editor@example.com',
+        'viewer' => 'jig-viewer@example.com',
+        'no-permissions' => 'jig-none@example.com',
+    ];
+
+    /**
+     * Copied from app/src/Jig/JigUsers.php, which admin may not use
+     */
     private const ROLE_PERMISSIONS = [
         'administrator' => ['ADMIN'],
         'editor' => [
@@ -52,7 +62,7 @@ abstract class ApiTestCase extends FunctionalTest
             return;
         }
         if (!isset($this->roleMembers[$role])) {
-            $member = Member::create(['Email' => "jig-$role@example.com"]);
+            $member = Member::create(['Email' => ApiTestCase::ROLE_EMAILS[$role]]);
             $member->write();
             $permissions = ApiTestCase::ROLE_PERMISSIONS[$role];
             if ($permissions) {
