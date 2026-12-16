@@ -8,7 +8,7 @@ class RouteSourcesTest extends SapphireTest
 {
     protected $usesDatabase = false;
 
-    public function testTemplatesOutsideJigCheckMatchTheContractSnapshotRoutes(): void
+    public function testTemplatesMatchTheContractSnapshotRoutes(): void
     {
         $snapshot = file_get_contents(__DIR__ . '/../../contract/snapshot.txt');
         $this->assertMatchesRegularExpression('/^# routes$/m', $snapshot);
@@ -31,9 +31,7 @@ class RouteSourcesTest extends SapphireTest
         $this->assertNotEmpty(RouteSources::all());
         $sourceTemplates = [];
         foreach (RouteSources::all() as $route) {
-            if (!str_starts_with($route['template'], '/jig-check/')) {
-                $sourceTemplates[] = $route['template'];
-            }
+            $sourceTemplates[] = $route['template'];
         }
         $snapshotTemplates = array_unique($snapshotTemplates);
         $sourceTemplates = array_unique($sourceTemplates);
@@ -65,9 +63,7 @@ class RouteSourcesTest extends SapphireTest
         $this->assertSame(array_values(array_unique($lines)), $lines);
         $expected = [];
         foreach (RouteSources::all() as $route) {
-            if (!str_starts_with($route['template'], '/jig-check/')) {
-                $expected[] = $route['method'] . ' ' . $route['template'];
-            }
+            $expected[] = $route['method'] . ' ' . $route['template'];
         }
         $expected = array_unique($expected);
         sort($expected, SORT_STRING);

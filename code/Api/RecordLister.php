@@ -40,18 +40,28 @@ class RecordLister
     ];
 
     /**
-     * @return array{items: array, total: int, limit: int, offset: int, can: array}
+     * @param DataList|null $source The list to page, such as a relation, instead of every record of the entry. The
+     * answer then has no can, because it describes the collection of the entry
+     * @param array<string, string> $defaultOrder Column and direction used when the request has no sort
+     * @param callable|null $decorate Called with each item and its record, returns the item
+     * @return array{items: array, total: int, limit: int, offset: int, can?: array}
      * @throws ApiException 400 for a bad limit, offset, at, filter, sort or q
      */
-    public function list(HTTPRequest $request, ServedClass $entry, Member $member): array
-    {
+    public function list(
+        HTTPRequest $request,
+        ServedClass $entry,
+        Member $member,
+        ?DataList $source = null,
+        array $defaultOrder = [],
+        ?callable $decorate = null
+    ): array {
         [$limit, $offset] = $this->readPaging($request);
         $at = $this->readAt($request);
         $className = $entry->getClassName();
-        $list = DataObject::get($className);
+        $list = $source ?? DataObject::get($className);
         $list = $this->applyFilter($list, $request, $className);
         $list = $this->applySearch($list, $request, $entry);
-        $list = $this->applySort($list, $request, $className);
+        $list = $this->applySort($list, $request, $className, $defaultOrder);
         $visibleIDs = $this->findVisibleIDs($list, $entry, $member);
         if ($at !== null) {
             $position = array_search($at, $visibleIDs, true);
@@ -68,24 +78,29 @@ class RecordLister
                 $records[(int) $record->ID] = $record;
             }
             $representer = RecordRepresenter::singleton();
-            $representer->prepareListPage($entry, array_values($records));
+            $representer->prepareListPage($entry, array_values($records), $member);
             $isLive = Versioned::get_stage() === Versioned::LIVE;
+            $parentIDs = $entry->isHierarchy() ? HierarchyResolver::singleton()->findParentIDsWithChildren($entry, $pageIDs) : [];
             foreach ($pageIDs as $id) {
                 if (isset($records[$id])) {
                     if (Sabotage::isOn('form-per-row')) {
                         $records[$id]->getCMSFields();
                     }
-                    $items[] = $representer->representListItem($entry, $records[$id], $member, $isLive);
+                    $item = $representer->representListItem($entry, $records[$id], $member, $isLive);
+                    if ($entry->isHierarchy()) {
+                        $item['meta']['hasChildren'] = in_array($id, $parentIDs, true);
+                    }
+                    $items[] = $decorate ? $decorate($item, $records[$id]) : $item;
                 }
             }
         }
-        return [
+        $body = [
             'items' => $items,
             'total' => count($visibleIDs),
             'limit' => $limit,
             'offset' => $offset,
-            'can' => ['view' => true, 'create' => $entry->canCreate($member)],
         ];
+        return $source === null ? $body + ['can' => ['view' => true, 'create' => $entry->canCreate($member)]] : $body;
     }
 
     /**
@@ -118,7 +133,7 @@ class RecordLister
     /**
      * @return array{int, int} The limit and the offset
      */
-    private function readPaging(HTTPRequest $request): array
+    public function readPaging(HTTPRequest $request): array
     {
         $limit = $request->getVar('limit') ?? RecordLister::DEFAULT_LIMIT;
         $offset = $request->getVar('offset') ?? 0;
@@ -242,7 +257,10 @@ class RecordLister
         return $list->filterAny(array_fill_keys($searchFields, $q));
     }
 
-    private function applySort(DataList $list, HTTPRequest $request, string $className): DataList
+    /**
+     * @param array<string, string> $defaultOrder Column and direction used when the request has no sort
+     */
+    private function applySort(DataList $list, HTTPRequest $request, string $className, array $defaultOrder = []): DataList
     {
         $sort = $request->getVar('sort');
         $items = [];
@@ -250,7 +268,7 @@ class RecordLister
             $items = is_string($sort) ? explode(',', $sort) : [''];
         }
         $fields = DataObject::getSchema()->databaseFields($className);
-        $order = [];
+        $order = $sort === null ? $defaultOrder : [];
         foreach ($items as $item) {
             $name = ltrim($item, '-');
             if (!isset($fields[$name]) || $this->isSecretField($className, $name)) {

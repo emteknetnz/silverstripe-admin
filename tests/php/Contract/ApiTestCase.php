@@ -2,12 +2,16 @@
 
 namespace SilverStripe\Admin\Tests\Contract;
 
+use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Dev\Probe\Probe;
 use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Admin\Tests\Checks\TableChecksums;
 use SilverStripe\Admin\Tests\Dev\Probe\ProbeLogAssertions;
 use InvalidArgumentException;
 use SilverStripe\Control\HTTPResponse;
+use SilverStripe\Core\ClassInfo;
+use SilverStripe\Core\Config\Config;
+use SilverStripe\Dev\TestOnly;
 use SilverStripe\Dev\FunctionalTest;
 use SilverStripe\Security\Group;
 use SilverStripe\Security\Member;
@@ -78,6 +82,27 @@ abstract class ApiTestCase extends FunctionalTest
         $this->logInAs($this->roleMembers[$role]);
     }
 
+    /**
+     * A test run's manifest holds the TestOnly subclasses that other tests declare, so a real entry would see several
+     * creatable classes. Each entry of the given classes (every entry when none is given) keeps its place and gains an
+     * exclude for them.
+     */
+    protected function excludeTestOnlySubclasses(string ...$classNames): void
+    {
+        $entries = Config::inst()->get(ResourceRegistry::class, 'served_classes');
+        foreach ($entries as $index => $entry) {
+            if ($classNames && !in_array($entry['class'], $classNames, true)) {
+                continue;
+            }
+            $testOnly = array_filter(
+                ClassInfo::subclassesFor($entry['class'], false),
+                fn (string $class) => is_a($class, TestOnly::class, true)
+            );
+            $entries[$index]['exclude'] = array_values(array_unique(array_merge($entry['exclude'] ?? [], $testOnly)));
+        }
+        Config::modify()->set(ResourceRegistry::class, 'served_classes', $entries);
+    }
+
     protected function assertStatus(int $expected, HTTPResponse $response, string $message = ''): void
     {
         $actual = $response->getStatusCode();
@@ -130,6 +155,10 @@ abstract class ApiTestCase extends FunctionalTest
             }
         }
         if ($response->getStatusCode() === 204) {
+            return $response;
+        }
+        if ($response->getStatusCode() < 400 && str_starts_with((string) $response->getHeader('Content-Disposition'), 'attachment')) {
+            // A file has no JSON body, so the schema of its route holds its errors only
             return $response;
         }
         $responseBody = (string) $response->getBody();

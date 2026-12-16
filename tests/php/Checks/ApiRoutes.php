@@ -5,8 +5,11 @@ namespace SilverStripe\Admin\Tests\Checks;
 use LogicException;
 use SilverStripe\Admin\Api\ActionDefinition;
 use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\ModuleRouteRegistry;
+use SilverStripe\Admin\Api\RecordlessFormHandler;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Api\ServedClass;
+use SilverStripe\Core\Injector\Injector;
 use stdClass;
 
 /**
@@ -22,7 +25,23 @@ class ApiRoutes
         'framework/groups' => ['Title' => 'Conformance'],
         'framework/permission-roles' => ['Title' => 'Conformance'],
         'siteconfig/site-config' => ['Tagline' => 'Conformance'],
+        'cms/pages' => ['Title' => 'Conformance'],
+        'assets/files' => ['Title' => 'Conformance'],
     ];
+
+    /**
+     * The body of a create, by resource address, where it differs from the body of an update
+     */
+    private const CREATE_BODIES = [
+        'cms/pages' => ['ClassName' => 'Page', 'Title' => 'Conformance'],
+        'assets/files' => ['ClassName' => 'SilverStripe\\Assets\\Folder', 'Name' => 'Conformance'],
+    ];
+
+    /**
+     * The resources whose draft writes change a live table by design: a folder has no publish step, so its write is
+     * copied to the live stage
+     */
+    private const LIVE_WRITING_RESOURCES = ['assets/files'];
 
     /**
      * The schema of the answer and the body of each action, by action name
@@ -32,6 +51,103 @@ class ApiRoutes
         'set-password' => ['schema' => 'record', 'body' => ['new' => 'Conformance2!']],
         'unlock' => ['schema' => 'record', 'body' => null],
         'password-strength' => ['schema' => 'password-strength', 'body' => ['password' => 'Conformance2!']],
+        'suggest-url-segment' => ['schema' => 'url-segment', 'body' => ['Title' => 'Conformance', 'ParentID' => 0]],
+        'publish' => ['schema' => 'record', 'body' => null],
+        'unpublish' => ['schema' => 'record', 'body' => null],
+        'archive' => ['schema' => 'record', 'body' => null],
+        'duplicate' => ['schema' => 'record', 'body' => null],
+        'move' => ['schema' => 'record', 'body' => ['ParentID' => 0]],
+        'rollback' => ['schema' => 'record', 'body' => ['version' => 6]],
+    ];
+
+    /**
+     * The schema of the answer of each sub-resource list, by sub-resource name
+     */
+    private const SUB_RESOURCE_SCHEMAS = [
+        'anchors' => 'anchor-list',
+        'versions' => 'version-list',
+        'usage' => 'usage-list',
+    ];
+
+    /**
+     * The schema of the answer of each sub-resource item, by sub-resource name
+     */
+    private const SUB_RESOURCE_ITEM_SCHEMAS = [
+        'versions' => 'form-schema',
+    ];
+
+    /**
+     * The routes of each resource handler, by address: the method, the rest of the path, the schema and the body
+     */
+    private const RESOURCE_HANDLER_ROUTES = [
+        'versioned/archive' => [
+            ['GET', '', 'archive-list', null, true],
+            ['POST', ':restore', 'archive-restore', ['resource' => 'cms/pages', 'id' => 12], false],
+        ],
+        // The list needs filter[MemberID], so a request without it answers 400 in the checks
+        'session-manager/login-sessions' => [
+            ['GET', '', 'login-session-list', null, false],
+            ['DELETE', '/{id}', 'error', null, false],
+        ],
+        // The export answers a file, so its schema is the one of its errors
+        'reports/reports' => [
+            ['GET', '', 'plain-list', null, true],
+            ['GET', '/{id}', 'report-detail', null, false],
+            ['GET', '/{id}/rows', 'report-rows', null, true],
+            ['POST', '/{id}:export', 'error', null, false],
+        ],
+    ];
+
+    /**
+     * The relations that a served form offers, by resource address and segment: the variant whose form offers the
+     * relation (null for the default form), the body of a create of a child, the ID of a child record for the join
+     * routes (null where the shared samples already name one) and the ID of an item of the batch
+     */
+    private const RELATIONS = [
+        'framework/groups' => [
+            'members' => ['variant' => null, 'body' => ['FirstName' => 'Conformance', 'Email' => 'conformance-relation@example.com'], 'child' => null, 'item' => 5],
+            'roles' => ['variant' => null, 'body' => ['Title' => 'Conformance'], 'child' => 1, 'item' => 1],
+        ],
+        'cms/pages' => [
+            'viewer-groups' => ['variant' => 'settings', 'body' => ['Title' => 'Conformance'], 'child' => 5, 'item' => 5],
+            'editor-groups' => ['variant' => 'settings', 'body' => ['Title' => 'Conformance'], 'child' => 5, 'item' => 5],
+            'viewer-members' => ['variant' => 'settings', 'body' => ['FirstName' => 'Conformance', 'Email' => 'conformance-relation@example.com'], 'child' => 4, 'item' => 4],
+            'editor-members' => ['variant' => 'settings', 'body' => ['FirstName' => 'Conformance', 'Email' => 'conformance-relation@example.com'], 'child' => 4, 'item' => 4],
+        ],
+        'assets/files' => [
+            'viewer-groups' => ['variant' => 'file-editor', 'body' => ['Title' => 'Conformance'], 'child' => 5, 'item' => 5],
+            'editor-groups' => ['variant' => 'file-editor', 'body' => ['Title' => 'Conformance'], 'child' => 5, 'item' => 5],
+            'viewer-members' => ['variant' => 'file-editor', 'body' => ['FirstName' => 'Conformance', 'Email' => 'conformance-relation@example.com'], 'child' => 4, 'item' => 4],
+            'editor-members' => ['variant' => 'file-editor', 'body' => ['FirstName' => 'Conformance', 'Email' => 'conformance-relation@example.com'], 'child' => 4, 'item' => 4],
+        ],
+    ];
+
+    /**
+     * The variant forms of a record, by resource address: the variant, and the body of an update through its form
+     */
+    private const VARIANTS = [
+        'cms/pages' => ['variant' => 'settings', 'body' => ['ShowInMenus' => true]],
+        'assets/files' => ['variant' => 'file-editor', 'body' => ['Title' => 'Conformance']],
+    ];
+
+    /**
+     * The query of a request for the form of a new record, by resource address: an entry with several creatable
+     * classes needs the class
+     */
+    private const NEW_SCHEMA_QUERIES = [
+        'cms/pages' => 'context[class]=Page',
+        'assets/files' => 'context[class]=SilverStripe%5CAssets%5CFolder',
+    ];
+
+    /**
+     * A body that each record-less link form accepts, by API name
+     */
+    private const LINK_FORM_BODIES = [
+        'editor-external-link' => ['Link' => 'https://example.com'],
+        'editor-email-link' => ['Link' => 'someone@example.com'],
+        'editor-phone-link' => ['Link' => '+64 21 123'],
+        'editor-internal-link' => ['Description' => 'Conformance'],
+        'editor-anchor-link' => ['Description' => 'Conformance'],
     ];
 
     public static function routes(): array
@@ -41,10 +157,23 @@ class ApiRoutes
             ApiRoutes::createRoute('GET', '/admin/api/admin/menu', 'menu'),
             ApiRoutes::createRoute('GET', '/admin/api/framework/sudo-mode', 'sudo-mode'),
             ApiRoutes::createRoute('POST', '/admin/api/framework/sudo-mode', 'sudo-mode', ['password' => 'Conformance1!']),
+            ApiRoutes::createRoute('GET', '/admin/api/framework/tokens', 'api-token-list'),
+            ApiRoutes::createRoute('POST', '/admin/api/framework/tokens', 'api-token', ['name' => 'Conformance']),
+            ApiRoutes::createRoute('DELETE', '/admin/api/framework/tokens/{id}', 'api-token'),
         ];
+        foreach (array_keys(RecordlessFormHandler::singleton()->getFactories()) as $name) {
+            $body = ApiRoutes::LINK_FORM_BODIES[$name] ?? throw new LogicException("Link form $name has no body in ApiRoutes::LINK_FORM_BODIES");
+            array_push(
+                $routes,
+                ApiRoutes::createRoute('GET', "/admin/api/admin/forms/$name/schema", 'form-schema'),
+                ApiRoutes::createRoute('POST', "/admin/api/admin/forms/$name:validate", 'form-values', $body)
+            );
+        }
         foreach (ResourceRegistry::singleton()->getServedClasses() as $address => $entry) {
             $base = "/admin/api/$address";
             $body = ApiRoutes::WRITE_BODIES[$address] ?? throw new LogicException("Served resource $address has no write body");
+            $createBody = ApiRoutes::CREATE_BODIES[$address] ?? $body;
+            $isLive = in_array($address, ApiRoutes::LIVE_WRITING_RESOURCES, true);
             if ($entry->isSingleton()) {
                 array_push(
                     $routes,
@@ -57,14 +186,70 @@ class ApiRoutes
             array_push(
                 $routes,
                 ApiRoutes::createRoute('GET', $base, 'paged-list', null, true),
-                ApiRoutes::createRoute('POST', $base, 'record', $body),
+                ApiRoutes::createRoute('POST', $base, 'record', $createBody, false, $isLive),
                 ApiRoutes::createRoute('GET', "$base/{id}", 'record'),
-                ApiRoutes::createRoute('PATCH', "$base/{id}", 'record', $body),
-                ApiRoutes::createRoute('DELETE', "$base/{id}", 'record'),
+                ApiRoutes::createRoute('PATCH', "$base/{id}", 'record', $body, false, $isLive),
+                ApiRoutes::createRoute('DELETE', "$base/{id}", 'record', null, false, $isLive),
                 ApiRoutes::createRoute('GET', "$base/{id}/schema", 'form-schema'),
-                ApiRoutes::createRoute('GET', "$base/new/schema", 'form-schema')
+                ApiRoutes::createRoute('GET', "$base/new/schema", 'form-schema', query: ApiRoutes::NEW_SCHEMA_QUERIES[$address] ?? null)
             );
+            if ($entry->isHierarchy()) {
+                array_push(
+                    $routes,
+                    ApiRoutes::createRoute('GET', "$base/types", 'type-list'),
+                    ApiRoutes::createRoute('GET', "$base/{id}/types", 'type-list'),
+                    ApiRoutes::createRoute('GET', "$base/{id}/children", 'paged-list', null, true),
+                    ApiRoutes::createRoute('POST', "$base/{id}/children", 'record', $createBody, false, $isLive)
+                );
+            }
+            array_push($routes, ...ApiRoutes::createSubResourceRoutes($entry, $base));
             array_push($routes, ...ApiRoutes::createActionRoutes($entry, $base));
+            array_push($routes, ...ApiRoutes::createBatchRoutes($address, $entry, $base, $isLive));
+            if (isset(ApiRoutes::VARIANTS[$address])) {
+                $variant = ApiRoutes::VARIANTS[$address];
+                $suffix = '?variant=' . $variant['variant'];
+                array_push(
+                    $routes,
+                    ApiRoutes::createRoute('GET', "$base/{id}$suffix", 'record'),
+                    ApiRoutes::createRoute('PATCH', "$base/{id}$suffix", 'record', $variant['body'], false, $isLive),
+                    ApiRoutes::createRoute('GET', "$base/{id}/schema$suffix", 'form-schema')
+                );
+            }
+            foreach (ApiRoutes::RELATIONS[$address] ?? [] as $segment => $relation) {
+                $suffix = $relation['variant'] === null ? '' : '?variant=' . $relation['variant'];
+                $samples = $relation['child'] === null ? null : ApiRoutes::createChildSamples($address, $relation['child']);
+                array_push(
+                    $routes,
+                    ApiRoutes::createRoute('GET', "$base/{id}/$segment$suffix", 'paged-list', null, true),
+                    ApiRoutes::createRoute('POST', "$base/{id}/$segment$suffix", 'record', $relation['body'], false, $isLive),
+                    ApiRoutes::createRoute('GET', "$base/{id}/$segment/types$suffix", 'type-list'),
+                    ApiRoutes::createRoute('PATCH', "$base/{id}/$segment$suffix", 'plain-list', ['items' => [['ID' => $relation['item']]]], false, $isLive),
+                    ApiRoutes::createRoute('PUT', "$base/{id}/$segment/{child}$suffix", 'record', null, false, $isLive, $samples),
+                    ApiRoutes::createRoute('DELETE', "$base/{id}/$segment/{child}$suffix", 'record', null, false, $isLive, $samples)
+                );
+            }
+        }
+        foreach (ModuleRouteRegistry::singleton()->getResourceHandlers() as $address => $class) {
+            foreach (ApiRoutes::RESOURCE_HANDLER_ROUTES[$address] ?? throw new LogicException("Resource handler $address has no entry in ApiRoutes::RESOURCE_HANDLER_ROUTES") as [$method, $rest, $schema, $body, $isList]) {
+                $routes[] = ApiRoutes::createRoute($method, "/admin/api/$address$rest", $schema, $body, $isList);
+            }
+        }
+        return $routes;
+    }
+
+    private static function createSubResourceRoutes(ServedClass $entry, string $base): array
+    {
+        $routes = [];
+        foreach (ModuleRouteRegistry::singleton()->getSubResources() as $name => $handlers) {
+            $record = $entry->getClassName()::singleton();
+            if (isset($handlers['list']) && Injector::inst()->get($handlers['list'])->appliesTo($record)) {
+                $schema = ApiRoutes::SUB_RESOURCE_SCHEMAS[$name] ?? throw new LogicException("Sub-resource $name has no entry in ApiRoutes::SUB_RESOURCE_SCHEMAS");
+                $routes[] = ApiRoutes::createRoute('GET', "$base/{id}/$name", $schema, null, $name === 'versions');
+            }
+            if (isset($handlers['item']) && Injector::inst()->get($handlers['item'])->appliesTo($record)) {
+                $schema = ApiRoutes::SUB_RESOURCE_ITEM_SCHEMAS[$name] ?? throw new LogicException("Sub-resource $name has no entry in ApiRoutes::SUB_RESOURCE_ITEM_SCHEMAS");
+                $routes[] = ApiRoutes::createRoute('GET', "$base/{id}/$name/{child}", $schema);
+            }
         }
         return $routes;
     }
@@ -78,6 +263,28 @@ class ApiRoutes
             }
         }
         return $routes;
+    }
+
+    /**
+     * The batch template of each record action, and the list batch, each on the sample record of the resource
+     */
+    private static function createBatchRoutes(string $address, ServedClass $entry, string $base, bool $isLive): array
+    {
+        $id = (int) (ApiRoutes::readSamples()["{id}@$address"] ?? throw new LogicException("Served resource $address has no sample ID"));
+        $routes = [];
+        foreach (ActionRegistry::singleton()->findForResource($entry->getClassName(), false) as $definition) {
+            $routes[] = ApiRoutes::createRoute('POST', "$base:" . $definition->getName(), 'batch-action-result', ['ids' => [$id]], false, $definition->isWritingLive());
+        }
+        $routes[] = ApiRoutes::createRoute('PATCH', $base, 'list-batch-result', ['items' => [['ID' => $id]]], false, $isLive);
+        return $routes;
+    }
+
+    /**
+     * @return array<string, string> The record ID of each sample key
+     */
+    private static function readSamples(): array
+    {
+        return json_decode(file_get_contents(__DIR__ . '/../../../../../../jig/route-samples.json'), true, flags: JSON_THROW_ON_ERROR);
     }
 
     private static function createActionRoute(ActionDefinition $definition, string $prefix): array
@@ -94,15 +301,26 @@ class ApiRoutes
         );
     }
 
+    /**
+     * The samples of a route's {child}, under the plain key and under the key of the resource, which the template
+     * reads first
+     */
+    private static function createChildSamples(string $address, int $id): array
+    {
+        return ['{child}' => (string) $id, "{child}@$address" => (string) $id];
+    }
+
     private static function createRoute(
         string $method,
         string $template,
         string $schema,
         array|object|null $body = null,
         bool $isList = false,
-        bool $writesLive = false
+        bool $writesLive = false,
+        ?array $samples = null,
+        ?string $query = null
     ): array {
-        return [
+        $route = [
             'method' => $method,
             'template' => $template,
             'list' => $isList,
@@ -110,5 +328,12 @@ class ApiRoutes
             'schema' => $schema,
             'body' => $body,
         ];
+        if ($samples !== null) {
+            $route['samples'] = $samples;
+        }
+        if ($query !== null) {
+            $route['query'] = $query;
+        }
+        return $route;
     }
 }

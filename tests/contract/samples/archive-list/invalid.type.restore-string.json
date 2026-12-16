@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "className": "Page",
+      "id": 12,
+      "resource": "cms/pages",
+      "title": "Old page",
+      "archivedAt": "2026-01-15 10:29:00",
+      "archivedBy": null,
+      "restoreToRoot": false,
+      "can": { "restore": "yes" }
+    }
+  ],
+  "total": 1,
+  "limit": 50,
+  "offset": 0
+}

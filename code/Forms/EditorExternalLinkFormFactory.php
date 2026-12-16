@@ -5,6 +5,7 @@ namespace SilverStripe\Admin\Forms;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\TextField;
+use SilverStripe\Forms\UrlField;
 use SilverStripe\Forms\Validation\RequiredFieldsValidator;
 
 class EditorExternalLinkFormFactory extends LinkFormFactory
@@ -12,7 +13,7 @@ class EditorExternalLinkFormFactory extends LinkFormFactory
     protected function getFormFields($controller, $name, $context)
     {
         $fields = FieldList::create([
-            TextField::create('Link', _t(__CLASS__.'.URL', 'URL'), 'http://'),
+            UrlField::create('Link', _t(__CLASS__.'.URL', 'URL'), 'http://'),
             TextField::create(
                 'Description',
                 _t(__CLASS__.'.LINKDESCR', 'Link description')

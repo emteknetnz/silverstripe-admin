@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/url-segment.schema.json",
+  "title": "UrlSegment",
+  "type": "object",
+  "properties": {
+    "URLSegment": {
+      "type": "string"
+    }
+  },
+  "required": ["URLSegment"],
+  "additionalProperties": false
+}

@@ -1,0 +1,23 @@
+{
+  "items": [
+    {
+      "version": 2,
+      "title": "Home",
+      "lastEdited": "2026-01-15 10:00:00",
+      "author": "Ada Lovelace",
+      "published": false,
+      "isCurrent": true
+    },
+    {
+      "version": 1,
+      "title": "Home",
+      "lastEdited": "2026-01-14 09:00:00",
+      "author": null,
+      "published": true,
+      "isCurrent": false
+    }
+  ],
+  "total": 2,
+  "limit": 50,
+  "offset": 0
+}

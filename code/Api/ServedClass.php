@@ -33,8 +33,11 @@ class ServedClass
      *     record_method?: string,
      *     list_fields?: string[],
      *     sort?: string,
+     *     group?: string,
+     *     hierarchy?: bool,
      *     relations?: array<string, array{sort?: string, link_existing?: bool, remove?: string}>,
-     *     variants?: array<string, array>
+     *     variants?: array<string, array{method?: string, factory?: class-string, read_only?: string[]}>,
+     *     uploader?: class-string<UploadHandler>
      * } $config
      */
     public function __construct(private array $config, private string $module, private string $resourceName)
@@ -168,6 +171,22 @@ class ServedClass
     }
 
     /**
+     * The field that groups the siblings of a position, null when the entry has none.
+     */
+    public function getGroupField(): ?string
+    {
+        return $this->config['group'] ?? null;
+    }
+
+    /**
+     * Whether the resource is a hierarchy, with the children, types and create routes of one. It needs a group field.
+     */
+    public function isHierarchy(): bool
+    {
+        return (bool) ($this->config['hierarchy'] ?? false);
+    }
+
+    /**
      * A key of the relation config of the entry, such as link_existing or remove, or the default when it is not set.
      */
     public function getRelationConfig(string $relation, string $key, mixed $default): mixed
@@ -175,14 +194,32 @@ class ServedClass
         return $this->config['relations'][$relation][$key] ?? $default;
     }
 
+    /**
+     * @return array<string, array{method?: string, factory?: class-string, read_only?: string[]}>
+     */
     public function getVariants(): array
     {
         return $this->config['variants'] ?? [];
     }
 
+    /**
+     * A variant names a model method that builds its fields, or a form factory that builds its form.
+     *
+     * @return array{method?: string, factory?: class-string, read_only?: string[]}|null
+     */
     public function getVariant(string $name): ?array
     {
         return $this->config['variants'][$name] ?? null;
+    }
+
+    /**
+     * The class that takes an upload for this resource ("POST" with a body that is not JSON), null when the entry has none.
+     *
+     * @return class-string<UploadHandler>|null
+     */
+    public function getUploaderClass(): ?string
+    {
+        return $this->config['uploader'] ?? null;
     }
 
     /**

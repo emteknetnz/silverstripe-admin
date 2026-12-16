@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "ID": 1,
+      "Title": "Home",
+      "Score": 3,
+      "Active": true,
+      "Note": null
+    },
+    {
+      "ID": 2,
+      "Title": "About",
+      "Score": 7,
+      "Active": false,
+      "Note": "Checked"
+    }
+  ],
+  "total": 2,
+  "limit": 20,
+  "offset": 0
+}

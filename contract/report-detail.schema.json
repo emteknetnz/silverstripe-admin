@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/report-detail.schema.json",
+  "title": "ReportDetail",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": ["name", "title"],
+        "additionalProperties": false
+      }
+    },
+    "filterSchema": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "form-schema.schema.json"
+        }
+      ]
+    }
+  },
+  "required": ["name", "title", "description", "columns", "filterSchema"],
+  "additionalProperties": false
+}

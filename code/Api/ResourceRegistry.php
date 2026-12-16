@@ -27,6 +27,7 @@ class ResourceRegistry
         'SilverStripe\Security\RememberLoginHash',
         'SilverStripe\SessionManager\Models\LoginSession',
         'SilverStripe\MFA\Model\RegisteredMethod',
+        'SilverStripe\Admin\Api\ApiToken',
     ];
 
     /**
@@ -34,7 +35,7 @@ class ResourceRegistry
      */
     public const RESERVED_NAMES = [
         'admin' => ['menu', 'forms'],
-        'framework' => ['sudo-mode'],
+        'framework' => ['sudo-mode', 'tokens'],
     ];
 
     private static array $served_classes = [];
@@ -90,6 +91,9 @@ class ResourceRegistry
                 $config['module'] ?? $this->createModuleSegment($ownerModule),
                 $config['name'] ?? $this->createNameForClass($className)
             );
+            if ($entry->isHierarchy() && $entry->getGroupField() === null) {
+                throw new LogicException("Served class $className is a hierarchy, so its entry needs a group field");
+            }
             $address = $entry->getAddress();
             if (in_array($entry->getResourceName(), ResourceRegistry::RESERVED_NAMES[$entry->getModule()] ?? [], true)) {
                 throw new LogicException("Served class $className uses the name {$entry->getResourceName()}, which is reserved in the segment {$entry->getModule()}");
@@ -110,6 +114,9 @@ class ResourceRegistry
             }
             $segmentModules[$entry->getModule()] = $ownerModule;
             $entries[$address] = $entry;
+        }
+        foreach ($entries as $entry) {
+            RelationResolver::singleton()->assertSegmentsDistinct($entry, $entries);
         }
         return $entries;
     }

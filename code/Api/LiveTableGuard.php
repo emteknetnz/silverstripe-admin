@@ -60,6 +60,9 @@ class LiveTableGuard
     }
 
     /**
+     * The live tables of the record, which its extensions may change through updateApiLiveTables(). A record whose model
+     * writes its own live stage by design, such as a folder, takes its tables out of the check there.
+     *
      * @return string[]
      */
     private function findLiveTables(DataObject $record): array
@@ -76,6 +79,7 @@ class LiveTableGuard
                 $tables[] = $live;
             }
         }
+        $record->extend('updateApiLiveTables', $tables);
         return $tables;
     }
 }

@@ -14,6 +14,7 @@ use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\Schema\FormSchema;
 use SilverStripe\Forms\SearchableDropdownField;
 use SilverStripe\Forms\SearchableMultiDropdownField;
+use SilverStripe\Forms\TreeDropdownField;
 use SilverStripe\Forms\TreeMultiselectField;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObject;
@@ -69,6 +70,61 @@ class ServedSchemaFactory
             $answer['meta'] = ['warnings' => $warnings];
         }
         return $answer;
+    }
+
+    /**
+     * The schema answer of a form that belongs to no record, such as the filters of a report: the same field and state
+     * rules as a record's form, with each field under its own name.
+     *
+     * @return array{schema: array, state: array}
+     */
+    public function createFilterSchema(Form $form): array
+    {
+        $schema = FormSchema::singleton()->getSchema($form);
+        $state = FormSchema::singleton()->getState($form);
+        $keysByID = [];
+        $schema['fields'] = $this->prepareFields($schema['fields'], [], [], $keysByID);
+        $schema['actions'] = $this->prepareFields($schema['actions'], [], [], $keysByID);
+        $state['fields'] = $this->prepareStates($state['fields'], $keysByID, [], [], $form);
+        $schema['fields'] = $this->markListPickers($schema['fields'], $this->readTreePickers($form));
+        foreach ($state['fields'] as $index => $entry) {
+            $state['fields'][$index]['data'] = $entry['data'] ?: new stdClass();
+        }
+        return ['schema' => $this->castEmptyObjects($schema), 'state' => $state];
+    }
+
+    /**
+     * A tree dropdown over a served hierarchy is a tree picker. It has no context, and its selected list holds the
+     * page the field's value names when the user may view it.
+     *
+     * @return array<string, array{component: string, picker: array, isTag: bool}>
+     */
+    private function readTreePickers(Form $form): array
+    {
+        $pickers = [];
+        foreach ($form->Fields()->dataFields() as $field) {
+            if (!$field instanceof TreeDropdownField || $field instanceof TreeMultiselectField) {
+                continue;
+            }
+            $target = $this->findEntryForClass($field->getSourceObject());
+            if (!$target || !$target->isHierarchy()) {
+                continue;
+            }
+            $record = DataObject::get_by_id($field->getSourceObject(), $field->getValue());
+            $pickers[preg_replace('/\[\]$/', '', $field->getName())] = [
+                'component' => 'ApiTreePicker',
+                'picker' => [
+                    'kind' => 'tree',
+                    'multiple' => false,
+                    'list' => $target->getLink(),
+                    'selected' => $record && $record->canView()
+                        ? [['ID' => (int) $record->ID, 'Title' => (string) $record->getTitle()]]
+                        : [],
+                ],
+                'isTag' => false,
+            ];
+        }
+        return $pickers;
     }
 
     /**

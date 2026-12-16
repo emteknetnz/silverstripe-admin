@@ -73,10 +73,11 @@ class RecordResolver
 
     /**
      * The context of a new record, for the form of a create. A class is named when the entry has several creatable classes.
+     * A hierarchy entry always needs the class, and its new record is below the parent, or at the root with no parent.
      *
      * @throws ApiException
      */
-    public function resolveNew(HTTPRequest $request, string $module, string $resource, ?string $class): ApiContext
+    public function resolveNew(HTTPRequest $request, string $module, string $resource, ?string $class, ?DataObject $parent = null): ApiContext
     {
         $member = Security::getCurrentUser();
         if (!$member) {
@@ -95,7 +96,9 @@ class RecordResolver
         if (!$entry->canCreate($member)) {
             throw new ApiException(403, 'forbidden', _t(__CLASS__ . '.FORBIDDEN_CREATE', 'You cannot create this record.'));
         }
-        $record = $this->createNewRecord($entry, $class);
+        $record = $entry->isHierarchy()
+            ? HierarchyResolver::singleton()->createNewRecord($entry, $member, $parent, $class)
+            : $this->createNewRecord($entry, $class);
         Probe::addToSummary('class', $record::class);
         return ApiContext::create($member, $entry, $record, $isLive, $this->readVariant($request, $entry));
     }
@@ -148,7 +151,10 @@ class RecordResolver
             );
         }
         /** @var class-string<DataObject> $class */
-        return DataObject::singleton($class)->newClassInstance($class);
+        $record = $class::create();
+        // The defaults a CMS 6 controller gave a new record, such as the title of a new page
+        $record->extend('populateApiDefaults');
+        return $record;
     }
 
     /**

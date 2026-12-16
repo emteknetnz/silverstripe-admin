@@ -322,6 +322,35 @@ class ActionCoreTest extends ApiTestCase
         $this->assertUnchanged();
     }
 
+    public function testActionKeyVariantChecksTheDeclaredFieldsAgainstThatVariantWithoutItsReadOnlyList(): void
+    {
+        Config::modify()->set(ResourceRegistry::class, 'served_classes', [
+            [
+                'class' => ActionRecord::class,
+                'module' => 'action-test',
+                'name' => 'records',
+                'variants' => [
+                    'locking' => ['method' => 'getLockingFields', 'read_only' => ['Locked']],
+                    'empty' => ['method' => 'getEmptyFields'],
+                ],
+            ],
+            ['class' => ActionOther::class, 'module' => 'action-test', 'name' => 'others'],
+        ]);
+        $actions = Config::inst()->get(ActionRegistry::class, 'actions');
+        $actions[] = ['name' => 'lock-in-variant', 'classes' => [ActionRecord::class], 'can' => 'canEdit', 'handler' => RetitleHandler::class, 'fields' => ['Locked'], 'variant' => 'locking'];
+        $actions[] = ['name' => 'lock-in-empty', 'classes' => [ActionRecord::class], 'can' => 'canEdit', 'handler' => RetitleHandler::class, 'fields' => ['Locked'], 'variant' => 'empty'];
+        Config::modify()->set(ActionRegistry::class, 'actions', $actions);
+        $this->actAs('administrator');
+        $response = $this->send('POST', $this->resolveUrl('records/{First}:lock-in-variant'), ['Title' => 'Locked in']);
+        $this->assertStatus(200, $response);
+        $this->assertSame('Locked in', $this->draftTitle(ActionRecord::class, $this->ids['First']));
+        $response = $this->send('POST', $this->resolveUrl('records/{First}:lock-in-empty'), ['Title' => 'Nope']);
+        $this->assertSingleError(403, 'forbidden', $response, 'Locked');
+        $this->assertSame('Locked in', $this->draftTitle(ActionRecord::class, $this->ids['First']));
+        $response = $this->send('PATCH', $this->resolveUrl('records/{First}?variant=locking'), ['Locked' => 'x']);
+        $this->assertSingleError(422, 'field_not_writable', $response, 'Locked');
+    }
+
     public function testActionWithoutWritesLiveThatChangesALiveTableAnswers500AndRollsBack(): void
     {
         $this->expectProbeLog('error', '/ActionRecord_Live/');

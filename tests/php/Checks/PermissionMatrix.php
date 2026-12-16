@@ -34,6 +34,18 @@ trait PermissionMatrix
     }
 
     /**
+     * The URL of a route: its template filled with the shared samples under the route's own, and the route's query
+     */
+    protected function routeUrl(array $route, array $samples): string
+    {
+        $url = ltrim($this->fillTemplate($route['template'], array_merge($samples, $route['samples'] ?? [])), '/');
+        if (isset($route['query'])) {
+            $url .= (str_contains($url, '?') ? '&' : '?') . $route['query'];
+        }
+        return $url;
+    }
+
+    /**
      * Sends every route as every role and returns the sorted lines "<METHOD> <template> <role> <status>",
      * with " rows=<count>" after the status on a list route. A route's own 'samples' override the shared ones.
      */
@@ -45,7 +57,7 @@ trait PermissionMatrix
         }
         $lines = [];
         foreach ($routes as $route) {
-            $url = ltrim($this->fillTemplate($route['template'], array_merge($samples, $route['samples'] ?? [])), '/');
+            $url = $this->routeUrl($route, $samples);
             $writes = !in_array($route['method'], ['GET', 'HEAD'], true);
             foreach ($roles as $role) {
                 $this->actAs($role);

@@ -1,0 +1,6 @@
+{
+  "resource": "cms/pages",
+  "id": "12",
+  "movedToRoot": false,
+  "links": { "self": "/admin/api/cms/pages/12" }
+}

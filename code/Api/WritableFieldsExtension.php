@@ -22,16 +22,17 @@ class WritableFieldsExtension extends Extension
 {
     /**
      * @param string $variant The form variant, '' for the content form
+     * @param bool $isReadOnlyListIgnored Whether the variant's read_only list is left out, for the check of an action
      * @return string[] API keys
      */
-    public function getApiWritableFields(Member $member, string $variant = ''): array
+    public function getApiWritableFields(Member $member, string $variant = '', bool $isReadOnlyListIgnored = false): array
     {
         $record = $this->getOwner();
         $entry = ResourceRegistry::singleton()->findForClass($record::class);
         if (!$entry) {
             return [];
         }
-        $context = ApiContext::create($member, $entry, $record, false, $variant);
+        $context = ApiContext::create($member, $entry, $record, false, $variant, $isReadOnlyListIgnored);
         // Rules in getCMSFields() and updateCMSFields() read Permission::check() of the current user
         $previousUser = Security::getCurrentUser();
         Security::setCurrentUser($member);

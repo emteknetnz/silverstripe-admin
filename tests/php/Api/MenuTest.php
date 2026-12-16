@@ -81,7 +81,21 @@ class MenuTest extends ApiTestCase
             $this->assertArrayNotHasKey('componentFile', $item);
             $this->assertIsString($item['title']);
             $this->assertNotSame('', $item['title']);
-            if (!in_array($item['code'], [MenuTest::SECURITY, MenuTest::SETTINGS], true)) {
+            if ($item['code'] === 'SilverStripe-CMS-Controllers-CMSMain') {
+                $this->assertSame('placeholder', $item['type']);
+                $this->assertSame([['name' => 'pages', 'title' => 'Page']], $item['resources']);
+            } elseif ($item['code'] === 'SilverStripe-AssetAdmin-Controller-AssetAdmin') {
+                $this->assertSame('placeholder', $item['type']);
+                $this->assertSame([['name' => 'files', 'title' => 'File']], $item['resources']);
+            } elseif ($item['code'] === 'SilverStripe-VersionedAdmin-ArchiveAdmin') {
+                $this->assertSame('placeholder', $item['type']);
+                $this->assertSame([['name' => 'pages', 'title' => 'Page']], $item['resources']);
+            } elseif ($item['code'] === 'SilverStripe-Reports-ReportAdmin') {
+                $this->assertSame('placeholder', $item['type']);
+                $this->assertArrayHasKey('resources', $item);
+                $this->assertCount(1, $item['resources']);
+                $this->assertSame('reports', $item['resources'][0]['name']);
+            } elseif (!in_array($item['code'], [MenuTest::SECURITY, MenuTest::SETTINGS], true)) {
                 $this->assertSame('placeholder', $item['type']);
                 $this->assertArrayNotHasKey('resources', $item);
             }

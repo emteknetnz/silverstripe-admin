@@ -270,6 +270,38 @@ class PasswordActionsTest extends SecurityApiTestCase
         $this->assertSame('2030-01-01 00:00:00', $stored->LockedOutUntil);
     }
 
+    public function testBatchUnlockUnlocksTheMembersTheUserCanEdit(): void
+    {
+        $this->lock($this->plain);
+        $this->lock($this->boss);
+        $this->logInAsRole('clerk');
+        $this->activateSudoMode();
+        $response = $this->sendToResource('POST', 'members:unlock', ['ids' => [$this->plain->ID, $this->boss->ID]], 'batch-action-result');
+        $this->assertStatus(200, $response);
+        $body = $this->decode($response);
+        $this->assertCount(1, $body['items']);
+        $this->assertSame($this->plain->ID, $body['items'][0]['ID']);
+        $this->assertSame([], $body['removed']);
+        $this->assertCount(1, $body['errors']);
+        $this->assertSame($this->boss->ID, $body['errors'][0]['id']);
+        $this->assertSame('forbidden', $body['errors'][0]['code']);
+        $plain = $this->storedMember($this->plain);
+        $this->assertSame(0, (int) $plain->FailedLoginCount);
+        $this->assertNull($plain->LockedOutUntil);
+        $boss = $this->storedMember($this->boss);
+        $this->assertSame(5, (int) $boss->FailedLoginCount);
+        $this->assertSame('2030-01-01 00:00:00', $boss->LockedOutUntil);
+    }
+
+    public function testBatchUnlockNeedsSudoMode(): void
+    {
+        $this->lock($this->plain);
+        $this->logInAsRole('administrator');
+        $response = $this->sendToResource('POST', 'members:unlock', ['ids' => [$this->plain->ID]], 'batch-action-result');
+        $this->assertSingleError(403, 'sudo_required', $response);
+        $this->assertSame(5, (int) $this->storedMember($this->plain)->FailedLoginCount);
+    }
+
     public static function providePasswordStrengthScoresAPasswordAndStoresNothing(): array
     {
         return [
@@ -329,5 +361,14 @@ class PasswordActionsTest extends SecurityApiTestCase
             'password' => SecurityApiTestCase::NEW_PASSWORD,
         ], 'password-strength');
         $this->assertSingleError(403, 'forbidden', $response);
+    }
+
+    public function testPasswordStrengthNeedsSudoMode(): void
+    {
+        $this->logInAsRole('administrator');
+        $response = $this->sendToResource('POST', 'members:password-strength', [
+            'password' => SecurityApiTestCase::NEW_PASSWORD,
+        ], 'password-strength');
+        $this->assertSingleError(403, 'sudo_required', $response);
     }
 }

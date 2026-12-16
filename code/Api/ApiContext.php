@@ -20,7 +20,8 @@ class ApiContext
         private ServedClass $entry,
         private DataObject $record,
         private bool $isLive,
-        private string $variant = ''
+        private string $variant = '',
+        private bool $isReadOnlyListIgnored = false
     ) {
     }
 
@@ -50,6 +51,15 @@ class ApiContext
     public function getVariant(): string
     {
         return $this->variant;
+    }
+
+    /**
+     * Whether the form of the variant is built without the read_only list of the variant, as an action that names the
+     * variant checks its declared fields
+     */
+    public function isReadOnlyListIgnored(): bool
+    {
+        return $this->isReadOnlyListIgnored;
     }
 
     public function canEdit(): bool

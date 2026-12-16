@@ -1,0 +1,16 @@
+{
+  "name": "SilverStripe-CMS-Reports-BrokenLinksReport",
+  "title": "Broken links report",
+  "description": "Pages with broken links",
+  "columns": [
+    {
+      "name": "Title",
+      "title": "Page title"
+    },
+    {
+      "name": "Created",
+      "title": "Created"
+    }
+  ],
+  "filterSchema": null
+}

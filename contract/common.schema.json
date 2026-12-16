@@ -227,6 +227,13 @@
       },
       "additionalProperties": false
     },
+    "joinFields": {
+      "title": "JoinFields",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/listValue"
+      }
+    },
     "lightItem": {
       "title": "LightItem",
       "type": "object",
@@ -239,6 +246,9 @@
         },
         "links": {
           "$ref": "#/$defs/links"
+        },
+        "join": {
+          "$ref": "#/$defs/joinFields"
         }
       },
       "required": ["ID", "meta", "links"],

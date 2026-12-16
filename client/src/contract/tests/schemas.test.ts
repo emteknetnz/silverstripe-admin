@@ -23,6 +23,19 @@ const schemaNames = [
     'sudo-mode',
     'candidate-list',
     'password-strength',
+    'list-item',
+    'api-token',
+    'api-token-list',
+    'url-segment',
+    'anchor-list',
+    'version-list',
+    'archive-list',
+    'archive-restore',
+    'login-session-list',
+    'usage-list',
+    'report-detail',
+    'report-rows',
+    'form-values',
 ];
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -137,6 +150,25 @@ test('the list schemas and their shared defs carry the type names', () => {
     expect(defs.anyValue).toEqual({ title: 'AnyValue', tsType: 'unknown' });
 });
 
+test('the anchor list schema carries the type name', () => {
+    expect(readSchema('anchor-list.schema.json').title).toBe('AnchorList');
+});
+
+test('the usage list schema carries the type name', () => {
+    expect(readSchema('usage-list.schema.json').title).toBe('UsageList');
+});
+
+test('the version history schemas carry the type names', () => {
+    expect(readSchema('version-list.schema.json').title).toBe('VersionList');
+    expect(readSchema('archive-list.schema.json').title).toBe('ArchiveList');
+    expect(readSchema('archive-restore.schema.json').title).toBe(
+        'ArchiveRestore',
+    );
+    expect(readSchema('login-session-list.schema.json').title).toBe(
+        'LoginSessionList',
+    );
+});
+
 test('the action result schemas and recordLinks carry the type names', () => {
     expect(readSchema('job.schema.json').title).toBe('JobBody');
     expect(readSchema('batch-action-result.schema.json').title).toBe(
@@ -167,4 +199,22 @@ test('the form schema carries the type names', () => {
     const schema = readSchema('form-schema.schema.json');
     expect(schema.title).toBe('FormSchemaAnswer');
     expect(readDefTitle(readDefs(schema), 'formField')).toBe('FormField');
+});
+
+test('the token schemas carry the type names', () => {
+    expect(readSchema('api-token.schema.json').title).toBe('ApiToken');
+    expect(readSchema('api-token-list.schema.json').title).toBe('ApiTokenList');
+});
+
+test('the url segment schema carries the type name', () => {
+    expect(readSchema('url-segment.schema.json').title).toBe('UrlSegment');
+});
+
+test('the report schemas carry the type names', () => {
+    expect(readSchema('report-detail.schema.json').title).toBe('ReportDetail');
+    expect(readSchema('report-rows.schema.json').title).toBe('ReportRows');
+});
+
+test('the form values schema carries the type name', () => {
+    expect(readSchema('form-values.schema.json').title).toBe('FormValues');
 });

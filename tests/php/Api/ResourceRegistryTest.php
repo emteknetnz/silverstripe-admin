@@ -5,6 +5,7 @@ namespace SilverStripe\Admin\Tests\Api;
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Api\ApiController;
+use SilverStripe\Admin\Api\ApiToken;
 use SilverStripe\Admin\Api\ModuleRouteRegistry;
 use SilverStripe\Admin\Api\ActionRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
@@ -312,6 +313,7 @@ class ResourceRegistryTest extends SapphireTest
                 'SilverStripe\Security\RememberLoginHash',
                 'SilverStripe\SessionManager\Models\LoginSession',
                 'SilverStripe\MFA\Model\RegisteredMethod',
+                'SilverStripe\Admin\Api\ApiToken',
             ],
             ResourceRegistry::DENIED_CLASSES
         );
@@ -324,6 +326,7 @@ class ResourceRegistryTest extends SapphireTest
             'login attempt' => ['className' => 'SilverStripe\Security\LoginAttempt'],
             'remember login hash' => ['className' => 'SilverStripe\Security\RememberLoginHash'],
             'login session' => ['className' => 'SilverStripe\SessionManager\Models\LoginSession'],
+            'api token' => ['className' => 'SilverStripe\Admin\Api\ApiToken'],
             'subclass of a denied class' => ['className' => RegistryTestDeniedPassword::class],
         ];
     }
@@ -344,6 +347,7 @@ class ResourceRegistryTest extends SapphireTest
             LoginAttempt::class,
             RememberLoginHash::class,
             LoginSession::class,
+            ApiToken::class,
             RegistryTestDeniedPassword::class,
         ];
         foreach ($denied as $className) {
@@ -468,6 +472,10 @@ class ResourceRegistryTest extends SapphireTest
                 'entry' => ['class' => Member::class, 'name' => 'sudo-mode'],
                 'name' => 'sudo-mode',
             ],
+            'tokens in framework' => [
+                'entry' => ['class' => Member::class, 'name' => 'tokens'],
+                'name' => 'tokens',
+            ],
         ];
     }
 
@@ -484,6 +492,7 @@ class ResourceRegistryTest extends SapphireTest
             'menu in admin' => ['module' => 'admin', 'name' => 'menu'],
             'forms in admin' => ['module' => 'admin', 'name' => 'forms'],
             'sudo-mode in framework' => ['module' => 'framework', 'name' => 'sudo-mode'],
+            'tokens in framework' => ['module' => 'framework', 'name' => 'tokens'],
         ];
     }
 
@@ -516,10 +525,17 @@ class ResourceRegistryTest extends SapphireTest
 
     public function testSlotListsAreEmptyByDefault(): void
     {
-        $this->assertSame([], ApiController::config()->get('sub_resources'));
-        $this->assertSame([], ApiController::config()->get('resource_handlers'));
+        $names = array_column(ApiController::config()->get('sub_resources'), 'name');
+        sort($names);
+        $this->assertSame(['anchors', 'usage', 'versions'], $names);
+        $this->assertSame(['reports/reports', 'session-manager/login-sessions', 'versioned/archive'], array_map(
+            fn (array $handler) => $handler['module'] . '/' . $handler['name'],
+            ApiController::config()->get('resource_handlers')
+        ));
         $registry = ModuleRouteRegistry::singleton();
-        $this->assertSame([], $registry->getSubResources());
-        $this->assertSame([], $registry->getResourceHandlers());
+        $keys = array_keys($registry->getSubResources());
+        sort($keys);
+        $this->assertSame(['anchors', 'usage', 'versions'], $keys);
+        $this->assertSame(['reports/reports', 'session-manager/login-sessions', 'versioned/archive'], array_keys($registry->getResourceHandlers()));
     }
 }

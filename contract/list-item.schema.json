@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/list-item.schema.json",
+  "title": "ListItem",
+  "$ref": "common.schema.json#/$defs/lightItem"
+}

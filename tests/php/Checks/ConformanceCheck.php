@@ -26,7 +26,7 @@ trait ConformanceCheck
         }
         $failures = [];
         foreach ($routes as $route) {
-            $url = ltrim($this->fillTemplate($route['template'], array_merge($samples, $route['samples'] ?? [])), '/');
+            $url = $this->routeUrl($route, $samples);
             $writes = !in_array($route['method'], ['GET', 'HEAD'], true);
             foreach ($roles as $role) {
                 $this->actAs($role);

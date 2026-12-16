@@ -5,11 +5,9 @@ namespace SilverStripe\Admin\Tests\Checks;
 use Exception;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
-use SilverStripe\Admin\Api\ResourceRegistry;
-use SilverStripe\Control\Director;
-use SilverStripe\Core\ClassInfo;
-use SilverStripe\Core\Config\Config;
-use SilverStripe\Dev\TestOnly;
+use SilverStripe\Assets\File;
+use SilverStripe\Assets\Folder;
+use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Security\Group;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\PermissionRole;
@@ -20,6 +18,8 @@ use SilverStripe\Versioned\ChangeSetItem;
 class PermissionMatrixTest extends ApiTestCase
 {
     use PermissionMatrix;
+
+    protected $usesDatabase = true;
 
     private const ROLES = ['administrator', 'editor', 'viewer', 'no-permissions', 'anonymous'];
 
@@ -35,6 +35,10 @@ class PermissionMatrixTest extends ApiTestCase
         'POST /admin/api/framework/members administrator 201',
         'DELETE /admin/api/framework/members/{id} administrator 204',
         'POST /admin/api/framework/members:password-strength administrator 200',
+        'POST /admin/api/framework/members:unlock administrator 200',
+        'PATCH /admin/api/framework/members administrator 200',
+        'PATCH /admin/api/framework/groups administrator 200',
+        'PATCH /admin/api/framework/permission-roles administrator 200',
         'GET /admin/api/framework/groups/{id} administrator 200',
         'PATCH /admin/api/framework/groups/{id} administrator 200',
         'POST /admin/api/framework/groups administrator 201',
@@ -54,69 +58,59 @@ class PermissionMatrixTest extends ApiTestCase
         'PATCH /admin/api/siteconfig/site-config no-permissions 403',
     ];
 
-    private const EXPECTED = [
-        'GET /jig-check/records administrator 200 rows=2',
-        'GET /jig-check/records anonymous 401 rows=0',
-        'GET /jig-check/records editor 200 rows=2',
-        'GET /jig-check/records no-permissions 200 rows=0',
-        'GET /jig-check/records viewer 200 rows=2',
-        'GET /jig-check/records/{id} administrator 200',
-        'GET /jig-check/records/{id} anonymous 401',
-        'GET /jig-check/records/{id} editor 200',
-        'GET /jig-check/records/{id} no-permissions 403',
-        'GET /jig-check/records/{id} viewer 200',
-        'PATCH /jig-check/records/{id} administrator 200',
-        'PATCH /jig-check/records/{id} anonymous 401',
-        'PATCH /jig-check/records/{id} editor 200',
-        'PATCH /jig-check/records/{id} no-permissions 403',
-        'PATCH /jig-check/records/{id} viewer 403',
-        'POST /jig-check/records/{id}/publish administrator 200',
-        'POST /jig-check/records/{id}/publish anonymous 401',
-        'POST /jig-check/records/{id}/publish editor 403',
-        'POST /jig-check/records/{id}/publish no-permissions 403',
-        'POST /jig-check/records/{id}/publish viewer 403',
+    /**
+     * The cells of the group routes, which take the permission model of the real entry; the list of an administrator
+     * counts the groups of the test run, so the test checks it by its count
+     */
+    private const EXPECTED_GROUP_LINES = [
+        'DELETE /admin/api/framework/groups/{id} administrator 204',
+        'DELETE /admin/api/framework/groups/{id} anonymous 401',
+        'DELETE /admin/api/framework/groups/{id} editor 404',
+        'DELETE /admin/api/framework/groups/{id} no-permissions 404',
+        'DELETE /admin/api/framework/groups/{id} viewer 404',
+        'GET /admin/api/framework/groups anonymous 401 rows=0',
+        'GET /admin/api/framework/groups editor 403 rows=0',
+        'GET /admin/api/framework/groups no-permissions 403 rows=0',
+        'GET /admin/api/framework/groups viewer 403 rows=0',
+        'GET /admin/api/framework/groups/{id} administrator 200',
+        'GET /admin/api/framework/groups/{id} anonymous 401',
+        'GET /admin/api/framework/groups/{id} editor 404',
+        'GET /admin/api/framework/groups/{id} no-permissions 404',
+        'GET /admin/api/framework/groups/{id} viewer 404',
+        'PATCH /admin/api/framework/groups administrator 200',
+        'PATCH /admin/api/framework/groups anonymous 401',
+        'PATCH /admin/api/framework/groups editor 403',
+        'PATCH /admin/api/framework/groups no-permissions 403',
+        'PATCH /admin/api/framework/groups viewer 403',
+        'PATCH /admin/api/framework/groups/{id} administrator 200',
+        'PATCH /admin/api/framework/groups/{id} anonymous 401',
+        'PATCH /admin/api/framework/groups/{id} editor 404',
+        'PATCH /admin/api/framework/groups/{id} no-permissions 404',
+        'PATCH /admin/api/framework/groups/{id} viewer 404',
+        'POST /admin/api/framework/groups administrator 201',
+        'POST /admin/api/framework/groups anonymous 401',
+        'POST /admin/api/framework/groups editor 403',
+        'POST /admin/api/framework/groups no-permissions 403',
+        'POST /admin/api/framework/groups viewer 403',
     ];
 
-    protected static $fixture_file = 'JigCheckControllerTest.yml';
+    private const GROUP_TEMPLATES = ['/admin/api/framework/groups', '/admin/api/framework/groups/{id}'];
 
-    protected static $extra_dataobjects = [JigCheckRecord::class];
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        Director::config()->set('rules', [
-            'jig-check' => JigCheckController::class,
-        ] + Director::config()->get('rules'));
-    }
-
-    private function firstID(): int
-    {
-        return $this->idFromFixture(JigCheckRecord::class, 'first');
-    }
-
-    private function jigCheckRoutes(): array
+    private function groupRoutes(): array
     {
         return array_values(array_filter(
             RouteSources::all(),
-            fn (array $route) => str_starts_with($route['template'], '/jig-check/')
+            fn (array $route) => in_array($route['template'], PermissionMatrixTest::GROUP_TEMPLATES, true)
         ));
     }
 
-    private function jigCheckLines(array $lines): array
+    private function groupLines(array $lines): array
     {
-        return array_values(array_filter($lines, fn (string $line) => str_contains($line, ' /jig-check/')));
-    }
-
-    private function excludeTestOnlySubclasses(): void
-    {
-        $entries = Config::inst()->get(ResourceRegistry::class, 'served_classes');
-        foreach ($entries as $index => $entry) {
-            $entries[$index]['exclude'] = array_values(array_filter(
-                ClassInfo::subclassesFor($entry['class'], false),
-                fn (string $class) => is_a($class, TestOnly::class, true)
-            ));
-        }
-        Config::modify()->set(ResourceRegistry::class, 'served_classes', $entries);
+        return array_values(array_filter(
+            $lines,
+            fn (string $line) => in_array(explode(' ', $line)[1], PermissionMatrixTest::GROUP_TEMPLATES, true)
+                && !str_starts_with($line, 'GET /admin/api/framework/groups administrator')
+        ));
     }
 
     private function createSampleRecords(array $samples): void
@@ -128,10 +122,39 @@ class PermissionMatrixTest extends ApiTestCase
             ]),
             '{id}@framework/groups' => Group::create(['Title' => 'Matrix sample']),
             '{id}@framework/permission-roles' => PermissionRole::create(['Title' => 'Matrix sample']),
+            '{id}@cms/pages' => SiteTree::create(['Title' => 'Matrix sample']),
+            '{id}@assets/files' => Folder::create(['Name' => 'matrix-sample']),
         ];
         foreach ($records as $key => $record) {
             $record->ID = (int) $samples[$key];
             $record->write(false, true);
+            if ($record instanceof Folder) {
+                // A folder has no publish step, so a real one is on the live stage too
+                $record->publishSingle();
+            }
+        }
+    }
+
+    private function createChildSampleRecords(array $routes, array $samples): void
+    {
+        $classes = [
+            'roles' => PermissionRole::class,
+            'viewer-groups' => Group::class,
+            'editor-groups' => Group::class,
+            'viewer-members' => Member::class,
+            'editor-members' => Member::class,
+        ];
+        foreach ($routes as $route) {
+            if (!preg_match('#/(roles|viewer-groups|editor-groups|viewer-members|editor-members)/\{child\}#', $route['template'], $matches)) {
+                continue;
+            }
+            $id = (int) array_merge($samples, $route['samples'] ?? [])['{child}'];
+            $class = $classes[$matches[1]];
+            if (!$class::get()->byID($id)) {
+                $record = $class::create();
+                $record->ID = $id;
+                $record->write(false, true);
+            }
         }
     }
 
@@ -141,6 +164,8 @@ class PermissionMatrixTest extends ApiTestCase
             Member::get()->count(),
             Group::get()->count(),
             PermissionRole::get()->count(),
+            SiteTree::get()->count(),
+            File::get()->count(),
             ChangeSet::get()->count(),
             ChangeSetItem::get()->count(),
         ];
@@ -148,24 +173,23 @@ class PermissionMatrixTest extends ApiTestCase
 
     public function testMatrixOverEveryRouteAsEveryRoleHoldsTheExpectedCells(): void
     {
-        $this->expectProbeLog('warning', '/"Permissions" is a SilverStripe\\\\Security\\\\PermissionCheckboxSetField_Readonly/');
-        $this->expectProbeLog('warning', '/"LoginSessions" is a SilverStripe\\\\SessionManager\\\\FormFields\\\\SessionManagerField/');
         $this->excludeTestOnlySubclasses();
-        $fileSamples = json_decode(file_get_contents(self::SAMPLES_FILE), true, flags: JSON_THROW_ON_ERROR);
+        $fileSamples = json_decode(file_get_contents(PermissionMatrixTest::SAMPLES_FILE), true, flags: JSON_THROW_ON_ERROR);
         $this->createSampleRecords($fileSamples);
-        $samples = array_merge(['{id}' => $this->firstID()], array_filter($fileSamples, fn ($key) => $key !== '{id}', ARRAY_FILTER_USE_KEY));
-        foreach (self::ROLES as $role) {
+        $samples = $fileSamples;
+        foreach (PermissionMatrixTest::ROLES as $role) {
             $this->actAs($role);
         }
-        $countsBefore = $this->recordCounts();
         $routes = RouteSources::all();
-        $lines = $this->permissionMatrix($routes, self::ROLES, $samples);
+        $this->createChildSampleRecords($routes, $samples);
+        $countsBefore = $this->recordCounts();
+        $lines = $this->permissionMatrix($routes, PermissionMatrixTest::ROLES, $samples);
         $this->writePermissionMatrix($lines);
         $this->assertCount(count($routes) * 5, $lines);
         $sorted = $lines;
         sort($sorted);
         $this->assertSame($sorted, $lines);
-        $this->assertSame(self::EXPECTED, $this->jigCheckLines($lines));
+        $this->assertSame(PermissionMatrixTest::EXPECTED_GROUP_LINES, $this->groupLines($lines));
         $listKeys = [];
         foreach ($routes as $route) {
             if ($route['list'] ?? false) {
@@ -187,12 +211,43 @@ class PermissionMatrixTest extends ApiTestCase
                 }
             }
         }
-        $expected = array_merge(self::EXPECTED_API_LINES, [
+        $expected = array_merge(PermissionMatrixTest::EXPECTED_API_LINES, [
             'GET /admin/api/framework/members administrator 200 rows=' . Member::get()->count(),
             'GET /admin/api/framework/groups administrator 200 rows=' . Group::get()->count(),
             'GET /admin/api/framework/permission-roles administrator 200 rows=' . PermissionRole::get()->count(),
+            'GET /admin/api/cms/pages administrator 200 rows=' . SiteTree::get()->count(),
+            'GET /admin/api/assets/files administrator 200 rows=' . File::get()->count(),
         ]);
         foreach ($expected as $line) {
+            $this->assertContains($line, $lines);
+        }
+        $groups = '/admin/api/framework/groups/{id}';
+        $pages = '/admin/api/cms/pages/{id}';
+        $files = '/admin/api/assets/files/{id}';
+        $segments = ['viewer-groups', 'editor-groups', 'viewer-members', 'editor-members'];
+        $variantRoutes = [[$pages, '?variant=settings'], [$files, '?variant=file-editor']];
+        $prefixes = ["GET $groups/roles administrator 200 rows="];
+        $exact = [
+            "GET $groups/roles/types administrator 200",
+            "PUT $groups/roles/{child} administrator 204",
+        ];
+        foreach ($variantRoutes as [$base, $suffix]) {
+            foreach ($segments as $segment) {
+                $prefixes[] = "GET $base/$segment$suffix administrator 200 rows=";
+                $exact[] = "GET $base/$segment/types$suffix administrator 200";
+                $exact[] = "PUT $base/$segment/{child}$suffix administrator 204";
+            }
+            array_push(
+                $exact,
+                "GET $base$suffix administrator 200",
+                "GET $base/schema$suffix administrator 200",
+                "PATCH $base$suffix administrator 200"
+            );
+        }
+        foreach ($prefixes as $prefix) {
+            $this->assertCount(1, array_filter($lines, fn (string $line) => str_starts_with($line, $prefix)));
+        }
+        foreach ($exact as $line) {
             $this->assertContains($line, $lines);
         }
         $this->assertSame($countsBefore, $this->recordCounts());
@@ -203,17 +258,17 @@ class PermissionMatrixTest extends ApiTestCase
 
     public function testCellsDoNotDependOnTheirOrderAndWriteCellsLeaveNothingBehind(): void
     {
-        $id = $this->firstID();
-        $reversed = $this->permissionMatrix(array_reverse($this->jigCheckRoutes()), array_reverse(self::ROLES), ['{id}' => $id]);
-        $forward = $this->permissionMatrix($this->jigCheckRoutes(), self::ROLES, ['{id}' => $id]);
+        $this->excludeTestOnlySubclasses();
+        $samples = json_decode(file_get_contents(PermissionMatrixTest::SAMPLES_FILE), true, flags: JSON_THROW_ON_ERROR);
+        $this->createSampleRecords($samples);
+        $reversed = $this->permissionMatrix(array_reverse($this->groupRoutes()), array_reverse(PermissionMatrixTest::ROLES), $samples);
+        $forward = $this->permissionMatrix($this->groupRoutes(), PermissionMatrixTest::ROLES, $samples);
         $this->assertSame($forward, $reversed);
-        $this->assertSame(self::EXPECTED, $this->jigCheckLines($forward));
-        $draft = Versioned::get_by_stage(JigCheckRecord::class, Versioned::DRAFT)->byID($id);
-        $this->assertSame('First record', $draft->Title);
-        $this->assertSame('First content', $draft->Content);
-        $this->assertSame('code-one', $draft->Code);
-        $this->assertNull(Versioned::get_by_stage(JigCheckRecord::class, Versioned::LIVE)->byID($id));
-        $this->assertSame(2, Versioned::get_by_stage(JigCheckRecord::class, Versioned::DRAFT)->count());
+        $this->assertSame(PermissionMatrixTest::EXPECTED_GROUP_LINES, $this->groupLines($forward));
+        $group = Group::get()->byID((int) $samples['{id}@framework/groups']);
+        $this->assertSame('Matrix sample', $group->Title);
+        $this->assertSame(1, Group::get()->filter('Title', 'Matrix sample')->count());
+        $this->assertNull(Group::get()->filter('Title', 'Conformance')->first());
     }
 
     public function testWritePermissionMatrixWritesToTheEnvironmentPathOnlyWhenItIsSet(): void
@@ -241,26 +296,30 @@ class PermissionMatrixTest extends ApiTestCase
         }
     }
 
-    public function testAWriteCellDoesNotTripTheTableCheckWhenThePublishRouteWritesLive(): void
+    public function testAWriteCellDoesNotTripTheTableCheckWhenTheRouteWritesLive(): void
     {
-        $id = $this->firstID();
-        $publish = array_values(array_filter(
+        $this->excludeTestOnlySubclasses();
+        $samples = json_decode(file_get_contents(PermissionMatrixTest::SAMPLES_FILE), true, flags: JSON_THROW_ON_ERROR);
+        $this->createSampleRecords($samples);
+        $id = (int) $samples['{id}@assets/files'];
+        $write = array_values(array_filter(
             RouteSources::all(),
-            fn (array $route) => $route['method'] === 'POST' && $route['template'] === '/jig-check/records/{id}/publish'
+            fn (array $route) => $route['method'] === 'PATCH' && $route['template'] === '/admin/api/assets/files/{id}'
         ));
-        $this->assertCount(1, $publish);
-        $lines = $this->permissionMatrix($publish, ['administrator'], ['{id}' => $id]);
-        $this->assertSame(['POST /jig-check/records/{id}/publish administrator 200'], $lines);
-        $this->assertNull(Versioned::get_by_stage(JigCheckRecord::class, Versioned::LIVE)->byID($id));
+        $this->assertCount(1, $write);
+        $this->assertTrue($write[0]['writesLive']);
+        $lines = $this->permissionMatrix($write, ['administrator'], $samples);
+        $this->assertSame(['PATCH /admin/api/assets/files/{id} administrator 200'], $lines);
+        $this->assertNotSame('Conformance', Versioned::get_by_stage(File::class, Versioned::LIVE)->byID($id)->Title);
     }
 
     public function testFillTemplateFillsEveryPlaceholder(): void
     {
-        $this->assertSame('/jig-check/records/7/publish', $this->fillTemplate('/jig-check/records/{id}/publish', ['{id}' => 7]));
+        $this->assertSame('/admin/api/framework/groups/7/members', $this->fillTemplate('/admin/api/framework/groups/{id}/members', ['{id}' => 7]));
         $this->assertSame('/a/3/b/x', $this->fillTemplate('/a/{id}/b/{child}', ['{id}' => '3', '{child}' => 'x']));
         $this->assertSame('/a/3/3', $this->fillTemplate('/a/{id}/{id}', ['{id}' => '3']));
-        $this->assertSame('/jig-check/records', $this->fillTemplate('/jig-check/records', []));
-        $this->assertSame('/jig-check/records', $this->fillTemplate('/jig-check/records', ['{id}' => '3']));
+        $this->assertSame('/admin/api/framework/groups', $this->fillTemplate('/admin/api/framework/groups', []));
+        $this->assertSame('/admin/api/framework/groups', $this->fillTemplate('/admin/api/framework/groups', ['{id}' => '3']));
     }
 
     public static function provideFillTemplateReadsThePerResourceKeyFirst(): array
@@ -298,9 +357,9 @@ class PermissionMatrixTest extends ApiTestCase
                 'expected' => '/admin/api/framework/members:password-strength',
             ],
             'template outside the API' => [
-                'template' => '/jig-check/records/{id}',
+                'template' => '/records/{id}',
                 'samples' => $samples,
-                'expected' => '/jig-check/records/1',
+                'expected' => '/records/1',
             ],
             'per-resource key listed last' => [
                 'template' => '/admin/api/framework/members/{id}',
@@ -335,11 +394,11 @@ class PermissionMatrixTest extends ApiTestCase
     {
         return [
             'unknown curly placeholder' => [
-                'template' => '/jig-check/records/{slug}',
+                'template' => '/admin/api/framework/groups/{slug}',
                 'samples' => ['{id}' => '1'],
             ],
             'angle placeholder' => [
-                'template' => '/jig-check/records/<id>',
+                'template' => '/admin/api/framework/groups/<id>',
                 'samples' => ['{id}' => '1'],
             ],
             'one placeholder left of two' => [
@@ -351,7 +410,7 @@ class PermissionMatrixTest extends ApiTestCase
                 'samples' => ['{id}@framework/groups' => '4'],
             ],
             'a sample for a resource outside the API' => [
-                'template' => '/jig-check/records/{id}',
+                'template' => '/records/{id}',
                 'samples' => ['{id}@framework/members' => '3'],
             ],
         ];
@@ -367,31 +426,34 @@ class PermissionMatrixTest extends ApiTestCase
 
     public function testARoutesOwnSamplesOverrideTheSharedSamplesKeyByKey(): void
     {
+        $this->excludeTestOnlySubclasses();
+        $group = Group::create(['Title' => 'Matrix sample']);
+        $group->write();
         $route = [
             'method' => 'GET',
-            'template' => '/jig-check/records/{id}',
+            'template' => '/admin/api/framework/groups/{id}',
             'writesLive' => false,
-            'schema' => 'test:jig-check-record',
+            'schema' => 'record',
             'body' => null,
         ];
-        $shared = ['{id}' => $this->firstID()];
-        $overridden = $this->permissionMatrix([$route + ['samples' => ['{id}' => '999999']]], ['administrator'], $shared);
-        $this->assertSame(['GET /jig-check/records/{id} administrator 404'], $overridden);
+        $shared = ['{id}@framework/groups' => (string) $group->ID];
+        $overridden = $this->permissionMatrix([$route + ['samples' => ['{id}@framework/groups' => '999999']]], ['administrator'], $shared);
+        $this->assertSame(['GET /admin/api/framework/groups/{id} administrator 404'], $overridden);
         $kept = $this->permissionMatrix([$route + ['samples' => ['{other}' => 'x']]], ['administrator'], $shared);
-        $this->assertSame(['GET /jig-check/records/{id} administrator 200'], $kept);
+        $this->assertSame(['GET /admin/api/framework/groups/{id} administrator 200'], $kept);
     }
 
     public function testTheMatrixThrowsOnARouteWhoseTemplateItCannotFill(): void
     {
         $route = [
             'method' => 'GET',
-            'template' => '/jig-check/records/{slug}',
+            'template' => '/admin/api/framework/groups/{slug}',
             'writesLive' => false,
-            'schema' => 'test:jig-check-record',
+            'schema' => 'record',
             'body' => null,
         ];
         $this->expectException(Exception::class);
-        $this->expectExceptionMessage('/jig-check/records/{slug}');
-        $this->permissionMatrix([$route], ['administrator'], ['{id}' => $this->firstID()]);
+        $this->expectExceptionMessage('/admin/api/framework/groups/{slug}');
+        $this->permissionMatrix([$route], ['administrator'], ['{id}@framework/groups' => '3']);
     }
 }

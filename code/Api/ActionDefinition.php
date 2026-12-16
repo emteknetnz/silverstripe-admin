@@ -16,7 +16,7 @@ class ActionDefinition
     use Injectable;
 
     /**
-     * @param array{name?: string, classes?: string[], can?: string, handler?: string, fields?: string[], needs_body?: bool, collection?: bool, writes_live?: bool} $config
+     * @param array{name?: string, classes?: string[], can?: string, handler?: string, fields?: string[], needs_body?: bool, collection?: bool, writes_live?: bool, confirm?: string, variant?: string} $config
      * @throws LogicException When the entry is not valid
      */
     public function __construct(private array $config)
@@ -42,12 +42,23 @@ class ActionDefinition
         } elseif (!method_exists($handler, 'handle')) {
             throw new LogicException("Handler $handler of action $name has no handle() method");
         }
+        $confirm = $config['confirm'] ?? null;
+        if ($confirm !== null && (!is_string($confirm) || $confirm === '')) {
+            throw new LogicException("Action $name declares a confirm method that is not a name");
+        }
+        $variant = $config['variant'] ?? null;
+        if ($variant !== null && (!is_string($variant) || $variant === '')) {
+            throw new LogicException("Action $name declares a variant that is not a name");
+        }
         foreach ($config['classes'] as $class) {
             if (!is_string($class) || !is_a($class, DataObject::class, true)) {
                 throw new LogicException("Action $name names the class " . (is_string($class) ? $class : gettype($class)) . ', which is not a DataObject class');
             }
             if (!$class::singleton()->hasMethod($config['can'])) {
                 throw new LogicException("Action $name needs the method {$config['can']}() that $class does not have");
+            }
+            if ($confirm !== null && !$class::singleton()->hasMethod($confirm)) {
+                throw new LogicException("Action $name needs the method $confirm() that $class does not have");
             }
         }
     }
@@ -81,6 +92,22 @@ class ActionDefinition
     public function getFields(): array
     {
         return $this->config['fields'] ?? [];
+    }
+
+    /**
+     * @return string|null The model method that gives the confirm message of a record, called with the current user
+     */
+    public function getConfirm(): ?string
+    {
+        return $this->config['confirm'] ?? null;
+    }
+
+    /**
+     * @return string The form variant whose fields check the declared fields, '' for the content form
+     */
+    public function getVariant(): string
+    {
+        return $this->config['variant'] ?? '';
     }
 
     public function isCollection(): bool

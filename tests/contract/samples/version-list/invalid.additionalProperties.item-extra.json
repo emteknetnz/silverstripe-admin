@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "version": 2,
+      "title": "Home",
+      "lastEdited": "2026-01-15 10:00:00",
+      "author": null,
+      "published": false,
+      "isCurrent": true,
+      "content": "x"
+    }
+  ],
+  "total": 1,
+  "limit": 50,
+  "offset": 0
+}

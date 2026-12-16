@@ -15,7 +15,7 @@ class ApiErrors extends HTTPResponse_Exception
     /**
      * @param array[] $errors Each with type, code and value, and optionally field, index and id
      */
-    public function __construct(int $status, array $errors)
+    public function __construct(int $status, private array $errors)
     {
         $body = json_encode(
             ['status' => 'error', 'errors' => array_values($errors)],
@@ -24,5 +24,13 @@ class ApiErrors extends HTTPResponse_Exception
         $response = HTTPResponse::create($body, $status);
         $response->addHeader('Content-Type', 'application/json');
         parent::__construct($response);
+    }
+
+    /**
+     * @return array[]
+     */
+    public function getErrors(): array
+    {
+        return array_values($this->errors);
     }
 }

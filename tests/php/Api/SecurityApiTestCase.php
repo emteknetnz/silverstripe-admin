@@ -2,13 +2,9 @@
 
 namespace SilverStripe\Admin\Tests\Api;
 
-use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\Control\HTTPResponse;
-use SilverStripe\Core\ClassInfo;
-use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
-use SilverStripe\Dev\TestOnly;
 use SilverStripe\Security\Group;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Permission;
@@ -64,22 +60,6 @@ abstract class SecurityApiTestCase extends ApiTestCase
         $this->writersRole = PermissionRole::create(['Title' => 'Writers Role']);
         $this->writersRole->write();
         PermissionRoleCode::create(['RoleID' => $this->writersRole->ID, 'Code' => 'CMS_ACCESS_CMSMain'])->write();
-    }
-
-    /**
-     * A test run's manifest holds the TestOnly subclasses of Member that framework's own tests declare, so the real entries
-     * would see several creatable classes. Each real entry keeps its place and gains an exclude for them.
-     */
-    private function excludeTestOnlySubclasses(): void
-    {
-        $entries = Config::inst()->get(ResourceRegistry::class, 'served_classes');
-        foreach ($entries as $index => $entry) {
-            $entries[$index]['exclude'] = array_values(array_filter(
-                ClassInfo::subclassesFor($entry['class'], false),
-                fn (string $class) => is_a($class, TestOnly::class, true)
-            ));
-        }
-        Config::modify()->set(ResourceRegistry::class, 'served_classes', $entries);
     }
 
     protected function createGroup(string $title, array $codes, ?Group $parent = null): Group

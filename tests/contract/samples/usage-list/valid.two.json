@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "ID": 7,
+      "className": "Page",
+      "title": "Linking page",
+      "type": "Page",
+      "links": { "self": "/admin/api/cms/pages/7" }
+    },
+    {
+      "ID": 3,
+      "className": "App\\Holder",
+      "title": "Holder one",
+      "type": "Holder",
+      "links": {}
+    }
+  ],
+  "total": 2
+}

@@ -12,6 +12,7 @@ use SilverStripe\Forms\FileHandleField;
 use SilverStripe\Forms\Form;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\SingleSelectField;
+use SilverStripe\Forms\TreeMultiselectField;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\DB;
 use SilverStripe\ORM\FieldType\DBComposite;
@@ -33,12 +34,24 @@ class RecordWriter
      */
     public function write(ApiContext $context, Form $form, array $data): void
     {
+        $this->save($context, $form, $this->prepare($context, $form, $data));
+    }
+
+    /**
+     * Every check that runs before the transaction: the keys, their shapes and the candidate IDs. A batch prepares
+     * every row before it saves one.
+     *
+     * @param array<string, mixed> $data The decoded JSON object
+     * @return array{keys: string[], map: array<string, string>, names: string[], formData: array<string, mixed>}
+     * @throws ApiException 422 for a key that is not writable or a value of a wrong shape
+     */
+    public function prepare(ApiContext $context, Form $form, array $data): array
+    {
         $record = $context->getRecord();
         $keys = array_map('strval', array_keys($data));
         $map = ApiFieldNames::singleton()->map($form);
         $this->assertSupported($form, $map, $keys);
         $this->assertWritable($context, $keys);
-        $isSaved = $record->exists();
         $names = [];
         $formData = [];
         foreach ($data as $key => $value) {
@@ -51,6 +64,18 @@ class RecordWriter
             $formData[$field->getName()] = $this->toFormValue($field, $value);
         }
         OptionsResolver::singleton()->assertIDsAllowed($context, $form, $map, $data);
+        return ['keys' => $keys, 'map' => $map, 'names' => $names, 'formData' => $formData];
+    }
+
+    /**
+     * @param array{keys: string[], map: array<string, string>, names: string[], formData: array<string, mixed>} $prepared From prepare()
+     * @throws ApiException 422 for a validation failure, and the transaction is rolled back
+     */
+    public function save(ApiContext $context, Form $form, array $prepared): void
+    {
+        ['keys' => $keys, 'map' => $map, 'names' => $names, 'formData' => $formData] = $prepared;
+        $record = $context->getRecord();
+        $isSaved = $record->exists();
         $this->inTransaction(function () use ($form, $record, $isSaved, $names, $formData, $map, $keys) {
             $guard = LiveTableGuard::singleton();
             $liveBefore = $guard->snapshot($record);
@@ -185,7 +210,7 @@ class RecordWriter
             }
             return;
         }
-        if ($field->getSchemaDataType() !== FormField::SCHEMA_DATA_TYPE_MULTISELECT) {
+        if ($field->getSchemaDataType() !== FormField::SCHEMA_DATA_TYPE_MULTISELECT && !$field instanceof TreeMultiselectField) {
             throw new ApiException(
                 422,
                 'field_not_scalar',

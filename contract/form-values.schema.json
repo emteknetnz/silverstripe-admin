@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/form-values.schema.json",
+  "title": "FormValues",
+  "type": "object",
+  "properties": {
+    "values": {
+      "type": "object"
+    }
+  },
+  "required": ["values"],
+  "additionalProperties": false
+}

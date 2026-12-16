@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/archive-restore.schema.json",
+  "title": "ArchiveRestore",
+  "type": "object",
+  "properties": {
+    "resource": {
+      "type": "string"
+    },
+    "id": {
+      "type": "integer"
+    },
+    "movedToRoot": {
+      "type": "boolean"
+    },
+    "links": {
+      "$ref": "common.schema.json#/$defs/links"
+    }
+  },
+  "required": ["resource", "id", "movedToRoot", "links"],
+  "additionalProperties": false
+}

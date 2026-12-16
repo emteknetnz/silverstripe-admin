@@ -2,24 +2,23 @@
 
 namespace SilverStripe\Admin\Tests\Checks;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Dev\SapphireTest;
 
 class ApiRoutesTest extends SapphireTest
 {
     protected $usesDatabase = false;
 
-    private const RESOURCES = ['framework/members', 'framework/groups', 'framework/permission-roles'];
+    private const RESOURCES = ['framework/members', 'framework/groups', 'framework/permission-roles', 'cms/pages', 'assets/files'];
 
     private function labels(): array
     {
         return array_map(fn (array $route) => $route['method'] . ' ' . $route['template'], ApiRoutes::routes());
     }
 
-    public function testBothRouteSourcesAreConfigured(): void
+    public function testTheRealRoutesAreTheOnlyRouteSource(): void
     {
-        $sources = RouteSources::config()->get('sources');
-        $this->assertContains(JigCheckRoutes::class, $sources);
-        $this->assertContains(ApiRoutes::class, $sources);
+        $this->assertSame([ApiRoutes::class], RouteSources::config()->get('sources'));
     }
 
     public function testTheListHoldsEveryServedRoute(): void
@@ -29,6 +28,9 @@ class ApiRoutesTest extends SapphireTest
             'GET /admin/api/admin/menu',
             'GET /admin/api/framework/sudo-mode',
             'POST /admin/api/framework/sudo-mode',
+            'GET /admin/api/framework/tokens',
+            'POST /admin/api/framework/tokens',
+            'DELETE /admin/api/framework/tokens/{id}',
             'POST /admin/api/framework/members/{id}:change-password',
             'POST /admin/api/framework/members/{id}:set-password',
             'POST /admin/api/framework/members/{id}:unlock',
@@ -36,10 +38,47 @@ class ApiRoutesTest extends SapphireTest
             'GET /admin/api/siteconfig/site-config',
             'PATCH /admin/api/siteconfig/site-config',
             'GET /admin/api/siteconfig/site-config/schema',
+            'GET /admin/api/framework/groups/{id}/members',
+            'PUT /admin/api/framework/groups/{id}/members/{child}',
+            'DELETE /admin/api/framework/groups/{id}/members/{child}',
+            'POST /admin/api/framework/groups/{id}/members',
+            'GET /admin/api/framework/groups/{id}/members/types',
+            'PATCH /admin/api/framework/groups/{id}/members',
+            'POST /admin/api/framework/members:change-password',
+            'POST /admin/api/framework/members:set-password',
+            'POST /admin/api/framework/members:unlock',
+            'GET /admin/api/cms/pages/types',
+            'GET /admin/api/cms/pages/{id}/types',
+            'GET /admin/api/cms/pages/{id}/children',
+            'POST /admin/api/cms/pages/{id}/children',
+            'POST /admin/api/cms/pages:suggest-url-segment',
+            'GET /admin/api/cms/pages/{id}/anchors',
+            'POST /admin/api/cms/pages/{id}:publish',
+            'POST /admin/api/cms/pages/{id}:unpublish',
+            'POST /admin/api/cms/pages/{id}:archive',
+            'POST /admin/api/cms/pages/{id}:duplicate',
+            'POST /admin/api/cms/pages/{id}:move',
+            'POST /admin/api/cms/pages/{id}:rollback',
+            'GET /admin/api/cms/pages/{id}/versions',
+            'GET /admin/api/cms/pages/{id}/versions/{child}',
+            'GET /admin/api/versioned/archive',
+            'POST /admin/api/versioned/archive:restore',
+            'POST /admin/api/cms/pages:publish',
+            'POST /admin/api/cms/pages:unpublish',
+            'POST /admin/api/cms/pages:archive',
+            'POST /admin/api/cms/pages:duplicate',
+            'POST /admin/api/cms/pages:move',
+            'GET /admin/api/reports/reports',
+            'GET /admin/api/reports/reports/{id}',
+            'GET /admin/api/reports/reports/{id}/rows',
+            'POST /admin/api/reports/reports/{id}:export',
+            'GET /admin/api/session-manager/login-sessions',
+            'DELETE /admin/api/session-manager/login-sessions/{id}',
         ];
         foreach (ApiRoutesTest::RESOURCES as $resource) {
             array_push(
                 $expected,
+                "PATCH /admin/api/$resource",
                 "GET /admin/api/$resource",
                 "POST /admin/api/$resource",
                 "GET /admin/api/$resource/{id}",
@@ -58,10 +97,113 @@ class ApiRoutesTest extends SapphireTest
             'GET /admin/api/siteconfig/site-config/{id}',
             'DELETE /admin/api/siteconfig/site-config',
             'GET /admin/api/siteconfig/site-config/new/schema',
-            'PATCH /admin/api/framework/members',
             'POST /admin/api/framework/members/{id}:password-strength',
+            'GET /admin/api/session-manager/login-sessions/{id}',
+            'PATCH /admin/api/session-manager/login-sessions/{id}',
+            'POST /admin/api/session-manager/login-sessions',
+            'GET /admin/api/cms/pages/{id}/viewer-groups',
+            'GET /admin/api/assets/files/{id}/viewer-groups',
+            'GET /admin/api/cms/pages/{id}/link-tracking',
+            'GET /admin/api/cms/pages/{id}/virtual-pages',
+            'GET /admin/api/framework/members/{id}/groups',
+            'GET /admin/api/framework/groups/{id}/groups',
+            'GET /admin/api/framework/permission-roles/{id}/groups',
+            'GET /admin/api/siteconfig/site-config/viewer-groups',
+            'GET /admin/api/framework/groups/{id}/members/new/schema',
+            'GET /admin/api/cms/pages/new/schema?variant=settings',
         ];
         $this->assertSame([], array_values(array_intersect($forbidden, $this->labels())));
+    }
+
+    /**
+     * The expected entry of each relation route and variant route, by label. The body is null, 'record' for a
+     * non-empty array, or 'items' for an array with the key items.
+     *
+     * @return array<string, array{schema: string, isList: bool, body: ?string, writesLive: ?bool, writesLiveLike: ?string}>
+     */
+    private static function relationAndVariantRoutes(): array
+    {
+        $groups = '/admin/api/framework/groups/{id}';
+        $pages = '/admin/api/cms/pages/{id}';
+        $files = '/admin/api/assets/files/{id}';
+        $entries = [];
+        $relation = function (string $base, string $segment, string $suffix) use (&$entries): void {
+            $entries["GET $base/$segment$suffix"] = ['schema' => 'paged-list', 'isList' => true, 'body' => null, 'writesLive' => false, 'writesLiveLike' => null];
+            $entries["POST $base/$segment$suffix"] = ['schema' => 'record', 'isList' => false, 'body' => 'record', 'writesLive' => null, 'writesLiveLike' => null];
+            $entries["GET $base/$segment/types$suffix"] = ['schema' => 'type-list', 'isList' => false, 'body' => null, 'writesLive' => false, 'writesLiveLike' => null];
+            $entries["PATCH $base/$segment$suffix"] = ['schema' => 'plain-list', 'isList' => false, 'body' => 'items', 'writesLive' => null, 'writesLiveLike' => null];
+            $entries["PUT $base/$segment/{child}$suffix"] = ['schema' => 'record', 'isList' => false, 'body' => null, 'writesLive' => null, 'writesLiveLike' => null];
+            $entries["DELETE $base/$segment/{child}$suffix"] = ['schema' => 'record', 'isList' => false, 'body' => null, 'writesLive' => null, 'writesLiveLike' => null];
+        };
+        $relation($groups, 'roles', '');
+        foreach ([[$pages, '?variant=settings'], [$files, '?variant=file-editor']] as [$base, $suffix]) {
+            foreach (['viewer-groups', 'editor-groups', 'viewer-members', 'editor-members'] as $segment) {
+                $relation($base, $segment, $suffix);
+            }
+            $entries["GET $base$suffix"] = ['schema' => 'record', 'isList' => false, 'body' => null, 'writesLive' => false, 'writesLiveLike' => null];
+            $entries["PATCH $base$suffix"] = ['schema' => 'record', 'isList' => false, 'body' => 'record', 'writesLive' => null, 'writesLiveLike' => "PATCH $base"];
+            $entries["GET $base/schema$suffix"] = ['schema' => 'form-schema', 'isList' => false, 'body' => null, 'writesLive' => false, 'writesLiveLike' => null];
+        }
+        return $entries;
+    }
+
+    public function testTheListHoldsTheTemplateOfEveryOfferedRelationAndEveryVariant(): void
+    {
+        $labels = array_keys(ApiRoutesTest::relationAndVariantRoutes());
+        $this->assertCount(60, $labels);
+        $this->assertSame([], array_values(array_diff($labels, $this->labels())));
+    }
+
+    public static function provideEachRelationAndVariantRouteHasTheSchemaListFlagAndBodyOfItsKind(): array
+    {
+        $rows = [];
+        foreach (ApiRoutesTest::relationAndVariantRoutes() as $label => $expected) {
+            $rows[$label] = ['label' => $label] + $expected;
+        }
+        return $rows;
+    }
+
+    #[DataProvider('provideEachRelationAndVariantRouteHasTheSchemaListFlagAndBodyOfItsKind')]
+    public function testEachRelationAndVariantRouteHasTheSchemaListFlagAndBodyOfItsKind(
+        string $label,
+        string $schema,
+        bool $isList,
+        ?string $body,
+        ?bool $writesLive,
+        ?string $writesLiveLike
+    ): void {
+        $found = null;
+        $like = null;
+        foreach (ApiRoutes::routes() as $route) {
+            $routeLabel = $route['method'] . ' ' . $route['template'];
+            if ($routeLabel === $label) {
+                $found = $route;
+            }
+            if ($routeLabel === $writesLiveLike) {
+                $like = $route;
+            }
+        }
+        $this->assertNotNull($found);
+        $this->assertSame($schema, $found['schema']);
+        $this->assertSame($isList, $found['list']);
+        if ($body === null) {
+            $this->assertNull($found['body']);
+        } else {
+            $this->assertIsArray($found['body']);
+            $this->assertNotEmpty($found['body']);
+        }
+        if ($body === 'items') {
+            $this->assertSame(['items'], array_keys($found['body']));
+            $this->assertNotEmpty($found['body']['items']);
+            $this->assertIsList($found['body']['items']);
+        }
+        if ($writesLive !== null) {
+            $this->assertSame($writesLive, $found['writesLive']);
+        }
+        if ($writesLiveLike !== null) {
+            $this->assertNotNull($like);
+            $this->assertSame($like['writesLive'], $found['writesLive']);
+        }
     }
 
     public function testNoRouteRepeatsAndEveryTemplateIsAnApiTemplateWithOnlyIdPlaceholders(): void
@@ -70,7 +212,7 @@ class ApiRoutesTest extends SapphireTest
         $this->assertSame(array_values(array_unique($labels)), $labels);
         foreach (ApiRoutes::routes() as $route) {
             $this->assertStringStartsWith('/admin/api', $route['template']);
-            $this->assertDoesNotMatchRegularExpression('/[{<]/', str_replace('{id}', '', $route['template']));
+            $this->assertDoesNotMatchRegularExpression('/[{<]/', str_replace(['{id}', '{child}'], '', $route['template']));
         }
     }
 
@@ -80,12 +222,36 @@ class ApiRoutesTest extends SapphireTest
             'GET /admin/api/framework/members',
             'GET /admin/api/framework/groups',
             'GET /admin/api/framework/permission-roles',
+            'GET /admin/api/framework/groups/{id}/members',
+            'GET /admin/api/cms/pages',
+            'GET /admin/api/cms/pages/{id}/children',
+            'GET /admin/api/cms/pages/{id}/versions',
+            'GET /admin/api/versioned/archive',
+            'GET /admin/api/assets/files',
+            'GET /admin/api/assets/files/{id}/children',
+            'GET /admin/api/assets/files/{id}/versions',
+            'GET /admin/api/reports/reports',
+            'GET /admin/api/reports/reports/{id}/rows',
+            ...array_keys(array_filter(ApiRoutesTest::relationAndVariantRoutes(), fn (array $expected) => $expected['isList'])),
         ];
-        $bodyRoutes = ['POST /admin/api/framework/members', 'POST /admin/api/framework/groups', 'POST /admin/api/framework/permission-roles'];
+        $bodyRoutes = [
+            'POST /admin/api/framework/members',
+            'POST /admin/api/framework/groups',
+            'POST /admin/api/framework/permission-roles',
+            'POST /admin/api/framework/groups/{id}/members',
+            'POST /admin/api/framework/tokens',
+            'POST /admin/api/cms/pages',
+            'POST /admin/api/cms/pages/{id}/children',
+            'POST /admin/api/cms/pages:suggest-url-segment',
+            'POST /admin/api/versioned/archive:restore',
+            'POST /admin/api/assets/files',
+            'POST /admin/api/assets/files/{id}/children',
+            ...array_keys(array_filter(ApiRoutesTest::relationAndVariantRoutes(), fn (array $expected, string $label) => str_starts_with($label, 'POST '), ARRAY_FILTER_USE_BOTH)),
+        ];
         foreach (ApiRoutes::routes() as $route) {
             $label = $route['method'] . ' ' . $route['template'];
             $this->assertSame([], array_diff(['method', 'template', 'list', 'writesLive', 'schema', 'body'], array_keys($route)));
-            $this->assertSame([], array_diff(array_keys($route), ['method', 'template', 'list', 'writesLive', 'schema', 'body', 'samples']));
+            $this->assertSame([], array_diff(array_keys($route), ['method', 'template', 'list', 'writesLive', 'schema', 'body', 'samples', 'query']));
             $this->assertIsBool($route['list']);
             $this->assertIsBool($route['writesLive']);
             $this->assertSame(in_array($label, $lists, true), $route['list']);
@@ -108,11 +274,29 @@ class ApiRoutesTest extends SapphireTest
             'GET /admin/api' => 'api-root',
             'GET /admin/api/admin/menu' => 'menu',
             'GET /admin/api/framework/sudo-mode' => 'sudo-mode',
+            'GET /admin/api/framework/tokens' => 'api-token-list',
+            'POST /admin/api/framework/tokens' => 'api-token',
             'POST /admin/api/framework/members:password-strength' => 'password-strength',
             'GET /admin/api/siteconfig/site-config' => 'record',
             'PATCH /admin/api/siteconfig/site-config' => 'record',
+            'GET /admin/api/framework/groups/{id}/members' => 'paged-list',
+            'POST /admin/api/framework/groups/{id}/members' => 'record',
+            'GET /admin/api/framework/groups/{id}/members/types' => 'type-list',
+            'PATCH /admin/api/framework/groups/{id}/members' => 'plain-list',
+            'POST /admin/api/framework/members:unlock' => 'batch-action-result',
+            'POST /admin/api/framework/members:change-password' => 'batch-action-result',
+            'POST /admin/api/framework/members:set-password' => 'batch-action-result',
+            'GET /admin/api/cms/pages/types' => 'type-list',
+            'GET /admin/api/cms/pages/{id}/types' => 'type-list',
+            'GET /admin/api/cms/pages/{id}/children' => 'paged-list',
+            'POST /admin/api/cms/pages/{id}/children' => 'record',
+            'POST /admin/api/cms/pages:suggest-url-segment' => 'url-segment',
+            'GET /admin/api/reports/reports' => 'plain-list',
+            'GET /admin/api/reports/reports/{id}' => 'report-detail',
+            'GET /admin/api/reports/reports/{id}/rows' => 'report-rows',
         ];
         foreach (ApiRoutesTest::RESOURCES as $resource) {
+            $fixed["PATCH /admin/api/$resource"] = 'list-batch-result';
             $fixed["GET /admin/api/$resource"] = 'paged-list';
             $fixed["GET /admin/api/$resource/{id}"] = 'record';
             $fixed["PATCH /admin/api/$resource/{id}"] = 'record';
@@ -128,6 +312,126 @@ class ApiRoutesTest extends SapphireTest
             if (str_ends_with($label, '/schema')) {
                 $this->assertSame('form-schema', $schema);
             }
+        }
+    }
+
+    public static function provideFilesRoutes(): array
+    {
+        return [
+            'usage' => ['label' => 'GET /admin/api/assets/files/{id}/usage', 'schema' => 'usage-list', 'isList' => false],
+            'list' => ['label' => 'GET /admin/api/assets/files', 'schema' => 'paged-list', 'isList' => true],
+            'children' => ['label' => 'GET /admin/api/assets/files/{id}/children', 'schema' => 'paged-list', 'isList' => true],
+        ];
+    }
+
+    #[DataProvider('provideFilesRoutes')]
+    public function testFilesRoutes(string $label, string $schema, bool $isList): void
+    {
+        $found = null;
+        foreach (ApiRoutes::routes() as $route) {
+            if ($route['method'] . ' ' . $route['template'] === $label) {
+                $found = $route;
+            }
+        }
+        $this->assertNotNull($found);
+        $this->assertSame($schema, $found['schema']);
+        $this->assertSame($isList, $found['list']);
+        $this->assertFalse($found['writesLive']);
+        $this->assertNull($found['body']);
+    }
+
+    public static function providePageActionAndAnchorsRoutes(): array
+    {
+        $record = 'POST /admin/api/cms/pages/{id}:';
+        $batch = 'POST /admin/api/cms/pages:';
+        return [
+            'publish' => ['label' => $record . 'publish', 'schema' => 'record', 'writesLive' => true, 'isBatch' => false],
+            'unpublish' => ['label' => $record . 'unpublish', 'schema' => 'record', 'writesLive' => true, 'isBatch' => false],
+            'archive' => ['label' => $record . 'archive', 'schema' => 'record', 'writesLive' => true, 'isBatch' => false],
+            'duplicate' => ['label' => $record . 'duplicate', 'schema' => 'record', 'writesLive' => false, 'isBatch' => false],
+            'move' => ['label' => $record . 'move', 'schema' => 'record', 'writesLive' => false, 'isBatch' => false],
+            'batch publish' => ['label' => $batch . 'publish', 'schema' => 'batch-action-result', 'writesLive' => true, 'isBatch' => true],
+            'batch unpublish' => ['label' => $batch . 'unpublish', 'schema' => 'batch-action-result', 'writesLive' => true, 'isBatch' => true],
+            'batch archive' => ['label' => $batch . 'archive', 'schema' => 'batch-action-result', 'writesLive' => true, 'isBatch' => true],
+            'batch duplicate' => ['label' => $batch . 'duplicate', 'schema' => 'batch-action-result', 'writesLive' => false, 'isBatch' => true],
+            'batch move' => ['label' => $batch . 'move', 'schema' => 'batch-action-result', 'writesLive' => false, 'isBatch' => true],
+            'anchors' => ['label' => 'GET /admin/api/cms/pages/{id}/anchors', 'schema' => 'anchor-list', 'writesLive' => false, 'isBatch' => false],
+        ];
+    }
+
+    #[DataProvider('providePageActionAndAnchorsRoutes')]
+    public function testPageActionAndAnchorsRoutes(string $label, string $schema, bool $writesLive, bool $isBatch): void
+    {
+        $found = null;
+        foreach (ApiRoutes::routes() as $route) {
+            if ($route['method'] . ' ' . $route['template'] === $label) {
+                $found = $route;
+            }
+        }
+        $this->assertNotNull($found);
+        $this->assertSame($schema, $found['schema']);
+        $this->assertSame($writesLive, $found['writesLive']);
+        $this->assertFalse($found['list']);
+        if ($isBatch) {
+            $this->assertSame(['ids' => [6]], $found['body']);
+        } elseif (str_ends_with($label, ':move')) {
+            $this->assertIsArray($found['body']);
+            $this->assertArrayHasKey('ParentID', $found['body']);
+        } elseif (str_starts_with($label, 'GET')) {
+            $this->assertNull($found['body']);
+        }
+    }
+
+    public function testTheBodyOfABatchRouteNamesTheSampleRecordOfItsResource(): void
+    {
+        $samples = json_decode(file_get_contents(__DIR__ . '/../../../../../../jig/route-samples.json'), true, flags: JSON_THROW_ON_ERROR);
+        $actions = ['change-password', 'set-password', 'unlock'];
+        $checked = 0;
+        foreach (ApiRoutes::routes() as $route) {
+            $template = $route['template'];
+            $resource = null;
+            if ($route['method'] === 'POST' && preg_match('#^/admin/api/([^/]+/[^/:]+):(.+)$#', $template, $matches) && in_array($matches[2], $actions, true)) {
+                $resource = $matches[1];
+                $expected = ['ids' => [(int) $samples['{id}@' . $resource]]];
+            } elseif ($route['method'] === 'PATCH' && preg_match('#^/admin/api/(framework/[^/]+)$#', $template, $matches)) {
+                $resource = $matches[1];
+                $this->assertCount(1, $route['body']['items']);
+                $this->assertSame((int) $samples['{id}@' . $resource], $route['body']['items'][0]['ID']);
+                $expected = null;
+            } else {
+                continue;
+            }
+            if ($expected !== null) {
+                $this->assertSame($expected, $route['body']);
+            }
+            $this->assertFalse($route['list']);
+            $checked++;
+        }
+        $this->assertSame(6, $checked);
+    }
+
+    public function testTheListHoldsTheSchemaAndValidateRouteOfEachLinkForm(): void
+    {
+        $names = ['editor-external-link', 'editor-email-link', 'editor-phone-link', 'editor-internal-link', 'editor-anchor-link'];
+        $routes = ApiRoutes::routes();
+        $formRoutes = array_filter($routes, fn (array $route) => str_starts_with($route['template'], '/admin/api/admin/forms/'));
+        $this->assertCount(10, $formRoutes);
+        foreach ($names as $name) {
+            $schemaRoutes = array_filter($routes, fn (array $route) => $route['method'] === 'GET' && $route['template'] === "/admin/api/admin/forms/$name/schema");
+            $this->assertCount(1, $schemaRoutes);
+            $route = array_values($schemaRoutes)[0];
+            $this->assertSame('form-schema', $route['schema']);
+            $this->assertFalse($route['list']);
+            $this->assertFalse($route['writesLive']);
+            $this->assertNull($route['body']);
+            $validateRoutes = array_filter($routes, fn (array $route) => $route['method'] === 'POST' && $route['template'] === "/admin/api/admin/forms/$name:validate");
+            $this->assertCount(1, $validateRoutes);
+            $route = array_values($validateRoutes)[0];
+            $this->assertSame('form-values', $route['schema']);
+            $this->assertFalse($route['list']);
+            $this->assertFalse($route['writesLive']);
+            $this->assertNotNull($route['body']);
+            $this->assertTrue(is_array($route['body']) || is_object($route['body']));
         }
     }
 }

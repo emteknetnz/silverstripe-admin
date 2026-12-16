@@ -31,7 +31,7 @@ class ActionRunner
         if (!$declared) {
             return;
         }
-        $writable = $context->getRecord()->getApiWritableFields($context->getMember());
+        $writable = $context->getRecord()->getApiWritableFields($context->getMember(), $definition->getVariant(), true);
         foreach ($declared as $field) {
             if (!in_array($field, $writable, true)) {
                 throw $this->createForbidden($field);

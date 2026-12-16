@@ -1,9 +1,0 @@
-SilverStripe\Admin\Tests\Checks\JigCheckRecord:
-  first:
-    Title: First record
-    Content: First content
-    Code: code-one
-  second:
-    Title: Second record
-    Content: Second content
-    Code: code-two

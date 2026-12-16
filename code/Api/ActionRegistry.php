@@ -78,6 +78,19 @@ class ActionRegistry
     }
 
     /**
+     * Whether a record action of that name applies to some record of the resource's class.
+     */
+    public function isRecordActionOfResource(string $name, string $className): bool
+    {
+        foreach ($this->findForResource($className, false) as $definition) {
+            if ($definition->getName() === $name) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * The record actions that cover a record of the class.
      *
      * @return ActionDefinition[]
@@ -117,6 +130,11 @@ class ActionRegistry
             foreach ($definition->getClasses() as $class) {
                 if (!$this->isServed($class)) {
                     throw new LogicException("Action $name names the class $class, which no resource serves");
+                }
+                $variant = $definition->getVariant();
+                $entry = ResourceRegistry::singleton()->findForClass($class);
+                if ($variant !== '' && $entry && !$entry->getVariant($variant)) {
+                    throw new LogicException("Action $name names the variant $variant, which the resource of $class does not declare");
                 }
             }
             foreach ($definitions as $other) {

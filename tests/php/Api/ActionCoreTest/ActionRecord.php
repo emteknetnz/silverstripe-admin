@@ -27,6 +27,16 @@ class ActionRecord extends DataObject implements TestOnly
         return FieldList::create(TextField::create('Title'));
     }
 
+    public function getLockingFields(): FieldList
+    {
+        return FieldList::create(TextField::create('Locked'));
+    }
+
+    public function getEmptyFields(): FieldList
+    {
+        return FieldList::create();
+    }
+
     public function canView($member = null)
     {
         return Permission::check('CMS_ACCESS_CMSMain', 'any', $member);

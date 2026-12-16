@@ -63,25 +63,31 @@ class RecordRepresenter
         }
         $context = ApiContext::create($member, $entry, $record, $isLive);
         $data['meta'] = $this->representMeta($context, true);
+        // A record adds the keys that only a row of a list has, such as the thumbnail of a file
+        $record->extend('updateApiListMeta', $data['meta'], $member);
         $data['links'] = ['self' => $entry->getRecordLink($record)];
         return $data;
     }
 
     /**
      * Reads for a page of list items what representListItem() would otherwise query per record: the version numbers
-     * that status needs, for both stages.
+     * that status needs, for both stages, and what the model's onPrepareApiListPage() hook reads for the page.
      *
      * @param DataObject[] $records
      */
-    public function prepareListPage(ServedClass $entry, array $records): void
+    public function prepareListPage(ServedClass $entry, array $records, Member $member): void
     {
-        $className = $entry->getClassName();
-        if (!$records || !$className::singleton()->hasExtension(Versioned::class)) {
+        if (!$records) {
             return;
         }
-        $ids = array_map(fn (DataObject $record) => $record->ID, $records);
-        Versioned::prepopulate_versionnumber_cache($className, Versioned::DRAFT, $ids);
-        Versioned::prepopulate_versionnumber_cache($className, Versioned::LIVE, $ids);
+        $className = $entry->getClassName();
+        $singleton = $className::singleton();
+        if ($singleton->hasExtension(Versioned::class)) {
+            $ids = array_map(fn (DataObject $record) => $record->ID, $records);
+            Versioned::prepopulate_versionnumber_cache($className, Versioned::DRAFT, $ids);
+            Versioned::prepopulate_versionnumber_cache($className, Versioned::LIVE, $ids);
+        }
+        $singleton->extend('onPrepareApiListPage', $records, $member);
     }
 
     /**
@@ -144,9 +150,38 @@ class RecordRepresenter
             }
         }
         $member = $context->getMember();
+        if (!$isListRow && !$context->isLive()) {
+            $confirm = $this->createConfirmMessages($record, $member);
+            if ($confirm) {
+                $meta['confirm'] = $confirm;
+            }
+        }
+        if (!$isListRow && $context->getEntry()->isHierarchy() && $record->exists()) {
+            $hierarchy = HierarchyResolver::singleton();
+            $meta['hasChildren'] = in_array((int) $record->ID, $hierarchy->findParentIDsWithChildren($context->getEntry(), [$record->ID]), true);
+            $meta['ancestors'] = $hierarchy->findAncestors($record, $member, false);
+        }
         // A record's extensions add their own keys
         $record->extend('updateApiMeta', $meta, $member);
         return $meta;
+    }
+
+    /**
+     * The message of each action that has a confirm method and gives one for this record and user.
+     *
+     * @return array<string, string>
+     */
+    private function createConfirmMessages(DataObject $record, Member $member): array
+    {
+        $messages = [];
+        foreach (ActionRegistry::singleton()->findRecordActionsFor($record::class) as $definition) {
+            $method = $definition->getConfirm();
+            $message = $method === null ? null : $record->$method($member);
+            if ($message !== null) {
+                $messages[$definition->getName()] = (string) $message;
+            }
+        }
+        return $messages;
     }
 
     /**
@@ -189,7 +224,7 @@ class RecordRepresenter
         return is_scalar($value) ? $value : null;
     }
 
-    private function readTypedValue(DBField $field): mixed
+    public function readTypedValue(DBField $field): mixed
     {
         if ($field instanceof DBComposite) {
             $value = [];

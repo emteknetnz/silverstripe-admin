@@ -1,0 +1,45 @@
+{
+  "items": [
+    {
+      "ID": 7,
+      "Title": "News",
+      "meta": {
+        "className": "Tag",
+        "can": {
+          "edit": true,
+          "delete": true
+        }
+      },
+      "links": {
+        "self": "/admin/api/cms/tags/7"
+      },
+      "join": {
+        "Sort": 1,
+        "Weight": 5,
+        "Label": "news"
+      }
+    },
+    {
+      "ID": 8,
+      "Title": "Sport",
+      "meta": {
+        "className": "Tag",
+        "can": {
+          "edit": true,
+          "delete": true
+        }
+      },
+      "links": {
+        "self": "/admin/api/cms/tags/8"
+      },
+      "join": {
+        "Sort": 2,
+        "Weight": 0,
+        "Label": null
+      }
+    }
+  ],
+  "total": 2,
+  "limit": 20,
+  "offset": 0
+}

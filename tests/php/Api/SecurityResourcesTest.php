@@ -3,9 +3,12 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\ORM\FieldType\DBDatetime;
 use SilverStripe\Security\Group;
 use SilverStripe\Security\Member;
+use SilverStripe\Security\Permission;
 use SilverStripe\Security\PermissionRole;
+use SilverStripe\SessionManager\Models\LoginSession;
 
 class SecurityResourcesTest extends SecurityApiTestCase
 {
@@ -262,9 +265,6 @@ class SecurityResourcesTest extends SecurityApiTestCase
 
     public function testMemberRecordAndFormNeverCarryThePassword(): void
     {
-        // The member form still has two fields with no schema form, which are served as unsupported and warned about
-        $this->expectProbeLog('warning', '/"Permissions" is a SilverStripe\\\\Security\\\\PermissionCheckboxSetField_Readonly/');
-        $this->expectProbeLog('warning', '/"LoginSessions" is a SilverStripe\\\\SessionManager\\\\FormFields\\\\SessionManagerField/');
         $this->setPassword($this->plain, SecurityApiTestCase::OLD_PASSWORD);
         $this->logInAsRole('administrator');
         $record = $this->sendToResource('GET', "members/{$this->plain->ID}");
@@ -402,5 +402,58 @@ class SecurityResourcesTest extends SecurityApiTestCase
         $this->assertFalse($can['change-password']);
         $this->assertFalse($can['set-password']);
         $this->assertFalse($can['unlock']);
+    }
+
+    public function testMemberFormHasNoUnsupportedFieldAndNoPermissionsField(): void
+    {
+        LoginSession::create(['MemberID' => $this->plain->ID, 'LastAccessed' => DBDatetime::now()->getValue()])->write();
+        $this->logInAsRole('administrator');
+        $urls = ["members/{$this->actor->ID}/schema", "members/{$this->plain->ID}/schema", 'members/new/schema'];
+        foreach (['administrator', 'editor'] as $role) {
+            if ($role === 'editor') {
+                $this->logInAsRole('editor');
+                $urls = ["members/{$this->actor->ID}/schema"];
+            }
+            foreach ($urls as $url) {
+                $response = $this->sendToResource('GET', $url, null, 'form-schema');
+                $this->assertStatus(200, $response);
+                $answer = $this->decode($response);
+                $this->assertArrayNotHasKey('warnings', $answer['meta'] ?? []);
+                $fields = $this->flattenFields($answer['schema']['fields']);
+                foreach ($fields as $field) {
+                    $this->assertNotSame('ApiUnsupportedField', $field['component'] ?? null);
+                    $this->assertArrayNotHasKey('unsupported', $field['data'] ?? []);
+                    $this->assertFalse(
+                        rtrim($field['name'], '[]') === 'Permissions' && $field['schemaType'] !== 'Structural'
+                    );
+                }
+            }
+        }
+    }
+
+    public function testMemberWriteNamingPermissionsIsRefused(): void
+    {
+        $this->logInAsRole('administrator');
+        $this->activateSudoMode();
+        $patch = $this->sendToResource('PATCH', "members/{$this->plain->ID}", [
+            'FirstName' => 'Changed',
+            'Permissions' => ['ADMIN'],
+        ]);
+        $this->assertSingleError(422, 'field_not_writable', $patch, 'Permissions');
+        $post = $this->sendToResource('POST', 'members', ['Email' => 'perm@example.com', 'Permissions' => []]);
+        $this->assertSingleError(422, 'field_not_writable', $post, 'Permissions');
+        $this->assertSame('Plain', Member::get()->byID($this->plain->ID)->FirstName);
+        $this->assertNull(Member::get()->find('Email', 'perm@example.com'));
+        $this->assertSame(['CMS_ACCESS_CMSMain'], Permission::get()->filter('GroupID', $this->plainGroup->ID)->column('Code'));
+    }
+
+    private function flattenFields(array $fields): array
+    {
+        $flat = [];
+        foreach ($fields as $field) {
+            $flat[] = $field;
+            array_push($flat, ...$this->flattenFields($field['children'] ?? []));
+        }
+        return $flat;
     }
 }

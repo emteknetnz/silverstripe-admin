@@ -1,0 +1,5 @@
+{
+  "resource": "cms/pages",
+  "id": 12,
+  "links": { "self": "/admin/api/cms/pages/12" }
+}

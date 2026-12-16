@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/api-token.schema.json",
+  "title": "ApiToken",
+  "type": "object",
+  "properties": {
+    "ID": {
+      "type": "integer"
+    },
+    "name": {
+      "type": "string"
+    },
+    "expires": {
+      "type": "string"
+    },
+    "token": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9a-f]{64}$"
+    }
+  },
+  "required": ["ID", "name", "expires", "token"],
+  "additionalProperties": false
+}

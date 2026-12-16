@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/archive-list.schema.json",
+  "title": "ArchiveList",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "className": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          },
+          "resource": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "archivedAt": {
+            "type": "string"
+          },
+          "archivedBy": {
+            "type": ["string", "null"]
+          },
+          "restoreToRoot": {
+            "type": "boolean"
+          },
+          "can": {
+            "type": "object",
+            "properties": {
+              "restore": {
+                "type": "boolean"
+              }
+            },
+            "required": ["restore"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "className",
+          "id",
+          "resource",
+          "title",
+          "archivedAt",
+          "archivedBy",
+          "restoreToRoot",
+          "can"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "total": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "limit": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "offset": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": ["items", "total", "limit", "offset"],
+  "additionalProperties": false
+}

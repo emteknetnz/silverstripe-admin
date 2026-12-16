@@ -1,0 +1,15 @@
+{
+  "ID": 7,
+  "Title": "News",
+  "meta": {
+    "className": "Tag",
+    "can": {
+      "edit": true,
+      "delete": true
+    }
+  },
+  "links": {
+    "self": "/admin/api/cms/tags/7"
+  },
+  "join": { "Sort": 1, "Weight": 5, "Label": "news" }
+}

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace SilverStripe\Admin\Api;
 
+use SilverStripe\Control\Controller;
 use SilverStripe\Control\RequestHandler;
 use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\ConfirmedPasswordField;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
@@ -18,7 +20,10 @@ use SilverStripe\Security\Member;
 use SilverStripe\Security\PermissionCheckboxSetField;
 
 /**
- * Builds the record's own form (content, or a variant such as settings) for the current user.
+ * Builds the record's own form (content, or a variant such as settings) for the current user. A variant names a model
+ * method that builds the fields, or a form factory whose form is used with its own fields and validator but not its
+ * actions. A variant's read_only lists the fields that its form serves read-only, and a record's
+ * updateApiFormFields() hook may change the fields.
  */
 class ServedFormFactory
 {
@@ -28,12 +33,13 @@ class ServedFormFactory
     {
         $record = $context->getRecord();
         $entry = $context->getEntry();
+        $factoryForm = $this->createFactoryForm($context, $controller);
         $form = Form::create(
             $controller,
             $this->createFormName($context),
-            $this->createFields($context),
+            $this->createFields($context, $factoryForm),
             FieldList::create(),
-            $record->getCMSCompositeValidator()
+            $factoryForm ? $factoryForm->getValidator() : $record->getCMSCompositeValidator()
         );
         $form->disableSecurityToken();
         $form->setFormAction($record->exists() ? $entry->getRecordLink($record) : $entry->getLink());
@@ -76,18 +82,62 @@ class ServedFormFactory
      * form by an unsupported field, and a password field is left out. The representation reads these fields too, so it
      * holds no key for a grid.
      */
-    public function createFields(ApiContext $context): FieldList
+    public function createFields(ApiContext $context, ?Form $factoryForm = null): FieldList
     {
         $record = $context->getRecord();
-        $variant = $context->getEntry()->getVariant($context->getVariant());
-        $fields = $variant ? $record->{$variant['method']}() : $record->getCMSFields();
+        $fields = $this->createRawFields($context, $factoryForm);
         $this->removePasswordFields($fields);
         $this->replacePermissionFields($fields, $record);
+        $this->removeMemberPermissions($fields, $record);
         $this->replaceMemberGroupsField($fields, $record);
         $this->replaceRelationGrids($fields, $context);
         $this->replaceLayoutFields($fields, $context);
         $this->replaceUnsupportedFields($fields);
         return $fields;
+    }
+
+    /**
+     * The fields as the model builds them for the variant, before any field is replaced. The relation routes read the
+     * grid names from them.
+     *
+     * @param Form|null $factoryForm The form of the variant's factory when the caller has built it, else it is built here
+     */
+    public function createRawFields(ApiContext $context, ?Form $factoryForm = null): FieldList
+    {
+        $record = $context->getRecord();
+        $variant = $context->getEntry()->getVariant($context->getVariant());
+        $factoryForm ??= $this->createFactoryForm($context, Controller::curr());
+        if ($factoryForm) {
+            $fields = $factoryForm->Fields();
+        } else {
+            $fields = $variant ? $record->{$variant['method']}() : $record->getCMSFields();
+        }
+        $member = $context->getMember();
+        $variantName = $context->getVariant();
+        $record->extend('updateApiFormFields', $fields, $member, $variantName);
+        foreach ($context->isReadOnlyListIgnored() ? [] : ($variant['read_only'] ?? []) as $name) {
+            if ($fields->dataFieldByName($name)) {
+                $fields->makeFieldReadonly($name);
+            }
+        }
+        return $fields;
+    }
+
+    /**
+     * The form of the factory that the variant names, with the record and the form name, or null when the variant has
+     * no factory.
+     */
+    private function createFactoryForm(ApiContext $context, RequestHandler $controller): ?Form
+    {
+        $factory = $context->getEntry()->getVariant($context->getVariant())['factory'] ?? null;
+        if ($factory === null) {
+            return null;
+        }
+        return Injector::inst()->get($factory)->getForm(
+            $controller,
+            $this->createFormName($context),
+            ['Record' => $context->getRecord()]
+        );
     }
 
     /**
@@ -119,6 +169,17 @@ class ServedFormFactory
         foreach ($permissionFields as $field) {
             /** @var PermissionCheckboxSetField $field */
             $this->replaceField($field, PermissionCodesField::createFrom($field, $record));
+        }
+    }
+
+    /**
+     * A member form has a read-only list of the permissions it inherits, with no schema form. It carries nothing to
+     * write and the groups hold the same facts, so the form leaves it, and its tab, out.
+     */
+    private function removeMemberPermissions(FieldList $fields, DataObject $record): void
+    {
+        if ($record instanceof Member) {
+            $fields->removeByName('Permissions');
         }
     }
 

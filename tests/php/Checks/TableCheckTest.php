@@ -4,87 +4,122 @@ namespace SilverStripe\Admin\Tests\Checks;
 
 use PHPUnit\Framework\AssertionFailedError;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
+use SilverStripe\Assets\Dev\TestAssetStore;
+use SilverStripe\Assets\File;
+use SilverStripe\Assets\Folder;
 use SilverStripe\Control\Director;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\DB;
+use SilverStripe\Security\SecurityToken;
+use SilverStripe\Security\SudoMode\SudoModeServiceInterface;
 use SilverStripe\Versioned\Versioned;
 
 class TableCheckTest extends ApiTestCase
 {
-    protected static $fixture_file = 'JigCheckControllerTest.yml';
-
-    protected static $extra_dataobjects = [JigCheckRecord::class];
+    protected $usesDatabase = true;
 
     protected function setUp(): void
     {
         parent::setUp();
+        TestAssetStore::activate(TableCheckTest::class);
+        $this->excludeTestOnlySubclasses();
         Director::config()->set('rules', [
-            'jig-check' => JigCheckController::class,
             'table-check-test' => TableCheckTestController::class,
-        ]);
+        ] + Director::config()->get('rules'));
     }
 
-    private function firstID(): int
+    protected function tearDown(): void
     {
-        return $this->idFromFixture(JigCheckRecord::class, 'first');
+        TestAssetStore::reset();
+        parent::tearDown();
     }
 
-    private function stageRecord(string $stage): ?JigCheckRecord
+    /**
+     * A folder that is on both stages, since the files API copies a write to a folder to the live stage
+     */
+    private function createFolder(): Folder
     {
-        return Versioned::get_by_stage(JigCheckRecord::class, $stage)->byID($this->firstID());
+        $folder = Folder::find_or_make('table-check');
+        $folder->publishSingle();
+        return $folder;
+    }
+
+    /**
+     * A file that is on the draft stage only
+     */
+    private function createFile(): File
+    {
+        $file = File::create(['ParentID' => $this->createFolder()->ID, 'Title' => 'Table check file']);
+        $file->setFromString('Table check notes', 'table-check/table-check.txt');
+        $file->write();
+        return $file;
+    }
+
+    private function stageRecord(File $file, string $stage): ?File
+    {
+        return Versioned::get_by_stage(File::class, $stage)->byID($file->ID);
+    }
+
+    private function write(string $method, string $url, ?array $body = null, bool $writesLive = false): void
+    {
+        $this->actAs('administrator');
+        $this->session()->set(SecurityToken::get_default_name(), 'jig-token');
+        Injector::inst()->get(SudoModeServiceInterface::class)->activate($this->session());
+        $response = $this->apiRequest($method, $url, 'record', $body, ['X-SecurityID' => 'jig-token'], writesLive: $writesLive);
+        $this->assertContains($response->getStatusCode(), [200, 204]);
     }
 
     public function testPatchOfDraftPassesTableCheck(): void
     {
-        $this->actAs('editor');
-        $response = $this->apiPatch('jig-check/records/' . $this->firstID(), 'test:jig-check-record', ['title' => 'Draft title']);
-        $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame('Draft title', $this->stageRecord(Versioned::DRAFT)->Title);
-        $this->assertNull($this->stageRecord(Versioned::LIVE));
+        $file = $this->createFile();
+        $this->write('PATCH', "admin/api/assets/files/{$file->ID}", ['Title' => 'Draft title']);
+        $this->assertSame('Draft title', $this->stageRecord($file, Versioned::DRAFT)->Title);
+        $this->assertNull($this->stageRecord($file, Versioned::LIVE));
     }
 
-    public function testDeclaredPublishPassesTableCheck(): void
+    public function testDeclaredLiveWritePassesTableCheck(): void
     {
-        $this->actAs('administrator');
-        $response = $this->apiPost('jig-check/records/' . $this->firstID() . '/publish', 'test:jig-check-record', writesLive: true);
-        $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame('First record', $this->stageRecord(Versioned::LIVE)->Title);
+        $folder = $this->createFolder();
+        $this->write('PATCH', "admin/api/assets/files/{$folder->ID}", ['Title' => 'Declared'], writesLive: true);
+        $this->assertSame('Declared', $this->stageRecord($folder, Versioned::LIVE)->Title);
     }
 
-    public function testUndeclaredPublishFailsTableCheck(): void
+    public function testUndeclaredLiveWriteFailsTableCheck(): void
     {
-        $this->actAs('administrator');
-        $url = 'jig-check/records/' . $this->firstID() . '/publish';
+        $folder = $this->createFolder();
+        $url = "admin/api/assets/files/{$folder->ID}";
         try {
-            $this->apiPost($url, 'test:jig-check-record');
+            $this->write('PATCH', $url, ['Title' => 'Undeclared']);
         } catch (AssertionFailedError $e) {
-            $this->assertStringContainsString("POST $url changed JigCheckRecord_Live without declaring that it writes the live stage", $e->getMessage());
+            $this->assertStringContainsString("PATCH $url changed File_Live without declaring that it writes the live stage", $e->getMessage());
             return;
         }
-        $this->fail('The undeclared publish did not fail.');
+        $this->fail('The undeclared live write did not fail.');
     }
 
     public function testDeclarationWithoutLiveChangeIsNotFailure(): void
     {
-        $this->actAs('editor');
-        $response = $this->apiPatch('jig-check/records/' . $this->firstID(), 'test:jig-check-record', ['title' => 'Declared'], writesLive: true);
-        $this->assertSame(200, $response->getStatusCode());
-        $this->assertSame('Declared', $this->stageRecord(Versioned::DRAFT)->Title);
+        $file = $this->createFile();
+        $this->write('PATCH', "admin/api/assets/files/{$file->ID}", ['Title' => 'Declared'], writesLive: true);
+        $this->assertSame('Declared', $this->stageRecord($file, Versioned::DRAFT)->Title);
     }
 
     public function testGetIsNeverChecked(): void
     {
-        $response = $this->apiGet('table-check-test?id=' . $this->firstID(), 'test:jig-check-record');
+        $folder = Folder::find_or_make('table-check');
+        $response = $this->apiGet('table-check-test?id=' . $folder->ID, 'plain-list');
         $this->assertSame(200, $response->getStatusCode());
-        $this->assertNotNull($this->stageRecord(Versioned::LIVE));
+        $this->assertSame('written-by-a-get', $this->stageRecord($folder, Versioned::LIVE)->Title);
     }
 
     public function testNoContentWriteIsStillChecked(): void
     {
-        $url = 'table-check-test?id=' . $this->firstID() . '&status=204';
+        $folder = $this->createFolder();
+        $url = "admin/api/assets/files/{$folder->ID}";
         try {
-            $this->apiDelete($url, 'error');
+            $this->write('DELETE', $url);
         } catch (AssertionFailedError $e) {
-            $this->assertStringContainsString("DELETE $url changed JigCheckRecord_Live without declaring that it writes the live stage", $e->getMessage());
+            $this->assertStringContainsString("DELETE $url changed File_Live without declaring that it writes the live stage", $e->getMessage());
             return;
         }
         $this->fail('The undeclared 204 write did not fail.');
@@ -95,10 +130,9 @@ class TableCheckTest extends ApiTestCase
         $original = getenv('SS_JIG_SABOTAGE');
         putenv('SS_JIG_SABOTAGE=table-check');
         try {
-            $this->actAs('administrator');
-            $response = $this->apiPost('jig-check/records/' . $this->firstID() . '/publish', 'test:jig-check-record');
-            $this->assertSame(200, $response->getStatusCode());
-            $this->assertNotNull($this->stageRecord(Versioned::LIVE));
+            $folder = $this->createFolder();
+            $this->write('PATCH', "admin/api/assets/files/{$folder->ID}", ['Title' => 'Undeclared']);
+            $this->assertSame('Undeclared', $this->stageRecord($folder, Versioned::LIVE)->Title);
         } finally {
             putenv($original === false ? 'SS_JIG_SABOTAGE' : 'SS_JIG_SABOTAGE=' . $original);
         }
@@ -107,9 +141,9 @@ class TableCheckTest extends ApiTestCase
     public function testLiveTablesListsOnlyLiveTables(): void
     {
         $tables = TableChecksums::liveTables();
-        $this->assertContains('JigCheckRecord_Live', $tables);
-        $this->assertNotContains('JigCheckRecord', $tables);
-        $this->assertNotContains('JigCheckRecord_Versions', $tables);
+        $this->assertContains('File_Live', $tables);
+        $this->assertNotContains('File', $tables);
+        $this->assertNotContains('File_Versions', $tables);
         foreach ($tables as $table) {
             $this->assertTrue(str_ends_with($table, '_Live'));
         }
@@ -118,34 +152,36 @@ class TableCheckTest extends ApiTestCase
     public function testAllTablesListsDraftLiveAndVersionsTables(): void
     {
         $tables = TableChecksums::allTables();
-        $this->assertContains('JigCheckRecord', $tables);
-        $this->assertContains('JigCheckRecord_Live', $tables);
-        $this->assertContains('JigCheckRecord_Versions', $tables);
+        $this->assertContains('File', $tables);
+        $this->assertContains('File_Live', $tables);
+        $this->assertContains('File_Versions', $tables);
         $this->assertSame([], array_diff(TableChecksums::liveTables(), $tables));
     }
 
     public function testOfChangesOnlyWhenRowsChange(): void
     {
-        $tables = ['JigCheckRecord', 'JigCheckRecord_Live'];
+        $folder = $this->createFolder();
+        $tables = ['File', 'File_Live'];
         $first = TableChecksums::of($tables);
         $second = TableChecksums::of($tables);
-        DB::prepared_query('UPDATE "JigCheckRecord" SET "Title" = ? WHERE "ID" = ?', ['Raw change', $this->firstID()]);
+        DB::prepared_query('UPDATE "File" SET "Title" = ? WHERE "ID" = ?', ['Raw change', $folder->ID]);
         $third = TableChecksums::of($tables);
         $this->assertSame($tables, array_keys($first));
         $this->assertContainsOnly('int', $first);
         $this->assertSame($first, $second);
-        $this->assertNotSame($first['JigCheckRecord'], $third['JigCheckRecord']);
-        $this->assertSame($first['JigCheckRecord_Live'], $third['JigCheckRecord_Live']);
+        $this->assertNotSame($first['File'], $third['File']);
+        $this->assertSame($first['File_Live'], $third['File_Live']);
     }
 
     public function testOfIgnoresNamedColumns(): void
     {
+        $folder = $this->createFolder();
         $ignore = ['LastEdited', 'Version', 'Title'];
-        $before = TableChecksums::of(['JigCheckRecord'], $ignore);
-        DB::prepared_query('UPDATE "JigCheckRecord" SET "Title" = ? WHERE "ID" = ?', ['Raw change', $this->firstID()]);
-        $after = TableChecksums::of(['JigCheckRecord'], $ignore);
-        DB::prepared_query('UPDATE "JigCheckRecord" SET "Content" = ? WHERE "ID" = ?', ['Raw content', $this->firstID()]);
-        $last = TableChecksums::of(['JigCheckRecord'], $ignore);
+        $before = TableChecksums::of(['File'], $ignore);
+        DB::prepared_query('UPDATE "File" SET "Title" = ? WHERE "ID" = ?', ['Raw change', $folder->ID]);
+        $after = TableChecksums::of(['File'], $ignore);
+        DB::prepared_query('UPDATE "File" SET "Name" = ? WHERE "ID" = ?', ['raw-change', $folder->ID]);
+        $last = TableChecksums::of(['File'], $ignore);
         $this->assertSame($before, $after);
         $this->assertNotSame($before, $last);
     }

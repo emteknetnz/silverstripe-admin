@@ -9,6 +9,7 @@ use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Security\Member;
 
 /**
@@ -27,7 +28,8 @@ class MenuBuilder
     private static array $served_model_admins = [];
 
     /**
-     * Controller class => list of `<module>/<resource>` addresses that a `placeholder` entry offers.
+     * Controller class => list of `<module>/<resource>` addresses that a `placeholder` entry offers: served classes, and
+     * resource handlers that are a TitledResourceHandler.
      *
      * @var array<string, string[]>
      */
@@ -99,6 +101,12 @@ class MenuBuilder
                     'name' => $entry->getResourceName(),
                     'title' => (string) singleton($entry->getClassName())->i18n_singular_name(),
                 ];
+                continue;
+            }
+            $handlerClass = ModuleRouteRegistry::singleton()->findResourceHandler($module, $name);
+            $handler = $handlerClass ? Injector::inst()->get($handlerClass) : null;
+            if ($handler instanceof TitledResourceHandler) {
+                $resources[] = ['name' => $name, 'title' => $handler->getResourceTitle()];
             }
         }
         return $resources;

@@ -12,7 +12,6 @@ class RouteSources
      * Classes with a static routes() method, each returning a list of route descriptions
      */
     private static array $sources = [
-        JigCheckRoutes::class,
         ApiRoutes::class,
     ];
 
