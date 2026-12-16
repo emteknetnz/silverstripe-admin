@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SilverStripe\Admin\Api;
+
+use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\ORM\DataObject;
+use SilverStripe\Security\Member;
+
+/**
+ * The user, entry, record and stage of one request. An operation takes the context and cannot run without it.
+ */
+class ApiContext
+{
+    use Injectable;
+
+    public function __construct(
+        private Member $member,
+        private ServedClass $entry,
+        private DataObject $record,
+        private bool $isLive,
+        private string $variant = ''
+    ) {
+    }
+
+    public function getMember(): Member
+    {
+        return $this->member;
+    }
+
+    public function getEntry(): ServedClass
+    {
+        return $this->entry;
+    }
+
+    public function getRecord(): DataObject
+    {
+        return $this->record;
+    }
+
+    public function isLive(): bool
+    {
+        return $this->isLive;
+    }
+
+    /**
+     * The name of the form variant that the request named, '' for the content form
+     */
+    public function getVariant(): string
+    {
+        return $this->variant;
+    }
+
+    public function canEdit(): bool
+    {
+        return !$this->isLive && $this->record->canEdit($this->member);
+    }
+
+    public function canDelete(): bool
+    {
+        return !$this->isLive && $this->record->canDelete($this->member);
+    }
+}

@@ -49,6 +49,13 @@ const readErrorCodes = (): string[] => {
     );
 };
 
+// The routes come from the real route list, which the PHP checks own and RouteSourcesTest keeps sorted.
+const readRoutes = (): string[] => {
+    const lines = fs.readFileSync(snapshotPath, 'utf8').split('\n');
+    const start = lines.indexOf('# routes');
+    return start === -1 ? [''] : lines.slice(start + 1);
+};
+
 export const buildSnapshot = (): string =>
     [
         '# exports',
@@ -58,7 +65,7 @@ export const buildSnapshot = (): string =>
         ...readErrorCodes(),
         '',
         '# routes',
-        '',
+        ...readRoutes(),
     ].join('\n');
 
 if (

@@ -1,0 +1,207 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SilverStripe\Admin\Api;
+
+use ReflectionClass;
+use SilverStripe\Admin\AdminRootController;
+use SilverStripe\Control\Controller;
+use SilverStripe\Control\Director;
+use SilverStripe\Core\ClassInfo;
+use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\ORM\DataObject;
+use SilverStripe\ORM\HiddenClass;
+use SilverStripe\Security\Member;
+use SilverStripe\Security\Permission;
+
+/**
+ * One served-class entry: a class and its subclasses, served at /admin/api/<module>/<resource>.
+ */
+class ServedClass
+{
+    use Injectable;
+
+    /**
+     * @param array{
+     *     class: class-string<DataObject>,
+     *     exclude?: string[],
+     *     permission?: string,
+     *     owner?: string,
+     *     context_only?: bool,
+     *     singleton?: bool,
+     *     record_method?: string,
+     *     list_fields?: string[],
+     *     sort?: string,
+     *     relations?: array<string, array{sort?: string, link_existing?: bool, remove?: string}>,
+     *     variants?: array<string, array>
+     * } $config
+     */
+    public function __construct(private array $config, private string $module, private string $resourceName)
+    {
+    }
+
+    public function getModule(): string
+    {
+        return $this->module;
+    }
+
+    public function getResourceName(): string
+    {
+        return $this->resourceName;
+    }
+
+    public function getAddress(): string
+    {
+        return $this->module . '/' . $this->resourceName;
+    }
+
+    public function getClassName(): string
+    {
+        return $this->config['class'];
+    }
+
+    public function isServedClassName(string $className): bool
+    {
+        if (!is_a($className, $this->getClassName(), true) || ResourceRegistry::isDeniedClassName($className)) {
+            return false;
+        }
+        foreach ($this->config['exclude'] ?? [] as $excluded) {
+            if (is_a($className, $excluded, true)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * The section permission code, '' when the entry has none.
+     */
+    public function getPermissionCode(): string
+    {
+        return $this->config['permission'] ?? '';
+    }
+
+    public function hasPermission(Member $member): bool
+    {
+        return $this->getPermissionCode() === '' || Permission::checkMember($member, $this->getPermissionCode());
+    }
+
+    /**
+     * Whether the member passes the section code and may view the class. A singleton class has no collection.
+     */
+    public function canViewCollection(Member $member): bool
+    {
+        return $this->hasPermission($member) && $this->getClassName()::singleton()->canView($member);
+    }
+
+    public function canCreate(Member $member): bool
+    {
+        return $this->hasPermission($member) && $this->getClassName()::singleton()->canCreate($member);
+    }
+
+    /**
+     * The served classes after the updateAllowedSubClasses() hook of the listed class, less hidden and abstract ones.
+     *
+     * @return string[]
+     */
+    public function getCreatableClassNames(): array
+    {
+        $classes = array_values(array_filter(
+            ClassInfo::subclassesFor($this->getClassName()),
+            fn (string $class) => $this->isServedClassName($class)
+                && !is_a($class, HiddenClass::class, true)
+                && !(new ReflectionClass($class))->isAbstract()
+        ));
+        DataObject::singleton($this->getClassName())->invokeWithExtensions('updateAllowedSubClasses', $classes);
+        return array_values($classes);
+    }
+
+    /**
+     * The has_one that holds the permission source of a record, '' when the class is its own source.
+     */
+    public function getOwnerRelation(): string
+    {
+        return $this->config['owner'] ?? '';
+    }
+
+    public function isContextOnly(): bool
+    {
+        return (bool) ($this->config['context_only'] ?? false);
+    }
+
+    public function isSingleton(): bool
+    {
+        return (bool) ($this->config['singleton'] ?? false);
+    }
+
+    /**
+     * The one record of a singleton, from the static method that the entry names in record_method.
+     */
+    public function getSingletonRecord(): DataObject
+    {
+        return $this->getClassName()::{$this->config['record_method']}();
+    }
+
+    /**
+     * @return string[]
+     */
+    public function getListFields(): array
+    {
+        return $this->config['list_fields'] ?? array_keys($this->getClassName()::singleton()->summaryFields());
+    }
+
+    /**
+     * The sort field of a many_many join, from the relation config of the entry. A column of the join, not of the child.
+     */
+    public function getRelationSort(string $relation): string
+    {
+        return $this->config['relations'][$relation]['sort'] ?? '';
+    }
+
+    /**
+     * The sort key the entry declares, null when it has none, because the ID order a list falls back to is not a column a user reorders.
+     */
+    public function getExplicitSort(): ?string
+    {
+        return $this->config['sort'] ?? null;
+    }
+
+    /**
+     * A key of the relation config of the entry, such as link_existing or remove, or the default when it is not set.
+     */
+    public function getRelationConfig(string $relation, string $key, mixed $default): mixed
+    {
+        return $this->config['relations'][$relation][$key] ?? $default;
+    }
+
+    public function getVariants(): array
+    {
+        return $this->config['variants'] ?? [];
+    }
+
+    public function getVariant(string $name): ?array
+    {
+        return $this->config['variants'][$name] ?? null;
+    }
+
+    /**
+     * A singleton has one address with no ID.
+     */
+    public function getRecordLink(DataObject $record): string
+    {
+        return $this->getLink($this->isSingleton() ? '' : (string) $record->ID);
+    }
+
+    public function getLink(string $suffix = ''): string
+    {
+        return Controller::join_links(
+            Director::baseURL(),
+            AdminRootController::get_admin_route(),
+            'api',
+            $this->module,
+            $this->resourceName,
+            $suffix
+        );
+    }
+}

@@ -3,16 +3,30 @@
 namespace SilverStripe\Admin\Tests\Checks;
 
 use Exception;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\DB;
+use SilverStripe\Security\SecurityToken;
+use SilverStripe\Security\SudoMode\SudoModeServiceInterface;
 
 trait PermissionMatrix
 {
     /**
-     * Replaces each placeholder of the template with its sample, and throws when one is left
+     * Replaces each placeholder of the template with its sample, and throws when one is left.
+     * A sample keyed "<placeholder>@<module>/<resource>" applies to the templates of that resource, before the plain one.
+     * Keep in step with fillTemplate() in jig/lib/curl-pass.mjs.
      */
     protected function fillTemplate(string $template, array $samples): string
     {
-        $filled = str_replace(array_keys($samples), array_map('strval', array_values($samples)), $template);
+        $resource = preg_match('#^/admin/api/([^/]+)/([^/:]+)#', $template, $matches) ? "$matches[1]/$matches[2]" : null;
+        $filled = $template;
+        foreach ([true, false] as $isPerResource) {
+            foreach ($samples as $key => $value) {
+                [$placeholder, $owner] = array_pad(explode('@', (string) $key, 2), 2, null);
+                if (($owner !== null) === $isPerResource && (!$isPerResource || $owner === $resource)) {
+                    $filled = str_replace($placeholder, (string) $value, $filled);
+                }
+            }
+        }
         if (preg_match('/[{<]/', $filled)) {
             throw new Exception("Template $template has a placeholder with no sample");
         }
@@ -35,6 +49,8 @@ trait PermissionMatrix
             $writes = !in_array($route['method'], ['GET', 'HEAD'], true);
             foreach ($roles as $role) {
                 $this->actAs($role);
+                $this->session()->set(SecurityToken::get_default_name(), 'jig-token');
+                Injector::inst()->get(SudoModeServiceInterface::class)->activate($this->session());
                 if ($writes) {
                     DB::get_conn()->transactionStart();
                 }
@@ -44,6 +60,7 @@ trait PermissionMatrix
                         $url,
                         $route['schema'],
                         $route['body'],
+                        ['X-SecurityID' => 'jig-token'],
                         writesLive: $route['writesLive']
                     );
                 } finally {

@@ -19,6 +19,10 @@ const schemaNames = [
     'api-root',
     'menu',
     'form-schema',
+    'record',
+    'sudo-mode',
+    'candidate-list',
+    'password-strength',
 ];
 
 const here = path.dirname(fileURLToPath(import.meta.url));

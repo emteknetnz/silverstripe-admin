@@ -1,0 +1,25 @@
+{
+  "ID": 12,
+  "Title": "Home",
+  "ParentID": 0,
+  "ViewerGroups": [1, 2],
+  "Price": {
+    "Amount": 12.5,
+    "Currency": "NZD"
+  },
+  "meta": {
+    "className": "App\\Model\\Thing",
+    "can": {
+      "edit": true,
+      "delete": false,
+      "publish": true
+    },
+    "etag": "\"3f2a9c\"",
+    "status": "published",
+    "ownedChanges": true
+  },
+  "links": {
+    "self": "/admin/api/app/things/12?variant=settings",
+    "schema": "/admin/api/app/things/12/schema?variant=settings"
+  }
+}

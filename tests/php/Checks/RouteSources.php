@@ -13,6 +13,7 @@ class RouteSources
      */
     private static array $sources = [
         JigCheckRoutes::class,
+        ApiRoutes::class,
     ];
 
     public static function all(): array

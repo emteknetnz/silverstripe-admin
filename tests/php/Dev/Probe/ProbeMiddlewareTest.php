@@ -151,6 +151,18 @@ class ProbeMiddlewareTest extends FunctionalTest
         $this->assertSame('editor', $lines[0]['role'] ?? null);
     }
 
+    public function testEscapingExceptionKeepsTheHeaderRoleOnTheRequestLine(): void
+    {
+        try {
+            $this->get('probe-middleware-test/fail', null, ['X-Jig-Role' => 'anonymous']);
+        } catch (RuntimeException) {
+        }
+        $lines = $this->linesOfType('request');
+        $this->assertCount(1, $lines);
+        $this->assertSame(500, $lines[0]['status']);
+        $this->assertSame('anonymous', $lines[0]['role'] ?? null);
+    }
+
     public function testPassesThroughOutsideDev(): void
     {
         $expected = HTTPResponse::create('ok', 200);

@@ -1,0 +1,17 @@
+---
+Name: adminapi
+After:
+  - '#assetslinktracking'
+---
+SilverStripe\ORM\DataObject:
+  extensions:
+    - SilverStripe\Admin\Api\WritableFieldsExtension
+    - SilverStripe\Admin\Api\KeptFieldsExtension
+---
+Name: adminmenuapi
+After:
+  - '#adminapi'
+---
+SilverStripe\Admin\Api\MenuBuilder:
+  served_model_admins:
+    - SilverStripe\Admin\SecurityAdmin

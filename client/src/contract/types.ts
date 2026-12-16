@@ -106,6 +106,16 @@ export interface ErrorItem {
     row?: number;
 }
 
+export interface CandidateList {
+    items: {
+        ID: number;
+        Title: string;
+    }[];
+    total: number;
+    limit: number;
+    offset: number;
+}
+
 export type PlainOrHtml = string | Html;
 
 export type AnyValue = unknown;
@@ -289,8 +299,28 @@ export interface PagedList {
     };
 }
 
+export interface PasswordStrength {
+    score: number;
+    max: number;
+    passes: boolean;
+}
+
 export interface PlainList {
     items: AnyValue[];
+}
+
+export interface ApiRecord {
+    ID: number;
+    meta: Meta & {
+        can: {
+            [k: string]: unknown;
+        };
+        [k: string]: unknown;
+    };
+    links: RecordLinks & {
+        [k: string]: unknown;
+    };
+    [k: string]: AnyValue;
 }
 
 export interface SsBoot {
@@ -299,6 +329,10 @@ export interface SsBoot {
     registry: {
         [k: string]: string;
     };
+}
+
+export interface SudoMode {
+    active: boolean;
 }
 
 export interface TreeChildren {

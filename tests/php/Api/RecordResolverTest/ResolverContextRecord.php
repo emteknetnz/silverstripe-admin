@@ -1,0 +1,20 @@
+<?php
+
+namespace SilverStripe\Admin\Tests\Api\RecordResolverTest;
+
+use SilverStripe\Dev\TestOnly;
+use SilverStripe\ORM\DataObject;
+
+class ResolverContextRecord extends DataObject implements TestOnly
+{
+    private static string $table_name = 'ResolverContextRecord';
+
+    private static array $db = [
+        'Title' => 'Varchar',
+    ];
+
+    public function canView($member = null)
+    {
+        return true;
+    }
+}

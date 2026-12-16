@@ -3,6 +3,7 @@
 namespace SilverStripe\Admin;
 
 use LogicException;
+use SilverStripe\Admin\Api\ApiController;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
@@ -136,7 +137,10 @@ class AdminRootController extends Controller implements TemplateGlobalProvider
         if (AdminRootController::$legacyRouting) {
             return $this->handleLegacyRequest($request);
         }
-        // Every URL under /admin, including bare /admin, gets the shell page
+        // The API has its own route. Every other URL under /admin, including bare /admin, gets the shell page
+        if ($request->match('api', true) !== false) {
+            return Injector::inst()->create(ApiController::class)->handleRequest($request);
+        }
         return Injector::inst()->create(AdminShellController::class)->handleRequest($request);
     }
 

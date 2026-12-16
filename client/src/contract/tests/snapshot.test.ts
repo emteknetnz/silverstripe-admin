@@ -38,14 +38,14 @@ test('buildSnapshot() equals the committed snapshot file', () => {
     expect(buildSnapshot()).toBe(fs.readFileSync(snapshotPath, 'utf8'));
 });
 
-test('the snapshot has the exact section layout with an empty routes section', () => {
+test('the snapshot has the exact section layout with the routes section last', () => {
     const text = buildSnapshot();
     expect(
         text.startsWith(
             '# exports\nBackButton\nButton\nModalCloseButton\n_t\nbootShell\ninject\nsprintf\n\n# error codes\n400 invalid_json\n400 invalid_stage\n',
         ),
     ).toBe(true);
-    expect(text.endsWith('\n500 server_error\n\n# routes\n')).toBe(true);
+    expect(text).toContain('\n500 server_error\n\n# routes\n');
     expect(text.split('\n').filter((line) => line.startsWith('# '))).toEqual([
         '# exports',
         '# error codes',

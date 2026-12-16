@@ -110,7 +110,7 @@ abstract class ApiTestCase extends FunctionalTest
         string $method,
         string $url,
         string $schema,
-        array|object|null $body = null,
+        array|object|string|null $body = null,
         array $headers = [],
         ?string $fixture = null,
         bool $writesLive = false
@@ -150,7 +150,7 @@ abstract class ApiTestCase extends FunctionalTest
     protected function apiPost(
         string $url,
         string $schema,
-        array|object|null $body = null,
+        array|object|string|null $body = null,
         bool $writesLive = false
     ): HTTPResponse {
         return $this->apiRequest('POST', $url, $schema, $body, writesLive: $writesLive);
@@ -159,7 +159,7 @@ abstract class ApiTestCase extends FunctionalTest
     protected function apiPatch(
         string $url,
         string $schema,
-        array|object|null $body = null,
+        array|object|string|null $body = null,
         bool $writesLive = false
     ): HTTPResponse {
         return $this->apiRequest('PATCH', $url, $schema, $body, writesLive: $writesLive);
@@ -168,7 +168,7 @@ abstract class ApiTestCase extends FunctionalTest
     protected function apiPut(
         string $url,
         string $schema,
-        array|object|null $body = null,
+        array|object|string|null $body = null,
         bool $writesLive = false
     ): HTTPResponse {
         return $this->apiRequest('PUT', $url, $schema, $body, writesLive: $writesLive);

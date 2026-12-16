@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/candidate-list.schema.json",
+  "title": "CandidateList",
+  "type": "object",
+  "properties": {
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ID": { "type": "integer" },
+          "Title": { "type": "string" }
+        },
+        "required": ["ID", "Title"],
+        "additionalProperties": false
+      }
+    },
+    "total": { "type": "integer", "minimum": 0 },
+    "limit": { "type": "integer", "minimum": 0 },
+    "offset": { "type": "integer", "minimum": 0 }
+  },
+  "required": ["items", "total", "limit", "offset"],
+  "additionalProperties": false
+}

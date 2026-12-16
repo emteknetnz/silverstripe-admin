@@ -2,6 +2,7 @@
 
 namespace SilverStripe\Admin\Tests\Checks;
 
+use SilverStripe\Admin\Api\LiveTableGuard;
 use SilverStripe\ORM\DB;
 
 class TableChecksums
@@ -15,15 +16,7 @@ class TableChecksums
      */
     public static function of(array $tables, array $ignoreColumns = []): array
     {
-        $ignore = array_flip($ignoreColumns);
-        $checksums = [];
-        foreach (TableChecksums::rows($tables) as $table => $rows) {
-            $checksums[$table] = crc32(json_encode(array_map(
-                static fn (array $row): array => array_diff_key($row, $ignore),
-                array_values($rows)
-            )));
-        }
-        return $checksums;
+        return LiveTableGuard::checksum($tables, $ignoreColumns);
     }
 
     /**

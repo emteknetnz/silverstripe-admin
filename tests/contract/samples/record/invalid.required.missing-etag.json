@@ -1,0 +1,21 @@
+{
+  "ID": 12,
+  "Title": "Home",
+  "ParentID": 0,
+  "ViewerGroups": [1, 2],
+  "Price": {
+    "Amount": 12.5,
+    "Currency": "NZD"
+  },
+  "meta": {
+    "className": "App\\Model\\Thing",
+    "can": {
+      "edit": true,
+      "delete": false
+    }
+  },
+  "links": {
+    "self": "/admin/api/app/things/12",
+    "schema": "/admin/api/app/things/12/schema"
+  }
+}

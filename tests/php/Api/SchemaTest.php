@@ -1,0 +1,458 @@
+<?php
+
+namespace SilverStripe\Admin\Tests\Api;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\ResourceRegistry;
+use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaFile;
+use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaRecord;
+use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaSingleton;
+use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaTag;
+use SilverStripe\Admin\Tests\Contract\ApiTestCase;
+use SilverStripe\Control\Director;
+use SilverStripe\Control\HTTPResponse;
+use SilverStripe\Core\Config\Config;
+use SilverStripe\Forms\HTMLEditor\HTMLEditorConfig;
+use SilverStripe\TinyMCE\TinyMCEConfig;
+
+class SchemaTest extends ApiTestCase
+{
+    protected $usesDatabase = true;
+
+    protected static $extra_dataobjects = [
+        SchemaRecord::class,
+        SchemaFile::class,
+        SchemaTag::class,
+        SchemaSingleton::class,
+    ];
+
+    private string $editorIdentifier = '';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // The editor's client/dist is not built here, and each file it names that is missing is a PHP notice.
+        // The default config names the link plugins in that folder, so the fields use a config with no plugin files.
+        $this->editorIdentifier = HTMLEditorConfig::get_active_identifier();
+        HTMLEditorConfig::set_config('schema-test', TinyMCEConfig::create());
+        HTMLEditorConfig::set_active_identifier('schema-test');
+        Config::modify()->set(
+            TinyMCEConfig::class,
+            'base_dir',
+            'silverstripe/htmleditor-tinymce:tests/php/TinyMCECombinedGeneratorTest/tinymce'
+        );
+        Config::modify()->set(TinyMCEConfig::class, 'editor_css', []);
+        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(ResourceRegistry::class, 'served_classes', [
+            [
+                'class' => SchemaRecord::class,
+                'module' => 'schema-test',
+                'name' => 'records',
+                'variants' => ['settings' => ['method' => 'getSettingsFields']],
+            ],
+            [
+                'class' => SchemaSingleton::class,
+                'module' => 'schema-test',
+                'name' => 'singleton',
+                'singleton' => true,
+                'record_method' => 'current',
+            ],
+        ]);
+    }
+
+    protected function tearDown(): void
+    {
+        HTMLEditorConfig::set_active_identifier($this->editorIdentifier);
+        parent::tearDown();
+    }
+
+    private function createFullRecord(): SchemaRecord
+    {
+        $file = SchemaFile::create(['Title' => 'File']);
+        $file->write();
+        $record = SchemaRecord::create([
+            'Title' => 'Tom & <Jerry>',
+            'Body' => '<p>Hello <strong>world</strong></p>',
+            'PriceAmount' => 12.5,
+            'PriceCurrency' => 'NZD',
+            'Code' => 'R-1',
+            'Subtitle' => 'Sub',
+            'IsFeatured' => true,
+            'Notes' => 'Note one',
+            'ImageID' => $file->ID,
+        ]);
+        $record->write();
+        foreach (['One', 'Two'] as $title) {
+            $tag = SchemaTag::create(['Title' => $title]);
+            $tag->write();
+            $record->Tags()->add($tag);
+        }
+        return $record;
+    }
+
+    private function createEmptyRecord(): SchemaRecord
+    {
+        $record = SchemaRecord::create(['Title' => 'Empty']);
+        $record->write();
+        return $record;
+    }
+
+    private function recordUrl(SchemaRecord $record): string
+    {
+        return 'admin/api/schema-test/records/' . $record->ID;
+    }
+
+    private function decode(HTTPResponse $response): array
+    {
+        return json_decode((string) $response->getBody(), true);
+    }
+
+    private function readRecord(string $url): array
+    {
+        $response = $this->apiGet($url, 'record');
+        $this->assertStatus(200, $response);
+        return $this->decode($response);
+    }
+
+    private function readSchema(string $url): array
+    {
+        $response = $this->apiGet($url, 'form-schema');
+        $this->assertStatus(200, $response);
+        return $this->decode($response);
+    }
+
+    /**
+     * @return array<int, array>
+     */
+    private function walkFields(array $fields): array
+    {
+        $all = [];
+        foreach ($fields as $field) {
+            $all[] = $field;
+            $all = array_merge($all, $this->walkFields($field['children'] ?? []));
+        }
+        return $all;
+    }
+
+    /**
+     * @return array<int, array>
+     */
+    private function leafFields(array $answer): array
+    {
+        return array_values(array_filter(
+            $this->walkFields($answer['schema']['fields']),
+            fn (array $field) => !array_key_exists('children', $field)
+        ));
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function leafNames(array $answer): array
+    {
+        $names = array_column($this->leafFields($answer), 'name');
+        sort($names);
+        return $names;
+    }
+
+    private function dataEntry(array $answer, string $name): array
+    {
+        $entries = array_values(array_filter(
+            $answer['state']['fields'],
+            fn (array $entry) => $entry['name'] === $name && !str_ends_with($entry['id'], '_Group')
+        ));
+        $this->assertCount(1, $entries);
+        return $entries[0];
+    }
+
+    private function sortedKeys(array $answer): array
+    {
+        $keys = array_keys($answer);
+        sort($keys);
+        return $keys;
+    }
+
+    public function testSchemaOfSavedRecordHasAnswerShapeFormNameAddressAndToken(): void
+    {
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $url = $this->recordUrl($record);
+        $recordBody = $this->readRecord($url);
+        $response = $this->apiGet($url . '/schema', 'form-schema');
+        $this->assertStatus(200, $response);
+        $answer = $this->decode($response);
+        $this->assertSame(['etag', 'schema', 'state'], $this->sortedKeys($answer));
+        $this->assertSame('ApiForm_records_' . $record->ID, $answer['schema']['name']);
+        $this->assertSame($answer['schema']['id'], $answer['state']['id']);
+        $this->assertSame($recordBody['links']['self'], $answer['schema']['action']);
+        $this->assertSame($recordBody['meta']['etag'], $answer['etag']);
+        $this->assertSame($answer['etag'], $response->getHeader('ETag'));
+    }
+
+    public function testFieldAndStateNamesAreApiKeysAtAnyDepth(): void
+    {
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $answer = $this->readSchema($this->recordUrl($record) . '/schema');
+        $expected = [
+            'Body',
+            'Code',
+            'ImageID',
+            'Intro',
+            'IsFeatured',
+            'Price',
+            'Subtitle',
+            'Tags',
+            'Title',
+            'Unmapped',
+        ];
+        $this->assertSame($expected, $this->leafNames($answer));
+        $names = array_merge(
+            array_column($this->walkFields($answer['schema']['fields']), 'name'),
+            array_column($answer['schema']['actions'], 'name'),
+            array_column($answer['state']['fields'], 'name')
+        );
+        foreach ($names as $name) {
+            $this->assertStringEndsNotWith('[]', $name);
+            $this->assertNotSame('Image', $name);
+        }
+        $stateByID = array_column($answer['state']['fields'], null, 'id');
+        foreach ($this->leafFields($answer) as $field) {
+            $this->assertArrayHasKey($field['id'], $stateByID);
+            $this->assertSame($field['name'], $stateByID[$field['id']]['name']);
+        }
+    }
+
+    public static function provideStateValuesEqualTheRepresentationValues(): array
+    {
+        return [
+            'full record' => ['isFull' => true],
+            'empty record' => ['isFull' => false],
+        ];
+    }
+
+    #[DataProvider('provideStateValuesEqualTheRepresentationValues')]
+    public function testStateValuesEqualTheRepresentationValues(bool $isFull): void
+    {
+        $this->actAs('administrator');
+        $record = $isFull ? $this->createFullRecord() : $this->createEmptyRecord();
+        $url = $this->recordUrl($record);
+        $recordBody = $this->readRecord($url);
+        $answer = $this->readSchema($url . '/schema');
+        $keys = array_diff(array_keys($recordBody), ['ID', 'meta', 'links']);
+        $this->assertSame(
+            ['Body', 'Code', 'ImageID', 'IsFeatured', 'Price', 'Subtitle', 'Tags', 'Title'],
+            array_values(array_intersect(['Body', 'Code', 'ImageID', 'IsFeatured', 'Price', 'Subtitle', 'Tags', 'Title'], $keys))
+        );
+        foreach ($keys as $key) {
+            $this->assertSame($recordBody[$key], $this->dataEntry($answer, $key)['value']);
+        }
+        if ($isFull) {
+            $this->assertSame((int) $record->ImageID, $this->dataEntry($answer, 'ImageID')['value']);
+            $tags = $this->dataEntry($answer, 'Tags')['value'];
+            $this->assertCount(2, $tags);
+            $this->assertContainsOnly('int', $tags);
+            $this->assertTrue($this->dataEntry($answer, 'IsFeatured')['value']);
+            $this->assertEquals(
+                ['Amount' => $recordBody['Price']['Amount'], 'Currency' => 'NZD'],
+                $this->dataEntry($answer, 'Price')['value']
+            );
+            $this->assertSame('<p>Hello <strong>world</strong></p>', $this->dataEntry($answer, 'Body')['value']);
+        } else {
+            $this->assertSame(0, $this->dataEntry($answer, 'ImageID')['value']);
+            $this->assertSame([], $this->dataEntry($answer, 'Tags')['value']);
+            $this->assertFalse($this->dataEntry($answer, 'IsFeatured')['value']);
+        }
+    }
+
+    public function testLiteralFieldStateValueIsCastHtml(): void
+    {
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $answer = $this->readSchema($this->recordUrl($record) . '/schema');
+        $this->assertSame(['html' => '<p>Read <em>this</em></p>'], $this->dataEntry($answer, 'Intro')['value']);
+    }
+
+    public function testStructuralEntrySharingItsChildIdTakesGroupSuffix(): void
+    {
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $answer = $this->readSchema($this->recordUrl($record) . '/schema');
+        $leaves = array_values(array_filter(
+            $this->leafFields($answer),
+            fn (array $field) => $field['name'] === 'Subtitle'
+        ));
+        $this->assertCount(1, $leaves);
+        $leafID = $leaves[0]['id'];
+        $this->assertStringEndsWith('_Subtitle', $leafID);
+        $parents = array_values(array_filter(
+            $this->walkFields($answer['schema']['fields']),
+            fn (array $field) => in_array($leafID, array_column($field['children'] ?? [], 'id'), true)
+        ));
+        $this->assertCount(1, $parents);
+        $this->assertSame($leafID . '_Group', $parents[0]['id']);
+        $schemaIDs = array_merge(
+            array_column($this->walkFields($answer['schema']['fields']), 'id'),
+            array_column($answer['schema']['actions'], 'id')
+        );
+        $this->assertSame($schemaIDs, array_values(array_unique($schemaIDs)));
+        $stateIDs = array_column($answer['state']['fields'], 'id');
+        $this->assertSame($stateIDs, array_values(array_unique($stateIDs)));
+        $this->assertContains($leafID . '_Group', $stateIDs);
+        $this->assertContains($leafID, $stateIDs);
+    }
+
+    public function testFieldActionUrlsAreRemoved(): void
+    {
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $answer = $this->readSchema($this->recordUrl($record) . '/schema');
+        $fields = $this->walkFields($answer['schema']['fields']);
+        $byName = array_column($fields, null, 'name');
+        $this->assertArrayNotHasKey('optionUrl', $byName['Code']);
+        foreach (['urlTemplate', 'previewLink', 'lookupEndpoint', 'handler'] as $key) {
+            $this->assertArrayNotHasKey($key, $byName['Code']['data']);
+        }
+        $this->assertSame('plain', $byName['Code']['data']['mode']);
+        $this->assertArrayNotHasKey('optionUrl', $byName['Tags']);
+        foreach ($fields as $field) {
+            foreach ([$field, $field['data']] as $level) {
+                foreach ($level as $key => $value) {
+                    $this->assertDoesNotMatchRegularExpression('/^url|(url|link|endpoint)$/i', (string) $key);
+                    if (is_string($value)) {
+                        $this->assertStringNotContainsString('/field/', $value);
+                    }
+                }
+            }
+        }
+    }
+
+    public function testFieldsCarryNoValidation(): void
+    {
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $response = $this->apiGet($this->recordUrl($record) . '/schema', 'form-schema');
+        $this->assertStatus(200, $response);
+        $answer = $this->decode($response);
+        $entries = array_merge($this->walkFields($answer['schema']['fields']), $answer['schema']['actions']);
+        foreach ($entries as $entry) {
+            $this->assertArrayNotHasKey('validation', $entry);
+            $this->assertArrayNotHasKey('customValidationMessage', $entry);
+        }
+        $this->assertStringNotContainsString('A title is needed', (string) $response->getBody());
+    }
+
+    public static function provideFormschemaRequestHeaderChangesNothing(): array
+    {
+        return [
+            'schema only' => ['header' => 'schema'],
+            'state only' => ['header' => 'state'],
+            'with errors' => ['header' => 'schema,state,errors'],
+        ];
+    }
+
+    #[DataProvider('provideFormschemaRequestHeaderChangesNothing')]
+    public function testFormschemaRequestHeaderChangesNothing(string $header): void
+    {
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $url = $this->recordUrl($record) . '/schema';
+        $expected = $this->readSchema($url);
+        $response = $this->apiRequest('GET', $url, 'form-schema', null, ['X-Formschema-Request' => $header]);
+        $this->assertStatus(200, $response);
+        $answer = $this->decode($response);
+        $this->assertArrayHasKey('schema', $answer);
+        $this->assertArrayHasKey('state', $answer);
+        $this->assertEquals($expected, $answer);
+    }
+
+    public function testVariantSchemaUsesVariantMethodAndToken(): void
+    {
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $url = $this->recordUrl($record);
+        $settings = $this->readRecord($url . '?variant=settings');
+        $response = $this->apiGet($url . '/schema?variant=settings', 'form-schema');
+        $this->assertStatus(200, $response);
+        $answer = $this->decode($response);
+        $this->assertSame(['Notes'], $this->leafNames($answer));
+        $this->assertSame('Note one', $this->dataEntry($answer, 'Notes')['value']);
+        $this->assertSame('ApiForm_records_' . $record->ID, $answer['schema']['name']);
+        $this->assertSame($settings['meta']['etag'], $answer['etag']);
+        $this->assertSame($answer['etag'], $response->getHeader('ETag'));
+        $invalid = $this->apiRequest('GET', $url . '/schema?variant=nope', 'form-schema');
+        $this->assertStatus(400, $invalid);
+        $this->assertSame('invalid_variant', $this->decode($invalid)['errors'][0]['code']);
+    }
+
+    public function testSchemaOfNewRecordHasNewNameDefaultsAndNoToken(): void
+    {
+        $this->actAs('administrator');
+        $response = $this->apiGet('admin/api/schema-test/records/new/schema', 'form-schema');
+        $this->assertStatus(200, $response);
+        $answer = $this->decode($response);
+        $this->assertSame(['schema', 'state'], $this->sortedKeys($answer));
+        $this->assertNull($response->getHeader('ETag'));
+        $this->assertSame('ApiForm_records_new', $answer['schema']['name']);
+        $this->assertSame($answer['schema']['id'], $answer['state']['id']);
+        $this->assertSame(Director::baseURL() . 'admin/api/schema-test/records', $answer['schema']['action']);
+        $expected = [
+            'Body',
+            'Code',
+            'ImageID',
+            'Intro',
+            'IsFeatured',
+            'Price',
+            'Subtitle',
+            'Tags',
+            'Title',
+            'Unmapped',
+        ];
+        $this->assertSame($expected, $this->leafNames($answer));
+        $this->assertSame(0, $this->dataEntry($answer, 'ImageID')['value']);
+        $this->assertSame([], $this->dataEntry($answer, 'Tags')['value']);
+        $this->assertFalse($this->dataEntry($answer, 'IsFeatured')['value']);
+    }
+
+    public function testSingletonSchemaHasItsOwnAddressNameAndToken(): void
+    {
+        $singleton = SchemaSingleton::current();
+        $singleton->Title = 'Site';
+        $singleton->write();
+        $url = 'admin/api/schema-test/singleton';
+        $this->actAs('administrator');
+        $record = $this->readRecord($url);
+        $answer = $this->readSchema($url . '/schema');
+        $this->assertSame(['etag', 'schema', 'state'], $this->sortedKeys($answer));
+        $this->assertSame('ApiForm_singleton_' . $singleton->ID, $answer['schema']['name']);
+        $this->assertSame($record['links']['self'], $answer['schema']['action']);
+        $this->assertSame(Director::baseURL() . $url, $answer['schema']['action']);
+        $this->assertSame($record['meta']['etag'], $answer['etag']);
+        $this->assertSame('Site', $this->dataEntry($answer, 'Title')['value']);
+        $this->actAs('no-permissions');
+        $denied = $this->apiRequest('GET', $url . '/schema', 'form-schema');
+        $this->assertStatus(403, $denied);
+        $this->assertSame('forbidden', $this->decode($denied)['errors'][0]['code']);
+    }
+
+    public function testSchemaAddressesThatAreNotServedStayNotFound(): void
+    {
+        $record = $this->createFullRecord();
+        SchemaSingleton::current();
+        $recordUrl = $this->recordUrl($record);
+        $requests = [
+            ['role' => 'no-permissions', 'url' => $recordUrl . '/schema'],
+            ['role' => 'administrator', 'url' => 'admin/api/schema-test/singleton/new/schema'],
+            ['role' => 'administrator', 'url' => $recordUrl . '/schema/extra'],
+            ['role' => 'administrator', 'url' => 'admin/api/schema-test/records/999999/schema'],
+            ['role' => 'administrator', 'url' => 'admin/api/schema-test/records/0/schema'],
+        ];
+        foreach ($requests as $request) {
+            $this->actAs($request['role']);
+            $response = $this->apiRequest('GET', $request['url'], 'form-schema');
+            $this->assertStatus(404, $response, $request['url']);
+            $this->assertSame('not_found', $this->decode($response)['errors'][0]['code']);
+        }
+    }
+}

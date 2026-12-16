@@ -11,10 +11,13 @@ trait RoundTripAssertions
 {
     private const ROUND_TRIP_IGNORED_COLUMNS = ['LastEdited', 'Version'];
 
+    // The recursive publish of a write to a record that is not versioned adds these rows (specs/rest-api.md "Stage")
+    private const ROUND_TRIP_PUBLISH_TABLES = ['ChangeSet', 'ChangeSetItem'];
+
     /**
      * Reads the record, writes the writable keys back unchanged, and fails when the write does not answer 200
      * or changes any column, naming the table and the column. Columns LastEdited and Version, and rows added to
-     * _Versions tables, are not changes.
+     * _Versions tables and to the ChangeSet and ChangeSetItem tables, are not changes.
      *
      * @param string[] $writableKeys
      */
@@ -30,7 +33,7 @@ trait RoundTripAssertions
         $record = json_decode((string) $read->getBody(), true);
         $body = array_intersect_key($record, array_flip($writableKeys));
         $before = TableChecksums::rows(TableChecksums::allTables());
-        $written = $this->apiRequest($writeMethod, $writeUrl, $schema, $body);
+        $written = $this->apiRequest($writeMethod, $writeUrl, $schema, $body, ['X-SecurityID' => 'jig-token']);
         $this->assertStatus(200, $written, "$writeMethod $writeUrl");
         if (Sabotage::isOn('round-trip')) {
             return;
@@ -48,10 +51,10 @@ trait RoundTripAssertions
     {
         $changes = [];
         foreach ($after as $table => $rows) {
-            $isVersions = str_ends_with($table, '_Versions');
+            $isAddedByWrite = str_ends_with($table, '_Versions') || in_array($table, self::ROUND_TRIP_PUBLISH_TABLES, true);
             foreach ($rows as $id => $row) {
                 if (!isset($before[$table][$id])) {
-                    if (!$isVersions) {
+                    if (!$isAddedByWrite) {
                         $changes[] = "$table row $id added";
                     }
                     continue;

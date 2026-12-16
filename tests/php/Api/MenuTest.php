@@ -1,0 +1,173 @@
+<?php
+
+namespace SilverStripe\Admin\Tests\Api;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Admin\Api\MenuBuilder;
+use SilverStripe\Admin\Api\ResourceRegistry;
+use SilverStripe\Admin\CMSMenu;
+use SilverStripe\Admin\Tests\Contract\ApiTestCase;
+use SilverStripe\Control\Director;
+use SilverStripe\Core\Config\Config;
+use SilverStripe\Security\Group;
+use SilverStripe\Security\Member;
+
+class MenuTest extends ApiTestCase
+{
+    protected $usesDatabase = true;
+
+    private const SECURITY = 'SilverStripe-Admin-SecurityAdmin';
+
+    private const SETTINGS = 'SilverStripe-SiteConfig-SiteConfigLeftAndMain';
+
+    private const LINK = 'MenuTestLink';
+
+    protected function tearDown(): void
+    {
+        CMSMenu::remove_menu_item(MenuTest::LINK);
+        parent::tearDown();
+    }
+
+    private function getMenu(string $role): array
+    {
+        $this->actAs($role);
+        $response = $this->apiGet('admin/api/admin/menu', 'menu');
+        $this->assertStatus(200, $response);
+        return json_decode((string) $response->getBody(), true);
+    }
+
+    private function findItem(array $body, string $code): ?array
+    {
+        foreach ($body['items'] as $item) {
+            if ($item['code'] === $code) {
+                return $item;
+            }
+        }
+        return null;
+    }
+
+    public function testAnonymousIsUnauthenticated(): void
+    {
+        $this->actAs('anonymous');
+        $response = $this->apiGet('admin/api/admin/menu', 'menu');
+        $this->assertStatus(401, $response);
+        $body = json_decode((string) $response->getBody(), true);
+        $this->assertSame('unauthenticated', $body['errors'][0]['code']);
+    }
+
+    public function testSecurityEntryIsModelWithResources(): void
+    {
+        $item = $this->findItem($this->getMenu('administrator'), MenuTest::SECURITY);
+        $this->assertSame([
+            'code' => 'SilverStripe-Admin-SecurityAdmin',
+            'title' => 'Security',
+            'url' => Director::baseURL() . 'admin/security/',
+            'type' => 'model',
+            'resources' => [
+                ['name' => 'members', 'title' => 'Users'],
+                ['name' => 'groups', 'title' => 'Groups'],
+                ['name' => 'permission-roles', 'title' => 'Roles'],
+            ],
+        ], $item);
+    }
+
+    public function testEveryEntryHasRootRelativeUrlAndNoComponentFile(): void
+    {
+        $body = $this->getMenu('administrator');
+        $this->assertNotEmpty($body['items']);
+        foreach ($body['items'] as $item) {
+            $this->assertStringStartsWith('/', $item['url']);
+            $this->assertStringEndsWith('/', $item['url']);
+            $this->assertArrayNotHasKey('componentFile', $item);
+            $this->assertIsString($item['title']);
+            $this->assertNotSame('', $item['title']);
+            if (!in_array($item['code'], [MenuTest::SECURITY, MenuTest::SETTINGS], true)) {
+                $this->assertSame('placeholder', $item['type']);
+                $this->assertArrayNotHasKey('resources', $item);
+            }
+        }
+    }
+
+    public static function provideSectionsByRole(): array
+    {
+        return [
+            'administrator' => ['role' => 'administrator', 'hasSecurity' => true, 'hasSettings' => true],
+            'editor' => ['role' => 'editor', 'hasSecurity' => false, 'hasSettings' => true],
+            'viewer' => ['role' => 'viewer', 'hasSecurity' => false, 'hasSettings' => false],
+        ];
+    }
+
+    #[DataProvider('provideSectionsByRole')]
+    public function testSectionsByRole(string $role, bool $hasSecurity, bool $hasSettings): void
+    {
+        $codes = array_column($this->getMenu($role)['items'], 'code');
+        $this->assertNotEmpty($codes);
+        $this->assertSame($hasSecurity, in_array(MenuTest::SECURITY, $codes, true));
+        $this->assertSame($hasSettings, in_array(MenuTest::SETTINGS, $codes, true));
+    }
+
+    public function testNoPermissionsGetsEmptyMenu(): void
+    {
+        $this->assertSame(['items' => []], $this->getMenu('no-permissions'));
+    }
+
+    public function testSettingsEntryIsPlaceholderWithSiteConfigResource(): void
+    {
+        $item = $this->findItem($this->getMenu('editor'), MenuTest::SETTINGS);
+        $this->assertNotNull($item);
+        ksort($item);
+        $this->assertSame([
+            'code' => 'SilverStripe-SiteConfig-SiteConfigLeftAndMain',
+            'resources' => [['name' => 'site-config', 'title' => 'Site Config']],
+            'title' => 'Settings',
+            'type' => 'placeholder',
+            'url' => Director::baseURL() . 'admin/settings/',
+        ], $item);
+    }
+
+    public function testModelAdminNotServedIsPlaceholderWithoutResources(): void
+    {
+        Config::modify()->set(MenuBuilder::class, 'served_model_admins', []);
+        $item = $this->findItem($this->getMenu('administrator'), MenuTest::SECURITY);
+        $this->assertNotNull($item);
+        $this->assertSame('placeholder', $item['type']);
+        $this->assertArrayNotHasKey('resources', $item);
+    }
+
+    public function testUnservedManagedModelIsLeftOutOfResources(): void
+    {
+        Config::modify()->set(ResourceRegistry::class, 'served_classes', [
+            ['class' => Member::class],
+            ['class' => Group::class],
+        ]);
+        $item = $this->findItem($this->getMenu('administrator'), MenuTest::SECURITY);
+        $this->assertNotNull($item);
+        $this->assertSame([
+            ['name' => 'members', 'title' => 'Users'],
+            ['name' => 'groups', 'title' => 'Groups'],
+        ], $item['resources']);
+    }
+
+    public function testLinkEntryKeepsConfiguredUrl(): void
+    {
+        CMSMenu::add_link(MenuTest::LINK, 'Help', 'https://www.example.com/help');
+        $item = $this->findItem($this->getMenu('viewer'), MenuTest::LINK);
+        $this->assertNotNull($item);
+        ksort($item);
+        $this->assertSame([
+            'code' => 'MenuTestLink',
+            'title' => 'Help',
+            'type' => 'link',
+            'url' => 'https://www.example.com/help',
+        ], $item);
+    }
+
+    public function testMenuNameIsReservedInAdminSegmentOnly(): void
+    {
+        $this->actAs('administrator');
+        $response = $this->apiGet('admin/api/framework/menu', 'menu');
+        $this->assertStatus(404, $response);
+        $body = json_decode((string) $response->getBody(), true);
+        $this->assertSame('not_found', $body['errors'][0]['code']);
+    }
+}

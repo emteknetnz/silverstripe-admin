@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/record.schema.json",
+  "title": "ApiRecord",
+  "type": "object",
+  "properties": {
+    "ID": {
+      "type": "integer"
+    },
+    "meta": {
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/meta"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "can": {
+              "type": "object",
+              "required": ["edit", "delete"]
+            }
+          },
+          "required": ["className", "can", "etag"]
+        }
+      ]
+    },
+    "links": {
+      "allOf": [
+        {
+          "$ref": "common.schema.json#/$defs/recordLinks"
+        },
+        {
+          "type": "object",
+          "required": ["self", "schema"]
+        }
+      ]
+    }
+  },
+  "required": ["ID", "meta", "links"],
+  "additionalProperties": {
+    "$ref": "common.schema.json#/$defs/anyValue"
+  }
+}

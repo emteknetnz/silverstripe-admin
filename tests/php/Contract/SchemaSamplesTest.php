@@ -10,7 +10,7 @@ class SchemaSamplesTest extends SapphireTest
 {
     protected $usesDatabase = false;
 
-    private const SCHEMA_NAMES = ['error', 'paged-list', 'type-list', 'plain-list', 'job', 'batch-action-result', 'list-batch-result', 'tree-node', 'tree-children', 'ss-boot', 'api-root', 'menu', 'form-schema'];
+    private const SCHEMA_NAMES = ['error', 'paged-list', 'type-list', 'plain-list', 'job', 'batch-action-result', 'list-batch-result', 'tree-node', 'tree-children', 'ss-boot', 'api-root', 'menu', 'form-schema', 'record', 'sudo-mode', 'candidate-list', 'password-strength'];
 
     private const VALID_PATTERN = '/^valid\.[a-z0-9-]+\.json$/';
 
