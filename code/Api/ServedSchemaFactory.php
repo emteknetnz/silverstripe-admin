@@ -137,7 +137,7 @@ class ServedSchemaFactory
         foreach ($fields as $index => $field) {
             $field = $this->stripUrls($field, false);
             unset($field['validation'], $field['customValidationMessage']);
-            $extras = array_diff_key($field, array_flip(self::FIELD_KEYS));
+            $extras = array_diff_key($field, array_flip(ServedSchemaFactory::FIELD_KEYS));
             $field = array_diff_key($field, $extras);
             $field['data'] = $this->stripUrls($extras + ($field['data'] ?? []));
             $name = preg_replace('/\[\]$/', '', $field['name'] ?? '');
@@ -315,7 +315,7 @@ class ServedSchemaFactory
         $seen = [];
         foreach ($states as $index => $state) {
             $state = $this->stripUrls($state, false);
-            $extras = array_diff_key($state, array_flip(self::STATE_KEYS));
+            $extras = array_diff_key($state, array_flip(ServedSchemaFactory::STATE_KEYS));
             $state = array_diff_key($state, $extras);
             $state['data'] = $this->stripUrls($extras + ($state['data'] ?? []));
             $state['name'] = preg_replace('/\[\]$/', '', $state['name'] ?? '');

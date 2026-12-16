@@ -120,11 +120,11 @@ class RecordLister
      */
     private function readPaging(HTTPRequest $request): array
     {
-        $limit = $request->getVar('limit') ?? self::DEFAULT_LIMIT;
+        $limit = $request->getVar('limit') ?? RecordLister::DEFAULT_LIMIT;
         $offset = $request->getVar('offset') ?? 0;
         $isValid = (is_string($limit) || is_int($limit)) && preg_match('/^[1-9][0-9]{0,8}$/', (string) $limit)
             && (is_string($offset) || is_int($offset)) && preg_match('/^[0-9]{1,9}$/', (string) $offset)
-            && (int) $limit <= self::MAX_LIMIT;
+            && (int) $limit <= RecordLister::MAX_LIMIT;
         if (!$isValid) {
             throw new ApiException(
                 400,
@@ -166,8 +166,8 @@ class RecordLister
         $singleton = $entry->getClassName()::singleton();
         $ownerRelation = $entry->getOwnerRelation();
         $ids = [];
-        for ($rawOffset = 0;; $rawOffset += self::BATCH_SIZE) {
-            $batch = $list->limit(self::BATCH_SIZE, $rawOffset)->toArray();
+        for ($rawOffset = 0;; $rawOffset += RecordLister::BATCH_SIZE) {
+            $batch = $list->limit(RecordLister::BATCH_SIZE, $rawOffset)->toArray();
             $served = array_values(array_filter($batch, fn (DataObject $record) => $entry->isServedClassName($record->ClassName)));
             if (!Sabotage::isOn('list-skips-filter') && $singleton->hasMethod('filterApiViewable')) {
                 $viewable = $singleton->filterApiViewable($served, $member);
@@ -180,7 +180,7 @@ class RecordLister
             foreach ($viewable as $record) {
                 $ids[] = (int) $record->ID;
             }
-            if (count($batch) < self::BATCH_SIZE) {
+            if (count($batch) < RecordLister::BATCH_SIZE) {
                 return $ids;
             }
         }
@@ -205,7 +205,7 @@ class RecordLister
             $isValid = isset($fields[$parts[0]])
                 && !$this->isSecretField($className, $parts[0])
                 && is_scalar($value)
-                && in_array($modifier, self::SEARCH_FILTERS, true)
+                && in_array($modifier, RecordLister::SEARCH_FILTERS, true)
                 && count($parts) <= 3
                 && (!isset($parts[2]) || $parts[2] === 'not');
             if (!$isValid) {
