@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { expectConsole } from '../../../../../../../../tests/setup/console-guard';
 import {
     REQUEST_ID_HEADER,
     apiCallFinished,
@@ -7,8 +8,11 @@ import {
     createRequestId,
     getProbeEvents,
     inFlight,
+    logError,
     onIdle,
     probe,
+    screenLoadFinished,
+    screenLoadStarted,
     type ProbeEvent,
     type TimedProbeEvent,
 } from '../index';
@@ -23,6 +27,10 @@ const drain = () => {
     while (inFlight() > 0) {
         apiCallFinished();
     }
+    // The screen counter floors at 0, so extra finishes are safe.
+    screenLoadFinished();
+    screenLoadFinished();
+    screenLoadFinished();
 };
 
 beforeEach(() => {
@@ -249,4 +257,71 @@ test('an unsubscribed onIdle callback never fires', () => {
     apiCallFinished();
     expect(dropped).not.toHaveBeenCalled();
     expect(kept).toHaveBeenCalledTimes(1);
+});
+
+test('logError writes one console.error with the message and the details', () => {
+    expectConsole('error', /^Component failed/);
+    const detail = new Error('inner');
+    const eventsBefore = [...getProbeEvents()];
+    logError('Component failed to load', detail, 42);
+    const calls = vi.mocked(console.error).mock.calls;
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toEqual(['Component failed to load', detail, 42]);
+    expect(calls[0]?.[1]).toBe(detail);
+    expect(getProbeEvents()).toEqual(eventsBefore);
+});
+
+test('logError logs outside dev too', () => {
+    vi.stubEnv('DEV', false);
+    vi.stubEnv('NODE_ENV', 'production');
+    expectConsole('error', 'boom');
+    logError('boom');
+    const calls = vi.mocked(console.error).mock.calls;
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toEqual(['boom']);
+});
+
+test('onIdle waits for a pending screen load', () => {
+    screenLoadStarted();
+    const callback = vi.fn();
+    onIdle(callback);
+    expect(callback).not.toHaveBeenCalled();
+    screenLoadFinished();
+    expect(callback).toHaveBeenCalledTimes(1);
+    screenLoadStarted();
+    screenLoadFinished();
+    expect(callback).toHaveBeenCalledTimes(1);
+});
+
+test('onIdle waits for the screen load when the API call finishes first', () => {
+    apiCallStarted();
+    screenLoadStarted();
+    const callback = vi.fn();
+    onIdle(callback);
+    apiCallFinished();
+    expect(callback).not.toHaveBeenCalled();
+    screenLoadFinished();
+    expect(callback).toHaveBeenCalledTimes(1);
+});
+
+test('onIdle waits for the API call when the screen load finishes first', () => {
+    apiCallStarted();
+    screenLoadStarted();
+    const callback = vi.fn();
+    onIdle(callback);
+    screenLoadFinished();
+    expect(callback).not.toHaveBeenCalled();
+    apiCallFinished();
+    expect(callback).toHaveBeenCalledTimes(1);
+});
+
+test('screenLoadFinished never takes the screen count below 0', () => {
+    screenLoadFinished();
+    screenLoadFinished();
+    screenLoadStarted();
+    const callback = vi.fn();
+    onIdle(callback);
+    expect(callback).not.toHaveBeenCalled();
+    screenLoadFinished();
+    expect(callback).toHaveBeenCalledTimes(1);
 });

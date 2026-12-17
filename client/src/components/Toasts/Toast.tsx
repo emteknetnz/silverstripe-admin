@@ -8,10 +8,12 @@ import { ToastActions, type ToastActionDefinition } from './ToastActions';
 // reactstrap's own default; its Fade has no default timeout under React 19
 const FADE_TIMEOUT_MS = 150;
 
+export type ToastType = 'notice' | 'success' | 'warning' | 'error';
+
 export type ToastProps = {
     text: string;
     dismissed: boolean;
-    type: string;
+    type: ToastType;
     actions?: ToastActionDefinition[];
     onDismiss?: () => void;
 };

@@ -20,6 +20,7 @@ export type TimedProbeEvent = ProbeEvent & { t: number };
 
 let events: TimedProbeEvent[] = [];
 let pending = 0;
+let pendingScreens = 0;
 let idleCallbacks: Array<() => void> = [];
 
 export const createRequestId = (): string => {
@@ -53,17 +54,34 @@ export const apiCallStarted = (): void => {
     pending += 1;
 };
 
-export const apiCallFinished = (): void => {
-    pending = Math.max(0, pending - 1);
-    if (pending === 0) {
+const flushIdle = (): void => {
+    if (pending === 0 && pendingScreens === 0) {
         const callbacks = idleCallbacks;
         idleCallbacks = [];
         callbacks.forEach((callback) => callback());
     }
 };
 
+export const apiCallFinished = (): void => {
+    pending = Math.max(0, pending - 1);
+    flushIdle();
+};
+
+export const screenLoadStarted = (): void => {
+    pendingScreens += 1;
+};
+
+export const screenLoadFinished = (): void => {
+    pendingScreens = Math.max(0, pendingScreens - 1);
+    flushIdle();
+};
+
+export const logError = (message: string, ...details: unknown[]): void => {
+    console.error(message, ...details);
+};
+
 export const onIdle = (callback: () => void): (() => void) => {
-    if (pending === 0) {
+    if (pending === 0 && pendingScreens === 0) {
         callback();
         return () => {};
     }

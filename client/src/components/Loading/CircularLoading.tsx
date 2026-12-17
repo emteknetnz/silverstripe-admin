@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import classnames from 'classnames';
+import { _t } from '../../lib/i18n';
 
 export type CircularLoadingProps = {
     className?: string;
@@ -16,7 +17,17 @@ const CircularLoading = ({
         'ss-circular-loading-indicator--block': block,
     });
 
-    return <div style={{ height: size, width: size }} className={classNames} />;
+    return (
+        <div
+            style={{ height: size, width: size }}
+            className={classNames}
+            role="status"
+        >
+            <span className="visually-hidden">
+                {_t('Admin.LOADING', 'Loading...')}
+            </span>
+        </div>
+    );
 };
 
 // Wrapping export in React.memo() because the old class component extended React.PureComponent

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SilverStripe\Admin\Api;
 
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Forms\FieldList;
@@ -17,6 +18,7 @@ use SilverStripe\ORM\FieldType\DBHTMLText;
 use SilverStripe\ORM\FieldType\DBInt;
 use SilverStripe\Security\Member;
 use SilverStripe\Versioned\Versioned;
+use stdClass;
 
 /**
  * Represents a record as {ID, <model field values>, meta, links}, keyed by model field names.
@@ -160,6 +162,15 @@ class RecordRepresenter
             $hierarchy = HierarchyResolver::singleton();
             $meta['hasChildren'] = in_array((int) $record->ID, $hierarchy->findParentIDsWithChildren($context->getEntry(), [$record->ID]), true);
             $meta['ancestors'] = $hierarchy->findAncestors($record, $member, false);
+        }
+        $registry = ComponentRegistry::singleton();
+        $meta['extensions'] = $registry->resolveExtensions($record::class);
+        $componentFile = $registry->resolveClass($record::class);
+        if ($componentFile !== null) {
+            $meta['componentFile'] = $componentFile;
+        }
+        if (!$isListRow) {
+            $meta['slots'] = $registry->resolveSlots($record::class) ?: new stdClass();
         }
         // A record's extensions add their own keys
         $record->extend('updateApiMeta', $meta, $member);

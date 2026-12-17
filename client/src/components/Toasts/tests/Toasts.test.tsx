@@ -11,13 +11,13 @@ import Toasts from '../Toasts';
 const toastOne = {
     id: 'one',
     text: 'Let us toast your success',
-    type: 'success',
+    type: 'success' as const,
     dismissed: false,
 };
 const toastTwo = {
     id: 'two',
     text: 'You have failed me for the last time',
-    type: 'error',
+    type: 'error' as const,
     dismissed: false,
 };
 

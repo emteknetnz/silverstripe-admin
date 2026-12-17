@@ -5,6 +5,7 @@ namespace SilverStripe\Admin\Tests\Api;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Api\ActionRegistry;
 use SilverStripe\Admin\Api\ApiController;
+use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Dev\Probe\Probe;
 use SilverStripe\Admin\Tests\Api\ActionCoreTest\ActionChild;
@@ -63,6 +64,7 @@ class ActionCoreTest extends ApiTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        Config::modify()->set(MenuBuilder::class, 'served_model_admins', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             ['class' => ActionRecord::class, 'module' => 'action-test', 'name' => 'records'],
             ['class' => ActionOther::class, 'module' => 'action-test', 'name' => 'others'],

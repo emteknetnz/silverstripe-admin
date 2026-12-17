@@ -41,10 +41,17 @@ abstract class ApiTestCase extends FunctionalTest
             'CMS_ACCESS_CMSMain',
             'CMS_ACCESS_AssetAdmin',
             'CMS_ACCESS_ReportAdmin',
+            'CMS_ACCESS_ProductAdmin',
+            'PRODUCT_EDIT',
             'SITETREE_REORGANISE',
             'EDIT_SITECONFIG',
         ],
-        'viewer' => ['CMS_ACCESS_CMSMain', 'CMS_ACCESS_AssetAdmin', 'CMS_ACCESS_ReportAdmin'],
+        'viewer' => [
+            'CMS_ACCESS_CMSMain',
+            'CMS_ACCESS_AssetAdmin',
+            'CMS_ACCESS_ReportAdmin',
+            'CMS_ACCESS_ProductAdmin',
+        ],
         'no-permissions' => [],
     ];
 

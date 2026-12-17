@@ -1,0 +1,29 @@
+{
+  "ID": 12,
+  "Title": "Home",
+  "ParentID": 0,
+  "ViewerGroups": [1, 2],
+  "Price": {
+    "Amount": 12.5,
+    "Currency": "NZD"
+  },
+  "meta": {
+    "className": "App\\Model\\Thing",
+    "can": {
+      "edit": true,
+      "delete": false
+    },
+    "etag": "\"3f2a9c\"",
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=0123456789ab"
+      ],
+      "form-bottom": [],
+      "actions": []
+    }
+  },
+  "links": {
+    "self": "/admin/api/app/things/12",
+    "schema": "/admin/api/app/things/12/schema"
+  }
+}

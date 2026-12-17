@@ -1,0 +1,16 @@
+---
+Name: admin-registry
+---
+SilverStripe\Admin\ComponentRegistry:
+  declared_slots:
+    SilverStripe\ORM\DataObject:
+      - form-top
+      - form-bottom
+      - actions
+  SilverStripe\ORM\DataObject:
+    slots:
+      form-top:
+        admin-record-status: 'silverstripe/admin:client/dist/esm/slots/RecordStatus.js'
+  SilverStripe\Admin\Api\UnsupportedField:
+    component: 'silverstripe/admin:client/dist/esm/fields/UnsupportedField.js'
+    exact: true

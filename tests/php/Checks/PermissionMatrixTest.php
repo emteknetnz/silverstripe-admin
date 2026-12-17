@@ -115,16 +115,7 @@ class PermissionMatrixTest extends ApiTestCase
 
     private function createSampleRecords(array $samples): void
     {
-        $records = [
-            '{id}@framework/members' => Member::create([
-                'Email' => 'matrix-sample@example.com',
-                'FirstName' => 'Matrix',
-            ]),
-            '{id}@framework/groups' => Group::create(['Title' => 'Matrix sample']),
-            '{id}@framework/permission-roles' => PermissionRole::create(['Title' => 'Matrix sample']),
-            '{id}@cms/pages' => SiteTree::create(['Title' => 'Matrix sample']),
-            '{id}@assets/files' => Folder::create(['Name' => 'matrix-sample']),
-        ];
+        $records = ApiRoutes::createSampleRecords();
         foreach ($records as $key => $record) {
             $record->ID = (int) $samples[$key];
             $record->write(false, true);
@@ -252,8 +243,8 @@ class PermissionMatrixTest extends ApiTestCase
         }
         $this->assertSame($countsBefore, $this->recordCounts());
         $member = Member::get()->byID(4);
-        $this->assertSame('matrix-sample@example.com', $member->Email);
-        $this->assertSame('Matrix', $member->FirstName);
+        $this->assertSame('sample@example.com', $member->Email);
+        $this->assertSame('Sample', $member->FirstName);
     }
 
     public function testCellsDoNotDependOnTheirOrderAndWriteCellsLeaveNothingBehind(): void
@@ -266,8 +257,8 @@ class PermissionMatrixTest extends ApiTestCase
         $this->assertSame($forward, $reversed);
         $this->assertSame(PermissionMatrixTest::EXPECTED_GROUP_LINES, $this->groupLines($forward));
         $group = Group::get()->byID((int) $samples['{id}@framework/groups']);
-        $this->assertSame('Matrix sample', $group->Title);
-        $this->assertSame(1, Group::get()->filter('Title', 'Matrix sample')->count());
+        $this->assertSame('Sample', $group->Title);
+        $this->assertSame(1, Group::get()->filter('Title', 'Sample')->count());
         $this->assertNull(Group::get()->filter('Title', 'Conformance')->first());
     }
 

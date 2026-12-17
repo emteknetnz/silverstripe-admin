@@ -10,7 +10,8 @@
           "delete": true,
           "publish": true
         },
-        "status": "published"
+        "status": "published",
+        "extensions": []
       },
       "links": {
         "self": "/admin/api/cms/pages/1"

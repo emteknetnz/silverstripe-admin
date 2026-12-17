@@ -94,7 +94,9 @@ export interface BatchActionResult {
 
 export interface LightItem {
     ID: number;
-    meta: Meta;
+    meta: Meta & {
+        [k: string]: unknown;
+    };
     links: Links;
     join?: JoinFields;
     [k: string]: ListValue;
@@ -327,7 +329,9 @@ export interface ListBatchResult {
 
 export interface ListItem {
     ID: number;
-    meta: Meta;
+    meta: Meta & {
+        [k: string]: unknown;
+    };
     links: Links;
     join?: JoinFields;
     [k: string]: ListValue;

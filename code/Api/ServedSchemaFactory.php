@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace SilverStripe\Admin\Api;
 
 use Psr\Log\LoggerInterface;
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Injector\Injector;
+use SilverStripe\Forms\CompositeField;
 use SilverStripe\Forms\Form;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\LiteralField;
@@ -41,7 +43,7 @@ class ServedSchemaFactory
     private const STATE_KEYS = ['id', 'name', 'value', 'message', 'data', 'source', 'hideNav'];
 
     /**
-     * @return array{schema: array, state: array, etag?: string, meta?: array} The etag is present for a saved record only
+     * @return array{schema: array, state: array, etag?: string, meta: array} The etag is present for a saved record only
      */
     public function createSchema(Form $form, ApiContext $context): array
     {
@@ -52,7 +54,7 @@ class ServedSchemaFactory
         $keys = $this->readApiKeys($form, $record);
         $clashes = $this->findClashingGroupIDs($schema['fields']);
         $keysByID = [];
-        $schema['fields'] = $this->prepareFields($schema['fields'], $keys, $clashes, $keysByID);
+        $schema['fields'] = $this->prepareFields($schema['fields'], $keys, $clashes, $keysByID, $this->indexFields($form));
         $schema['actions'] = $this->prepareFields($schema['actions'], [], [], $keysByID);
         $state['fields'] = $this->prepareStates($state['fields'], $keysByID, $clashes, $values, $form);
         $pickers = $this->readListPickers($form, $context, $keys);
@@ -65,9 +67,14 @@ class ServedSchemaFactory
         if ($record->exists()) {
             $answer['etag'] = RecordRepresenter::singleton()->createEtag($record, $values);
         }
+        $registry = ComponentRegistry::singleton();
+        $answer['meta'] = [
+            'extensions' => $registry->resolveExtensions($record::class),
+            'slots' => $registry->resolveSlots($record::class) ?: new stdClass(),
+        ];
         $warnings = $this->warnUnsupportedFields($form);
         if ($warnings && Director::isDev()) {
-            $answer['meta'] = ['warnings' => $warnings];
+            $answer['meta']['warnings'] = $warnings;
         }
         return $answer;
     }
@@ -83,7 +90,7 @@ class ServedSchemaFactory
         $schema = FormSchema::singleton()->getSchema($form);
         $state = FormSchema::singleton()->getState($form);
         $keysByID = [];
-        $schema['fields'] = $this->prepareFields($schema['fields'], [], [], $keysByID);
+        $schema['fields'] = $this->prepareFields($schema['fields'], [], [], $keysByID, $this->indexFields($form));
         $schema['actions'] = $this->prepareFields($schema['actions'], [], [], $keysByID);
         $state['fields'] = $this->prepareStates($state['fields'], $keysByID, [], [], $form);
         $schema['fields'] = $this->markListPickers($schema['fields'], $this->readTreePickers($form));
@@ -184,13 +191,29 @@ class ServedSchemaFactory
     }
 
     /**
+     * @return array<string, array{group?: FormField, leaf?: FormField}> The form's fields by ID. A group and its
+     * child can share an ID, so a CompositeField is kept apart from the other fields.
+     */
+    private function indexFields(Form $form): array
+    {
+        $index = [];
+        $form->Fields()->recursiveWalk(function (FormField $field) use (&$index) {
+            $index[$field->ID()][$field instanceof CompositeField ? 'group' : 'leaf'] = $field;
+        });
+        return $index;
+    }
+
+    /**
      * @param array<string, string> $keys API key by form field name
      * @param array<string, true> $clashes
      * @param array<int|string, string> $keysByID Filled with the API key of each renamed data field, by field ID
+     * @param array<string, array{group?: FormField, leaf?: FormField}>|null $formFields From indexFields(). Null gives no componentFile
      */
-    private function prepareFields(array $fields, array $keys, array $clashes, array &$keysByID): array
+    private function prepareFields(array $fields, array $keys, array $clashes, array &$keysByID, ?array $formFields = null): array
     {
         foreach ($fields as $index => $field) {
+            $formField = $this->findFormField($formFields, $field);
+            $componentFile = $formField ? ComponentRegistry::singleton()->resolveField($formField) : null;
             $field = $this->stripUrls($field, false);
             unset($field['validation'], $field['customValidationMessage']);
             $extras = array_diff_key($field, array_flip(ServedSchemaFactory::FIELD_KEYS));
@@ -198,7 +221,7 @@ class ServedSchemaFactory
             $field['data'] = $this->stripUrls($extras + ($field['data'] ?? []));
             $name = preg_replace('/\[\]$/', '', $field['name'] ?? '');
             if (isset($field['children'])) {
-                $field['children'] = $this->prepareFields($field['children'], $keys, $clashes, $keysByID);
+                $field['children'] = $this->prepareFields($field['children'], $keys, $clashes, $keysByID, $formFields);
                 if (isset($clashes[$field['id'] ?? ''])) {
                     $field['id'] .= '_Group';
                 }
@@ -207,6 +230,9 @@ class ServedSchemaFactory
                 $keysByID[$field['id'] ?? ''] = $name;
             }
             $field['name'] = $name;
+            if ($componentFile !== null) {
+                $field['componentFile'] = $componentFile;
+            }
             foreach (['readOnly', 'disabled', 'autoFocus'] as $flag) {
                 $field[$flag] = (bool) ($field[$flag] ?? false);
             }
@@ -218,6 +244,12 @@ class ServedSchemaFactory
             $fields[$index] = $field;
         }
         return $fields;
+    }
+
+    private function findFormField(?array $formFields, array $field): ?FormField
+    {
+        $candidates = $formFields[$field['id'] ?? ''] ?? [];
+        return $candidates[isset($field['children']) ? 'group' : 'leaf'] ?? ($candidates ? reset($candidates) : null);
     }
 
     /**

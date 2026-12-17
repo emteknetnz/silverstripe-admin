@@ -6,10 +6,17 @@
     "can": {
       "edit": true,
       "delete": true
-    }
+    },
+    "extensions": [
+      "/_resources/vendor/app/client/dist/esm/ThingExt.js?h=0123456789ab"
+    ]
   },
   "links": {
     "self": "/admin/api/cms/tags/7"
   },
-  "join": { "Sort": 1, "Weight": 5, "Label": "news" }
+  "join": {
+    "Sort": 1,
+    "Weight": 5,
+    "Label": "news"
+  }
 }

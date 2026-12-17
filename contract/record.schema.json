@@ -20,7 +20,7 @@
               "required": ["edit", "delete"]
             }
           },
-          "required": ["className", "can", "etag"]
+          "required": ["className", "can", "etag", "extensions", "slots"]
         }
       ]
     },

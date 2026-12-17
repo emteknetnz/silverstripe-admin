@@ -9,7 +9,6 @@ use SilverStripe\Admin\UserInterface;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\FunctionalTest;
-use SilverStripe\Security\SecurityToken;
 
 class AdminShellControllerTest extends FunctionalTest
 {
@@ -89,6 +88,26 @@ class AdminShellControllerTest extends FunctionalTest
         $this->assertLessThan(strpos($body, 'id="ss-boot"'), $links[2]['offset']);
     }
 
+    public function testProjectStylesheetIsLinkedLastAfterShellCss(): void
+    {
+        Config::modify()->merge(UserInterface::class, 'modules', [
+            'test-css' => ['css' => 'silverstripe/admin:tests/php/ImportMapBuilderTest/styles.css'],
+            'app-theme' => ['css' => 'vendor/silverstripe/admin/tests/php/AdminShellControllerTest/admin-theme.css'],
+        ]);
+        $body = $this->getShellBody();
+        $links = $this->parseStylesheetLinks($body);
+        $bootOffset = strpos($body, 'id="ss-boot"');
+        $this->assertCount(4, $links);
+        $this->assertSame($this->expectedUrl('client/dist/esm/shell.css'), $links[1]['href']);
+        $this->assertSame($this->expectedUrl('tests/php/ImportMapBuilderTest/styles.css'), $links[2]['href']);
+        $this->assertSame($this->expectedUrl('tests/php/AdminShellControllerTest/admin-theme.css'), $links[3]['href']);
+        $this->assertLessThan($bootOffset, $links[3]['offset']);
+        $this->assertSame(
+            0,
+            substr_count(substr($body, $links[3]['offset'] + 1, $bootOffset - $links[3]['offset'] - 1), '<link rel="stylesheet"')
+        );
+    }
+
     public function testBootPayloadHasExactlyItsThreeKeys(): void
     {
         $body = $this->getShellBody();
@@ -110,19 +129,18 @@ class AdminShellControllerTest extends FunctionalTest
         $this->recordContractFixture($matches[1], 'ss-boot', 'shell-page');
     }
 
-    public function testInlineConfigHasExactlyItsKeys(): void
+    public function testShellPageHasNoInlineScriptButItsDataAndModuleScripts(): void
     {
         $body = $this->getShellBody();
-        $tokenName = SecurityToken::inst()->getName();
-        $this->assertSame(1, preg_match('#window\.ss\.config\s*=\s*(\{.*?\})\s*;#s', $body, $matches, PREG_OFFSET_CAPTURE));
-        $config = json_decode($matches[1][0], true);
-        $this->assertEqualsCanonicalizing(['apiUrl', 'routerBase', $tokenName, 'sections'], array_keys($config));
-        $this->assertSame('/admin/api', $config['apiUrl']);
-        $this->assertSame('/admin', $config['routerBase']);
-        $this->assertIsString($config[$tokenName]);
-        $this->assertNotSame('', $config[$tokenName]);
-        $this->assertSame([], $config['sections']);
-        $this->assertGreaterThan(strpos($body, '<div id="shell-root"></div>'), $matches[0][1]);
+        preg_match_all('#<script\b([^>]*)>(.*?)</script>#s', $body, $matches, PREG_SET_ORDER);
+        $inline = array_values(array_filter($matches, static fn (array $match) => !str_contains($match[1], 'src=')));
+        $this->assertCount(3, $inline);
+        $this->assertStringContainsString('type="importmap"', $inline[0][1]);
+        $this->assertStringContainsString('type="application/json"', $inline[1][1]);
+        $this->assertStringContainsString('id="ss-boot"', $inline[1][1]);
+        $this->assertStringContainsString('type="module"', $inline[2][1]);
+        $this->assertSame(self::BOOT_LINE, $inline[2][2]);
+        $this->assertStringNotContainsString('window.ss', $body);
     }
 
     public function testBodyHasShellRootI18nScriptsAndOneModuleScript(): void
@@ -139,10 +157,8 @@ class AdminShellControllerTest extends FunctionalTest
             preg_match_all('#<script\b[^>]*\btype="module"[^>]*>(.*?)</script>#s', $body, $modules, PREG_OFFSET_CAPTURE)
         );
         $this->assertSame(self::BOOT_LINE, $modules[1][0][0]);
-        preg_match('#window\.ss\.config\s*=#', $body, $config, PREG_OFFSET_CAPTURE);
         $offsets = [
             strpos($body, '<div id="shell-root">'),
-            $config[0][1],
             $i18n[0][0][1],
             $lang[0][0][1],
             $modules[0][0][1],

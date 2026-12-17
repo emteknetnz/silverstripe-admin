@@ -11,13 +11,6 @@ const secondText = 'Second';
 const thirdText = 'Third';
 const gearText = 'Gear';
 
-const found = <T,>(value: T | null): T => {
-    if (value === null) {
-        throw new Error('Expected the element to exist');
-    }
-    return value;
-};
-
 const stubStrings = () => {
     const stub = vi.fn((key: string) => `[${key}]`);
     vi.stubGlobal('ss', { i18n: { _t: stub } });
@@ -30,7 +23,7 @@ afterEach(() => {
 });
 
 test('renders a closed menu with the default toggle', () => {
-    const { container } = render(
+    render(
         <ActionMenu>
             <DropdownItem>{firstText}</DropdownItem>
             <DropdownItem>{secondText}</DropdownItem>
@@ -51,17 +44,15 @@ test('renders a closed menu with the default toggle', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     const icon = toggle.querySelector('span.font-icon-dot-3');
     expect(icon?.getAttribute('aria-hidden')).toBe('true');
-    const menu = container.querySelector('.action-menu');
-    expect(menu).not.toBeNull();
-    expect(menu?.classList.contains('show')).toBe(false);
-    expect(container.querySelector('.action-menu__dropdown')).not.toBeNull();
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.getByRole('menu', { hidden: true })).toBeTruthy();
     for (const text of ['First', 'Second', 'Third']) {
         expect(screen.getByText(text)).toBeTruthy();
     }
 });
 
 test('takes a custom class, toggle classes, toggle children and rest props', () => {
-    const { container } = render(
+    render(
         <ActionMenu
             className="custom-class"
             dropdownToggleClassNames={['custom-toggle', 'extra-class']}
@@ -73,16 +64,16 @@ test('takes a custom class, toggle classes, toggle children and rest props', () 
             <DropdownItem>{itemText}</DropdownItem>
         </ActionMenu>,
     );
-    const menu = container.querySelector('#menu-a');
-    expect(menu).not.toBeNull();
-    expect(menu?.classList.contains('action-menu')).toBe(true);
-    expect(menu?.classList.contains('custom-class')).toBe(true);
     const toggle = screen.getByRole('button', { name: viewActions });
+    const wrapper = toggle.closest('#menu-a');
+    expect(wrapper).not.toBeNull();
+    expect(wrapper?.classList.contains('action-menu')).toBe(true);
+    expect(wrapper?.classList.contains('custom-class')).toBe(true);
     expect(toggle.classList.contains('custom-toggle')).toBe(true);
     expect(toggle.classList.contains('extra-class')).toBe(true);
     expect(toggle.classList.contains('action-menu__toggle')).toBe(false);
     expect(toggle.contains(screen.getByText('Gear'))).toBe(true);
-    expect(toggle.querySelector('.font-icon-dot-3')).toBeNull();
+    expect(toggle.querySelector('[aria-hidden]')).toBeNull();
 });
 
 test('dropdownToggleProps and dropdownMenuProps reach the toggle and the menu', () => {
@@ -102,28 +93,29 @@ test('dropdownToggleProps and dropdownMenuProps reach the toggle and the menu', 
     expect(toggle.getAttribute('title')).toBe('Custom Title');
     expect(toggle.classList.contains('extra-toggle-class')).toBe(true);
     expect(
-        screen.getByText(itemText).closest('.custom-menu-class'),
-    ).not.toBeNull();
+        screen
+            .getByRole('menu', { hidden: true })
+            .classList.contains('custom-menu-class'),
+    ).toBe(true);
 });
 
 test('clicking the toggle opens, then closes, and calls toggleCallback each time', async () => {
     const toggleCallback = vi.fn((event: { type: string }) => event);
-    const { container } = render(
+    render(
         <ActionMenu toggleCallback={toggleCallback}>
             <DropdownItem>{itemText}</DropdownItem>
         </ActionMenu>,
     );
     const toggle = screen.getByRole('button', { name: viewActions });
-    const menu = found(container.querySelector<HTMLElement>('.action-menu'));
     const user = userEvent.setup();
     await user.click(toggle);
     await waitFor(() => {
-        expect(menu.classList.contains('show')).toBe(true);
+        expect(screen.getByRole('menu')).toBeTruthy();
         expect(toggle.getAttribute('aria-expanded')).toBe('true');
     });
     await user.click(toggle);
     await waitFor(() => {
-        expect(menu.classList.contains('show')).toBe(false);
+        expect(screen.queryByRole('menu')).toBeNull();
         expect(toggle.getAttribute('aria-expanded')).toBe('false');
     });
     expect(toggleCallback).toHaveBeenCalledTimes(2);
@@ -131,7 +123,7 @@ test('clicking the toggle opens, then closes, and calls toggleCallback each time
 });
 
 test('toggling with no toggleCallback opens the menu without an error', async () => {
-    const { container } = render(
+    render(
         <ActionMenu>
             <DropdownItem>{itemText}</DropdownItem>
         </ActionMenu>,
@@ -140,9 +132,7 @@ test('toggling with no toggleCallback opens the menu without an error', async ()
         .setup()
         .click(screen.getByRole('button', { name: viewActions }));
     await waitFor(() => {
-        expect(
-            container.querySelector('.action-menu')?.classList.contains('show'),
-        ).toBe(true);
+        expect(screen.getByRole('menu')).toBeTruthy();
     });
 });
 

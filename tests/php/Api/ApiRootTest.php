@@ -5,6 +5,7 @@ namespace SilverStripe\Admin\Tests\Api;
 use Composer\InstalledVersions;
 use SilverStripe\Admin\AdminRootController;
 use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootContextRecord;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootHiddenRecord;
@@ -49,6 +50,7 @@ class ApiRootTest extends ApiTestCase
     {
         parent::setUp();
         Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(MenuBuilder::class, 'served_model_admins', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             ApiRootTest::OPEN,
             ApiRootTest::HIDDEN,

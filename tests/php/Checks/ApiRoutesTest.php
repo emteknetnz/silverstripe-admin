@@ -2,7 +2,9 @@
 
 namespace SilverStripe\Admin\Tests\Checks;
 
+use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\SapphireTest;
 
 class ApiRoutesTest extends SapphireTest
@@ -222,6 +224,7 @@ class ApiRoutesTest extends SapphireTest
             'GET /admin/api/framework/members',
             'GET /admin/api/framework/groups',
             'GET /admin/api/framework/permission-roles',
+            'GET /admin/api/app/products',
             'GET /admin/api/framework/groups/{id}/members',
             'GET /admin/api/cms/pages',
             'GET /admin/api/cms/pages/{id}/children',
@@ -238,6 +241,7 @@ class ApiRoutesTest extends SapphireTest
             'POST /admin/api/framework/members',
             'POST /admin/api/framework/groups',
             'POST /admin/api/framework/permission-roles',
+            'POST /admin/api/app/products',
             'POST /admin/api/framework/groups/{id}/members',
             'POST /admin/api/framework/tokens',
             'POST /admin/api/cms/pages',
@@ -433,5 +437,94 @@ class ApiRoutesTest extends SapphireTest
             $this->assertNotNull($route['body']);
             $this->assertTrue(is_array($route['body']) || is_object($route['body']));
         }
+    }
+
+    private static function writeBodies(): array
+    {
+        return [
+            'framework/members' => ['FirstName' => 'Conformance', 'Email' => 'conformance-new@example.com'],
+            'framework/groups' => ['Title' => 'Conformance'],
+            'framework/permission-roles' => ['Title' => 'Conformance'],
+            'siteconfig/site-config' => ['Tagline' => 'Conformance'],
+            'cms/pages' => ['Title' => 'Conformance'],
+            'assets/files' => ['Title' => 'Conformance'],
+        ];
+    }
+
+    private function findRouteBody(string $method, string $template): ?array
+    {
+        foreach (ApiRoutes::routes() as $route) {
+            if ($route['method'] === $method && $route['template'] === $template) {
+                return $route['body'];
+            }
+        }
+        $this->fail("No route $method $template");
+    }
+
+    public function testTheDefaultWriteBodiesAreTheConformanceBodies(): void
+    {
+        $bodies = ApiRoutes::config()->get('write_bodies');
+        $expected = ApiRoutesTest::writeBodies();
+        $expected['app/products'] = ['Title' => 'Conformance'];
+        ksort($bodies);
+        ksort($expected);
+        ksort($expected);
+        $this->assertSame($expected, $bodies);
+    }
+
+    public function testTheDefaultCreateBodiesAreTheConformanceBodies(): void
+    {
+        $bodies = ApiRoutes::config()->get('create_bodies');
+        ksort($bodies);
+        $this->assertSame([
+            'assets/files' => ['ClassName' => 'SilverStripe\\Assets\\Folder', 'Name' => 'Conformance'],
+            'cms/pages' => ['ClassName' => 'Page', 'Title' => 'Conformance'],
+        ], $bodies);
+    }
+
+    public function testTheDefaultSampleRecordsNameTheClassOfEachSampledResource(): void
+    {
+        $samples = json_decode(file_get_contents(__DIR__ . '/../../../../../../jig/route-samples.json'), true, flags: JSON_THROW_ON_ERROR);
+        $records = ApiRoutes::config()->get('sample_records');
+        $addresses = array_keys($records);
+        sort($addresses);
+        $this->assertSame(['app/products', 'assets/files', 'cms/pages', 'framework/groups', 'framework/members', 'framework/permission-roles'], $addresses);
+        $classes = [
+            'framework/members' => 'SilverStripe\\Security\\Member',
+            'framework/groups' => 'SilverStripe\\Security\\Group',
+            'framework/permission-roles' => 'SilverStripe\\Security\\PermissionRole',
+            'cms/pages' => 'SilverStripe\\CMS\\Model\\SiteTree',
+            'assets/files' => 'SilverStripe\\Assets\\Folder',
+        ];
+        foreach ($classes as $address => $className) {
+            $this->assertSame($className, $records[$address]['class']);
+            $this->assertIsArray($records[$address]['fields']);
+            $this->assertNotEmpty($records[$address]['fields']);
+            $this->assertArrayHasKey("{id}@$address", $samples);
+        }
+    }
+
+    public function testAConfiguredWriteBodyReplacesTheUpdateAndCreateBodyOfItsResource(): void
+    {
+        Config::modify()->merge(ApiRoutes::class, 'write_bodies', ['framework/groups' => ['Title' => 'Configured']]);
+        $this->assertSame(['Title' => 'Configured'], $this->findRouteBody('PATCH', '/admin/api/framework/groups/{id}'));
+        $this->assertSame(['Title' => 'Configured'], $this->findRouteBody('POST', '/admin/api/framework/groups'));
+    }
+
+    public function testAConfiguredCreateBodyReplacesOnlyTheCreateBody(): void
+    {
+        Config::modify()->merge(ApiRoutes::class, 'create_bodies', ['framework/groups' => ['Title' => 'Created']]);
+        $this->assertSame(['Title' => 'Created'], $this->findRouteBody('POST', '/admin/api/framework/groups'));
+        $this->assertSame(['Title' => 'Conformance'], $this->findRouteBody('PATCH', '/admin/api/framework/groups/{id}'));
+    }
+
+    public function testAServedResourceWithNoConfiguredWriteBodyStopsTheRouteList(): void
+    {
+        $bodies = ApiRoutesTest::writeBodies();
+        unset($bodies['framework/groups']);
+        Config::modify()->set(ApiRoutes::class, 'write_bodies', $bodies);
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Served resource framework/groups has no write body');
+        ApiRoutes::routes();
     }
 }

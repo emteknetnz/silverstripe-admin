@@ -1,11 +1,18 @@
 # exports
+ApiError
 BackButton
 Button
 ModalCloseButton
+Slot
 _t
+applyExtensions
 bootShell
+callApi
 inject
 sprintf
+useExtensions
+useQuery
+useQueryClient
 
 # error codes
 400 invalid_json
@@ -45,6 +52,7 @@ sprintf
 500 server_error
 
 # routes
+DELETE /admin/api/app/products/{id}
 DELETE /admin/api/assets/files/{id}
 DELETE /admin/api/assets/files/{id}/editor-groups/{child}?variant=file-editor
 DELETE /admin/api/assets/files/{id}/editor-members/{child}?variant=file-editor
@@ -69,6 +77,10 @@ GET /admin/api/admin/forms/editor-external-link/schema
 GET /admin/api/admin/forms/editor-internal-link/schema
 GET /admin/api/admin/forms/editor-phone-link/schema
 GET /admin/api/admin/menu
+GET /admin/api/app/products
+GET /admin/api/app/products/new/schema
+GET /admin/api/app/products/{id}
+GET /admin/api/app/products/{id}/schema
 GET /admin/api/assets/files
 GET /admin/api/assets/files/new/schema
 GET /admin/api/assets/files/types
@@ -134,6 +146,8 @@ GET /admin/api/session-manager/login-sessions
 GET /admin/api/siteconfig/site-config
 GET /admin/api/siteconfig/site-config/schema
 GET /admin/api/versioned/archive
+PATCH /admin/api/app/products
+PATCH /admin/api/app/products/{id}
 PATCH /admin/api/assets/files
 PATCH /admin/api/assets/files/{id}
 PATCH /admin/api/assets/files/{id}/editor-groups?variant=file-editor
@@ -162,6 +176,7 @@ POST /admin/api/admin/forms/editor-email-link:validate
 POST /admin/api/admin/forms/editor-external-link:validate
 POST /admin/api/admin/forms/editor-internal-link:validate
 POST /admin/api/admin/forms/editor-phone-link:validate
+POST /admin/api/app/products
 POST /admin/api/assets/files
 POST /admin/api/assets/files/{id}/children
 POST /admin/api/assets/files/{id}/editor-groups?variant=file-editor

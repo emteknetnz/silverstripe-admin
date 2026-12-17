@@ -11,7 +11,8 @@ use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Manifest\ClassLoader;
 
 /**
- * Reads the served_classes list (a list, not a map, so a clash is detectable).
+ * Reads the served_classes list (a list, not a map, so a clash is detectable), then adds a generic entry for each
+ * managed model of a ModelAdmin that MenuBuilder.served_model_admins lists and no served_classes entry serves.
  */
 class ResourceRegistry
 {
@@ -66,11 +67,37 @@ class ResourceRegistry
     public function getServedClasses(): array
     {
         $served = static::config()->get('served_classes');
-        if ($this->cachedConfig !== $served) {
-            $this->cachedEntries = $this->createEntries($served);
-            $this->cachedConfig = $served;
+        $config = [$served, MenuBuilder::config()->get('served_model_admins')];
+        if ($this->cachedConfig !== $config) {
+            $this->cachedEntries = $this->createEntries(array_merge($served, $this->createGenericConfigs($served)));
+            $this->cachedConfig = $config;
         }
         return $this->cachedEntries;
+    }
+
+    /**
+     * The served_classes entry of each managed model of a listed ModelAdmin that no entry lists. The permission source is the
+     * class itself, with the first code that the admin requires.
+     *
+     * @return array<int, array{class: string, permission?: string}>
+     */
+    private function createGenericConfigs(array $served): array
+    {
+        $listed = array_column($served, 'class');
+        $configs = [];
+        foreach (MenuBuilder::config()->get('served_model_admins') as $adminClass) {
+            $codes = $adminClass::getRequiredPermissions();
+            $code = is_array($codes) ? (string) reset($codes) : (string) $codes;
+            foreach (singleton($adminClass)->getManagedModels() as $spec) {
+                $className = (string) $spec['dataClass'];
+                if (in_array($className, $listed, true)) {
+                    continue;
+                }
+                $listed[] = $className;
+                $configs[] = $code === '' ? ['class' => $className] : ['class' => $className, 'permission' => $code];
+            }
+        }
+        return $configs;
     }
 
     /**

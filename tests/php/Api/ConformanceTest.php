@@ -2,6 +2,7 @@
 
 namespace SilverStripe\Admin\Tests\Api;
 
+use SilverStripe\Admin\Tests\Checks\ApiRoutes;
 use SilverStripe\Admin\Tests\Checks\ConformanceCheck;
 use SilverStripe\Admin\Tests\Checks\RouteSources;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
@@ -84,13 +85,7 @@ class ConformanceTest extends ApiTestCase
 
     private function createSampleRecords(array $samples): void
     {
-        $records = [
-            '{id}@framework/members' => Member::create(['Email' => 'conformance-sample@example.com']),
-            '{id}@framework/groups' => Group::create(['Title' => 'Conformance sample']),
-            '{id}@framework/permission-roles' => PermissionRole::create(['Title' => 'Conformance sample']),
-            '{id}@cms/pages' => SiteTree::create(['Title' => 'Conformance sample']),
-            '{id}@assets/files' => Folder::create(['Name' => 'conformance-sample']),
-        ];
+        $records = ApiRoutes::createSampleRecords();
         if ($samples['{child}@framework/groups'] !== $samples['{id}@framework/members']) {
             $records['{child}@framework/groups'] = Member::create(['Email' => 'conformance-child@example.com']);
         }

@@ -1,0 +1,33 @@
+.admin-menu {
+  flex: 0 0 12rem;
+  padding: var(--ss-space-3);
+  background: var(--ss-color-surface);
+  border-right: 1px solid var(--ss-color-border);
+}
+
+.admin-menu__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-menu__link {
+  display: block;
+  padding: var(--ss-space-2) var(--ss-space-3);
+  border-radius: var(--ss-radius);
+  color: var(--ss-color-text);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--ss-color-bg);
+  }
+
+  &:focus-visible {
+    outline: var(--ss-focus-ring);
+  }
+
+  &[aria-current='page'] {
+    background: var(--ss-color-primary);
+    color: var(--ss-color-primary-contrast);
+  }
+}

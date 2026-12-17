@@ -4,6 +4,8 @@ namespace SilverStripe\Admin;
 
 use LogicException;
 use SilverStripe\Admin\Api\ApiController;
+use SilverStripe\Admin\Api\MenuBuilder;
+use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
@@ -137,11 +139,56 @@ class AdminRootController extends Controller implements TemplateGlobalProvider
         if (AdminRootController::$legacyRouting) {
             return $this->handleLegacyRequest($request);
         }
+        $redirectUrl = $this->findCmsSixRedirectUrl($request);
+        if ($redirectUrl !== null) {
+            return $this->redirect($redirectUrl, 302);
+        }
         // The API has its own route. Every other URL under /admin, including bare /admin, gets the shell page
         if ($request->match('api', true) !== false) {
             return Injector::inst()->create(ApiController::class)->handleRequest($request);
         }
         return Injector::inst()->create(AdminShellController::class)->handleRequest($request);
+    }
+
+    /**
+     * The new URL for a CMS 6 edit link, keeping only the IDs, or null when the request is not one
+     */
+    private function findCmsSixRedirectUrl(HTTPRequest $request): ?string
+    {
+        $path = trim($request->remaining(), '/');
+        $target = null;
+        if (preg_match('#^pages/(edit|settings|history)/show/(\d+)$#', $path, $matches)) {
+            $target = "pages/$matches[1]/$matches[2]";
+        } elseif ($path === 'pages/add') {
+            $parentId = (string) $request->getVar('ParentID');
+            $target = 'pages/add/' . (ctype_digit($parentId) ? $parentId : '0');
+        } elseif (preg_match('#^([^/]+)/([^/]+)(?:/EditForm/field/\2/item/(\d+|new)(?:/edit)?)?$#', $path, $matches)) {
+            $resource = $this->findServedResourceName($matches[1], $matches[2]);
+            // A tab named like its resource is already the new URL
+            if ($resource !== null && (isset($matches[3]) || $resource !== $matches[2])) {
+                $target = "$matches[1]/$resource" . (isset($matches[3]) ? "/$matches[3]" : '/');
+            }
+        }
+        return $target === null ? null : Controller::join_links(AdminRootController::admin_url(), $target);
+    }
+
+    /**
+     * The name of the resource that serves the model tab of a served ModelAdmin section
+     */
+    private function findServedResourceName(string $section, string $modelTab): ?string
+    {
+        foreach (MenuBuilder::config()->get('served_model_admins') as $adminClass) {
+            if (Config::forClass($adminClass)->get('url_segment') !== $section) {
+                continue;
+            }
+            foreach (singleton($adminClass)->getManagedModels() as $key => $spec) {
+                if (str_replace('\\', '-', (string) $key) === $modelTab) {
+                    $entry = ResourceRegistry::singleton()->findForClass((string) $spec['dataClass']);
+                    return $entry?->getResourceName();
+                }
+            }
+        }
+        return null;
     }
 
     private function handleLegacyRequest(HTTPRequest $request): HTTPResponse

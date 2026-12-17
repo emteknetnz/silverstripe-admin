@@ -22,7 +22,8 @@
             "type": "LoggedInUsers",
             "from": "/admin/api/siteconfig/site-config"
           }
-        }
+        },
+        "extensions": []
       },
       "links": {
         "self": "/admin/api/cms/pages/5"

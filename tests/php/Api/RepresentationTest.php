@@ -6,6 +6,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Api\RecordRepresenter;
 use SilverStripe\Admin\Api\ActionRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Tests\Api\RepresentationTest\RepresentationOther;
 use SilverStripe\Admin\Tests\Api\RepresentationTest\RepresentationOwner;
 use SilverStripe\Admin\Tests\Api\RepresentationTest\RepresentationPart;
@@ -106,6 +107,28 @@ class RepresentationTest extends ApiTestCase
         return $this->readRecord($url)['meta']['etag'];
     }
 
+    private function unhashed(string $name): string
+    {
+        return Director::baseURL() . '_resources/vendor/silverstripe/admin/tests/php/Api/RepresentationTest/' . $name;
+    }
+
+    private function assertShippedSlots(array $slots): void
+    {
+        $keys = array_keys($slots);
+        sort($keys);
+        $this->assertSame(['actions', 'form-bottom', 'form-top'], $keys);
+        $this->assertSame([], $slots['actions']);
+        $this->assertSame([], $slots['form-bottom']);
+        $this->assertCount(1, $slots['form-top']);
+        $this->assertMatchesRegularExpression(
+            '#^' . preg_quote(
+                Director::baseURL() . '_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js',
+                '#'
+            ) . '(\?h=[0-9a-f]{12})?$#',
+            $slots['form-top'][0]
+        );
+    }
+
     private function createOwner(): RepresentationOwner
     {
         $part = RepresentationPart::create(['Title' => 'Part']);
@@ -166,7 +189,10 @@ class RepresentationTest extends ApiTestCase
         $body = $this->decode($response);
         $metaKeys = array_keys($body['meta']);
         sort($metaKeys);
-        $this->assertSame(['can', 'className', 'etag'], $metaKeys);
+        $this->assertSame(['can', 'className', 'etag', 'extensions', 'slots'], $metaKeys);
+        $this->assertSame([], $body['meta']['extensions']);
+        $this->assertIsArray(json_decode((string) $response->getBody())->meta->extensions);
+        $this->assertShippedSlots($body['meta']['slots']);
         $this->assertSame(RepresentationRecord::class, $body['meta']['className']);
         $can = $body['meta']['can'];
         ksort($can);
@@ -394,5 +420,54 @@ class RepresentationTest extends ApiTestCase
             $this->assertStatus(404, $response);
             $this->assertSame('not_found', $this->decode($response)['errors'][0]['code']);
         }
+    }
+
+    public function testRegisteredClassGivesComponentFileExtensionsAndSlotsOnRecordAndRow(): void
+    {
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $module = 'silverstripe/admin:tests/php/Api/RepresentationTest/';
+        Config::modify()->set(ComponentRegistry::class, RepresentationRecord::class, [
+            'component' => $module . 'record.js',
+            'extensions' => ['a' => $module . 'a.js', 'b' => $module . 'b.js'],
+            'slots' => ['form-bottom' => ['note' => $module . 'note.js']],
+        ]);
+        $meta = $this->readRecord($this->recordUrl($record))['meta'];
+        $this->assertSame($this->unhashed('record.js'), $meta['componentFile']);
+        $this->assertSame([$this->unhashed('a.js'), $this->unhashed('b.js')], $meta['extensions']);
+        $this->assertSame([$this->unhashed('note.js')], $meta['slots']['form-bottom']);
+        $this->assertSame([], $meta['slots']['actions']);
+        $this->assertCount(1, $meta['slots']['form-top']);
+        $this->assertStringContainsString('client/dist/esm/slots/RecordStatus.js', $meta['slots']['form-top'][0]);
+        $response = $this->apiGet('admin/api/representation-test/records', 'paged-list');
+        $this->assertStatus(200, $response);
+        $rows = array_values(array_filter(
+            $this->decode($response)['items'],
+            fn (array $item) => $item['ID'] === (int) $record->ID
+        ));
+        $this->assertCount(1, $rows);
+        $rowMeta = $rows[0]['meta'];
+        $this->assertSame($this->unhashed('record.js'), $rowMeta['componentFile']);
+        $this->assertSame($meta['extensions'], $rowMeta['extensions']);
+        $this->assertFalse(array_key_exists('slots', $rowMeta));
+    }
+
+    public function testListRowOfClassWithNoRegistryEntryHasEmptyExtensionsOnly(): void
+    {
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $response = $this->apiGet('admin/api/representation-test/records', 'paged-list');
+        $this->assertStatus(200, $response);
+        $rows = array_values(array_filter(
+            $this->decode($response)['items'],
+            fn (array $item) => $item['ID'] === (int) $record->ID
+        ));
+        $this->assertCount(1, $rows);
+        $this->assertSame([], $rows[0]['meta']['extensions']);
+        $this->assertFalse(array_key_exists('componentFile', $rows[0]['meta']));
+        $this->assertFalse(array_key_exists('slots', $rows[0]['meta']));
+        $objects = json_decode((string) $response->getBody())->items;
+        $objectRows = array_values(array_filter($objects, fn (object $item) => $item->ID === (int) $record->ID));
+        $this->assertIsArray($objectRows[0]->meta->extensions);
     }
 }

@@ -6,6 +6,7 @@ use Monolog\Handler\TestHandler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
 use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\SchemaFieldKindsTest\KindsItem;
 use SilverStripe\Admin\Tests\Api\SchemaFieldKindsTest\KindsLegacyField;
@@ -73,6 +74,7 @@ class SchemaFieldKindsTest extends ApiTestCase
         }
         Config::modify()->set(ActionRegistry::class, 'actions', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', $served);
+        Config::modify()->set(MenuBuilder::class, 'served_model_admins', []);
     }
 
     private function createFullRecord(): KindsRecord
@@ -608,5 +610,23 @@ class SchemaFieldKindsTest extends ApiTestCase
         $viewers = $this->field($answer, 'Viewers');
         $this->assertSame('TreeDropdownField', $viewers['component']);
         $this->assertArrayNotHasKey('picker', $viewers['data']);
+    }
+
+    public function testUnsupportedFieldResolvesToTheShippedUnsupportedFieldFile(): void
+    {
+        $this->actAs('administrator');
+        $this->expectLegacyWarnings();
+        $record = $this->createLegacyRecord();
+        $answer = $this->readSchema('admin/api/kinds-test/legacy-records/' . $record->ID . '/schema');
+        $pattern = '#^' . preg_quote(
+            Director::baseURL() . '_resources/vendor/silverstripe/admin/client/dist/esm/fields/UnsupportedField.js',
+            '#'
+        ) . '(\?h=[0-9a-f]{12})?$#';
+        $this->assertMatchesRegularExpression($pattern, $this->field($answer, 'Legacy')['componentFile']);
+        $this->assertMatchesRegularExpression($pattern, $this->field($answer, 'Archived')['componentFile']);
+        $this->assertArrayNotHasKey('componentFile', $this->field($answer, 'Title'));
+        $metaKeys = array_keys($answer['meta']);
+        sort($metaKeys);
+        $this->assertSame(['extensions', 'slots', 'warnings'], $metaKeys);
     }
 }

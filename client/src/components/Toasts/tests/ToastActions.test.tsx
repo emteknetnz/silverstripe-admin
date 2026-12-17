@@ -1,6 +1,7 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
+import { expectConsole } from '../../../../../../../../tests/setup/console-guard';
 import ToastActionsDefault, {
     ToastAction,
     ToastActions,
@@ -84,9 +85,17 @@ test('shows at most two actions, and nothing for none', async () => {
             dismissed={false}
             onDismiss={onDismiss}
             actions={[
-                { label: 'foo bar', href: 'https://silverstripe.org/' },
-                { label: 'bar foo', onClick: onClickA },
-                { label: 'I will be truncated', onClick: onClickB },
+                {
+                    name: 'link',
+                    label: 'foo bar',
+                    href: 'https://silverstripe.org/',
+                },
+                { name: 'first', label: 'bar foo', onClick: onClickA },
+                {
+                    name: 'second',
+                    label: 'I will be truncated',
+                    onClick: onClickB,
+                },
             ]}
         />,
     );
@@ -118,4 +127,37 @@ test('shows at most two actions, and nothing for none', async () => {
     expect(omitted.container.innerHTML).toBe('');
     expect(ToastActionsDefault).toBe(ToastActions);
     expect(typeof ToastAction).toBe('function');
+});
+
+test('keys its actions by name, so two actions with the same label both render', () => {
+    const a = vi.fn();
+    const b = vi.fn();
+    render(
+        <ToastActions
+            dismissed={false}
+            onDismiss={vi.fn()}
+            actions={[
+                { name: 'retry-a', label: 'Retry', onClick: a },
+                { name: 'retry-b', label: 'Retry', onClick: b },
+            ]}
+        />,
+    );
+    const buttons = screen.getAllByRole('button', { name: 'Retry' });
+    expect(buttons).toHaveLength(2);
+    fireEvent.click(buttons[1]);
+    expect(b).toHaveBeenCalledTimes(1);
+    expect(a).not.toHaveBeenCalled();
+});
+
+test('does not accept an action without a name', () => {
+    expectConsole('error', /unique "key" prop/);
+    render(
+        <ToastActions
+            dismissed={false}
+            onDismiss={vi.fn()}
+            // @ts-expect-error an action needs a name
+            actions={[{ label: 'No name' }]}
+        />,
+    );
+    expect(screen.getByRole('button', { name: 'No name' })).toBeTruthy();
 });

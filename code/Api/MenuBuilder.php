@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SilverStripe\Admin\Api;
 
 use SilverStripe\Admin\CMSMenu;
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Configurable;
@@ -50,7 +51,14 @@ class MenuBuilder
             ];
             if ($controller === '') {
                 $item['type'] = 'link';
-            } elseif (in_array($controller, static::config()->get('served_model_admins'), true)) {
+                $items[] = $item;
+                continue;
+            }
+            $componentFile = ComponentRegistry::singleton()->resolveClass($controller);
+            if ($componentFile !== null) {
+                $item['componentFile'] = $componentFile;
+            }
+            if (in_array($controller, static::config()->get('served_model_admins'), true)) {
                 $item['type'] = 'model';
                 $item['resources'] = $this->createModelResources($controller);
             } else {

@@ -5,6 +5,7 @@ namespace SilverStripe\Admin\Tests\Api;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Api\ActionRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaFile;
 use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaRecord;
 use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaSingleton;
@@ -13,6 +14,10 @@ use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Config\Config;
+use SilverStripe\Core\Injector\Injector;
+use SilverStripe\Core\Kernel;
+use SilverStripe\Forms\CompositeField;
+use SilverStripe\Forms\TextField;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorConfig;
 use SilverStripe\TinyMCE\TinyMCEConfig;
 
@@ -166,6 +171,37 @@ class SchemaTest extends ApiTestCase
         return $entries[0];
     }
 
+    private function unhashed(string $name): string
+    {
+        return Director::baseURL() . '_resources/vendor/silverstripe/admin/tests/php/Api/SchemaTest/' . $name;
+    }
+
+    private function registerExtensionAndSlot(): void
+    {
+        $module = 'silverstripe/admin:tests/php/Api/SchemaTest/';
+        Config::modify()->set(ComponentRegistry::class, SchemaRecord::class, [
+            'extensions' => ['e' => $module . 'ext.js'],
+            'slots' => ['actions' => ['go' => $module . 'go.js']],
+        ]);
+    }
+
+    private function assertShippedSlots(array $slots): void
+    {
+        $keys = array_keys($slots);
+        sort($keys);
+        $this->assertSame(['actions', 'form-bottom', 'form-top'], $keys);
+        $this->assertSame([], $slots['actions']);
+        $this->assertSame([], $slots['form-bottom']);
+        $this->assertCount(1, $slots['form-top']);
+        $this->assertMatchesRegularExpression(
+            '#^' . preg_quote(
+                Director::baseURL() . '_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js',
+                '#'
+            ) . '(\?h=[0-9a-f]{12})?$#',
+            $slots['form-top'][0]
+        );
+    }
+
     private function sortedKeys(array $answer): array
     {
         $keys = array_keys($answer);
@@ -182,7 +218,7 @@ class SchemaTest extends ApiTestCase
         $response = $this->apiGet($url . '/schema', 'form-schema');
         $this->assertStatus(200, $response);
         $answer = $this->decode($response);
-        $this->assertSame(['etag', 'schema', 'state'], $this->sortedKeys($answer));
+        $this->assertSame(['etag', 'meta', 'schema', 'state'], $this->sortedKeys($answer));
         $this->assertSame('ApiForm_records_' . $record->ID, $answer['schema']['name']);
         $this->assertSame($answer['schema']['id'], $answer['state']['id']);
         $this->assertSame($recordBody['links']['self'], $answer['schema']['action']);
@@ -392,7 +428,7 @@ class SchemaTest extends ApiTestCase
         $response = $this->apiGet('admin/api/schema-test/records/new/schema', 'form-schema');
         $this->assertStatus(200, $response);
         $answer = $this->decode($response);
-        $this->assertSame(['schema', 'state'], $this->sortedKeys($answer));
+        $this->assertSame(['meta', 'schema', 'state'], $this->sortedKeys($answer));
         $this->assertNull($response->getHeader('ETag'));
         $this->assertSame('ApiForm_records_new', $answer['schema']['name']);
         $this->assertSame($answer['schema']['id'], $answer['state']['id']);
@@ -424,7 +460,7 @@ class SchemaTest extends ApiTestCase
         $this->actAs('administrator');
         $record = $this->readRecord($url);
         $answer = $this->readSchema($url . '/schema');
-        $this->assertSame(['etag', 'schema', 'state'], $this->sortedKeys($answer));
+        $this->assertSame(['etag', 'meta', 'schema', 'state'], $this->sortedKeys($answer));
         $this->assertSame('ApiForm_singleton_' . $singleton->ID, $answer['schema']['name']);
         $this->assertSame($record['links']['self'], $answer['schema']['action']);
         $this->assertSame(Director::baseURL() . $url, $answer['schema']['action']);
@@ -453,6 +489,106 @@ class SchemaTest extends ApiTestCase
             $response = $this->apiRequest('GET', $request['url'], 'form-schema');
             $this->assertStatus(404, $response, $request['url']);
             $this->assertSame('not_found', $this->decode($response)['errors'][0]['code']);
+        }
+    }
+
+    public function testSavedRecordSchemaMetaEqualsTheRecordsExtensionsAndSlots(): void
+    {
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $this->registerExtensionAndSlot();
+        $url = $this->recordUrl($record);
+        $recordBody = $this->readRecord($url);
+        $answer = $this->readSchema($url . '/schema');
+        $this->assertSame(['etag', 'meta', 'schema', 'state'], $this->sortedKeys($answer));
+        $this->assertSame(['extensions', 'slots'], $this->sortedKeys($answer['meta']));
+        $this->assertSame([$this->unhashed('ext.js')], $answer['meta']['extensions']);
+        $this->assertSame($recordBody['meta']['extensions'], $answer['meta']['extensions']);
+        $slots = $answer['meta']['slots'];
+        $recordSlots = $recordBody['meta']['slots'];
+        ksort($slots);
+        ksort($recordSlots);
+        $this->assertSame($recordSlots, $slots);
+        $this->assertSame([$this->unhashed('go.js')], $slots['actions']);
+    }
+
+    public function testNewRecordSchemaHasMetaWithTheClassExtensionsAndSlots(): void
+    {
+        $this->actAs('administrator');
+        $this->registerExtensionAndSlot();
+        $answer = $this->readSchema('admin/api/schema-test/records/new/schema');
+        $this->assertSame(['meta', 'schema', 'state'], $this->sortedKeys($answer));
+        $this->assertSame(['extensions', 'slots'], $this->sortedKeys($answer['meta']));
+        $this->assertSame([$this->unhashed('ext.js')], $answer['meta']['extensions']);
+        $this->assertSame(['actions', 'form-bottom', 'form-top'], $this->sortedKeys($answer['meta']['slots']));
+        $this->assertSame([$this->unhashed('go.js')], $answer['meta']['slots']['actions']);
+        $this->assertSame([], $answer['meta']['slots']['form-bottom']);
+        $this->assertCount(1, $answer['meta']['slots']['form-top']);
+        $this->assertStringContainsString(
+            'client/dist/esm/slots/RecordStatus.js',
+            $answer['meta']['slots']['form-top'][0]
+        );
+    }
+
+    public function testSchemaMetaIsThereInProductionWithoutWarnings(): void
+    {
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $kernel = Injector::inst()->get(Kernel::class);
+        try {
+            $kernel->setEnvironment('live');
+            $answer = $this->readSchema($this->recordUrl($record) . '/schema');
+        } finally {
+            $kernel->setEnvironment('dev');
+        }
+        $this->assertSame(['extensions', 'slots'], $this->sortedKeys($answer['meta']));
+        $this->assertSame([], $answer['meta']['extensions']);
+        $this->assertShippedSlots($answer['meta']['slots']);
+    }
+
+    public function testEachSchemaFieldThatResolvesHasComponentFileAtAnyDepth(): void
+    {
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $module = 'silverstripe/admin:tests/php/Api/SchemaTest/';
+        Config::modify()->set(ComponentRegistry::class, TextField::class, [
+            'component' => $module . 'text.js',
+            'exact' => true,
+        ]);
+        Config::modify()->set(ComponentRegistry::class, CompositeField::class, [
+            'component' => $module . 'group.js',
+            'exact' => true,
+        ]);
+        $answer = $this->readSchema($this->recordUrl($record) . '/schema');
+        $fields = $this->walkFields($answer['schema']['fields']);
+        $leaves = $this->leafFields($answer);
+        foreach (['Title', 'Unmapped', 'Subtitle'] as $name) {
+            $matching = array_values(array_filter($leaves, fn (array $field) => $field['name'] === $name));
+            $this->assertCount(1, $matching);
+            $this->assertSame($this->unhashed('text.js'), $matching[0]['componentFile']);
+        }
+        foreach (['Code', 'IsFeatured'] as $name) {
+            $matching = array_values(array_filter($leaves, fn (array $field) => $field['name'] === $name));
+            $this->assertCount(1, $matching);
+            $this->assertArrayNotHasKey('componentFile', $matching[0]);
+        }
+        $groups = array_values(array_filter($fields, fn (array $field) => str_ends_with($field['id'], '_Group')));
+        $this->assertCount(1, $groups);
+        $this->assertSame($this->unhashed('group.js'), $groups[0]['componentFile']);
+        $structural = array_filter($fields, fn (array $field) => in_array($field['name'], ['Root', 'Main'], true));
+        $this->assertNotEmpty($structural);
+        foreach ($structural as $field) {
+            $this->assertArrayNotHasKey('componentFile', $field);
+        }
+    }
+
+    public function testNoFieldOfTheTestFormHasComponentFileWithTheShippedConfig(): void
+    {
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $answer = $this->readSchema($this->recordUrl($record) . '/schema');
+        foreach ($this->walkFields($answer['schema']['fields']) as $field) {
+            $this->assertArrayNotHasKey('componentFile', $field);
         }
     }
 }

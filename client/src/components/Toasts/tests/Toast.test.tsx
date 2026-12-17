@@ -71,7 +71,7 @@ test('renders its actions and dismisses after one fires', () => {
             text="Saved"
             dismissed={false}
             onDismiss={onDismiss}
-            actions={[{ label: 'Undo', onClick }]}
+            actions={[{ name: 'undo', label: 'Undo', onClick }]}
         />,
     );
     const undo = screen.getByRole('button', { name: 'Undo' });
@@ -89,7 +89,7 @@ test('renders its actions and dismisses after one fires', () => {
             text="Saved"
             dismissed
             onDismiss={dismissedDismiss}
-            actions={[{ label: 'Undo', onClick: dismissedClick }]}
+            actions={[{ name: 'undo', label: 'Undo', onClick: dismissedClick }]}
         />,
     );
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
@@ -105,4 +105,30 @@ test('asks _t for Admin.DISMISS', () => {
     render(<Toast type="notice" text="Foo bar" dismissed={false} />);
     expect(screen.getByRole('button', { name: 'Schliessen' })).toBeTruthy();
     expect(stub).toHaveBeenCalledWith('Admin.DISMISS', 'Dismiss');
+});
+
+test('keys its actions by name, so two actions with the same label both render', () => {
+    render(
+        <Toast
+            type="success"
+            text="Saved"
+            dismissed={false}
+            actions={[
+                { name: 'one', label: 'Open', href: '/a' },
+                { name: 'two', label: 'Open', href: '/b' },
+            ]}
+        />,
+    );
+    const links = screen.getAllByRole('link', { name: 'Open' });
+    expect(links).toHaveLength(2);
+    expect(links[0].getAttribute('href')).toBe('/a');
+    expect(links[1].getAttribute('href')).toBe('/b');
+});
+
+test('does not accept a type outside the four toast types', () => {
+    // @ts-expect-error info is not a toast type
+    render(<Toast type="info" text="x" dismissed={false} />);
+    expect(screen.getByText('x').closest('.toast')?.classList).toContain(
+        'toast--info',
+    );
 });

@@ -6,6 +6,7 @@ use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Api\ApiController;
 use SilverStripe\Admin\Api\ApiToken;
+use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ModuleRouteRegistry;
 use SilverStripe\Admin\Api\ActionRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
@@ -37,6 +38,7 @@ class ResourceRegistryTest extends SapphireTest
     {
         Config::modify()->set(ActionRegistry::class, 'actions', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', $entries);
+        Config::modify()->set(MenuBuilder::class, 'served_model_admins', []);
     }
 
     private function setSubResources(array $entries): void

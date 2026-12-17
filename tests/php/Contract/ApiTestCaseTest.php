@@ -247,7 +247,7 @@ JSON;
                     'ParentID' => 57,
                     'Title' => 'Since 2026-12-13',
                     'links' => ['self' => '/admin/api/cms/pages/9'],
-                    'meta' => ['className' => 'Page'],
+                    'meta' => ['className' => 'Page', 'extensions' => []],
                 ],
             ],
             'removed' => [14, 57],
@@ -296,7 +296,8 @@ JSON;
         "self": "/admin/api/cms/pages/3"
       },
       "meta": {
-        "className": "Page"
+        "className": "Page",
+        "extensions": []
       }
     }
   ],

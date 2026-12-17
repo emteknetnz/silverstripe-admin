@@ -162,7 +162,8 @@ class ListTest extends ApiTestCase
         $this->assertSame('Apple', $item['Title']);
         $this->assertSame('A1', $item['Code']);
         $this->assertSame(1, $item['Rank']);
-        $this->assertSame(['can', 'className'], $this->sortedKeys($item['meta']));
+        $this->assertSame(['can', 'className', 'extensions'], $this->sortedKeys($item['meta']));
+        $this->assertSame([], $item['meta']['extensions']);
         $this->assertSame(ListRecord::class, $item['meta']['className']);
         $this->assertSame(['delete' => $expectedCan, 'edit' => $expectedCan], $this->sorted($item['meta']['can']));
         $this->assertSame(

@@ -242,7 +242,15 @@
           "type": "integer"
         },
         "meta": {
-          "$ref": "#/$defs/meta"
+          "allOf": [
+            {
+              "$ref": "#/$defs/meta"
+            },
+            {
+              "type": "object",
+              "required": ["extensions"]
+            }
+          ]
         },
         "links": {
           "$ref": "#/$defs/links"

@@ -2,12 +2,13 @@ import type { MouseEvent } from 'react';
 import Button from '../Button/Button';
 
 export type ToastActionDefinition = {
+    name: string;
     label: string;
-    href?: string | null;
+    href?: string;
     onClick?: () => void;
 };
 
-export type ToastActionProps = ToastActionDefinition & {
+export type ToastActionProps = Omit<ToastActionDefinition, 'name'> & {
     dismissed: boolean;
     onDismiss: () => void;
 };
@@ -61,10 +62,9 @@ const ToastActions = ({
 }: ToastActionsProps) =>
     actions.length === 0 ? null : (
         <div className="toast__actions">
-            {actions.slice(0, 2).map(({ label, ...props }) => (
+            {actions.slice(0, 2).map(({ name, ...props }) => (
                 <ToastAction
-                    key={label}
-                    label={label}
+                    key={name}
                     {...props}
                     onDismiss={onDismiss}
                     dismissed={dismissed}

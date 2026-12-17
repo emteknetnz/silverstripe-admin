@@ -1,7 +1,26 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRoot, type Root } from 'react-dom/client';
 import { AdminShell } from '../containers/AdminShell/AdminShell';
 
 let shellRoot: Root | undefined;
+
+const readBootPayload = (): { apiUrl: string; routerBase: string } => {
+    const payload = document.getElementById('ss-boot');
+    const parsed: unknown = JSON.parse(payload?.textContent ?? 'null');
+    if (
+        typeof parsed === 'object' &&
+        parsed !== null &&
+        'apiUrl' in parsed &&
+        typeof parsed.apiUrl === 'string' &&
+        'routerBase' in parsed &&
+        typeof parsed.routerBase === 'string'
+    ) {
+        return { apiUrl: parsed.apiUrl, routerBase: parsed.routerBase };
+    }
+    throw new Error(
+        'The shell page has no valid ss-boot payload with apiUrl and routerBase',
+    );
+};
 
 export const bootShell = (): void => {
     if (shellRoot) {
@@ -13,6 +32,21 @@ export const bootShell = (): void => {
             'The shell page has no #shell-root element to mount into',
         );
     }
+    const { apiUrl, routerBase } = readBootPayload();
+    const queryClient = new QueryClient({
+        defaultOptions: {
+            queries: { refetchOnWindowFocus: false, refetchOnReconnect: false },
+        },
+    });
+    const onReady = () => container.setAttribute('data-ss-ready', 'true');
     shellRoot = createRoot(container);
-    shellRoot.render(<AdminShell />);
+    shellRoot.render(
+        <QueryClientProvider client={queryClient}>
+            <AdminShell
+                apiUrl={apiUrl}
+                routerBase={routerBase}
+                onReady={onReady}
+            />
+        </QueryClientProvider>,
+    );
 };

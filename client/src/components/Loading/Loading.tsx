@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { _t } from '../../lib/i18n';
 
 /**
  * Renders a Silverstripe loading animation styled after the Silverstripe logo
@@ -24,7 +25,10 @@ const Loading = ({ containerClass = 'flexbox-area-grow' }: LoadingProps) => {
     const id = useId();
 
     return (
-        <div className={containerClass}>
+        <div className={containerClass} role="status">
+            <span className="visually-hidden">
+                {_t('Admin.LOADING', 'Loading...')}
+            </span>
             <div
                 key="overlay"
                 className="cms-content-loading-overlay ui-widget-overlay-light"

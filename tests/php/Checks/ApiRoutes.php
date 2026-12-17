@@ -9,7 +9,9 @@ use SilverStripe\Admin\Api\ModuleRouteRegistry;
 use SilverStripe\Admin\Api\RecordlessFormHandler;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Api\ServedClass;
+use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injector;
+use SilverStripe\ORM\DataObject;
 use stdClass;
 
 /**
@@ -17,10 +19,12 @@ use stdClass;
  */
 class ApiRoutes
 {
+    use Configurable;
+
     /**
-     * The body of a create or an update, by resource address
+     * The body of a create or an update, by resource address. An app adds its resources in config.
      */
-    private const WRITE_BODIES = [
+    private static array $write_bodies = [
         'framework/members' => ['FirstName' => 'Conformance', 'Email' => 'conformance-new@example.com'],
         'framework/groups' => ['Title' => 'Conformance'],
         'framework/permission-roles' => ['Title' => 'Conformance'],
@@ -32,9 +36,21 @@ class ApiRoutes
     /**
      * The body of a create, by resource address, where it differs from the body of an update
      */
-    private const CREATE_BODIES = [
+    private static array $create_bodies = [
         'cms/pages' => ['ClassName' => 'Page', 'Title' => 'Conformance'],
         'assets/files' => ['ClassName' => 'SilverStripe\\Assets\\Folder', 'Name' => 'Conformance'],
+    ];
+
+    /**
+     * The record that the permission matrix and the conformance test create for each resource, by resource address: the
+     * class and its fields. The ID comes from "{id}@<address>" in jig/route-samples.json
+     */
+    private static array $sample_records = [
+        'framework/members' => ['class' => 'SilverStripe\\Security\\Member', 'fields' => ['Email' => 'sample@example.com', 'FirstName' => 'Sample']],
+        'framework/groups' => ['class' => 'SilverStripe\\Security\\Group', 'fields' => ['Title' => 'Sample']],
+        'framework/permission-roles' => ['class' => 'SilverStripe\\Security\\PermissionRole', 'fields' => ['Title' => 'Sample']],
+        'cms/pages' => ['class' => 'SilverStripe\\CMS\\Model\\SiteTree', 'fields' => ['Title' => 'Sample']],
+        'assets/files' => ['class' => 'SilverStripe\\Assets\\Folder', 'fields' => ['Name' => 'sample']],
     ];
 
     /**
@@ -171,8 +187,8 @@ class ApiRoutes
         }
         foreach (ResourceRegistry::singleton()->getServedClasses() as $address => $entry) {
             $base = "/admin/api/$address";
-            $body = ApiRoutes::WRITE_BODIES[$address] ?? throw new LogicException("Served resource $address has no write body");
-            $createBody = ApiRoutes::CREATE_BODIES[$address] ?? $body;
+            $body = ApiRoutes::config()->get('write_bodies')[$address] ?? throw new LogicException("Served resource $address has no write body");
+            $createBody = ApiRoutes::config()->get('create_bodies')[$address] ?? $body;
             $isLive = in_array($address, ApiRoutes::LIVE_WRITING_RESOURCES, true);
             if ($entry->isSingleton()) {
                 array_push(
@@ -277,6 +293,20 @@ class ApiRoutes
         }
         $routes[] = ApiRoutes::createRoute('PATCH', $base, 'list-batch-result', ['items' => [['ID' => $id]]], false, $isLive);
         return $routes;
+    }
+
+    /**
+     * The unwritten sample record of each configured resource, by sample key. The caller sets each ID and writes it.
+     *
+     * @return array<string, DataObject>
+     */
+    public static function createSampleRecords(): array
+    {
+        $records = [];
+        foreach (ApiRoutes::config()->get('sample_records') as $address => $sample) {
+            $records["{id}@$address"] = $sample['class']::create($sample['fields']);
+        }
+        return $records;
     }
 
     /**

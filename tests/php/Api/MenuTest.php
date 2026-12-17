@@ -6,6 +6,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\CMSMenu;
+use SilverStripe\Admin\ComponentRegistry;
+use SilverStripe\Admin\ModelAdmin;
+use SilverStripe\Admin\SecurityAdmin;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
@@ -71,6 +74,11 @@ class MenuTest extends ApiTestCase
         ], $item);
     }
 
+    private function adminClassOf(string $code): string
+    {
+        return str_replace('-', '\\', $code);
+    }
+
     public function testEveryEntryHasRootRelativeUrlAndNoComponentFile(): void
     {
         $body = $this->getMenu('administrator');
@@ -95,7 +103,12 @@ class MenuTest extends ApiTestCase
                 $this->assertArrayHasKey('resources', $item);
                 $this->assertCount(1, $item['resources']);
                 $this->assertSame('reports', $item['resources'][0]['name']);
-            } elseif (!in_array($item['code'], [MenuTest::SECURITY, MenuTest::SETTINGS], true)) {
+            } elseif (in_array($item['code'], [MenuTest::SECURITY, MenuTest::SETTINGS], true)) {
+                continue;
+            } elseif (in_array($this->adminClassOf($item['code']), MenuBuilder::config()->get('served_model_admins'), true)) {
+                $this->assertSame('model', $item['type']);
+                $this->assertArrayHasKey('resources', $item);
+            } else {
                 $this->assertSame('placeholder', $item['type']);
                 $this->assertArrayNotHasKey('resources', $item);
             }
@@ -148,7 +161,7 @@ class MenuTest extends ApiTestCase
         $this->assertArrayNotHasKey('resources', $item);
     }
 
-    public function testUnservedManagedModelIsLeftOutOfResources(): void
+    public function testManagedModelWithNoServedEntryIsListedThroughItsGenericResource(): void
     {
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             ['class' => Member::class],
@@ -159,6 +172,7 @@ class MenuTest extends ApiTestCase
         $this->assertSame([
             ['name' => 'members', 'title' => 'Users'],
             ['name' => 'groups', 'title' => 'Groups'],
+            ['name' => 'permission-roles', 'title' => 'Roles'],
         ], $item['resources']);
     }
 
@@ -183,5 +197,41 @@ class MenuTest extends ApiTestCase
         $this->assertStatus(404, $response);
         $body = json_decode((string) $response->getBody(), true);
         $this->assertSame('not_found', $body['errors'][0]['code']);
+    }
+
+    public function testSectionWhoseControllerClassResolvesHasComponentFileByTheClassChain(): void
+    {
+        Config::modify()->set(ComponentRegistry::class, ModelAdmin::class, [
+            'component' => 'silverstripe/admin:tests/php/Api/MenuTest/section.js',
+        ]);
+        $body = $this->getMenu('administrator');
+        $item = $this->findItem($body, MenuTest::SECURITY);
+        $this->assertSame(
+            Director::baseURL() . '_resources/vendor/silverstripe/admin/tests/php/Api/MenuTest/section.js',
+            $item['componentFile']
+        );
+        $this->assertSame('model', $item['type']);
+        $this->assertSame([
+            ['name' => 'members', 'title' => 'Users'],
+            ['name' => 'groups', 'title' => 'Groups'],
+            ['name' => 'permission-roles', 'title' => 'Roles'],
+        ], $item['resources']);
+        $this->assertArrayNotHasKey('componentFile', $this->findItem($body, MenuTest::SETTINGS));
+    }
+
+    public function testExactEntryAppliesToTheSectionClassOnlyAndLinkNeverHasComponentFile(): void
+    {
+        Config::modify()->set(ComponentRegistry::class, SecurityAdmin::class, [
+            'component' => 'silverstripe/admin:tests/php/Api/MenuTest/security.js',
+            'exact' => true,
+        ]);
+        CMSMenu::add_link(MenuTest::LINK, 'Help', 'https://www.example.com/help');
+        $body = $this->getMenu('administrator');
+        $this->assertSame(
+            Director::baseURL() . '_resources/vendor/silverstripe/admin/tests/php/Api/MenuTest/security.js',
+            $this->findItem($body, MenuTest::SECURITY)['componentFile']
+        );
+        $this->assertArrayNotHasKey('componentFile', $this->findItem($body, MenuTest::SETTINGS));
+        $this->assertArrayNotHasKey('componentFile', $this->findItem($body, MenuTest::LINK));
     }
 }

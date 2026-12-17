@@ -8,7 +8,8 @@
         "can": {
           "edit": true,
           "delete": true
-        }
+        },
+        "extensions": []
       },
       "links": {
         "self": "/admin/api/cms/tags/7"
@@ -27,7 +28,8 @@
         "can": {
           "edit": true,
           "delete": true
-        }
+        },
+        "extensions": []
       },
       "links": {
         "self": "/admin/api/cms/tags/8"

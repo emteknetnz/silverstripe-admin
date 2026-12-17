@@ -5,7 +5,6 @@ namespace SilverStripe\Admin;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Manifest\ModuleResourceLoader;
-use SilverStripe\Security\SecurityToken;
 use stdClass;
 
 /**
@@ -38,7 +37,6 @@ class AdminShellController extends AdminController
         $builder = ImportMapBuilder::create();
         $importMap = $this->encodeJson($builder->build());
         $boot = $this->encodeJson(['apiUrl' => $this->createApiUrl(), 'routerBase' => $this->createRouterBase(), 'registry' => new stdClass()]);
-        $config = $this->encodeJson($this->createClientConfig());
         $head = '<script type="importmap">' . $importMap . '</script>' . "\n"
             . '<link rel="modulepreload" href="' . htmlspecialchars($builder->getAdminUrl()) . '">' . "\n"
             . $this->createStylesheetLink($this->createResourceUrl('silverstripe/admin:client/static/styles/bundle.css'));
@@ -59,7 +57,6 @@ class AdminShellController extends AdminController
             . $head
             . '</head>' . "\n"
             . '<body><div id="shell-root"></div>' . "\n"
-            . '<script>window.ss = window.ss || {}; window.ss.config = ' . $config . ';</script>' . "\n"
             . $scripts . '</body></html>';
     }
 
@@ -81,17 +78,6 @@ class AdminShellController extends AdminController
     private function createApiUrl(): string
     {
         return $this->createRouterBase() . '/api';
-    }
-
-    private function createClientConfig(): array
-    {
-        $token = SecurityToken::create();
-        return [
-            'routerBase' => $this->createRouterBase(),
-            'apiUrl' => $this->createApiUrl(),
-            $token->getName() => $token->getValue(),
-            'sections' => [],
-        ];
     }
 
     private function createResourceUrl(string $resource): string

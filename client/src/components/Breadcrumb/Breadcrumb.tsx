@@ -1,130 +1,114 @@
-import React from 'react';
-import { connect } from 'react-redux';
+import type { MouseEvent, MouseEventHandler } from 'react';
 import classNames from 'classnames';
-import PropTypes from 'prop-types';
-import FileStatusIcon from 'components/FileStatusIcon/FileStatusIcon';
-import Link from 'components/Link/Link';
+import BackButton from '../Button/BackButton';
+import FileStatusIcon from '../FileStatusIcon/FileStatusIcon';
+import Link from '../Link/Link';
 
-const Breadcrumb = ({ crumbs }) => {
-  /**
-   * @returns {Object|false}
-   */
-  const getLastCrumb = () => crumbs && crumbs[crumbs.length - 1];
+export type CrumbIcon = {
+    nodeName?: 'FileStatusIcon' | 'a' | 'button' | 'span';
+    className?: string;
+    hasRestrictedAccess?: boolean;
+    onClick?: MouseEventHandler<HTMLElement>;
+    tabIndex?: number;
+    title?: string;
+    'aria-label'?: string;
+};
 
-  /**
-   * @returns {*}
-   */
-  const renderBreadcrumbs = () => {
-    if (!crumbs) {
-      return null;
+export type Crumb = {
+    text: string;
+    href?: string;
+    onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+    icon?: CrumbIcon;
+    icons?: CrumbIcon[];
+};
+
+export type BreadcrumbProps = {
+    crumbs?: Crumb[];
+    multiline?: boolean;
+};
+
+const renderIcon = (icon: CrumbIcon, index: number) => {
+    const { className, hasRestrictedAccess, nodeName, ...attrs } = icon;
+    const fontIconClassName = classNames(className?.match(/font-icon-[^\s]+/g));
+    let extraClassName = classNames(
+        'breadcrumb__icon',
+        className?.replace(/font-icon-[^\s]+\s?/g, ''),
+    );
+    const key = `breadcrumb-icon-${index}`;
+
+    if (nodeName === 'FileStatusIcon') {
+        return (
+            <FileStatusIcon
+                key={key}
+                fileID={0}
+                hasRestrictedAccess={hasRestrictedAccess}
+                extraClassName={extraClassName}
+            />
+        );
     }
 
-    return crumbs.slice(0, -1).map((crumb) => (
-      <li key={crumb.text} className="breadcrumb__item">
-        <Link
-          className="breadcrumb__item-title"
-          href={crumb.href}
-          onClick={crumb.onClick}
-        >
-          {crumb.text}
-        </Link>
-      </li>
-    ));
-  };
-
-  /**
-   * @param {Array} icon
-   * @returns {*}
-   */
-  const renderIcons = (icons) =>
-    icons.map((icon, i) => {
-      const { className, hasRestrictedAccess, ...other } = icon;
-      let NodeName = icon.nodeName;
-      // reassign with let so linter won't suggest 'const' above for unmodified nodeName/className
-      let attrs = { ...other };
-      let extraClassName = classNames(['breadcrumb__icon', className]);
-      const iconClassNames = classNames(
-        extraClassName.match(/font-icon-[^\s]+/g),
-      );
-      extraClassName = extraClassName.replace(/font-icon-[^\s]+\s?/g, '');
-      attrs = { tabIndex: '0', ...attrs };
-      if (attrs.hasOwnProperty('onClick') && !NodeName) {
-        NodeName = 'button';
+    let Tag = nodeName ?? 'span';
+    if (attrs.onClick && !nodeName) {
+        Tag = 'button';
         extraClassName = classNames(extraClassName, 'btn btn-secondary');
-      }
-      attrs.key = `breadcrumb-icon-${i}`;
-      if (NodeName === 'FileStatusIcon') {
-        attrs.fileID = 0;
-        attrs.hasRestrictedAccess = hasRestrictedAccess;
-        attrs.extraClassName = extraClassName;
-        return <FileStatusIcon {...attrs} />;
-      }
-      if (!NodeName) {
-        NodeName = 'span';
-      }
-      attrs.className = extraClassName;
-      return (
-        <NodeName {...attrs}>
-          {iconClassNames && (
-            <span className={iconClassNames} aria-hidden="true" />
-          )}
-        </NodeName>
-      );
-    });
-
-  /**
-   * @returns {*}
-   */
-  const renderLastCrumb = () => {
-    const crumb = getLastCrumb();
-    if (!crumb) {
-      return null;
     }
     return (
-      <div className="breadcrumb__item breadcrumb__item--last">
-        <h2 className="breadcrumb__item-title">
-          {crumb.text}
-          {crumb.icon && renderIcons([crumb.icon])}
-          {crumb.icons && renderIcons(crumb.icons)}
-        </h2>
-      </div>
+        <Tag key={key} tabIndex={0} {...attrs} className={extraClassName}>
+            {fontIconClassName && (
+                <span className={fontIconClassName} aria-hidden="true" />
+            )}
+        </Tag>
     );
-  };
+};
 
-  return (
-    <div className="breadcrumb__container fill-height flexbox-area-grow">
-      {crumbs && crumbs.length > 1 && (
-        <div className="breadcrumb__list-container">
-          <ol className="breadcrumb">{renderBreadcrumbs()}</ol>
+const Breadcrumb = ({ crumbs, multiline = false }: BreadcrumbProps) => {
+    const lastCrumb = crumbs?.[crumbs.length - 1];
+    const parentCrumb = crumbs && crumbs.length > 1 ? crumbs.at(-2) : undefined;
+
+    return (
+        <div
+            className={classNames(
+                'breadcrumb__container fill-height flexbox-area-grow',
+                { 'breadcrumb__container--multiline': multiline },
+            )}
+        >
+            {parentCrumb && (
+                <BackButton
+                    className="breadcrumb__back"
+                    href={parentCrumb.href}
+                    onClick={parentCrumb.onClick}
+                />
+            )}
+            {crumbs && crumbs.length > 1 && (
+                <div className="breadcrumb__list-container">
+                    <ol className="breadcrumb">
+                        {crumbs.slice(0, -1).map((crumb) => (
+                            <li key={crumb.text} className="breadcrumb__item">
+                                <Link
+                                    className="breadcrumb__item-title"
+                                    href={crumb.href ?? ''}
+                                    onClick={crumb.onClick}
+                                >
+                                    {crumb.text}
+                                </Link>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            )}
+            {lastCrumb && (
+                <div className="breadcrumb__item breadcrumb__item--last">
+                    <h2 className="breadcrumb__item-title">
+                        {lastCrumb.text}
+                        {lastCrumb.icon && renderIcon(lastCrumb.icon, 0)}
+                        {lastCrumb.icons?.map(renderIcon)}
+                    </h2>
+                </div>
+            )}
         </div>
-      )}
-      {renderLastCrumb()}
-    </div>
-  );
+    );
 };
-
-Breadcrumb.propTypes = {
-  crumbs: PropTypes.arrayOf(
-    PropTypes.shape({
-      onClick: PropTypes.func,
-      text: PropTypes.string,
-      icons: PropTypes.arrayOf(
-        PropTypes.shape({
-          nodeName: PropTypes.string,
-          className: PropTypes.string,
-          onClick: PropTypes.func,
-        }),
-      ),
-    }),
-  ),
-};
-
-function mapStateToProps(state) {
-  return {
-    crumbs: state.breadcrumbs,
-  };
-}
 
 export { Breadcrumb as Component };
 
-export default connect(mapStateToProps)(Breadcrumb);
+export default Breadcrumb;

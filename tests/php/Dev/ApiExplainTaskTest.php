@@ -3,7 +3,9 @@
 namespace SilverStripe\Admin\Tests\Dev;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Dev\ApiExplainTask;
+use SilverStripe\Admin\ImportMapBuilder;
 use SilverStripe\Admin\Tests\Api\RecordResolverTest\ResolverFixtures;
 use SilverStripe\Admin\Tests\Api\RecordResolverTest\ResolverOwnedRecord;
 use SilverStripe\Admin\Tests\Api\RecordResolverTest\ResolverOwner;
@@ -11,9 +13,11 @@ use SilverStripe\Admin\Tests\Api\RecordResolverTest\ResolverRecord;
 use SilverStripe\Admin\Tests\Api\RecordResolverTest\ResolverSecuredRecord;
 use SilverStripe\Admin\Tests\Api\RecordResolverTest\ResolverSingleton;
 use SilverStripe\Admin\Tests\Api\RecordResolverTest\ResolverSubRecord;
+use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Core\Kernel;
 use SilverStripe\Dev\SapphireTest;
+use SilverStripe\Forms\TextField;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\PolyExecution\PolyOutput;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -28,7 +32,7 @@ class ApiExplainTaskTest extends SapphireTest
 
     protected $usesDatabase = true;
 
-    private const LABELS = ['class', 'resource', 'singleton', 'permission source', 'section code', 'stage', 'writable'];
+    private const LABELS = ['class', 'resource', 'singleton', 'permission source', 'section code', 'stage', 'writable', 'component'];
 
     protected function setUp(): void
     {
@@ -106,6 +110,29 @@ class ApiExplainTaskTest extends SapphireTest
             'section code: none',
             'stage: Stage',
             'writable: Title, Visible',
+            'component: Title none',
+            'component: Visible none',
+        ], $this->labelLines($lines));
+    }
+
+    public function testWritablePrintsTheResolvedUrlOfAFieldWithAnEntry(): void
+    {
+        $file = 'silverstripe/admin:tests/php/ImportMapBuilderTest/module.js';
+        Config::modify()->set(ComponentRegistry::class, TextField::class, ['component' => $file]);
+        $this->createMember('admin@example.com', 'ADMIN');
+        $record = $this->createRecord(ResolverRecord::class, true);
+        [$status, $lines] = $this->runTask('/admin/api/resolver-test/records/' . $record->ID, 'admin@example.com');
+        $this->assertSame(0, $status);
+        $this->assertSame([
+            'class: ' . ResolverRecord::class,
+            'resource: resolver-test/records',
+            'singleton: no',
+            'permission source: self',
+            'section code: none',
+            'stage: Stage',
+            'writable: Title, Visible',
+            'component: Title ' . ImportMapBuilder::create()->urlFor($file),
+            'component: Visible none',
         ], $this->labelLines($lines));
     }
 
