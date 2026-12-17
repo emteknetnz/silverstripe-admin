@@ -42,10 +42,9 @@ class DateField extends TextField {
   }
 
   getInputProps() {
-    const placeholder = i18n.inject(
-      i18n._t('Admin.FormatExample', 'Example: {format}'),
-      { format: this.moment().endOf('month').format(localFormat) },
-    );
+    const placeholder = i18n.inject(i18n._t('Admin.FormatExample', 'Example: {format}'), {
+      format: this.moment().endOf('month').format(localFormat),
+    });
 
     const value = this.asHTML5() ? this.props.value : this.getLocalisedValue();
     const type = this.asHTML5() ? 'date' : 'text';

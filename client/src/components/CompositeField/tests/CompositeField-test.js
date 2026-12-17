@@ -134,9 +134,7 @@ test('CompositeField default export renders with minimal props', () => {
 });
 
 test('CompositeField re-exports helper functions for downstream consumers', () => {
-  expect(getClassName({ className: 'myclass', extraClass: 'myextra' })).toBe(
-    'myclass myextra',
-  );
+  expect(getClassName({ className: 'myclass', extraClass: 'myextra' })).toBe('myclass myextra');
   expect(getLegend(makeProps().data).props.children).toBe('my legend');
 });
 

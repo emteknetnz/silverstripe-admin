@@ -83,16 +83,13 @@ const createInsertLinkModal = (sectionConfigKey, formName) => {
     const sectionConfig = state.config.sections.find(
       (section) => section.name === sectionConfigKey,
     );
-    const requireTextFieldUrl = ownProps.requireLinkText
-      ? '?requireLinkText'
-      : '';
+    const requireTextFieldUrl = ownProps.requireLinkText ? '?requireLinkText' : '';
 
     // get the schemaUrl to use as a key for overrides
-    const schemaUrl =
-      `${sectionConfig.form[formName].schemaUrl}${requireTextFieldUrl}`.replace(
-        /:pageid/,
-        ownProps.currentPageID || 0,
-      );
+    const schemaUrl = `${sectionConfig.form[formName].schemaUrl}${requireTextFieldUrl}`.replace(
+      /:pageid/,
+      ownProps.currentPageID || 0,
+    );
 
     return {
       sectionConfig,

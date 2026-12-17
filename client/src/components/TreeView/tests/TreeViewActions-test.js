@@ -2,12 +2,7 @@
 import ACTION_TYPES from '../TreeViewActionTypes';
 import reducer, { initialTreeState } from '../TreeViewReducer';
 import { STATUS } from '../TreeViewConstants';
-import {
-  loadChildren,
-  reloadTree,
-  revealItem,
-  trackOpenRequest,
-} from '../TreeViewActions';
+import { loadChildren, reloadTree, revealItem, trackOpenRequest } from '../TreeViewActions';
 import { deferred, loadActions } from './mockTree';
 
 function makeStore(actions = []) {
@@ -47,9 +42,7 @@ test('loadChildren marks the parent failed when the fetch throws or the response
   await Promise.all(
     fetches.map(async (fetchChildren) => {
       const store = makeStore();
-      await expect(
-        loadChildren(store, 0, fetchChildren),
-      ).resolves.toBeUndefined();
+      await expect(loadChildren(store, 0, fetchChildren)).resolves.toBeUndefined();
       expect(store.getState().status[0]).toBe(STATUS.FAILED);
       expect(store.getState().childIds[0]).toBeUndefined();
     }),
@@ -58,9 +51,7 @@ test('loadChildren marks the parent failed when the fetch throws or the response
 
 test('loadChildren stores an item id that the server sends as a string as a number', async () => {
   const store = makeStore();
-  await loadChildren(store, 0, () =>
-    Promise.resolve([{ id: '4', parentId: 0 }]),
-  );
+  await loadChildren(store, 0, () => Promise.resolve([{ id: '4', parentId: 0 }]));
   expect(store.getState().childIds[0]).toEqual([4]);
   expect(store.getState().items[4].id).toBe(4);
 });
@@ -100,9 +91,7 @@ test('revealItem fetches once the children of each parent above the item that ar
     ),
   );
 
-  await revealItem(store, 9, fetchChildren, () =>
-    Promise.resolve(['0', '2', 8]),
-  );
+  await revealItem(store, 9, fetchChildren, () => Promise.resolve(['0', '2', 8]));
 
   expect(fetchChildren.mock.calls).toEqual([[2], [8]]);
   expect(store.getState().childIds[2]).toEqual([5, 8]);

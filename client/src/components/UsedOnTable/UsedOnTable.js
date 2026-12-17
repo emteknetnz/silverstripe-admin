@@ -21,9 +21,7 @@ const UsedOnTable = ({ usedOn, loading, error }) => {
 
   const renderRow = (data, index) => {
     const { id, type } = data;
-    const rowData = data.ancestors
-      ? [data].concat(data.ancestors).reverse()
-      : [data].reverse();
+    const rowData = data.ancestors ? [data].concat(data.ancestors).reverse() : [data].reverse();
     let cellLink = '#';
     let isFirst = true;
     const titleLinks = rowData.map((arr, i) => {
@@ -72,10 +70,7 @@ const UsedOnTable = ({ usedOn, loading, error }) => {
 
       if (error) {
         message = i18n.inject(
-          i18n._t(
-            'Admin.LOADING_ERROR',
-            'As error occured when loading the data: {message}',
-          ),
+          i18n._t('Admin.LOADING_ERROR', 'As error occured when loading the data: {message}'),
           { message: error },
         );
         classState = 'error';
@@ -83,17 +78,11 @@ const UsedOnTable = ({ usedOn, loading, error }) => {
         message = <Loading />;
         classState = 'loading';
       } else {
-        message = i18n._t(
-          'Admin.NOT_USED',
-          'This file is currently not in use.',
-        );
+        message = i18n._t('Admin.NOT_USED', 'This file is currently not in use.');
         classState = 'empty';
       }
 
-      const className = classnames([
-        'used-on__message',
-        `used-on__message--${classState}`,
-      ]);
+      const className = classnames(['used-on__message', `used-on__message--${classState}`]);
 
       return (
         <tbody aria-live="polite">

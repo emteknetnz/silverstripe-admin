@@ -27,11 +27,7 @@ function TabItem({ name, className, extraClass, disabled, children }) {
   );
   return (
     <TabContext.Provider value={nextTabContext}>
-      <TabPane
-        tabId={name}
-        className={classnames(className, extraClass)}
-        disabled={disabled}
-      >
+      <TabPane tabId={name} className={classnames(className, extraClass)} disabled={disabled}>
         <Fade in={isOnActiveTab}>{children}</Fade>
       </TabPane>
     </TabContext.Provider>

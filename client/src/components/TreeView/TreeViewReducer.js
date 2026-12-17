@@ -20,12 +20,7 @@
 import deepFreeze from 'deep-freeze-strict';
 import ACTION_TYPES from './TreeViewActionTypes';
 import { STATUS, TOP_LEVEL_ID } from './TreeViewConstants';
-import {
-  areChildrenLoading,
-  dropTopLevel,
-  getStoredChain,
-  isItemShown,
-} from './TreeViewSelectors';
+import { areChildrenLoading, dropTopLevel, getStoredChain, isItemShown } from './TreeViewSelectors';
 
 export const initialTreeState = deepFreeze({
   items: {},
@@ -44,9 +39,7 @@ export const initialTreeState = deepFreeze({
 });
 
 function dropKeys(object, keys) {
-  const presentKeys = keys.filter((key) =>
-    Object.prototype.hasOwnProperty.call(object, key),
-  );
+  const presentKeys = keys.filter((key) => Object.prototype.hasOwnProperty.call(object, key));
   if (!presentKeys.length) {
     return object;
   }
@@ -58,9 +51,7 @@ function dropKeys(object, keys) {
 }
 
 function updateTree(tree, changes) {
-  const hasChanged = Object.keys(changes).some(
-    (key) => changes[key] !== tree[key],
-  );
+  const hasChanged = Object.keys(changes).some((key) => changes[key] !== tree[key]);
   return hasChanged ? { ...tree, ...changes } : tree;
 }
 
@@ -69,10 +60,7 @@ function dropId(ids, id) {
 }
 
 function addOnce(ids, newIds) {
-  return newIds.reduce(
-    (result, id) => (result.includes(id) ? result : [...result, id]),
-    ids,
-  );
+  return newIds.reduce((result, id) => (result.includes(id) ? result : [...result, id]), ids);
 }
 
 // Return the ids of the items that their parent no longer lists, and every item below them. The current item's chain
@@ -83,9 +71,7 @@ function getRemovedIds(items, childIds, keptIds) {
     .map(Number)
     .filter((id) => {
       const siblingIds = childIds[items[id].parentId];
-      return (
-        Boolean(siblingIds) && !siblingIds.includes(id) && !keptIds.includes(id)
-      );
+      return Boolean(siblingIds) && !siblingIds.includes(id) && !keptIds.includes(id);
     });
   while (queue.length) {
     const id = queue.pop();
@@ -104,15 +90,8 @@ function receiveChildren(tree, parentId, received) {
   received.forEach((item) => {
     // An item received under a new parent leaves the old parent's children, or the item renders twice.
     const previous = items[item.id];
-    if (
-      previous &&
-      previous.parentId !== parentId &&
-      childIds[previous.parentId]
-    ) {
-      childIds[previous.parentId] = dropId(
-        childIds[previous.parentId],
-        item.id,
-      );
+    if (previous && previous.parentId !== parentId && childIds[previous.parentId]) {
+      childIds[previous.parentId] = dropId(childIds[previous.parentId], item.id);
     }
     // A parent that is no longer limited drops its old children and `status` entry.
     if (previous && previous.limited && !item.limited) {
@@ -154,8 +133,7 @@ function receivePath(tree, ancestorIds) {
 function reload(tree, { reloadKey, parentIds = null }) {
   const isReloaded = (id) => parentIds === null || parentIds.includes(id);
   const areChildrenKept = (id) =>
-    id === TOP_LEVEL_ID ||
-    (tree.expanded.includes(id) && isItemShown(tree, id));
+    id === TOP_LEVEL_ID || (tree.expanded.includes(id) && isItemShown(tree, id));
   const droppedKeys = Object.keys(tree.childIds).filter(
     (id) => isReloaded(Number(id)) && !areChildrenKept(Number(id)),
   );
@@ -237,9 +215,7 @@ function reduceTree(tree, action) {
 
     // Only a failure of the latest open request clears the pending item.
     case ACTION_TYPES.OPEN_FAILURE:
-      return action.openCount === tree.openCount
-        ? updateTree(tree, { pendingId: null })
-        : tree;
+      return action.openCount === tree.openCount ? updateTree(tree, { pendingId: null }) : tree;
 
     default:
       return tree;

@@ -78,8 +78,7 @@ const OptionField = (_props) => {
 
   const leftTitle = props.leftTitle !== null ? props.leftTitle : props.title;
 
-  const labelText =
-    props.rightTitle !== null ? `${leftTitle} ${props.rightTitle}` : leftTitle;
+  const labelText = props.rightTitle !== null ? `${leftTitle} ${props.rightTitle}` : leftTitle;
 
   return (
     <FormGroup check>
@@ -102,11 +101,7 @@ OptionField.propTypes = {
   name: PropTypes.string,
   onChange: PropTypes.func,
 
-  value: PropTypes.oneOfType([
-    PropTypes.string,
-    PropTypes.number,
-    PropTypes.bool,
-  ]),
+  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number, PropTypes.bool]),
   readOnly: PropTypes.bool,
   disabled: PropTypes.bool,
 };

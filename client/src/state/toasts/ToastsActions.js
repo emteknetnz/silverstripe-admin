@@ -32,10 +32,7 @@ export function dismiss(id) {
       payload: { id },
     });
 
-    setTimeout(
-      () => dispatch({ type: ACTION_TYPES.REMOVE, payload: { id } }),
-      FADEOUT_TIME,
-    );
+    setTimeout(() => dispatch({ type: ACTION_TYPES.REMOVE, payload: { id } }), FADEOUT_TIME);
   };
 }
 

@@ -56,10 +56,7 @@ const GridField = ({ data, records, config, actions }) => {
     // eslint-disable-next-line no-alert
     if (
       !confirm(
-        i18n._t(
-          'CampaignAdmin.DELETECAMPAIGN',
-          'Are you sure you want to delete this record?',
-        ),
+        i18n._t('CampaignAdmin.DELETECAMPAIGN', 'Are you sure you want to delete this record?'),
       )
     ) {
       return;
@@ -85,9 +82,7 @@ const GridField = ({ data, records, config, actions }) => {
     const handleDrillDown = data.onDrillDown;
     const cellProps = {
       className: handleDrillDown ? 'grid-field__cell--drillable' : '',
-      onDrillDown: handleDrillDown
-        ? (event) => handleDrillDown(event, record)
-        : null,
+      onDrillDown: handleDrillDown ? (event) => handleDrillDown(event, record) : null,
       key: `${column.name}`,
       width: column.width,
     };
@@ -118,23 +113,15 @@ const GridField = ({ data, records, config, actions }) => {
   }
 
   if (!records.length) {
-    return (
-      <div>
-        {i18n._t('CampaignAdmin.NO_RECORDS', 'No campaigns created yet.')}
-      </div>
-    );
+    return <div>{i18n._t('CampaignAdmin.NO_RECORDS', 'No campaigns created yet.')}</div>;
   }
 
   // Placeholder to align the headers correctly with the content
-  const actionPlaceholder = (
-    <th key="holder" className="grid-field__action-placeholder" />
-  );
+  const actionPlaceholder = <th key="holder" className="grid-field__action-placeholder" />;
   const headerCells = data.columns.map((column) => (
     <GridFieldHeaderCell key={column.name}>{column.name}</GridFieldHeaderCell>
   ));
-  const header = (
-    <GridFieldHeader>{headerCells.concat(actionPlaceholder)}</GridFieldHeader>
-  );
+  const header = <GridFieldHeader>{headerCells.concat(actionPlaceholder)}</GridFieldHeader>;
   const rows = records.map((record) => createRow(record));
 
   return <GridFieldTable header={header} rows={rows} />;
@@ -154,10 +141,7 @@ function mapStateToProps(state, ownProps) {
   const recordType = ownProps.data && ownProps.data.recordType;
   return {
     config: state.config,
-    records:
-      recordType && state.records[recordType]
-        ? state.records[recordType]
-        : NotYetLoaded,
+    records: recordType && state.records[recordType] ? state.records[recordType] : NotYetLoaded,
   };
 }
 

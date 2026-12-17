@@ -104,9 +104,7 @@ const SearchableDropdownField = ({
     'ss-searchable-dropdown-field--lazy-load': lazyLoad,
   });
 
-  const optionsProps = lazyLoad
-    ? { loadOptions: getLazyLoadOptions }
-    : { options };
+  const optionsProps = lazyLoad ? { loadOptions: getLazyLoadOptions } : { options };
 
   const noOptionsMessage = (inputValue) => {
     if (inputValue) {
@@ -174,10 +172,8 @@ SearchableDropdownField.propTypes = {
   passRef: PropTypes.bool.isRequired,
   searchable: PropTypes.bool.isRequired,
   value: PropTypes.any,
-  SelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func])
-    .isRequired,
-  AsyncSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func])
-    .isRequired,
+  SelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]).isRequired,
+  AsyncSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]).isRequired,
 };
 
 export { SearchableDropdownField as Component };

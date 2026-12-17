@@ -58,8 +58,7 @@ const SingleSelectField = (_props) => {
    * @returns {object}
    */
   const getReadonlyField = () => {
-    let label =
-      props.source && props.source.find((item) => item.value === props.value);
+    let label = props.source && props.source.find((item) => item.value === props.value);
 
     label = typeof label === 'string' ? label : props.value || '';
 
@@ -94,12 +93,7 @@ const SingleSelectField = (_props) => {
           const description = item.description || null;
 
           return (
-            <option
-              key={key}
-              value={item.value}
-              disabled={item.disabled}
-              title={description}
-            >
+            <option key={key} value={item.value} disabled={item.disabled} title={description}>
               {item.title}
             </option>
           );

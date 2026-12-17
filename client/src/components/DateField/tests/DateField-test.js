@@ -106,10 +106,10 @@ test('DateField html4 onChange converts localised value to ISO', () => {
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '11/04/2017' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-11' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '2017-04-11',
+  });
 });
 
 test('DateField html4 renders empty value for invalid ISO input', () => {
@@ -209,10 +209,10 @@ test('DateField convertToIso html4 en_NZ', () => {
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '11/04/2017' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-11' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '2017-04-11',
+  });
 });
 
 test('DateField convertToIso html4 en_US', () => {
@@ -227,10 +227,10 @@ test('DateField convertToIso html4 en_US', () => {
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '04/11/2017' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-11' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '2017-04-11',
+  });
 });
 
 test('DateField convertToIso html5 no browser support en_NZ', () => {
@@ -245,10 +245,10 @@ test('DateField convertToIso html5 no browser support en_NZ', () => {
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '11/04/2017' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-11' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '2017-04-11',
+  });
 });
 
 test('DateField convertToIso html5 opted out en_NZ', () => {
@@ -263,10 +263,10 @@ test('DateField convertToIso html5 opted out en_NZ', () => {
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '11/04/2017' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-11' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '2017-04-11',
+  });
 });
 
 // react/testing-library must be given an ISO date for the change event to fire
@@ -284,10 +284,10 @@ test('DateField html5 en_NZ iso date', () => {
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '2017-04-11' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-11' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '2017-04-11',
+  });
 });
 
 test('DateField html5 en_NZ non iso date', () => {

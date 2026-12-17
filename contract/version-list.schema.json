@@ -29,14 +29,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "version",
-          "title",
-          "lastEdited",
-          "author",
-          "published",
-          "isCurrent"
-        ],
+        "required": ["version", "title", "lastEdited", "author", "published", "isCurrent"],
         "additionalProperties": false
       }
     },

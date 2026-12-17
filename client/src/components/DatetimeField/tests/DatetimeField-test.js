@@ -2,9 +2,7 @@
 
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react';
-import DatetimeFieldWrapper, {
-  Component as DatetimeField,
-} from '../DatetimeField';
+import DatetimeFieldWrapper, { Component as DatetimeField } from '../DatetimeField';
 
 jest.mock('modernizr', () => ({
   inputtypes: {
@@ -132,10 +130,10 @@ test('DatetimeField html5 adds seconds for datetime-local values', () => {
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '2023-01-30T13:22' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2023-01-30T13:22:00' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '2023-01-30T13:22:00',
+  });
 });
 
 test('DatetimeField fieldHolder wrapper should render a form group', () => {
@@ -164,10 +162,10 @@ test('DatetimeField convertToIso() html4 en_NZ', () => {
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '23/04/2017 1:22 PM' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-23T13:22:00' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '2017-04-23T13:22:00',
+  });
 });
 
 test('DatetimeField convertToIso() html4 en_NZ iso input', () => {
@@ -182,10 +180,10 @@ test('DatetimeField convertToIso() html4 en_NZ iso input', () => {
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '2017-04-23T00:32:21' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-23T00:32:21' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '2017-04-23T00:32:21',
+  });
 });
 
 test('DatetimeField convertToIso() html4 en_NZ invalid input', () => {
@@ -200,10 +198,10 @@ test('DatetimeField convertToIso() html4 en_NZ invalid input', () => {
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '2017-04-23T003221' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '',
+  });
 });
 
 test('DatetimeField convertToIso() html4 en_US iso input', () => {
@@ -218,10 +216,10 @@ test('DatetimeField convertToIso() html4 en_US iso input', () => {
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '04/23/2017 1:22 PM' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-23T13:22:00' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '2017-04-23T13:22:00',
+  });
 });
 
 test('DatetimeField convertToLocalised() html4 en_NZ', () => {
@@ -277,10 +275,10 @@ test("DatetimeField Browser doesn't support html5 date time input", () => {
   const input = container.querySelector('input#date');
   expect(input.getAttribute('value')).toBe('23/04/2017 1:22 PM');
   fireEvent.change(input, { target: { value: '2023-01-30T13:22:00' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2023-01-30T13:22:00' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '2023-01-30T13:22:00',
+  });
 });
 
 test("DatetimeField Browser doesn't support html5 date time input", () => {
@@ -297,15 +295,15 @@ test("DatetimeField Browser doesn't support html5 date time input", () => {
   const input = container.querySelector('input#date');
   expect(input.getAttribute('value')).toBe('23/04/2017 1:22 PM');
   fireEvent.change(input, { target: { value: '2023-01-30T13:22:00' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2023-01-30T13:22:00' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '2023-01-30T13:22:00',
+  });
   fireEvent.change(input, { target: { value: '2023-01-30T13:99:99' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '',
+  });
 });
 
 test('DatetimeField Browser supports html5 date time input but user has opt-outed', () => {
@@ -322,15 +320,15 @@ test('DatetimeField Browser supports html5 date time input but user has opt-oute
   const input = container.querySelector('input#date');
   expect(input.getAttribute('value')).toBe('23/04/2017 1:22 PM');
   fireEvent.change(input, { target: { value: '2023-01-30T13:22:00' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2023-01-30T13:22:00' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '2023-01-30T13:22:00',
+  });
   fireEvent.change(input, { target: { value: '2023-01-30T13:99:99' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '',
+  });
 });
 
 test('DatetimeField html5 en_NZ enter iso value', () => {
@@ -345,10 +343,10 @@ test('DatetimeField html5 en_NZ enter iso value', () => {
   );
   const input = container.querySelector('input#date');
   fireEvent.change(input, { target: { value: '2017-04-23T13:22:00' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'date', value: '2017-04-23T13:22:00' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'date',
+    value: '2017-04-23T13:22:00',
+  });
 });
 
 test('DatetimeField html5 en_NZ enter localised value', () => {

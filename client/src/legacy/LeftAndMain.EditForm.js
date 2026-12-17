@@ -40,9 +40,7 @@ const findTabLi = ($form, panelId) => {
   if ($decorated.length) {
     return $decorated;
   }
-  return $form
-    .find(`a[id="tab-${panelId}"], a[href$="#${panelId}"]`)
-    .closest('li');
+  return $form.find(`a[id="tab-${panelId}"], a[href$="#${panelId}"]`).closest('li');
 };
 
 /**
@@ -61,8 +59,7 @@ const enclosingTabPanels = ($element) =>
     const $panel = $(panel);
     return (
       Boolean($panel.attr('id')) &&
-      ($panel.attr('role') === 'tabpanel' ||
-        $panel.parent().hasClass('tab-content'))
+      ($panel.attr('role') === 'tabpanel' || $panel.parent().hasClass('tab-content'))
     );
   });
 
@@ -93,9 +90,7 @@ const markTabValidationErrors = ($form) => {
     'There are validation errors on this page, please fix them before saving or publishing.',
   );
 
-  const $editFormErrorBanner = $(
-    '#Form_EditForm_error, #Form_ItemEditForm_error',
-  );
+  const $editFormErrorBanner = $('#Form_EditForm_error, #Form_ItemEditForm_error');
 
   // Remove any existing invalid tab icons and screen-reader text
   $form.find('.tab-attention, .tab-validation-error-sr').remove();
@@ -125,9 +120,7 @@ const markTabValidationErrors = ($form) => {
   }
 
   // Find the validation .alert's rendered inside a tab-pane
-  const $fieldAlerts = $form.find(
-    '.tab-pane .alert-danger, .tab-pane .alert.error',
-  );
+  const $fieldAlerts = $form.find('.tab-pane .alert-danger, .tab-pane .alert.error');
   if (!$fieldAlerts.length) {
     // If we are at this point it's probably a failed DataObject::validate()
     // where there was a general (non-field) error added via ValidationResult::addError()
@@ -143,9 +136,7 @@ const markTabValidationErrors = ($form) => {
       if (!$tabLi.length || $tabLi.find('.tab-attention').length) {
         return;
       }
-      const $icon = $(
-        `<span class="${iconClass}" title="${iconTitle}" aria-hidden="true"></span>`,
-      );
+      const $icon = $(`<span class="${iconClass}" title="${iconTitle}" aria-hidden="true"></span>`);
       const $screenReaderSpan = $(
         `<span class="tab-validation-error-sr visually-hidden">${iconScreenReaderText}</span>`,
       );
@@ -270,13 +261,9 @@ if (typeof $.entwine === 'function') {
           this._super();
         },
         redraw: function () {
-          if (window.debug)
-            console.log('redraw', this.attr('class'), this.get(0));
+          if (window.debug) console.log('redraw', this.attr('class'), this.get(0));
 
-          if (
-            !this.getValidationErrorShown() &&
-            this.hasClass('validationerror')
-          ) {
+          if (!this.getValidationErrorShown() && this.hasClass('validationerror')) {
             const toastNotificationMessage = ss.i18n._t(
               'Admin.VALIDATIONERROR',
               'Validation Error',
@@ -320,9 +307,7 @@ if (typeof $.entwine === 'function') {
           if (!this.is('.changed') || this.is('.discardchanges')) {
             return true;
           }
-          if (
-            this.find('.btn-toolbar :submit.btn--loading.loading').length > 0
-          ) {
+          if (this.find('.btn-toolbar :submit.btn--loading.loading').length > 0) {
             return true;
           }
           var confirmed = confirm(i18n._t('Admin.CONFIRMUNSAVED'));
@@ -343,10 +328,7 @@ if (typeof $.entwine === 'function') {
         onsubmit: function (e, button) {
           // If the submit button a child of on an element with a .bypass-entwine-submission class on it then
           // skip handling. Usually the element in question will be used by react e.g. FormBuilder
-          if (
-            $(e.target.activeElement).closest('.bypass-entwine-submission')
-              .length
-          ) {
+          if ($(e.target.activeElement).closest('.bypass-entwine-submission').length) {
             return true;
           }
           // Only submit if a button is present.
@@ -418,11 +400,7 @@ if (typeof $.entwine === 'function') {
          * Saves focus in Window session storage so it that can be restored on page load
          */
         saveFieldFocus: function (selected) {
-          if (
-            typeof window.sessionStorage == 'undefined' ||
-            window.sessionStorage === null
-          )
-            return;
+          if (typeof window.sessionStorage == 'undefined' || window.sessionStorage === null) return;
 
           var id = $(this).attr('id'),
             focusElements = [];
@@ -457,19 +435,12 @@ if (typeof $.entwine === 'function') {
          * Must follow tab restoration, as reliant on active tab
          */
         restoreFieldFocus: function () {
-          if (
-            typeof window.sessionStorage == 'undefined' ||
-            window.sessionStorage === null
-          )
-            return;
+          if (typeof window.sessionStorage == 'undefined' || window.sessionStorage === null) return;
 
           var self = this,
             hasSessionStorage =
-              typeof window.sessionStorage !== 'undefined' &&
-              window.sessionStorage,
-            sessionData = hasSessionStorage
-              ? window.sessionStorage.getItem(this.attr('id'))
-              : null,
+              typeof window.sessionStorage !== 'undefined' && window.sessionStorage,
+            sessionData = hasSessionStorage ? window.sessionStorage.getItem(this.attr('id')) : null,
             sessionStates = sessionData ? JSON.parse(sessionData) : false,
             elementID,
             tabbed = this.find('.ss-tabset').length !== 0,
@@ -496,9 +467,7 @@ if (typeof $.entwine === 'function') {
               .closest('.ss-tabset')
               .find('.ui-tabs-nav .ui-tabs-active .ui-tabs-anchor')
               .attr('id');
-            elementTab =
-              'tab-' +
-              $(elementID).closest('.ss-tabset .ui-tabs-panel').attr('id');
+            elementTab = 'tab-' + $(elementID).closest('.ss-tabset .ui-tabs-panel').attr('id');
 
             // Last focussed element differs to last selected tab, do nothing
             if (tabbed && elementTab !== activeTab) {
@@ -572,11 +541,7 @@ if (typeof $.entwine === 'function') {
         }
 
         // only run submit if other handlers didn't preventDefault
-        if (
-          this._super(e) !== false &&
-          !e.defaultPrevented &&
-          !e.isDefaultPrevented()
-        ) {
+        if (this._super(e) !== false && !e.defaultPrevented && !e.isDefaultPrevented()) {
           this.parents('form').trigger('submit', [this]);
           e.preventDefault();
           return false;
@@ -602,9 +567,7 @@ if (typeof $.entwine === 'function') {
     });
 
     // Hack: silverstripe/versioned coupling
-    $(
-      '.cms-edit-form .btn-toolbar button[name=action_doUnpublish].btn.action',
-    ).entwine({
+    $('.cms-edit-form .btn-toolbar button[name=action_doUnpublish].btn.action').entwine({
       onclick: function (e) {
         var owners = this.data('owners');
         if (owners && parseInt(owners) > 0) {
@@ -620,10 +583,7 @@ if (typeof $.entwine === 'function') {
               'Admin.OWNED_WARNING_2',
               'This could cause a published page to have missing components on the live site.',
             ),
-            i18n._t(
-              'Admin.OWNED_WARNING_3',
-              'Do you want to unpublish anyway?',
-            ),
+            i18n._t('Admin.OWNED_WARNING_3', 'Do you want to unpublish anyway?'),
           ];
           if (window.confirm(message.join('\n\n'))) {
             this._super();
@@ -676,10 +636,7 @@ if (typeof $.entwine === 'function') {
       window.keyboardNavDebounce = setTimeout(() => {
         const $targetTabLink = $targetTab.find('a');
         if ($targetTabLink && $targetTabLink.length) {
-          window.sessionStorage.setItem(
-            'keyboardNavDebounce',
-            $targetTabLink.attr('href'),
-          );
+          window.sessionStorage.setItem('keyboardNavDebounce', $targetTabLink.attr('href'));
           $targetTabLink.trigger('click');
         }
       }, 300);
@@ -706,16 +663,7 @@ if (typeof $.entwine === 'function') {
      */
     $('.cms-tabset-nav-primary .ui-tabs-tab').entwine({
       onkeydown: function (e) {
-        if (
-          [
-            'ArrowLeft',
-            'ArrowRight',
-            'ArrowUp',
-            'ArrowDown',
-            'Home',
-            'End',
-          ].includes(e.key)
-        ) {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
           handleKeyboardNav(e, '.cms-tabset-nav-primary', this);
         }
         this._super(e);
@@ -741,16 +689,7 @@ if (typeof $.entwine === 'function') {
      */
     $('.cms-edit-form .ss-tabset .ui-tabs-tab').entwine({
       onkeydown: function (e) {
-        if (
-          [
-            'ArrowLeft',
-            'ArrowRight',
-            'ArrowUp',
-            'ArrowDown',
-            'Home',
-            'End',
-          ].includes(e.key)
-        ) {
+        if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
           handleKeyboardNav(e, '.ss-tabset', this);
         }
         this._super(e);
@@ -826,8 +765,8 @@ if (typeof $.entwine === 'function') {
         }
         const jCandidate = jQuery(candidate);
         return (
-          jCandidate.find(`[name="${fieldName}"],[name="${fieldName}[]"]`)
-            .length > 0 && jCandidate.attr('id').endsWith('_Holder')
+          jCandidate.find(`[name="${fieldName}"],[name="${fieldName}[]"]`).length > 0 &&
+          jCandidate.attr('id').endsWith('_Holder')
         );
       },
       toggleListDisplay: function (checkedTarget, instant) {
@@ -851,9 +790,7 @@ if (typeof $.entwine === 'function') {
           holder
             .parent()
             .find('.form-group, .field')
-            .filter((_, candidate) =>
-              this.checkIfHoldsField(candidate, 'Groups'),
-            ),
+            .filter((_, candidate) => this.checkIfHoldsField(candidate, 'Groups')),
           instant,
         );
       },
@@ -864,9 +801,7 @@ if (typeof $.entwine === 'function') {
           holder
             .parent()
             .find('.form-group, .field')
-            .filter((_, candidate) =>
-              this.checkIfHoldsField(candidate, 'Groups'),
-            ),
+            .filter((_, candidate) => this.checkIfHoldsField(candidate, 'Groups')),
           instant,
         );
       },
@@ -877,9 +812,7 @@ if (typeof $.entwine === 'function') {
           holder
             .parent()
             .find('.form-group, .field')
-            .filter((_, candidate) =>
-              this.checkIfHoldsField(candidate, 'Members'),
-            ),
+            .filter((_, candidate) => this.checkIfHoldsField(candidate, 'Members')),
           instant,
         );
       },
@@ -890,9 +823,7 @@ if (typeof $.entwine === 'function') {
           holder
             .parent()
             .find('.form-group, .field')
-            .filter((_, candidate) =>
-              this.checkIfHoldsField(candidate, 'Members'),
-            ),
+            .filter((_, candidate) => this.checkIfHoldsField(candidate, 'Members')),
           instant,
         );
       },

@@ -92,9 +92,7 @@ const appendToast = (state, toast) =>
 const dissmissToast = (state, id) =>
   updateToastList(
     state,
-    state.toasts.map((toast) =>
-      toast.id === id ? { ...toast, dismissed: true } : toast,
-    ),
+    state.toasts.map((toast) => (toast.id === id ? { ...toast, dismissed: true } : toast)),
   );
 
 /**

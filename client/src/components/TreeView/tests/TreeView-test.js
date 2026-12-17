@@ -1,25 +1,11 @@
 /* global jest, test, expect, beforeEach */
 import React from 'react';
-import {
-  render,
-  screen,
-  fireEvent,
-  act,
-  within,
-  waitFor,
-} from '@testing-library/react';
+import { render, screen, fireEvent, act, within, waitFor } from '@testing-library/react';
 import i18n from 'i18n';
 import ACTION_TYPES from '../TreeViewActionTypes';
 import { getTreeStore, treeStores } from '../treeViewStore';
 import TreeView from '../TreeView';
-import {
-  deferred,
-  getChildren,
-  getItem,
-  getPath,
-  loadActions,
-  makePage,
-} from './mockTree';
+import { deferred, getChildren, getItem, getPath, loadActions, makePage } from './mockTree';
 
 const TREE_ID = 'pages';
 
@@ -30,15 +16,9 @@ function seedTree(actions) {
 
 // Store a tree with each parent in `expandedIds` loaded from the mock tree and expanded. An earlier mount can leave a
 // tree in this state.
-function saveTree({
-  expandedIds = [],
-  storedCurrentId = null,
-  actions = [],
-} = {}) {
+function saveTree({ expandedIds = [], storedCurrentId = null, actions = [] } = {}) {
   seedTree([
-    ...[0, ...expandedIds].flatMap((parentId) =>
-      loadActions(parentId, getChildren(parentId)),
-    ),
+    ...[0, ...expandedIds].flatMap((parentId) => loadActions(parentId, getChildren(parentId))),
     ...expandedIds.map((id) => ({ type: ACTION_TYPES.EXPAND_ITEM, id })),
     ...actions,
     ...(storedCurrentId === null
@@ -52,9 +32,7 @@ function makeProps(overrides = {}) {
     treeId: TREE_ID,
     label: 'Site pages',
     titleRowText: 'My site',
-    fetchChildren: jest.fn((parentId) =>
-      Promise.resolve(getChildren(parentId)),
-    ),
+    fetchChildren: jest.fn((parentId) => Promise.resolve(getChildren(parentId))),
     ...overrides,
   };
 }
@@ -93,9 +71,7 @@ function getTopList() {
 
 // Get the group below the item whose link is named `name`, or null when the item is not expanded.
 function getGroup(name) {
-  return getLink(name).parentElement.querySelector(
-    ':scope > .tree-view__group',
-  );
+  return getLink(name).parentElement.querySelector(':scope > .tree-view__group');
 }
 
 function isItemExpanded(link) {
@@ -103,9 +79,7 @@ function isItemExpanded(link) {
 }
 
 function hasItemToggle(link) {
-  return Boolean(
-    link.parentElement.querySelector(':scope > .tree-view__toggle'),
-  );
+  return Boolean(link.parentElement.querySelector(':scope > .tree-view__toggle'));
 }
 
 function getToggle(name) {
@@ -121,11 +95,7 @@ async function withoutNavigationReport(callback) {
   // eslint-disable-next-line no-console
   const originalConsoleError = console.error;
   const spy = jest.spyOn(console, 'error').mockImplementation((...args) => {
-    if (
-      !String(args[0] && args[0].message).startsWith(
-        'Not implemented: navigation',
-      )
-    ) {
+    if (!String(args[0] && args[0].message).startsWith('Not implemented: navigation')) {
       originalConsoleError(...args);
     }
   });
@@ -142,9 +112,7 @@ function withTooManyText(text, callback) {
   const spy = jest
     .spyOn(i18n, '_t')
     .mockImplementation((key, fallback) =>
-      key === 'Admin.TREEVIEW_TOO_MANY'
-        ? text
-        : translate.call(i18n, key, fallback),
+      key === 'Admin.TREEVIEW_TOO_MANY' ? text : translate.call(i18n, key, fallback),
     );
   try {
     callback();
@@ -197,9 +165,7 @@ function deferredServer() {
     return response.promise;
   });
   const respond = (parentId, value) => {
-    const index = pendingRequests.findIndex(
-      (request) => request.parentId === parentId,
-    );
+    const index = pendingRequests.findIndex((request) => request.parentId === parentId);
     const [{ response }] = pendingRequests.splice(index, 1);
     response.resolve(value);
   };
@@ -250,23 +216,15 @@ test('TreeView renders the stored items with the tree markup and makes no reques
   expect(item.tagName).toBe('LI');
   expect(item.getAttribute('data-id')).toBe('4');
   expect(item.getAttribute('data-recordtype')).toBe('Page');
-  expect([...item.classList]).toEqual([
-    'tree-view__item',
-    'class-Page',
-    'status-modified',
-  ]);
+  expect([...item.classList]).toEqual(['tree-view__item', 'class-Page', 'status-modified']);
   expect(item.querySelector('.tree-view__toggle')).toBeNull();
-  expect(leaf.className).toBe(
-    'tree-view__link tree-view__link--status-modified',
-  );
+  expect(leaf.className).toBe('tree-view__link tree-view__link--status-modified');
   expect(leaf.getAttribute('href')).toBe('admin/pages/edit/show/4');
   expect(leaf.getAttribute('title')).toBe('(Record type: Page) Contact us');
   expect(hasItemToggle(leaf)).toBe(false);
   expect(leaf.hasAttribute('aria-current')).toBe(false);
   const [icon, title, badge] = leaf.children;
-  expect(icon.className).toBe(
-    'tree-view__icon record-icon font-icon-page class-Page',
-  );
+  expect(icon.className).toBe('tree-view__icon record-icon font-icon-page class-Page');
   expect(icon.getAttribute('aria-hidden')).toBe('true');
   expect(title.className).toBe('tree-view__title');
   expect(title.textContent).toBe('Contact us');
@@ -280,9 +238,7 @@ test('TreeView renders the stored items with the tree markup and makes no reques
     'tree-view__item--expanded',
     'class-Page',
   ]);
-  expect(getToggle('About us').firstChild.getAttribute('aria-hidden')).toBe(
-    'true',
-  );
+  expect(getToggle('About us').firstChild.getAttribute('aria-hidden')).toBe('true');
   const group = getGroup('About us');
   expect(group.parentElement).toBe(parent.parentElement);
   expect([...group.classList]).toEqual(['tree-view__group']);
@@ -295,9 +251,7 @@ test('TreeView renders the stored items with the tree markup and makes no reques
   expect(queryLink('Jane Doe')).toBeNull();
 
   fireEvent.click(getToggle('Our team'));
-  const externalBadge = within(getLink('Staff intranet External')).getByText(
-    'External',
-  );
+  const externalBadge = within(getLink('Staff intranet External')).getByText('External');
   expect(externalBadge.className).toBe('status-badge');
   expect(within(getLink('History Draft')).getByText('Draft').className).toBe(
     'status-badge status-badge--draft',
@@ -368,30 +322,22 @@ test('TreeView renders the title of each status flag on its badge, and no title 
   );
   renderTree(makeProps());
 
-  expect(
-    within(getLink('Titled Modified'))
-      .getByText('Modified')
-      .getAttribute('title'),
-  ).toBe('Item has unpublished changes');
-  expect(
-    within(getLink('Untitled External'))
-      .getByText('External')
-      .hasAttribute('title'),
-  ).toBe(false);
+  expect(within(getLink('Titled Modified')).getByText('Modified').getAttribute('title')).toBe(
+    'Item has unpublished changes',
+  );
+  expect(within(getLink('Untitled External')).getByText('External').hasAttribute('title')).toBe(
+    false,
+  );
 });
 
 test('TreeView renders an item whose status flags are not an array with no status flag and a prop type warning', () => {
   const keyedFlags = { statusFlags: { modified: 'Modified' } };
   seedTree([
-    ...loadActions(0, [
-      makePage(1, 0, 'Keyed flags', { ...keyedFlags, hasChildren: true }),
-    ]),
+    ...loadActions(0, [makePage(1, 0, 'Keyed flags', { ...keyedFlags, hasChildren: true })]),
     ...loadActions(1, [makePage(2, 1, 'Child')]),
     { type: ACTION_TYPES.EXPAND_ITEM, id: 1 },
   ]);
-  const consoleError = jest
-    .spyOn(console, 'error')
-    .mockImplementation(() => {});
+  const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
   renderTree(makeProps());
 
   expect([...getLink('Keyed flags').classList]).toEqual(['tree-view__link']);
@@ -409,12 +355,10 @@ test('TreeView collapses and expands the whole tree from the title row', () => {
   saveTree();
   const { container } = renderTree(makeProps());
   const titleRow = container.querySelector('.tree-view__title-row');
-  expect(getTitleRowToggle().firstChild.getAttribute('aria-hidden')).toBe(
-    'true',
+  expect(getTitleRowToggle().firstChild.getAttribute('aria-hidden')).toBe('true');
+  expect(screen.getByRole('button', { name: 'Toggle children of My site' })).toBe(
+    getTitleRowToggle(),
   );
-  expect(
-    screen.getByRole('button', { name: 'Toggle children of My site' }),
-  ).toBe(getTitleRowToggle());
   expect(getTitleRowToggle().getAttribute('aria-expanded')).toBe('true');
 
   fireEvent.click(getTitleRowToggle());
@@ -464,9 +408,7 @@ test('TreeView loads children on the first expand only, showing a loading item m
   expect(props.fetchChildren.mock.calls).toEqual([[2]]);
   expect(isItemExpanded(getLink('About us'))).toBe(true);
   const group = getGroup('About us');
-  expect(group.querySelector('.tree-view__item--loading').textContent).toBe(
-    'Loading...',
-  );
+  expect(group.querySelector('.tree-view__item--loading').textContent).toBe('Loading...');
 
   response.resolve(getChildren(2));
   await flush();
@@ -485,9 +427,7 @@ test('TreeView loads children on the first expand only, showing a loading item m
 test('TreeView loads the children of an expanded item the server sent as a leaf', async () => {
   saveTree({ actions: [{ type: ACTION_TYPES.EXPAND_ITEM, id: 4 }] });
   const props = makeProps({
-    fetchChildren: jest.fn(() =>
-      Promise.resolve([makePage(10, 4, 'Directions')]),
-    ),
+    fetchChildren: jest.fn(() => Promise.resolve([makePage(10, 4, 'Directions')])),
   });
   renderTree(props);
 
@@ -507,9 +447,7 @@ test('TreeView shows a parent whose children turn out empty as a leaf', async ()
   const parent = getLink('About us');
   expect(hasItemToggle(parent)).toBe(false);
   expect(getToggle('About us')).toBeNull();
-  expect(
-    parent.parentElement.classList.contains('tree-view__item--expanded'),
-  ).toBe(false);
+  expect(parent.parentElement.classList.contains('tree-view__item--expanded')).toBe(false);
   expect(document.querySelector('.tree-view__group')).toBeNull();
 });
 
@@ -528,25 +466,19 @@ test('TreeView shows a failed item that retries only when activated', async () =
     name: 'Failed to load. Try again',
   });
   expect(failed.tagName).toBe('BUTTON');
-  expect(failed.parentElement.className).toBe(
-    'tree-view__item tree-view__item--failed',
-  );
+  expect(failed.parentElement.className).toBe('tree-view__item tree-view__item--failed');
 
   fireEvent.click(getToggle('About us'));
   fireEvent.click(getToggle('About us'));
   await flush();
   expect(fetchChildren).toHaveBeenCalledTimes(1);
 
-  fireEvent.click(
-    screen.getByRole('button', { name: 'Failed to load. Try again' }),
-  );
+  fireEvent.click(screen.getByRole('button', { name: 'Failed to load. Try again' }));
   await flush();
 
   expect(fetchChildren.mock.calls).toEqual([[2], [2]]);
   expect(getLink('Our team')).not.toBeNull();
-  expect(
-    screen.queryByRole('button', { name: 'Failed to load. Try again' }),
-  ).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Failed to load. Try again' })).toBeNull();
 });
 
 test('TreeView shows a too-many item under a limited parent, which calls onShowAsList and loads no children', async () => {
@@ -561,12 +493,8 @@ test('TreeView shows a too-many item under a limited parent, which calls onShowA
   const parent = getLink('News');
   expect(isItemExpanded(parent)).toBe(true);
   const link = getLink('show as list');
-  expect(link.parentElement.className).toBe(
-    'tree-view__item tree-view__item--too-many',
-  );
-  expect(link.parentElement.textContent).toBe(
-    'Too many records (show as list)',
-  );
+  expect(link.parentElement.className).toBe('tree-view__item tree-view__item--too-many');
+  expect(link.parentElement.textContent).toBe('Too many records (show as list)');
   expect(link.getAttribute('href')).toBe('admin/pages?ParentID=3');
 
   await withoutNavigationReport(() => {
@@ -663,9 +591,7 @@ test('TreeView highlights one item, moving it to the clicked item until the curr
   expect(getCurrentTitles()).toEqual(['Home']);
   // The `tree-view__link--status-modified` modifier colours the highlight.
   expect(
-    getLink('Contact us Modified').classList.contains(
-      'tree-view__link--status-modified',
-    ),
+    getLink('Contact us Modified').classList.contains('tree-view__link--status-modified'),
   ).toBe(true);
 
   fireEvent.click(getLink('About us'));
@@ -756,9 +682,7 @@ test('TreeView calls the latest callbacks', async () => {
   expect(firstOnOpen).not.toHaveBeenCalled();
   expect(latest).toHaveBeenCalledTimes(1);
 
-  const fetchChildren = jest.fn((parentId) =>
-    Promise.resolve(getChildren(parentId)),
-  );
+  const fetchChildren = jest.fn((parentId) => Promise.resolve(getChildren(parentId)));
   rerender({ ...props, onOpen: latest, fetchChildren });
   fireEvent.click(getToggle('About us'));
   await flush();
@@ -773,9 +697,7 @@ test('TreeView marks the current item from the prop, given as a number or a stri
   expect(document.querySelectorAll('[aria-current]')).toHaveLength(1);
 
   rerender(makeProps({ currentId: '4' }));
-  expect(getLink('Contact us Modified').getAttribute('aria-current')).toBe(
-    'page',
-  );
+  expect(getLink('Contact us Modified').getAttribute('aria-current')).toBe('page');
   expect(document.querySelectorAll('[aria-current]')).toHaveLength(1);
 
   rerender(makeProps({ currentId: null }));
@@ -888,9 +810,7 @@ test('TreeView repeats no request, reveal or reload when it is given new functio
 
 test('TreeView ignores the path of a current item that changed while it was fetched', async () => {
   const path = deferred();
-  const fetchPath = jest.fn((id) =>
-    id === 8 ? path.promise : Promise.resolve(getPath(id)),
-  );
+  const fetchPath = jest.fn((id) => (id === 8 ? path.promise : Promise.resolve(getPath(id))));
   const props = makeProps({ currentId: 8, fetchPath });
   const { rerender } = renderTree(props);
   await flush();
@@ -902,9 +822,7 @@ test('TreeView ignores the path of a current item that changed while it was fetc
 
   expect(isItemExpanded(getLink('About us'))).toBe(false);
   expect(props.fetchChildren.mock.calls).toEqual([[0]]);
-  expect(getLink('Contact us Modified').getAttribute('aria-current')).toBe(
-    'page',
-  );
+  expect(getLink('Contact us Modified').getAttribute('aria-current')).toBe('page');
 });
 
 test('TreeView reloads the children on the chain of the current item that lack the next item down', async () => {
@@ -927,9 +845,7 @@ test('TreeView reloads the children on the chain of the current item that lack t
 
 test('TreeView asks for the path of a current item its stored parent no longer holds', async () => {
   saveMovedItemTree();
-  const fetchChildren = jest.fn((parentId) =>
-    Promise.resolve(movedServer[parentId]),
-  );
+  const fetchChildren = jest.fn((parentId) => Promise.resolve(movedServer[parentId]));
   const fetchPath = jest.fn((id) => Promise.resolve(id === 23 ? [20] : [21]));
   const props = makeProps({ currentId: 23, fetchChildren, fetchPath });
   const { rerender } = renderTree(props);
@@ -975,9 +891,7 @@ test('TreeView does not treat a current item missing from the reloaded children 
 
   expect(getLink('Moved').getAttribute('aria-current')).toBe('page');
   expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
-  expect(Element.prototype.scrollIntoView.mock.instances[0]).toBe(
-    getLink('Moved'),
-  );
+  expect(Element.prototype.scrollIntoView.mock.instances[0]).toBe(getLink('Moved'));
 });
 
 test('TreeView scrolls the current item into view again when it returns after no item was current', () => {
@@ -989,9 +903,7 @@ test('TreeView scrolls the current item into view again when it returns after no
   rerender(makeProps({ currentId: 6 }));
 
   expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(2);
-  expect(Element.prototype.scrollIntoView.mock.instances[1]).toBe(
-    getLink('History Draft'),
-  );
+  expect(Element.prototype.scrollIntoView.mock.instances[1]).toBe(getLink('History Draft'));
 });
 
 test('TreeView scrolls the current item into view once per current item, not each time it is shown', () => {
@@ -1005,9 +917,7 @@ test('TreeView scrolls the current item into view once per current item, not eac
 
   fireEvent.click(getTitleRowToggle());
   expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
-  expect(Element.prototype.scrollIntoView.mock.instances[0]).toBe(
-    getLink('History Draft'),
-  );
+  expect(Element.prototype.scrollIntoView.mock.instances[0]).toBe(getLink('History Draft'));
 
   fireEvent.click(getToggle('About us'));
   fireEvent.click(getToggle('About us'));
@@ -1017,18 +927,14 @@ test('TreeView scrolls the current item into view once per current item, not eac
 
   rerender(makeProps({ currentId: 4 }));
   expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(2);
-  expect(Element.prototype.scrollIntoView.mock.instances[1]).toBe(
-    getLink('Contact us Modified'),
-  );
+  expect(Element.prototype.scrollIntoView.mock.instances[1]).toBe(getLink('Contact us Modified'));
 });
 
 test('TreeView renders a remount from the saved state at once, as the user left it, with no request', async () => {
   const fetchPath = jest.fn((id) => Promise.resolve(getPath(id)));
   const props = makeProps({ currentId: 7, fetchPath });
   const first = renderTree(props);
-  expect((await findLink('Jane Doe')).getAttribute('aria-current')).toBe(
-    'page',
-  );
+  expect((await findLink('Jane Doe')).getAttribute('aria-current')).toBe('page');
   fireEvent.click(getToggle('Our team'));
   fireEvent.click(getTitleRowToggle());
   first.unmount();
@@ -1064,9 +970,7 @@ test('TreeView keeps the scroll offset across a remount, then brings the current
 
   expect(container.querySelector('.scroll-container').scrollTop).toBe(120);
   expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
-  expect(Element.prototype.scrollIntoView.mock.instances[0]).toBe(
-    getLink('History Draft'),
-  );
+  expect(Element.prototype.scrollIntoView.mock.instances[0]).toBe(getLink('History Draft'));
   expect(offsetWhenScrolled).toBe(120);
 });
 
@@ -1153,17 +1057,13 @@ test('TreeView keeps two trees with different ids apart', async () => {
 
   const filesNav = screen.getByRole('navigation', { name: 'Files' });
   fireEvent.click(getToggle('About us'));
-  fireEvent.click(
-    filesNav.querySelector('.tree-view__title-row > .tree-view__toggle'),
-  );
+  fireEvent.click(filesNav.querySelector('.tree-view__title-row > .tree-view__toggle'));
   await flush();
 
   expect(pages.fetchChildren.mock.calls).toEqual([[0], [2]]);
   expect(files.fetchChildren.mock.calls).toEqual([[0]]);
   expect(
-    within(screen.getByRole('navigation', { name: 'Site pages' })).getAllByRole(
-      'link',
-    ),
+    within(screen.getByRole('navigation', { name: 'Site pages' })).getAllByRole('link'),
   ).toHaveLength(6);
   expect(within(filesNav).queryAllByRole('link')).toEqual([]);
 });
@@ -1249,10 +1149,7 @@ test('TreeView reloads the top level and each expanded parent with the items kep
   expect(getLink('Events')).not.toBeNull();
   expect(getLink('History Draft')).not.toBeNull();
 
-  respond(2, [
-    getItem(5),
-    { ...getItem(6), treeTitle: 'Our history', statusFlags: [] },
-  ]);
+  respond(2, [getItem(5), { ...getItem(6), treeTitle: 'Our history', statusFlags: [] }]);
   await flush();
   expect(getLink('Our history').getAttribute('aria-current')).toBe('page');
   expect(fetchPath).not.toHaveBeenCalled();
@@ -1295,9 +1192,7 @@ test('TreeView keeps the old items and shows no failed item when a reload fails,
   rerender({ ...props, reloadKey: 1 });
   await flush();
   expect(getLink('Our team')).not.toBeNull();
-  expect(
-    screen.queryByRole('button', { name: 'Failed to load. Try again' }),
-  ).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Failed to load. Try again' })).toBeNull();
 
   rerender({ ...props, reloadKey: 2 });
   await flush();
@@ -1386,9 +1281,7 @@ test('TreeView reveals an item selected during a reload that then takes it out o
   expect(fetchPath.mock.calls).toEqual([[22]]);
 
   respond(21, [movedUnderBeta]);
-  const link = await waitFor(() =>
-    within(getGroup('Beta')).getByRole('link', { name: 'Moved' }),
-  );
+  const link = await waitFor(() => within(getGroup('Beta')).getByRole('link', { name: 'Moved' }));
   expect(link.getAttribute('aria-current')).toBe('page');
 });
 
@@ -1399,9 +1292,7 @@ test('TreeView loads an expanded parent again after it was limited for one reloa
     if (parentId === 0) {
       return Promise.resolve(
         getChildren(0).map((item) =>
-          item.id === 2
-            ? { ...item, limited, listViewUrl: 'admin/pages?ParentID=2' }
-            : item,
+          item.id === 2 ? { ...item, limited, listViewUrl: 'admin/pages?ParentID=2' } : item,
         ),
       );
     }
@@ -1422,24 +1313,18 @@ test('TreeView loads an expanded parent again after it was limited for one reloa
 
 test('TreeView reveals the current item under its new parent after a reload', async () => {
   saveMovedItemTree({ storedCurrentId: 22 });
-  const fetchChildren = jest.fn((parentId) =>
-    Promise.resolve(movedServer[parentId]),
-  );
+  const fetchChildren = jest.fn((parentId) => Promise.resolve(movedServer[parentId]));
   const fetchPath = jest.fn(() => Promise.resolve([21]));
   const props = makeProps({ currentId: 22, fetchChildren, fetchPath });
   const { rerender } = renderTree(props);
   expect(getLink('Moved').getAttribute('aria-current')).toBe('page');
 
   rerender({ ...props, reloadKey: 1 });
-  const link = await waitFor(() =>
-    within(getGroup('Beta')).getByRole('link', { name: 'Moved' }),
-  );
+  const link = await waitFor(() => within(getGroup('Beta')).getByRole('link', { name: 'Moved' }));
 
   expect(fetchChildren.mock.calls).toEqual([[0], [20], [21]]);
   expect(fetchPath.mock.calls).toEqual([[22]]);
-  expect(
-    within(getGroup('Alpha')).queryByRole('link', { name: 'Moved' }),
-  ).toBeNull();
+  expect(within(getGroup('Alpha')).queryByRole('link', { name: 'Moved' })).toBeNull();
   expect(isItemExpanded(getLink('Beta'))).toBe(true);
   expect(link.getAttribute('aria-current')).toBe('page');
 });
@@ -1466,9 +1351,7 @@ test('TreeView reveals a moved current item when a second reload starts before t
     firstResponses[0].resolve(movedServer[0]);
     firstResponses[20].resolve(movedServer[20]);
   });
-  const link = await waitFor(() =>
-    within(getGroup('Beta')).getByRole('link', { name: 'Moved' }),
-  );
+  const link = await waitFor(() => within(getGroup('Beta')).getByRole('link', { name: 'Moved' }));
 
   expect(fetchChildren.mock.calls).toEqual([[0], [20], [0], [20], [21]]);
   expect(fetchPath.mock.calls).toEqual([[22]]);
@@ -1480,14 +1363,10 @@ test('TreeView loads the children of an expanded parent that a reload shows is n
   const news = getItem(3);
   const story = makePage(30, 3, 'Story');
   const server = {
-    0: getChildren(0).map((item) =>
-      item.id === 3 ? { ...news, limited: false } : item,
-    ),
+    0: getChildren(0).map((item) => (item.id === 3 ? { ...news, limited: false } : item)),
     3: [story],
   };
-  const fetchChildren = jest.fn((parentId) =>
-    Promise.resolve(server[parentId]),
-  );
+  const fetchChildren = jest.fn((parentId) => Promise.resolve(server[parentId]));
   const props = makeProps({ fetchChildren });
   const { rerender } = renderTree(props);
   fireEvent.click(getToggle('News'));
@@ -1514,9 +1393,7 @@ test('TreeView leaves a collapsed ancestor and a collapsed title row collapsed a
     2: getChildren(2),
     5: [{ ...getItem(7), treeTitle: 'Jane Smith' }],
   };
-  const fetchChildren = jest.fn((parentId) =>
-    Promise.resolve(server[parentId]),
-  );
+  const fetchChildren = jest.fn((parentId) => Promise.resolve(server[parentId]));
   const fetchPath = jest.fn(() => Promise.resolve([2, 5]));
   const props = makeProps({ currentId: 7, fetchChildren, fetchPath });
   const { rerender } = renderTree(props);
@@ -1551,9 +1428,7 @@ test('TreeView shows no current item and no failed item after a reload drops an 
 
   expect(queryLink('History Draft')).toBeNull();
   expect(document.querySelectorAll('[aria-current]')).toHaveLength(0);
-  expect(
-    screen.queryByRole('button', { name: 'Failed to load. Try again' }),
-  ).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Failed to load. Try again' })).toBeNull();
   expect(isItemExpanded(getLink('About us'))).toBe(true);
 
   rerender({ ...props, reloadKey: 2 });
@@ -1561,9 +1436,7 @@ test('TreeView shows no current item and no failed item after a reload drops an 
   rerender({ ...props, reloadKey: 3 });
   await flush();
   expect(fetchPath.mock.calls).toEqual([[6], [6], [6]]);
-  expect(
-    screen.queryByRole('button', { name: 'Failed to load. Try again' }),
-  ).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Failed to load. Try again' })).toBeNull();
 });
 
 test('TreeView asks once for the path of an item selected during a reload while the children of its parent are still loading', async () => {
@@ -1587,9 +1460,7 @@ test('TreeView asks once for the path of an item selected during a reload while 
   expect(fetchPath.mock.calls).toEqual([[7]]);
 
   respond(5, getChildren(5));
-  expect((await findLink('Jane Doe')).getAttribute('aria-current')).toBe(
-    'page',
-  );
+  expect((await findLink('Jane Doe')).getAttribute('aria-current')).toBe('page');
   expect(fetchPath.mock.calls).toEqual([[7]]);
 });
 
@@ -1614,18 +1485,14 @@ test('TreeView asks once for the path of an item it is remounted on during a rel
   expect(fetchPath.mock.calls).toEqual([[7]]);
 
   respond(5, getChildren(5));
-  expect((await findLink('Jane Doe')).getAttribute('aria-current')).toBe(
-    'page',
-  );
+  expect((await findLink('Jane Doe')).getAttribute('aria-current')).toBe('page');
   expect(fetchPath.mock.calls).toEqual([[7]]);
 });
 
 test('TreeView reveals a current item moved under a limited parent once, and leaves that parent collapsed afterwards', async () => {
   saveMovedItemTree({ storedCurrentId: 22 });
   const server = { 0: [alpha, { ...beta, limited: true }], 20: [added] };
-  const fetchChildren = jest.fn((parentId) =>
-    Promise.resolve(server[parentId]),
-  );
+  const fetchChildren = jest.fn((parentId) => Promise.resolve(server[parentId]));
   const fetchPath = jest.fn(() => Promise.resolve([21]));
   const props = makeProps({ currentId: 22, fetchChildren, fetchPath });
   const { rerender } = renderTree(props);
@@ -1649,9 +1516,7 @@ test('TreeView loads an expanded parent again when it stops being limited while 
   const { fetchChildren, respond } = deferredServer();
   const topLevel = (limited) =>
     getChildren(0).map((item) =>
-      item.id === 2
-        ? { ...item, limited, listViewUrl: 'admin/pages?ParentID=2' }
-        : item,
+      item.id === 2 ? { ...item, limited, listViewUrl: 'admin/pages?ParentID=2' } : item,
     );
   const props = makeProps({ fetchChildren });
   const { rerender } = renderTree(props);
@@ -1678,9 +1543,7 @@ test('TreeView reloads only the parent of each reloaded item, the item and the i
     2: getChildren(2),
     5: [{ ...getItem(7), treeTitle: 'Jane Smith' }, ...getChildren(5).slice(1)],
   };
-  const fetchChildren = jest.fn((parentId) =>
-    Promise.resolve(server[parentId]),
-  );
+  const fetchChildren = jest.fn((parentId) => Promise.resolve(server[parentId]));
   const props = makeProps({ fetchChildren });
   const { rerender } = renderTree(props);
 
@@ -1736,9 +1599,7 @@ test.each([
       20: [added],
       21: [other, movedUnderBeta],
     };
-    const fetchChildren = jest.fn((parentId) =>
-      Promise.resolve(server[parentId]),
-    );
+    const fetchChildren = jest.fn((parentId) => Promise.resolve(server[parentId]));
     const props = makeProps({
       currentId: 22,
       fetchChildren,
@@ -1750,9 +1611,7 @@ test.each([
     await flush();
     expandTitleRow();
 
-    expect(
-      within(getGroup('Beta')).getByRole('link', { name: 'Moved' }),
-    ).toBeTruthy();
+    expect(within(getGroup('Beta')).getByRole('link', { name: 'Moved' })).toBeTruthy();
   },
 );
 
@@ -1764,10 +1623,7 @@ test('TreeView ignores a response from before a reload of its parent, and keeps 
   rerender({ ...props, reloadKey: 1 });
 
   rerender({ ...props, reloadKey: 2, reloadIds: [7] });
-  respond(2, [
-    getItem(5),
-    { ...getItem(6), treeTitle: 'Our history', statusFlags: [] },
-  ]);
+  respond(2, [getItem(5), { ...getItem(6), treeTitle: 'Our history', statusFlags: [] }]);
   respond(5, [{ ...getItem(7), treeTitle: 'Jane Old' }]);
   await flush();
 
@@ -1781,23 +1637,17 @@ test('TreeView ignores a response from before a reload of its parent, and keeps 
 
 test('TreeView reveals the reloaded current item under its new parent after a reload of the item only', async () => {
   saveMovedItemTree({ storedCurrentId: 22 });
-  const fetchChildren = jest.fn((parentId) =>
-    Promise.resolve(movedServer[parentId]),
-  );
+  const fetchChildren = jest.fn((parentId) => Promise.resolve(movedServer[parentId]));
   const fetchPath = jest.fn(() => Promise.resolve([21]));
   const props = makeProps({ currentId: 22, fetchChildren, fetchPath });
   const { rerender } = renderTree(props);
 
   rerender({ ...props, reloadKey: 1, reloadIds: [22] });
-  const link = await waitFor(() =>
-    within(getGroup('Beta')).getByRole('link', { name: 'Moved' }),
-  );
+  const link = await waitFor(() => within(getGroup('Beta')).getByRole('link', { name: 'Moved' }));
 
   expect(fetchChildren.mock.calls).toEqual([[20], [21]]);
   expect(fetchPath.mock.calls).toEqual([[22]]);
-  expect(
-    within(getGroup('Alpha')).queryByRole('link', { name: 'Moved' }),
-  ).toBeNull();
+  expect(within(getGroup('Alpha')).queryByRole('link', { name: 'Moved' })).toBeNull();
   expect(link.getAttribute('aria-current')).toBe('page');
 });
 

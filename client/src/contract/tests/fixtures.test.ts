@@ -7,61 +7,57 @@ import { expect, test } from 'vitest';
 import { checkFixtures } from '../checkFixtures';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const samplesDir = path.resolve(
-    here,
-    '../../../../tests/contract/samples/error',
-);
+const samplesDir = path.resolve(here, '../../../../tests/contract/samples/error');
 
 test('the recorded API fixtures pass the contract', () => {
-    const fixtureDir = path.resolve(here, '../../../../tests/fixtures/api');
-    expect(fs.readdirSync(fixtureDir)).toContain('ss-boot.shell-page.json');
-    expect(checkFixtures(fixtureDir)).toEqual([]);
+  const fixtureDir = path.resolve(here, '../../../../tests/fixtures/api');
+  expect(fs.readdirSync(fixtureDir)).toContain('ss-boot.shell-page.json');
+  expect(checkFixtures(fixtureDir)).toEqual([]);
 });
 
 test('a mixed folder gives exactly the expected failures', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fixtures-'));
-    try {
-        fs.copyFileSync(
-            path.join(samplesDir, 'valid.spec-example.json'),
-            path.join(dir, 'error.good.json'),
-        );
-        fs.copyFileSync(
-            path.join(samplesDir, 'invalid.required.missing-code.json'),
-            path.join(dir, 'error.bad.json'),
-        );
-        fs.writeFileSync(path.join(dir, 'nope.x.json'), '{}');
-        fs.writeFileSync(path.join(dir, 'error.broken.json'), '{ "status": ');
-        fs.writeFileSync(path.join(dir, '.gitkeep'), '');
-        fs.writeFileSync(path.join(dir, 'notes.txt'), 'not a fixture');
-        const sorted = checkFixtures(dir).sort(
-            (a, b) =>
-                a.file.localeCompare(b.file) || a.path.localeCompare(b.path),
-        );
-        expect(sorted).toHaveLength(3);
-        expect(
-            sorted.map(({ file, path: failurePath, keyword }) => ({
-                file,
-                path: failurePath,
-                keyword,
-            })),
-        ).toEqual([
-            { file: 'error.bad.json', path: '/errors/0', keyword: 'required' },
-            { file: 'error.broken.json', path: '/', keyword: 'json' },
-            { file: 'nope.x.json', path: '/', keyword: 'fixture-name' },
-        ]);
-        expect(sorted[0].message).toBe("must have required property 'code'");
-        expect(sorted[1].message.length).toBeGreaterThan(0);
-        expect(sorted[2].message).toContain('nope');
-    } finally {
-        fs.rmSync(dir, { recursive: true, force: true });
-    }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fixtures-'));
+  try {
+    fs.copyFileSync(
+      path.join(samplesDir, 'valid.spec-example.json'),
+      path.join(dir, 'error.good.json'),
+    );
+    fs.copyFileSync(
+      path.join(samplesDir, 'invalid.required.missing-code.json'),
+      path.join(dir, 'error.bad.json'),
+    );
+    fs.writeFileSync(path.join(dir, 'nope.x.json'), '{}');
+    fs.writeFileSync(path.join(dir, 'error.broken.json'), '{ "status": ');
+    fs.writeFileSync(path.join(dir, '.gitkeep'), '');
+    fs.writeFileSync(path.join(dir, 'notes.txt'), 'not a fixture');
+    const sorted = checkFixtures(dir).sort(
+      (a, b) => a.file.localeCompare(b.file) || a.path.localeCompare(b.path),
+    );
+    expect(sorted).toHaveLength(3);
+    expect(
+      sorted.map(({ file, path: failurePath, keyword }) => ({
+        file,
+        path: failurePath,
+        keyword,
+      })),
+    ).toEqual([
+      { file: 'error.bad.json', path: '/errors/0', keyword: 'required' },
+      { file: 'error.broken.json', path: '/', keyword: 'json' },
+      { file: 'nope.x.json', path: '/', keyword: 'fixture-name' },
+    ]);
+    expect(sorted[0].message).toBe("must have required property 'code'");
+    expect(sorted[1].message.length).toBeGreaterThan(0);
+    expect(sorted[2].message).toContain('nope');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('an empty folder gives no failures', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fixtures-'));
-    try {
-        expect(checkFixtures(dir)).toEqual([]);
-    } finally {
-        fs.rmSync(dir, { recursive: true, force: true });
-    }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fixtures-'));
+  try {
+    expect(checkFixtures(dir)).toEqual([]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });

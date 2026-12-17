@@ -48,10 +48,7 @@ async function appBoot() {
     // Enable top-level css selectors for react-dependant entwine sections
     if (window.jQuery) {
       // need to separate class adds ...because entwine...
-      window
-        .jQuery('body')
-        .addClass('js-react-boot')
-        .addClass('js-injector-boot');
+      window.jQuery('body').addClass('js-react-boot').addClass('js-injector-boot');
     }
   });
 

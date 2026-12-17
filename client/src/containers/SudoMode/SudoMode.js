@@ -37,10 +37,7 @@ const withSudoMode = (WrappedComponent) => {
     if (!isSudoModeActive()) {
       return (
         <SudoModePasswordField
-          verifyMessage={i18n._t(
-            'Admin.VERIFY_ITS_YOU',
-            "Verify it's you first.",
-          )}
+          verifyMessage={i18n._t('Admin.VERIFY_ITS_YOU', "Verify it's you first.")}
           onSuccess={() => setActive(true)}
           autocomplete="off"
         />

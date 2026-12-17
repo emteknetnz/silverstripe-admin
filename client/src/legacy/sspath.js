@@ -153,10 +153,7 @@ var $window = $(window),
           : relObj.doubleSlash || absObj.doubleSlash,
         authority = relObj.authority || absObj.authority,
         hasPath = relObj.pathname !== '',
-        pathname = path.makePathAbsolute(
-          relObj.pathname || absObj.filename,
-          absObj.pathname,
-        ),
+        pathname = path.makePathAbsolute(relObj.pathname || absObj.filename, absObj.pathname),
         search = relObj.search || (!hasPath && absObj.search) || '',
         hash = relObj.hash;
 
@@ -167,10 +164,7 @@ var $window = $(window),
     // 2013-12-06 ischommer: Customized to merge with existing keys
     addSearchParams: function (url, params) {
       var u = path.parseUrl(url),
-        params =
-          typeof params === 'string'
-            ? path.convertSearchToArray(params)
-            : params,
+        params = typeof params === 'string' ? path.convertSearchToArray(params) : params,
         newParams = $.extend(path.convertSearchToArray(u.search), params),
         paramStr = path.convertObjectToSearch(newParams);
 
@@ -207,9 +201,7 @@ var $window = $(window),
     convertObjectToSearch(params) {
       let encodedParts = [];
       for (var key in params) {
-        encodedParts.push(
-          encodeURIComponent(key) + '=' + encodeURIComponent(params[key]),
-        );
+        encodedParts.push(encodeURIComponent(key) + '=' + encodeURIComponent(params[key]));
       }
       return encodedParts.join('&');
     },
@@ -263,9 +255,7 @@ var $window = $(window),
 
     //remove the preceding hash, any query params, and dialog notations
     cleanHash: function (hash) {
-      return path.stripHash(
-        hash.replace(/\?.*$/, '').replace(dialogHashKey, ''),
-      );
+      return path.stripHash(hash.replace(/\?.*$/, '').replace(dialogHashKey, ''));
     },
 
     //check whether a url is referencing the same domain, or an external domain or different protocol

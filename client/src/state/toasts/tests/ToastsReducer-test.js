@@ -1,16 +1,7 @@
 /* global jest, describe, beforeEach, it, expect */
 
 import reducer from '../ToastsReducer';
-import {
-  display,
-  dismiss,
-  info,
-  error,
-  success,
-  warning,
-  pause,
-  resume,
-} from '../ToastsActions';
+import { display, dismiss, info, error, success, warning, pause, resume } from '../ToastsActions';
 import { STAY_TIME, FADEOUT_TIME } from '../ToastConstants';
 
 jest.useFakeTimers();

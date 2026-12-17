@@ -26,12 +26,7 @@ const GridFieldActions = ({ schema }) => {
     }, []);
 
     const dropdownMenuProps = { end: true };
-    const dropdownToggleClassNames = [
-      'action-menu__toggle',
-      'btn',
-      'btn--no-text',
-      'btn-sm',
-    ];
+    const dropdownToggleClassNames = ['action-menu__toggle', 'btn', 'btn--no-text', 'btn-sm'];
 
     return (
       <ActionMenu
@@ -73,9 +68,7 @@ const GridFieldActions = ({ schema }) => {
         name={data.name}
         color="secondary"
       >
-        {data.icon && (
-          <span className={`font-icon-${data.icon}`} aria-hidden="true" />
-        )}
+        {data.icon && <span className={`font-icon-${data.icon}`} aria-hidden="true" />}
         {title}
       </Button>
     );
@@ -92,9 +85,7 @@ const GridFieldActions = ({ schema }) => {
 const actionShape = GridFieldDropdownActionType;
 actionShape.group = PropTypes.string;
 
-GridFieldActions.propTypes = PropTypes.arrayOf(
-  PropTypes.shape(actionShape),
-).isRequired;
+GridFieldActions.propTypes = PropTypes.arrayOf(PropTypes.shape(actionShape)).isRequired;
 
 // Wrapping export in React.memo() because the old class component extended React.PureComponent
 export default memo(GridFieldActions);

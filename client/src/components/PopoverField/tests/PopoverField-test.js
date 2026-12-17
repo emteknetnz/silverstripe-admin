@@ -10,9 +10,7 @@ jest.mock('reactstrap', () => ({
   ...jest.requireActual('reactstrap'),
   Popover: (props) => {
     mockPopover(props);
-    return props.isOpen ? (
-      <div data-testid="popover">{props.children}</div>
-    ) : null;
+    return props.isOpen ? <div data-testid="popover">{props.children}</div> : null;
   },
   PopoverHeader: ({ children }) => <h3>{children}</h3>,
   PopoverBody: ({ children }) => <div>{children}</div>,
@@ -23,8 +21,7 @@ const makeProps = (obj = {}) => ({
   ...obj,
 });
 
-const lastPopoverProps = () =>
-  mockPopover.mock.calls[mockPopover.mock.calls.length - 1][0];
+const lastPopoverProps = () => mockPopover.mock.calls[mockPopover.mock.calls.length - 1][0];
 
 const clickButton = (container) => {
   fireEvent.click(container.querySelector('button'));
@@ -43,9 +40,7 @@ afterEach(() => {
 });
 
 test('PopoverField renders closed with default props', () => {
-  const { container, queryByTestId } = render(
-    <PopoverField {...makeProps()} />,
-  );
+  const { container, queryByTestId } = render(<PopoverField {...makeProps()} />);
   const wrapper = container.querySelector('.popover-field');
   expect(wrapper.classList.contains('popover-container')).toBe(true);
   expect(container.querySelector('button').id).toBe('MyPopover');
@@ -70,9 +65,7 @@ test('PopoverField without title renders an icon-only button', () => {
 });
 
 test('PopoverField with title renders a text button without icon classes', () => {
-  const { container } = render(
-    <PopoverField {...makeProps({ title: 'Open me' })} />,
-  );
+  const { container } = render(<PopoverField {...makeProps({ title: 'Open me' })} />);
   const button = container.querySelector('button');
   expect(button.textContent).toContain('Open me');
   expect(button.classList.contains('btn--no-text')).toBe(false);
@@ -94,16 +87,12 @@ test('PopoverField applies buttonSize, buttonIcon and class names', () => {
   expect(button.querySelector('.font-icon-plus')).not.toBeNull();
   expect(button.classList.contains('my-class')).toBe(true);
   expect(button.classList.contains('my-button-class')).toBe(true);
-  expect(
-    container.querySelector('.popover-field').classList.contains('my-class'),
-  ).toBe(true);
+  expect(container.querySelector('.popover-field').classList.contains('my-class')).toBe(true);
   expect(lastPopoverProps().className).toBe('my-popover-class');
 });
 
 test('PopoverField passes the button tooltip as the button title', () => {
-  const { container } = render(
-    <PopoverField {...makeProps({ data: { buttonTooltip: 'Tip' } })} />,
-  );
+  const { container } = render(<PopoverField {...makeProps({ data: { buttonTooltip: 'Tip' } })} />);
   expect(container.querySelector('button').getAttribute('title')).toBe('Tip');
 });
 
@@ -143,9 +132,7 @@ test('PopoverField closes when clicked again and when the popover toggle is call
 
 test('PopoverField calls toggleCallback after each toggle but not on mount', () => {
   const toggleCallback = jest.fn();
-  const { container } = render(
-    <PopoverField {...makeProps({ toggleCallback })} />,
-  );
+  const { container } = render(<PopoverField {...makeProps({ toggleCallback })} />);
   expect(toggleCallback).not.toHaveBeenCalled();
   clickButton(container);
   expect(toggleCallback).toHaveBeenCalledTimes(1);
@@ -161,7 +148,5 @@ test('PopoverField uses the container prop for the popover when given', () => {
 test('PopoverField uses its wrapper element as the popover container by default', () => {
   const { container } = render(<PopoverField {...makeProps()} />);
   clickButton(container);
-  expect(lastPopoverProps().container).toBe(
-    container.querySelector('.popover-field'),
-  );
+  expect(lastPopoverProps().container).toBe(container.querySelector('.popover-field'));
 });

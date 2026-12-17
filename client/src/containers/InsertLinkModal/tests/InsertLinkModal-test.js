@@ -12,10 +12,7 @@ jest.mock('components/FormBuilderModal/FormBuilderModal', () => (props) => {
   return <div data-testid="form-builder-modal">Form Builder Modal</div>;
 });
 
-jest.mock(
-  'containers/InsertLinkModal/fileSchemaModalHandler',
-  () => (component) => component,
-);
+jest.mock('containers/InsertLinkModal/fileSchemaModalHandler', () => (component) => component);
 
 function makeProps(obj = {}) {
   return {
@@ -53,9 +50,7 @@ test('InsertLinkModal does not call setOverrides when isOpen is true on mount', 
 
 test('InsertLinkModal calls setOverrides when isOpen changes from false to true', () => {
   const setOverrides = jest.fn();
-  const { rerender } = render(
-    <InsertLinkModal {...makeProps({ isOpen: false, setOverrides })} />,
-  );
+  const { rerender } = render(<InsertLinkModal {...makeProps({ isOpen: false, setOverrides })} />);
   setOverrides.mockClear();
   const props = makeProps({ isOpen: true, setOverrides });
   rerender(<InsertLinkModal {...props} />);
@@ -64,9 +59,7 @@ test('InsertLinkModal calls setOverrides when isOpen changes from false to true'
 
 test('InsertLinkModal calls setOverrides with null when isOpen changes from true to false', () => {
   const setOverrides = jest.fn();
-  const { rerender } = render(
-    <InsertLinkModal {...makeProps({ isOpen: true, setOverrides })} />,
-  );
+  const { rerender } = render(<InsertLinkModal {...makeProps({ isOpen: true, setOverrides })} />);
   setOverrides.mockClear();
   rerender(<InsertLinkModal {...makeProps({ isOpen: false, setOverrides })} />);
   expect(setOverrides).toHaveBeenCalledWith(null);
@@ -74,9 +67,7 @@ test('InsertLinkModal calls setOverrides with null when isOpen changes from true
 
 test('InsertLinkModal does not update setOverrides when isOpen remains true', () => {
   const setOverrides = jest.fn();
-  const { rerender } = render(
-    <InsertLinkModal {...makeProps({ isOpen: true, setOverrides })} />,
-  );
+  const { rerender } = render(<InsertLinkModal {...makeProps({ isOpen: true, setOverrides })} />);
   setOverrides.mockClear();
   rerender(<InsertLinkModal {...makeProps({ isOpen: true, setOverrides })} />);
   expect(setOverrides).not.toHaveBeenCalled();
@@ -84,9 +75,7 @@ test('InsertLinkModal does not update setOverrides when isOpen remains true', ()
 
 test('InsertLinkModal does not update setOverrides when isOpen remains false', () => {
   const setOverrides = jest.fn();
-  const { rerender } = render(
-    <InsertLinkModal {...makeProps({ isOpen: false, setOverrides })} />,
-  );
+  const { rerender } = render(<InsertLinkModal {...makeProps({ isOpen: false, setOverrides })} />);
   setOverrides.mockClear();
   rerender(<InsertLinkModal {...makeProps({ isOpen: false, setOverrides })} />);
   expect(setOverrides).not.toHaveBeenCalled();
@@ -108,23 +97,17 @@ test('InsertLinkModal passes onClosed to FormBuilderModal', () => {
 
 test('InsertLinkModal passes schemaUrl to FormBuilderModal', () => {
   const testUrl = 'http://example.com/schema/link';
-  render(
-    <InsertLinkModal {...makeProps({ schemaUrl: testUrl, isOpen: true })} />,
-  );
+  render(<InsertLinkModal {...makeProps({ schemaUrl: testUrl, isOpen: true })} />);
   expect(mockFormBuilderModalProps.schemaUrl).toBe(testUrl);
 });
 
 test('InsertLinkModal passes through requireLinkText prop to FormBuilderModal', () => {
-  render(
-    <InsertLinkModal {...makeProps({ requireLinkText: true, isOpen: true })} />,
-  );
+  render(<InsertLinkModal {...makeProps({ requireLinkText: true, isOpen: true })} />);
   expect(mockFormBuilderModalProps.requireLinkText).toBe(true);
 });
 
 test('InsertLinkModal passes through currentPageID prop to FormBuilderModal', () => {
-  render(
-    <InsertLinkModal {...makeProps({ currentPageID: 42, isOpen: true })} />,
-  );
+  render(<InsertLinkModal {...makeProps({ currentPageID: 42, isOpen: true })} />);
   expect(mockFormBuilderModalProps.currentPageID).toBe(42);
 });
 
@@ -140,11 +123,7 @@ test('InsertLinkModal excludes onInsert from FormBuilderModal props', () => {
 });
 
 test('InsertLinkModal excludes sectionConfig from FormBuilderModal props', () => {
-  render(
-    <InsertLinkModal
-      {...makeProps({ isOpen: true, sectionConfig: { test: true } })}
-    />,
-  );
+  render(<InsertLinkModal {...makeProps({ isOpen: true, sectionConfig: { test: true } })} />);
   expect(mockFormBuilderModalProps).not.toHaveProperty('sectionConfig');
 });
 

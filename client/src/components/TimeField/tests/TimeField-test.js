@@ -91,10 +91,10 @@ test('TimeField convertToIso() html4 value', () => {
   );
   const input = container.querySelector('input#time');
   fireEvent.change(input, { target: { value: '1:22 PM' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'time', value: '13:22:00' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'time',
+    value: '13:22:00',
+  });
 });
 
 test('TimeField convertToIso() html4 invalid value', () => {
@@ -108,10 +108,10 @@ test('TimeField convertToIso() html4 invalid value', () => {
   );
   const input = container.querySelector('input#time');
   fireEvent.change(input, { target: { value: '13:99 PM' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'time', value: '' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'time',
+    value: '',
+  });
 });
 
 test('TimeField html5 uses time input type and passes through iso time', () => {
@@ -126,16 +126,14 @@ test('TimeField html5 uses time input type and passes through iso time', () => {
   const input = container.querySelector('input#time');
   expect(input.getAttribute('type')).toBe('time');
   fireEvent.change(input, { target: { value: '13:22:00' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'time', value: '13:22:00' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'time',
+    value: '13:22:00',
+  });
 });
 
 test('TimeField html5 without browser support renders text input type', () => {
-  const { container } = render(
-    <TimeField {...makePropsHtml5NoBrowserSupport()} />,
-  );
+  const { container } = render(<TimeField {...makePropsHtml5NoBrowserSupport()} />);
   const input = container.querySelector('input#time');
   expect(input.getAttribute('type')).toBe('text');
 });
@@ -222,9 +220,7 @@ test('TimeField html5 false 03:24 AM', () => {
       })}
     />,
   );
-  expect(container.querySelector('input').getAttribute('value')).toBe(
-    '3:24 AM',
-  );
+  expect(container.querySelector('input').getAttribute('value')).toBe('3:24 AM');
 });
 
 test('TimeField html5 false 03:24', () => {
@@ -235,9 +231,7 @@ test('TimeField html5 false 03:24', () => {
       })}
     />,
   );
-  expect(container.querySelector('input').getAttribute('value')).toBe(
-    '3:24 AM',
-  );
+  expect(container.querySelector('input').getAttribute('value')).toBe('3:24 AM');
 });
 
 test('TimeField html5 false invalid time', () => {
@@ -259,9 +253,7 @@ test('TimeField html5 false 04:22:39', () => {
       })}
     />,
   );
-  expect(container.querySelector('input').getAttribute('value')).toBe(
-    '4:22 AM',
-  );
+  expect(container.querySelector('input').getAttribute('value')).toBe('4:22 AM');
 });
 
 test('TimeField html5 true but no browser support 23:01:23', () => {
@@ -272,9 +264,7 @@ test('TimeField html5 true but no browser support 23:01:23', () => {
       })}
     />,
   );
-  expect(container.querySelector('input').getAttribute('value')).toBe(
-    '11:01 PM',
-  );
+  expect(container.querySelector('input').getAttribute('value')).toBe('11:01 PM');
 });
 
 test('TimeField html5 true but no browser support 12:22 AM', () => {
@@ -285,9 +275,7 @@ test('TimeField html5 true but no browser support 12:22 AM', () => {
       })}
     />,
   );
-  expect(container.querySelector('input').getAttribute('value')).toBe(
-    '12:22 PM',
-  );
+  expect(container.querySelector('input').getAttribute('value')).toBe('12:22 PM');
 });
 
 test('TimeField html5 true but no browser support invalid time', () => {
@@ -309,9 +297,7 @@ test('TimeField html5 true 23:01:23', () => {
       })}
     />,
   );
-  expect(container.querySelector('input').getAttribute('value')).toBe(
-    '23:01:23',
-  );
+  expect(container.querySelector('input').getAttribute('value')).toBe('23:01:23');
 });
 
 test('TimeField html5 true should use iso format of time value in the input field', () => {
@@ -327,10 +313,10 @@ test('TimeField html5 true should use iso format of time value in the input fiel
   );
   const input = container.querySelector('input');
   fireEvent.change(input, { target: { id: 'time', value: '12:22:33' } });
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'time', value: '12:22:33' },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'time',
+    value: '12:22:33',
+  });
 });
 
 test('TimeField html5 opted out 23:01:23', () => {
@@ -341,9 +327,7 @@ test('TimeField html5 opted out 23:01:23', () => {
       })}
     />,
   );
-  expect(container.querySelector('input').getAttribute('value')).toBe(
-    '11:01 PM',
-  );
+  expect(container.querySelector('input').getAttribute('value')).toBe('11:01 PM');
 });
 
 test('TimeField html5 opted out should suppress HTML input even if supported', () => {

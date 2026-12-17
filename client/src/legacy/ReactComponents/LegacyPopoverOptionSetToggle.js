@@ -34,12 +34,7 @@ class LegacyPopoverOptionSetToggle extends Component {
 
   render() {
     const { isOpen } = this.state;
-    const {
-      id,
-      toggleText,
-      buttonProps: forwardedButtonProps,
-      ...forwardedProps
-    } = this.props;
+    const { id, toggleText, buttonProps: forwardedButtonProps, ...forwardedProps } = this.props;
 
     const popoverProps = {
       ...forwardedProps,

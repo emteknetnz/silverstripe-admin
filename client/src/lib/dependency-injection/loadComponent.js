@@ -49,10 +49,7 @@ const loadComponent = (targetName, context = {}, overrideInjector) => {
           let error = true;
           let target = null;
           try {
-            target = this.context.injector.get(
-              targetName,
-              context && context.context,
-            );
+            target = this.context.injector.get(targetName, context && context.context);
             error = false;
           } catch (e) {
             this.setState({ target, error });

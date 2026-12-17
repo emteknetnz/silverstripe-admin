@@ -73,9 +73,7 @@ function fieldHolder(Field) {
      * @returns {object}
      */
     renderLeftTitle() {
-      const labelText = this.props.leftTitle
-        ? this.props.leftTitle
-        : this.props.title;
+      const labelText = this.props.leftTitle ? this.props.leftTitle : this.props.title;
 
       if (!labelText || this.props.hideLabels) {
         return null;
@@ -118,10 +116,8 @@ function fieldHolder(Field) {
       };
 
       const field = <Field {...props} />;
-      let prefix =
-        this.props.data && this.props.data.prefix ? this.props.data.prefix : '';
-      let suffix =
-        this.props.data && this.props.data.suffix ? this.props.data.suffix : '';
+      let prefix = this.props.data && this.props.data.prefix ? this.props.data.prefix : '';
+      let suffix = this.props.data && this.props.data.suffix ? this.props.data.suffix : '';
       if (!prefix && !suffix) {
         return field;
       }
@@ -144,11 +140,7 @@ function fieldHolder(Field) {
      * @returns {JSX.Element}
      */
     renderTitleTip() {
-      if (
-        !this.props.id ||
-        !this.props.titleTip ||
-        !this.props.titleTip.content
-      ) {
+      if (!this.props.id || !this.props.titleTip || !this.props.titleTip.content) {
         return null;
       }
       return (

@@ -28,9 +28,7 @@ const Form = ({
       return;
     }
     if (formRef.current) {
-      const input = formRef.current.querySelector(
-        'input:not([type=hidden]), select, textarea',
-      );
+      const input = formRef.current.querySelector('input:not([type=hidden]), select, textarea');
       if (input) {
         input.focus();
         if (input.select) {

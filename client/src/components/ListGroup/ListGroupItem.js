@@ -10,12 +10,7 @@ const ListGroupItem = ({ onClick, onClickArg, className, children }) => {
 
   const classNameStr = `list-group-item ${className}`;
   return (
-    <a
-      role="button"
-      tabIndex={0}
-      className={classNameStr}
-      onClick={handleClick}
-    >
+    <a role="button" tabIndex={0} className={classNameStr} onClick={handleClick}>
       {children}
     </a>
   );

@@ -169,9 +169,7 @@ $.entwine('ss.preview', function ($) {
       // Update preview size selector.
       var currentSizeName = this.getCurrentSizeName();
       if (currentSizeName) {
-        this.find('.preview-size-selector').changeVisibleSize(
-          this.getCurrentSizeName(),
-        );
+        this.find('.preview-size-selector').changeVisibleSize(this.getCurrentSizeName());
       }
 
       return this;
@@ -259,9 +257,7 @@ $.entwine('ss.preview', function ($) {
         storage.removeItem(uid);
         return result && storage;
       } catch (exception) {
-        console.warn(
-          'localStorge is not available due to current browser / system settings.',
-        );
+        console.warn('localStorge is not available due to current browser / system settings.');
       }
     },
 
@@ -323,10 +319,7 @@ $.entwine('ss.preview', function ($) {
         // Don't save the state - when the user navigates to a DataObject that has a preview URL their saved
         // mode will kick in.
         const currentPreviewURL = this.find('iframe').attr('src');
-        if (
-          !this.getPendingURL() &&
-          (!currentPreviewURL || currentPreviewURL === 'about:blank')
-        ) {
+        if (!this.getPendingURL() && (!currentPreviewURL || currentPreviewURL === 'about:blank')) {
           mode = 'content';
           save = false;
         }
@@ -390,9 +383,7 @@ $.entwine('ss.preview', function ($) {
     _getNavigatorStates: function () {
       // Walk through available states and get the URLs.
       var urlMap = $.map(this.getAllowedStates(), function (name) {
-        var stateLink = $(
-          '.cms-preview-states .state-name[data-name=' + name + ']',
-        );
+        var stateLink = $('.cms-preview-states .state-name[data-name=' + name + ']');
         if (stateLink.length) {
           return {
             name: name,
@@ -424,10 +415,7 @@ $.entwine('ss.preview', function ($) {
       // Find current state within currently available states.
       if (states) {
         currentState = $.grep(states, function (state, index) {
-          return (
-            currentStateName === state.name ||
-            (!currentStateName && state.active)
-          );
+          return currentStateName === state.name || (!currentStateName && state.active);
         });
       }
 
@@ -643,10 +631,7 @@ $.entwine('ss.preview', function ($) {
       // Alert the user as to why the preview is hidden
       if ($('.cms-preview .result-selected').hasClass('font-icon-columns')) {
         statusMessage(
-          i18n._t(
-            'Admin.DISABLESPLITVIEW',
-            'Screen too small to show site preview in split mode',
-          ),
+          i18n._t('Admin.DISABLESPLITVIEW', 'Screen too small to show site preview in split mode'),
           'error',
         );
       }
@@ -708,9 +693,7 @@ $.entwine('ss.preview', function ($) {
       if (typeof oldIcon !== 'undefined') {
         target.find('.chosen__icon').remove();
       }
-      target.prepend(
-        `<span class="chosen__icon ${iconClass}" aria-hidden="true"></span>`,
-      );
+      target.prepend(`<span class="chosen__icon ${iconClass}" aria-hidden="true"></span>`);
       target.attr('data-icon', iconClass);
 
       return this;
@@ -722,9 +705,7 @@ $.entwine('ss.preview', function ($) {
       if ($('.preview-mode-selector').hasClass('split-disabled')) {
         this.parent().append('<div class="disabled-tooltip"></div>');
       } else {
-        this.parent().append(
-          '<div class="disabled-tooltip" style="display: none;"></div>',
-        );
+        this.parent().append('<div class="disabled-tooltip" style="display: none;"></div>');
       }
     },
   });

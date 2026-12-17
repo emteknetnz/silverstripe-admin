@@ -14,11 +14,7 @@ const tagListReducer = (accumulator, { key, value, label }) =>
 /**
  * Given a form schema generate an array of tag data suitable to be rendered via `<TagList/>`
  */
-const mapFormSchemaToTags = (
-  formSchema,
-  formData,
-  tagHandlerOverrides = {},
-) => {
+const mapFormSchemaToTags = (formSchema, formData, tagHandlerOverrides = {}) => {
   // if the form schema is still loading, let's bail
   if (formSchema.metadata.loading) {
     return {};
@@ -76,9 +72,7 @@ const mapFormSchemaToTags = (
     const linkedFields = children.map((linkedField) => linkedField.name);
     const focusSelector = `[name=${children[0].name}]`;
 
-    return value
-      ? Object.assign({}, tag, { value, linkedFields, focusSelector })
-      : false;
+    return value ? Object.assign({}, tag, { value, linkedFields, focusSelector }) : false;
   };
 
   tagHandlers = Object.assign(

@@ -29,13 +29,7 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "baseUrl",
-        "absoluteBaseUrl",
-        "adminUrl",
-        "environment",
-        "debugging"
-      ],
+      "required": ["baseUrl", "absoluteBaseUrl", "adminUrl", "environment", "debugging"],
       "additionalProperties": false
     },
     "modules": {

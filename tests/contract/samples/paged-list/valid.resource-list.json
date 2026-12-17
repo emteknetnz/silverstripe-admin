@@ -26,9 +26,7 @@
             "from": "/admin/api/siteconfig/site-config"
           }
         },
-        "extensions": [
-          "/_resources/vendor/app/client/dist/esm/ThingExt.js?h=0123456789ab"
-        ]
+        "extensions": ["/_resources/vendor/app/client/dist/esm/ThingExt.js?h=0123456789ab"]
       },
       "links": {
         "self": "/admin/api/cms/pages/1"

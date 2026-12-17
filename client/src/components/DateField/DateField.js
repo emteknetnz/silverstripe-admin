@@ -3,10 +3,7 @@ import momentLib from 'moment';
 import modernizr from 'modernizr';
 import i18n from 'i18n';
 import PropTypes from 'prop-types';
-import {
-  getInputProps as getInputFieldProps,
-  render,
-} from '../InputField/InputField';
+import { getInputProps as getInputFieldProps, render } from '../InputField/InputField';
 
 const localFormat = 'L';
 
@@ -30,11 +27,7 @@ const getLang = (props, hasNativeSupportFn = hasNativeSupport) => {
   return lang || momentLib().locale();
 };
 
-const moment = (
-  props,
-  hasNativeSupportFn = hasNativeSupport,
-  ...momentArgs
-) => {
+const moment = (props, hasNativeSupportFn = hasNativeSupport, ...momentArgs) => {
   momentLib.locale(getLang(props, hasNativeSupportFn));
   return momentLib(...momentArgs);
 };
@@ -48,10 +41,7 @@ const convertToIso = (props, localDate) => {
 
   if (localDate) {
     // Input value can be in local format 'L' or ISO format
-    const dateObject = moment(props, hasNativeSupport, localDate, [
-      localFormat,
-      'YYYY-MM-DD',
-    ]);
+    const dateObject = moment(props, hasNativeSupport, localDate, [localFormat, 'YYYY-MM-DD']);
     if (dateObject.isValid()) {
       isoDate = dateObject.format('YYYY-MM-DD');
     }
@@ -103,21 +93,12 @@ const handleChange = (
   }
 };
 
-const getInputProps = (
-  props,
-  asHTML5Fn = asHTML5,
-  getLocalisedValueFn = getLocalisedValue,
-) => {
+const getInputProps = (props, asHTML5Fn = asHTML5, getLocalisedValueFn = getLocalisedValue) => {
   const resolvedHandleChange = (nextProps, event) =>
     handleChange(nextProps, event, asHTML5Fn, convertToIso, triggerChange);
-  const placeholder = i18n.inject(
-    i18n._t('Admin.FormatExample', 'Example: {format}'),
-    {
-      format: moment(props, hasNativeSupport)
-        .endOf('month')
-        .format(localFormat),
-    },
-  );
+  const placeholder = i18n.inject(i18n._t('Admin.FormatExample', 'Example: {format}'), {
+    format: moment(props, hasNativeSupport).endOf('month').format(localFormat),
+  });
 
   const value = asHTML5Fn(props) ? props.value : getLocalisedValueFn(props);
   const type = asHTML5Fn(props) ? 'date' : 'text';

@@ -36,9 +36,7 @@ const OptionsetField = (_props) => {
   const handleChange = (event, field) => {
     if (typeof props.onChange === 'function') {
       if (field.value === 1) {
-        const sourceItem = props.source.find(
-          (item, index) => getItemKey(item, index) === field.id,
-        );
+        const sourceItem = props.source.find((item, index) => getItemKey(item, index) === field.id);
 
         props.onChange(event, { id: props.id, value: sourceItem.value });
       }

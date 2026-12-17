@@ -24,9 +24,7 @@ const selectTagHandler = (key, values, formSchema) => {
         const sourceEntry = fieldState.source.find(
           ({ value }) => value.toString() === selectedValue.toString(),
         );
-        return sourceEntry && sourceEntry.title
-          ? sourceEntry.title
-          : selectedValue;
+        return sourceEntry && sourceEntry.title ? sourceEntry.title : selectedValue;
       })
       .join(', ');
 

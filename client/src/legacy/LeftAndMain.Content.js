@@ -69,10 +69,7 @@ $.entwine('ss', function ($) {
             url = url = $.path.makeUrlAbsolute(url, document.baseURI);
           // Retain search parameters
           if (document.location.search)
-            url = $.path.addSearchParams(
-              url,
-              document.location.search.replace(/^\?/, ''),
-            );
+            url = $.path.addSearchParams(url, document.location.search.replace(/^\?/, ''));
           // Load new page
           container.loadPanel(url);
         } else {

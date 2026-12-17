@@ -14,10 +14,7 @@
   "$defs": {
     "nullableText": {
       "title": "NullableText",
-      "anyOf": [
-        { "type": "null" },
-        { "$ref": "common.schema.json#/$defs/plainOrHtml" }
-      ]
+      "anyOf": [{ "type": "null" }, { "$ref": "common.schema.json#/$defs/plainOrHtml" }]
     },
     "formSchemaMeta": {
       "title": "FormSchemaMeta",
@@ -54,16 +51,7 @@
         },
         "data": { "type": "object" }
       },
-      "required": [
-        "name",
-        "id",
-        "action",
-        "method",
-        "attributes",
-        "fields",
-        "actions",
-        "data"
-      ],
+      "required": ["name", "id", "action", "method", "attributes", "fields", "actions", "data"],
       "additionalProperties": false
     },
     "titleTip": {

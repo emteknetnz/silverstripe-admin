@@ -121,8 +121,7 @@ $.entwine('ss', function ($) {
         const collapsedTitle = i18n._t('Admin.EXPANDPANEL', 'Expand Panel');
         const expandedLabel = '&laquo;';
         const collapsedLabel = '&raquo;';
-        const panelToggle =
-          $(`<div class='toolbar toolbar--south cms-panel-toggle'>
+        const panelToggle = $(`<div class='toolbar toolbar--south cms-panel-toggle'>
           <button
             class="cms-panel-toggle__button"
             title="${expandedTitle}"

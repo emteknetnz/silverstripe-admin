@@ -6,16 +6,8 @@ body {
   --bs-body-line-height: var(--ss-line-height-base);
   --bs-border-color: var(--ss-color-border);
   --bs-link-color: var(--ss-color-brand);
-  --bs-link-hover-color: color-mix(
-    in srgb,
-    var(--ss-color-brand) 85%,
-    var(--ss-color-text)
-  );
-  --bs-focus-ring-color: color-mix(
-    in srgb,
-    var(--ss-color-brand) 25%,
-    transparent
-  );
+  --bs-link-hover-color: color-mix(in srgb, var(--ss-color-brand) 85%, var(--ss-color-text));
+  --bs-focus-ring-color: color-mix(in srgb, var(--ss-color-brand) 25%, transparent);
 }
 
 .btn-primary {

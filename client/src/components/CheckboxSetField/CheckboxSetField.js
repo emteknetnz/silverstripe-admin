@@ -22,8 +22,7 @@ const CheckboxSet = (_props) => {
    * @param {int} index
    * @returns {string} key
    */
-  const getItemKey = (item, index) =>
-    `${props.id}-${item.value || `empty${index}`}`;
+  const getItemKey = (item, index) => `${props.id}-${item.value || `empty${index}`}`;
 
   /**
    * Gets the array of values possible, converts to array if it is not.

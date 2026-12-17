@@ -32,10 +32,8 @@ const DependentCompositeField = ({
 
   // This dependency array allows us to only update the field when message text updates for any of the child fields.
   const effectDeps =
-    initialChildrenSchema?.map((childField) => [
-      childField.name,
-      childField.message?.rawValue,
-    ]) ?? [];
+    initialChildrenSchema?.map((childField) => [childField.name, childField.message?.rawValue]) ??
+    [];
   // This effect fires any time a child field message changes, e.g. for validation messages.
   // It adds messages from the prop schema into the state schema.
   // This is necessary because FormBuilderLoader.reduceSchemaErrors updates the state which will
@@ -84,9 +82,7 @@ const DependentCompositeField = ({
       // Get values from redux store and remove any entries that aren't for the child field values.
       const allValues = getFormValues(formid, getFormState)(state);
       const onlyNecessaryValues = Object.fromEntries(
-        Object.entries(allValues).filter(([key]) =>
-          allChildrenNames.includes(key),
-        ),
+        Object.entries(allValues).filter(([key]) => allChildrenNames.includes(key)),
       );
       const body = {
         fieldName: schema.name,
@@ -122,19 +118,14 @@ const DependentCompositeField = ({
               if (Number.isInteger(valueAsNumber)) {
                 fieldData.value = valueAsNumber;
               }
-              props.meta.dispatch(
-                change(formid, fieldData.name, fieldData.value),
-              );
+              props.meta.dispatch(change(formid, fieldData.name, fieldData.value));
             }
           }
           setLoading(false);
         })
         .catch((reason) => {
           actions.toasts.error(
-            i18n._t(
-              'DependentCompositeField.FAILURE',
-              'Failed to update child fields',
-            ),
+            i18n._t('DependentCompositeField.FAILURE', 'Failed to update child fields'),
           );
           setLoading(false);
           throw reason;
@@ -168,8 +159,7 @@ const DependentCompositeField = ({
     for (const schema of schemaToUpdate) {
       const mutableSchema = {
         ...schema,
-        onChange: (value) =>
-          handleChange(value, reduxState, schema, allChildrenNames),
+        onChange: (value) => handleChange(value, reduxState, schema, allChildrenNames),
       };
       mutableChildrenSchema.push(mutableSchema);
     }
@@ -185,15 +175,11 @@ const DependentCompositeField = ({
       return null;
     }
     const mutableChildrenSchema = addOnChangeHookToSchema(childrenSchema);
-    return formFieldSchemaFunctions.mapFieldsToComponents(
-      mutableChildrenSchema,
-    );
+    return formFieldSchemaFunctions.mapFieldsToComponents(mutableChildrenSchema);
   }, [childrenSchema]);
 
   return (
-    <Tag
-      className={`dependent-composite-field__container ${className} ${extraClass}`}
-    >
+    <Tag className={`dependent-composite-field__container ${className} ${extraClass}`}>
       {getLegend()}
       {children}
       {loading && <Loading />}
@@ -226,6 +212,4 @@ const mapDispatchToProps = (dispatch) => ({
 
 export { DependentCompositeField as Component };
 
-export default compose(connect(null, mapDispatchToProps))(
-  DependentCompositeField,
-);
+export default compose(connect(null, mapDispatchToProps))(DependentCompositeField);

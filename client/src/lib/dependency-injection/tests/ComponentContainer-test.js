@@ -43,9 +43,7 @@ describe('ComponentContainer', () => {
       registry.register('TestComponent1', TestComponent1);
       registry.register('TestComponent2', TestComponent2);
       registry.transform('test', (update) => update('TestComponent1', HOC1));
-      registry.transform('test', (update) =>
-        update('TestComponent2', HOC2, 'Besto'),
-      );
+      registry.transform('test', (update) => update('TestComponent2', HOC2, 'Besto'));
       registry.load();
 
       const Service1 = registry.get('TestComponent1');

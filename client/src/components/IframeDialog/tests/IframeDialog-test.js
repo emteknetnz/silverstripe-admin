@@ -102,25 +102,19 @@ test('IframeDialog applies iframe-dialog__iframe className to iframe', () => {
 });
 
 test('IframeDialog applies modalClassName', () => {
-  render(
-    <IframeDialog {...makeProps({ modalClassName: 'custom-modal-class' })} />,
-  );
+  render(<IframeDialog {...makeProps({ modalClassName: 'custom-modal-class' })} />);
   const modal = screen.getByTestId('modal');
   expect(modal.getAttribute('data-modal-class')).toBe('custom-modal-class');
 });
 
 test('IframeDialog applies bodyClassName', () => {
-  render(
-    <IframeDialog {...makeProps({ bodyClassName: 'custom-body-class' })} />,
-  );
+  render(<IframeDialog {...makeProps({ bodyClassName: 'custom-body-class' })} />);
   const modalBody = screen.getByTestId('modal-body');
   expect(modalBody.classList.contains('custom-body-class')).toBe(true);
 });
 
 test('IframeDialog sets iframe id', () => {
-  const { container } = render(
-    <IframeDialog {...makeProps({ iframeId: 'test-iframe' })} />,
-  );
+  const { container } = render(<IframeDialog {...makeProps({ iframeId: 'test-iframe' })} />);
   const iframe = container.querySelector('#test-iframe');
   expect(iframe).not.toBeNull();
 });
@@ -174,9 +168,7 @@ test('IframeDialog with empty string title does not render header', () => {
 });
 
 test('IframeDialog respects isOpen prop changes', () => {
-  const { rerender } = render(
-    <IframeDialog {...makeProps({ isOpen: true })} />,
-  );
+  const { rerender } = render(<IframeDialog {...makeProps({ isOpen: true })} />);
   let modal = screen.getByTestId('modal');
   expect(modal.getAttribute('data-is-open')).toBe('true');
   rerender(<IframeDialog {...makeProps({ isOpen: false })} />);
@@ -207,17 +199,11 @@ test('IframeDialog with title and custom classes renders all attributes', () => 
     />,
   );
   expect(screen.getByText('Test Page')).not.toBeNull();
-  expect(screen.getByTestId('modal').classList.contains('outer-class')).toBe(
-    true,
-  );
-  expect(screen.getByTestId('modal').getAttribute('data-modal-class')).toBe(
-    'modal-class',
-  );
+  expect(screen.getByTestId('modal').classList.contains('outer-class')).toBe(true);
+  expect(screen.getByTestId('modal').getAttribute('data-modal-class')).toBe('modal-class');
   expect(container.querySelector('#test-frame')).not.toBeNull();
   expect(container.querySelector('iframe.frame-class')).not.toBeNull();
-  expect(
-    screen.getByTestId('modal-body').classList.contains('body-class'),
-  ).toBe(true);
+  expect(screen.getByTestId('modal-body').classList.contains('body-class')).toBe(true);
   const iframe = container.querySelector('iframe');
   expect(iframe.getAttribute('src')).toBe('https://test.com/page');
 });
@@ -242,9 +228,7 @@ test('IframeDialog changes URL when prop updates', () => {
 });
 
 test('IframeDialog updates title when prop changes', () => {
-  const { rerender } = render(
-    <IframeDialog {...makeProps({ title: 'Original Title' })} />,
-  );
+  const { rerender } = render(<IframeDialog {...makeProps({ title: 'Original Title' })} />);
   expect(screen.getByText('Original Title')).not.toBeNull();
   rerender(<IframeDialog {...makeProps({ title: 'Updated Title' })} />);
   expect(screen.getByText('Updated Title')).not.toBeNull();

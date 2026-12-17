@@ -44,11 +44,7 @@ test('inject() The higher-order component should throw for incorrect params', ()
   }).toThrow();
 
   expect(() => {
-    inject(
-      ['TestComponent'],
-      () => 'a function',
-      'not a function',
-    )(emptyComponent);
+    inject(['TestComponent'], () => 'a function', 'not a function')(emptyComponent);
   }).toThrow();
 
   expect(() => {

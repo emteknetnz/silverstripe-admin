@@ -193,10 +193,7 @@ const ListboxField = (_props) => {
   // if this is a single select then we just need the first value
   if (!multi && passThroughAttributes.value) {
     if (Object.keys(passThroughAttributes.value).length > 0) {
-      const firstValue =
-        passThroughAttributes.value[
-          Object.keys(passThroughAttributes.value)[0]
-        ];
+      const firstValue = passThroughAttributes.value[Object.keys(passThroughAttributes.value)[0]];
 
       if (typeof firstValue === 'object') {
         passThroughAttributes.value = firstValue;
@@ -246,15 +243,9 @@ ListboxField.propTypes = {
   onChange: PropTypes.func,
   onBlur: PropTypes.func,
   SelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  AsyncCreatableSelectComponent: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.func,
-  ]),
+  AsyncCreatableSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
   AsyncSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  CreatableSelectComponent: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.func,
-  ]),
+  CreatableSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
 };
 
 export { ListboxField as Component };

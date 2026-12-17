@@ -30,9 +30,7 @@ test('Tab active', () => {
       })}
     />,
   );
-  expect(container.querySelectorAll('.nav-item .special.active')).toHaveLength(
-    1,
-  );
+  expect(container.querySelectorAll('.nav-item .special.active')).toHaveLength(1);
 });
 
 test('Tab inactive', () => {
@@ -43,9 +41,7 @@ test('Tab inactive', () => {
       })}
     />,
   );
-  expect(container.querySelectorAll('.nav-item .special.active')).toHaveLength(
-    0,
-  );
+  expect(container.querySelectorAll('.nav-item .special.active')).toHaveLength(0);
 });
 
 test('Tab disabled', () => {
@@ -57,9 +53,7 @@ test('Tab disabled', () => {
     />,
   );
   expect(
-    container
-      .querySelector('.nav-item .special.disabled')
-      .hasAttribute('disabled'),
+    container.querySelector('.nav-item .special.disabled').hasAttribute('disabled'),
   ).toBeTruthy();
 });
 

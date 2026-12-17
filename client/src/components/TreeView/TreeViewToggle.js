@@ -7,10 +7,9 @@ const TreeViewToggle = ({ title = '', isExpanded, onClick }) => (
     type="button"
     className="tree-view__toggle"
     aria-expanded={isExpanded}
-    aria-label={i18n.inject(
-      i18n._t('Admin.TREEVIEW_TOGGLE', 'Toggle children of {title}'),
-      { title },
-    )}
+    aria-label={i18n.inject(i18n._t('Admin.TREEVIEW_TOGGLE', 'Toggle children of {title}'), {
+      title,
+    })}
     onClick={onClick}
   >
     <span className="font-icon-right-dir" aria-hidden="true" />

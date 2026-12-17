@@ -5,12 +5,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Component as PopoverOptionSetToggle } from '../PopoverOptionSetToggle';
 
 jest.mock('../PopoverOptionSet', () => ({ toggle, isOpen, target, extra }) => (
-  <div
-    data-testid="popover"
-    data-open={String(isOpen)}
-    data-target={target}
-    data-extra={extra}
-  >
+  <div data-testid="popover" data-open={String(isOpen)} data-target={target} data-extra={extra}>
     <button type="button" onClick={toggle}>
       popover-toggle
     </button>

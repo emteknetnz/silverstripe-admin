@@ -13,9 +13,7 @@ const ClickableField = ({ extraClass, onClick }) => (
     Clickable field
   </button>
 );
-const ClassNameField = ({ extraClass }) => (
-  <div className={extraClass}>Class name field</div>
-);
+const ClassNameField = ({ extraClass }) => <div className={extraClass}>Class name field</div>;
 
 const FieldHolder = fieldHolder(InnerField);
 const ClickableFieldHolder = fieldHolder(ClickableField);
@@ -40,9 +38,7 @@ test('FieldHolder should render a description', () => {
       }}
     />,
   );
-  expect(container.querySelector('.form__field-description').innerHTML).toBe(
-    'mydesc',
-  );
+  expect(container.querySelector('.form__field-description').innerHTML).toBe('mydesc');
 });
 
 test('FieldHolder should render no description if null', () => {
@@ -53,9 +49,7 @@ test('FieldHolder should render no description if null', () => {
       }}
     />,
   );
-  expect(container.querySelectorAll('.form__field-description')).toHaveLength(
-    0,
-  );
+  expect(container.querySelectorAll('.form__field-description')).toHaveLength(0);
 });
 
 test('FieldHolder should render message property', () => {
@@ -69,9 +63,7 @@ test('FieldHolder should render message property', () => {
       }}
     />,
   );
-  expect(
-    container.querySelector('.form__field-message--error div').innerHTML,
-  ).toBe('hello!');
+  expect(container.querySelector('.form__field-message--error div').innerHTML).toBe('hello!');
 });
 
 test('FieldHolder should let meta error override message if dirty', () => {
@@ -92,9 +84,7 @@ test('FieldHolder should let meta error override message if dirty', () => {
       }}
     />,
   );
-  expect(container.querySelector('.form__field-message div').innerHTML).toBe(
-    'My error',
-  );
+  expect(container.querySelector('.form__field-message div').innerHTML).toBe('My error');
 });
 
 test('FieldHolder should let message override meta error override if not dirty', () => {
@@ -115,9 +105,7 @@ test('FieldHolder should let message override meta error override if not dirty',
       }}
     />,
   );
-  expect(container.querySelector('.form__field-message div').innerHTML).toBe(
-    'hello!',
-  );
+  expect(container.querySelector('.form__field-message div').innerHTML).toBe('hello!');
 });
 
 test('FieldHolder should not return anything if not touched', () => {
@@ -160,9 +148,7 @@ test('FieldHolder return a title when leftTitle is set', () => {
       }}
     />,
   );
-  expect(container.querySelector('.form__field-label').innerHTML).toBe(
-    'My left title',
-  );
+  expect(container.querySelector('.form__field-label').innerHTML).toBe('My left title');
 });
 
 test('FieldHolder should return a title when title is set and leftTitle is not set', () => {
@@ -173,9 +159,7 @@ test('FieldHolder should return a title when title is set and leftTitle is not s
       }}
     />,
   );
-  expect(container.querySelector('.form__field-label').innerHTML).toBe(
-    'My title',
-  );
+  expect(container.querySelector('.form__field-label').innerHTML).toBe('My title');
 });
 
 test('FieldHolder should return the left title when title and leftTitle are both set', () => {
@@ -187,9 +171,7 @@ test('FieldHolder should return the left title when title and leftTitle are both
       }}
     />,
   );
-  expect(container.querySelector('.form__field-label').innerHTML).toBe(
-    'My left title',
-  );
+  expect(container.querySelector('.form__field-label').innerHTML).toBe('My left title');
 });
 
 test('FieldHolder rightTitle', () => {
@@ -200,9 +182,7 @@ test('FieldHolder rightTitle', () => {
       }}
     />,
   );
-  expect(container.querySelector('.form__field-label').innerHTML).toBe(
-    'My right title',
-  );
+  expect(container.querySelector('.form__field-label').innerHTML).toBe('My right title');
 });
 
 test('FieldHolder hideLabels', () => {
@@ -239,9 +219,7 @@ test('FieldHolder prefix', () => {
     />,
   );
   expect(container.querySelectorAll('.input-group-text')).toHaveLength(1);
-  expect(
-    container.querySelector('.input-group .input-group-text').innerHTML,
-  ).toBe('My prefix');
+  expect(container.querySelector('.input-group .input-group-text').innerHTML).toBe('My prefix');
 });
 
 test('FieldHolder prefix', () => {
@@ -255,9 +233,7 @@ test('FieldHolder prefix', () => {
     />,
   );
   expect(container.querySelectorAll('.input-group-text')).toHaveLength(1);
-  expect(
-    container.querySelector('.input-group .input-group-text').innerHTML,
-  ).toBe('My suffix');
+  expect(container.querySelector('.input-group .input-group-text').innerHTML).toBe('My suffix');
 });
 
 test('FieldHolder should apply holder id and classes', () => {
@@ -288,9 +264,7 @@ test('FieldHolder should not render the holder markup when noHolder is true', ()
     />,
   );
   expect(container.querySelectorAll('.form-group')).toHaveLength(0);
-  expect(container.querySelectorAll('.form__field-description')).toHaveLength(
-    0,
-  );
+  expect(container.querySelectorAll('.form__field-description')).toHaveLength(0);
   expect(container.querySelectorAll('.form__field-label')).toHaveLength(0);
   expect(container.querySelector('div#innerfield').innerHTML).toBe('Field');
 });
@@ -314,12 +288,8 @@ test('FieldHolder should add the invalid class to the wrapped field when a messa
       }}
     />,
   );
-  expect(screen.getByText('Class name field').className).toContain(
-    'custom-class',
-  );
-  expect(screen.getByText('Class name field').className).toContain(
-    'is-invalid',
-  );
+  expect(screen.getByText('Class name field').className).toContain('custom-class');
+  expect(screen.getByText('Class name field').className).toContain('is-invalid');
 });
 
 test('FieldHolder should render both prefix and suffix in an input group', () => {
@@ -334,12 +304,8 @@ test('FieldHolder should render both prefix and suffix in an input group', () =>
     />,
   );
   expect(container.querySelectorAll('.input-group-text')).toHaveLength(2);
-  expect(container.querySelector('.input-group').textContent).toContain(
-    'My prefix',
-  );
-  expect(container.querySelector('.input-group').textContent).toContain(
-    'My suffix',
-  );
+  expect(container.querySelector('.input-group').textContent).toContain('My prefix');
+  expect(container.querySelector('.input-group').textContent).toContain('My suffix');
 });
 
 test('FieldHolder titleTip should be rendered if one is provided', () => {
@@ -354,9 +320,9 @@ test('FieldHolder titleTip should be rendered if one is provided', () => {
       }}
     />,
   );
-  expect(
-    container.querySelector('button.tip.tip--title').getAttribute('aria-label'),
-  ).toBe('Tip for My title');
+  expect(container.querySelector('button.tip.tip--title').getAttribute('aria-label')).toBe(
+    'Tip for My title',
+  );
 });
 
 test('FieldHolder titleTip should not be rendered if one is not provided', () => {

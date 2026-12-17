@@ -19,8 +19,7 @@ class FormAction extends Component {
     const { attributes, id, name } = this.props;
 
     // Merge attributes
-    const buttonAttributes =
-      typeof attributes === 'undefined' ? {} : attributes;
+    const buttonAttributes = typeof attributes === 'undefined' ? {} : attributes;
     return {
       ...buttonAttributes,
       id,
@@ -137,9 +136,7 @@ class FormAction extends Component {
     const extraClasses = extraClass ? extraClass.split(' ') : [];
     return (
       name === 'action_save' ||
-      !!extraClasses.find(
-        (className) => className === 'ss-ui-action-constructive',
-      )
+      !!extraClasses.find((className) => className === 'ss-ui-action-constructive')
     );
   }
 
@@ -161,9 +158,7 @@ class FormAction extends Component {
 
     return (
       <button {...this.getButtonProps()}>
-        {icon && (
-          <span className={`font-icon-${icon} btn__icon`} aria-hidden="true" />
-        )}
+        {icon && <span className={`font-icon-${icon} btn__icon`} aria-hidden="true" />}
         {this.getLoadingIcon()}
         {castStringToElement('span', title, { className: 'btn__title' })}
       </button>

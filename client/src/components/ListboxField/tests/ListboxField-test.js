@@ -3,9 +3,7 @@
 import React from 'react';
 import { render, act } from '@testing-library/react';
 import fetch from 'isomorphic-fetch';
-import ListboxField, {
-  Component as UnwrappedListboxField,
-} from '../ListboxField';
+import ListboxField, { Component as UnwrappedListboxField } from '../ListboxField';
 
 jest.mock('isomorphic-fetch', () => jest.fn());
 

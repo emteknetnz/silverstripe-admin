@@ -29,12 +29,7 @@ const PopoverOptionSetToggle = (_props) => {
     window.setTimeout(() => setIsOpen((prevIsOpen) => !prevIsOpen), 0);
   };
 
-  const {
-    id,
-    toggleText,
-    buttonProps: forwardedButtonProps,
-    ...forwardedProps
-  } = props;
+  const { id, toggleText, buttonProps: forwardedButtonProps, ...forwardedProps } = props;
 
   const popoverProps = {
     ...forwardedProps,

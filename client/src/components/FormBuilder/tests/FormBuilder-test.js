@@ -2,10 +2,7 @@
 /* eslint-disable no-console */
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import schemaFieldValues, {
-  findField,
-  schemaMerge,
-} from 'lib/schemaFieldValues';
+import schemaFieldValues, { findField, schemaMerge } from 'lib/schemaFieldValues';
 import { Component as FormBuilder } from '../FormBuilder';
 
 const apiMock = jest.fn();
@@ -14,41 +11,25 @@ apiMock.mockImplementation(() => Promise.resolve({}));
 const mockInjector = {
   get: jest.fn((componentName) => {
     const mockComponents = {
-      TextField: ({ id, value }) => (
-        <input type="text" id={id} value={value || ''} readOnly />
-      ),
-      NumberField: ({ id, value }) => (
-        <input type="number" id={id} value={value || ''} readOnly />
-      ),
-      HiddenField: ({ id, value }) => (
-        <input type="hidden" id={id} value={value || ''} />
-      ),
+      TextField: ({ id, value }) => <input type="text" id={id} value={value || ''} readOnly />,
+      NumberField: ({ id, value }) => <input type="number" id={id} value={value || ''} readOnly />,
+      HiddenField: ({ id, value }) => <input type="hidden" id={id} value={value || ''} />,
       CheckboxField: ({ id, checked }) => (
         <input type="checkbox" id={id} checked={!!checked} readOnly />
       ),
-      CompositeField: ({ id, children }) => (
-        <div data-testid={`composite-${id}`}>{children}</div>
-      ),
+      CompositeField: ({ id, children }) => <div data-testid={`composite-${id}`}>{children}</div>,
       SingleSelectField: ({ id, value }) => (
         <select id={id} value={value || ''}>
           <option value="">Select</option>
         </select>
       ),
-      DateField: ({ id, value }) => (
-        <input type="date" id={id} value={value || ''} readOnly />
-      ),
-      TimeField: ({ id, value }) => (
-        <input type="time" id={id} value={value || ''} readOnly />
-      ),
+      DateField: ({ id, value }) => <input type="date" id={id} value={value || ''} readOnly />,
+      TimeField: ({ id, value }) => <input type="time" id={id} value={value || ''} readOnly />,
       DatetimeField: ({ id, value }) => (
         <input type="datetime-local" id={id} value={value || ''} readOnly />
       ),
-      CheckboxSetField: ({ id }) => (
-        <div data-testid={`checkboxset-${id}`}>CheckboxSet</div>
-      ),
-      GridField: ({ id }) => (
-        <div data-testid={`gridfield-${id}`}>GridField</div>
-      ),
+      CheckboxSetField: ({ id }) => <div data-testid={`checkboxset-${id}`}>CheckboxSet</div>,
+      GridField: ({ id }) => <div data-testid={`gridfield-${id}`}>GridField</div>,
     };
     return mockComponents[componentName];
   }),
@@ -579,9 +560,7 @@ test('FormBuilder validateForm calls custom validate function', () => {
   const customValidate = jest.fn(() => ({ field: 'error' }));
   const props = makeProps({ validate: customValidate });
   const formBuilder = render(<FormBuilderWrapper {...props} />);
-  const instance = formBuilder.container.querySelector(
-    '[data-testid="base-form"]',
-  );
+  const instance = formBuilder.container.querySelector('[data-testid="base-form"]');
   expect(instance).not.toBeNull();
 });
 

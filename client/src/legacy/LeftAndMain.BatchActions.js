@@ -162,9 +162,7 @@ $.entwine('ss.tree', function ($) {
       if (rootNode == null) rootNode = st;
 
       for (var idx in ids) {
-        $($(st).getNodeByID(idx))
-          .addClass('selected')
-          .attr('selected', 'selected');
+        $($(st).getNodeByID(idx)).addClass('selected').attr('selected', 'selected');
       }
 
       // If no action is selected, enable all nodes
@@ -188,12 +186,8 @@ $.entwine('ss.tree', function ($) {
       // Post to the server to ask which pages can have this batch action applied
       // Retain existing query parameters in URL before appending path
       var actionUrlParts = $.path.parseUrl(actionUrl);
-      var applicablePagesUrl =
-        actionUrlParts.hrefNoSearch + '/applicablepages/';
-      applicablePagesUrl = $.path.addSearchParams(
-        applicablePagesUrl,
-        actionUrlParts.search,
-      );
+      var applicablePagesUrl = actionUrlParts.hrefNoSearch + '/applicablepages/';
+      applicablePagesUrl = $.path.addSearchParams(applicablePagesUrl, actionUrlParts.search);
       applicablePagesUrl = $.path.addSearchParams(applicablePagesUrl, {
         csvIDs: allIds.join(','),
       });
@@ -258,9 +252,7 @@ $.entwine('ss.tree', function ($) {
 
       // if no nodes are selected, return with an error
       if (!ids || !ids.length) {
-        alert(
-          i18n._t('Admin.SELECTONEPAGE', 'Please select at least one page'),
-        );
+        alert(i18n._t('Admin.SELECTONEPAGE', 'Please select at least one page'));
         e.preventDefault();
         return false;
       }
@@ -315,10 +307,7 @@ $.entwine('ss.tree', function ($) {
           // status message (decode into UTF-8, HTTP headers don't allow multibyte)
           var msg = xmlhttp.getResponseHeader('X-Status');
           if (msg)
-            statusMessage(
-              decodeURIComponent(msg),
-              status === 'success' ? 'success' : 'error',
-            );
+            statusMessage(decodeURIComponent(msg), status === 'success' ? 'success' : 'error');
         },
         success: function (data, status) {
           var id, node;

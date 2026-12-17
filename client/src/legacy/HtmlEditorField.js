@@ -92,10 +92,7 @@ ss.editorWrappers = {
         const valueOfSelectable = selectable[0].outerHTML;
         const offsetStart = textarea.val().indexOf(valueOfSelectable);
         textarea[0].focus();
-        textarea[0].setSelectionRange(
-          offsetStart,
-          offsetStart + valueOfSelectable.length,
-        );
+        textarea[0].setSelectionRange(offsetStart, offsetStart + valueOfSelectable.length);
       },
 
       setContent(value) {

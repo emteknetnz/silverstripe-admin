@@ -20,9 +20,7 @@ describe('FormContainer', () => {
       registry.load();
       expect(Object.keys(registry.services).length).toBe(2);
       expect(typeof registry.get(SCHEMA_MIDDLEWARE_SERVICE)).toBe('function');
-      expect(typeof registry.get(VALIDATION_MIDDLEWARE_SERVICE)).toBe(
-        'function',
-      );
+      expect(typeof registry.get(VALIDATION_MIDDLEWARE_SERVICE)).toBe('function');
     });
   });
 
@@ -79,10 +77,7 @@ describe('FormContainer', () => {
       registry.getSchemaReducer = jest.fn();
       registry.getFactory(VALIDATION_MIDDLEWARE_SERVICE, middlewareMatches);
       registry.getFactory(SCHEMA_MIDDLEWARE_SERVICE, middlewareMatches);
-      expect(registry.getValidationReducer).toBeCalledWith([
-        factory1,
-        factory2,
-      ]);
+      expect(registry.getValidationReducer).toBeCalledWith([factory1, factory2]);
       expect(registry.getSchemaReducer).toBeCalledWith([factory1, factory2]);
     });
   });

@@ -8,50 +8,39 @@ import type { Importer } from '../../lib/modules/moduleLoader';
 import { ComponentBoundary } from './ComponentBoundary';
 
 export type SectionComponentProps = {
-    entry: MenuEntry;
-    componentFile: string;
-    importer?: Importer;
+  entry: MenuEntry;
+  componentFile: string;
+  importer?: Importer;
 };
 
-const SectionFile = ({
-    entry,
-    componentFile,
-    importer,
-}: SectionComponentProps) => {
-    const [view = null, id = null] = (useParams()['*'] ?? '')
-        .split('/')
-        .filter((segment) => segment !== '');
-    return (
-        <LoadedFile
-            url={componentFile}
-            importer={importer}
-            fileProps={{
-                section: entry,
-                resources: entry.resources ?? [],
-                sectionPath: entry.url,
-                view,
-                id,
-            }}
-        />
-    );
+const SectionFile = ({ entry, componentFile, importer }: SectionComponentProps) => {
+  const [view = null, id = null] = (useParams()['*'] ?? '')
+    .split('/')
+    .filter((segment) => segment !== '');
+  return (
+    <LoadedFile
+      url={componentFile}
+      importer={importer}
+      fileProps={{
+        section: entry,
+        resources: entry.resources ?? [],
+        sectionPath: entry.url,
+        view,
+        id,
+      }}
+    />
+  );
 };
 
 export const SectionComponent = (props: SectionComponentProps) => (
-    <ComponentBoundary
-        url={props.componentFile}
-        fallback={
-            <p>
-                {_t(
-                    'Admin.SHELL_SECTION_NOT_YET',
-                    'This section is not available yet.',
-                )}
-            </p>
-        }
-    >
-        <Suspense fallback={<Loading />}>
-            <SectionFile {...props} />
-        </Suspense>
-    </ComponentBoundary>
+  <ComponentBoundary
+    url={props.componentFile}
+    fallback={<p>{_t('Admin.SHELL_SECTION_NOT_YET', 'This section is not available yet.')}</p>}
+  >
+    <Suspense fallback={<Loading />}>
+      <SectionFile {...props} />
+    </Suspense>
+  </ComponentBoundary>
 );
 
 export default SectionComponent;

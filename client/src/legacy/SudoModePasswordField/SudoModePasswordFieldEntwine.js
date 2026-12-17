@@ -16,10 +16,7 @@ jQuery.entwine('ss', ($) => {
       const cmsContentID = this.closest('.cms-content').attr('id');
       const context = cmsContentID ? { context: cmsContentID } : {};
 
-      const SudoModePasswordField = loadComponent(
-        'SudoModePasswordField',
-        context,
-      );
+      const SudoModePasswordField = loadComponent('SudoModePasswordField', context);
       const input = this.find('input.SudoModePasswordField')[0];
       const props = {
         autocomplete: input.getAttribute('autocomplete'),

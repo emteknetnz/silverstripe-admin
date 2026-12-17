@@ -52,8 +52,7 @@ $.widget('ssui.ssdialog', $.ui.dialog, {
       })
       .hide();
 
-    if (this.options.dialogExtraClass)
-      this.uiDialog.addClass(this.options.dialogExtraClass);
+    if (this.options.dialogExtraClass) this.uiDialog.addClass(this.options.dialogExtraClass);
     this.element.append(iframe);
 
     // Let the iframe handle its scrolling
@@ -66,10 +65,7 @@ $.widget('ssui.ssdialog', $.ui.dialog, {
       iframe = this.element.children('iframe');
 
     // Load iframe
-    if (
-      this.options.iframeUrl &&
-      (!iframe.hasClass('loaded') || this.options.reloadOnOpen)
-    ) {
+    if (this.options.iframeUrl && (!iframe.hasClass('loaded') || this.options.reloadOnOpen)) {
       iframe.hide();
       iframe.attr('src', this.options.iframeUrl);
       this.uiDialog.addClass('loading');
@@ -150,10 +146,7 @@ $.widget('ssui.titlebar', {
     this.element.parent().addClass('ui-dialog');
 
     var uiDialogTitlebar = this.element.addClass(
-      'ui-dialog-titlebar ' +
-        'ui-widget-header ' +
-        'ui-corner-all ' +
-        'ui-helper-clearfix',
+      'ui-dialog-titlebar ' + 'ui-widget-header ' + 'ui-corner-all ' + 'ui-helper-clearfix',
     );
 
     // By default, the
@@ -181,8 +174,7 @@ $.widget('ssui.titlebar', {
         })
         .appendTo(uiDialogTitlebar);
 
-      var uiDialogTitlebarCloseText = (this.uiDialogTitlebarCloseText =
-        $('<span/>'))
+      var uiDialogTitlebarCloseText = (this.uiDialogTitlebarCloseText = $('<span/>'))
         .addClass('ui-icon ' + 'ui-icon-closethick')
         .text(options.closeText)
         .appendTo(uiDialogTitlebarClose);
@@ -228,6 +220,5 @@ $.extend($.ssui.titlebar, {
 $.extend($.ui.dialog.prototype.options.classes, {
   'ui-dialog-titlebar': 'modal-header',
   'ui-dialog-title': 'modal-title',
-  'ui-dialog-titlebar-close':
-    'close btn btn-close btn--no-text btn--icon-xl modal__close-button',
+  'ui-dialog-titlebar-close': 'close btn btn-close btn--no-text btn--icon-xl modal__close-button',
 });

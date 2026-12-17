@@ -70,12 +70,7 @@ jQuery.entwine('ss', ($) => {
         root = createRoot(this[0]);
       }
       root.render(
-        <TreeDropdownField
-          {...props}
-          onChange={onChange}
-          value={this.getValue()}
-          noHolder
-        />,
+        <TreeDropdownField {...props} onChange={onChange} value={this.getValue()} noHolder />,
       );
       this.setReactRoot(root);
     },

@@ -21,10 +21,7 @@ const inject =
     `);
     }
 
-    if (
-      mapDependenciesToProps &&
-      typeof mapDependenciesToProps !== 'function'
-    ) {
+    if (mapDependenciesToProps && typeof mapDependenciesToProps !== 'function') {
       throw new Error(`
       Second parameter of inject() [mapDependenciesToProps] must be a function, taking the resolved
       dependencies as enumerated arguments, and returning a map of prop names to dependencies.
@@ -70,9 +67,7 @@ const inject =
         let props = {};
         if (dependencies) {
           const { get } = this.context.injector;
-          const resolved = dependencies.map((dep) =>
-            get(dep, this.state.context),
-          );
+          const resolved = dependencies.map((dep) => get(dep, this.state.context));
 
           if (mapDependenciesToProps) {
             props = mapDependenciesToProps(...resolved);

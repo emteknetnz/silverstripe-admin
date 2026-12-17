@@ -1,25 +1,25 @@
 import type { ErrorItem } from '../../contract/types';
 import { _t } from '../i18n';
 import {
-    REQUEST_ID_HEADER,
-    apiCallFinished,
-    apiCallStarted,
-    createRequestId,
-    probe,
+  REQUEST_ID_HEADER,
+  apiCallFinished,
+  apiCallStarted,
+  createRequestId,
+  probe,
 } from '../probe';
 
 export class ApiError extends Error {
-    readonly status: number;
-    readonly errors: ErrorItem[];
-    readonly code: string | undefined;
+  readonly status: number;
+  readonly errors: ErrorItem[];
+  readonly code: string | undefined;
 
-    constructor(status: number, errors: ErrorItem[]) {
-        super(errors[0]?.value ?? '');
-        this.name = 'ApiError';
-        this.status = status;
-        this.errors = errors;
-        this.code = errors[0]?.code;
-    }
+  constructor(status: number, errors: ErrorItem[]) {
+    super(errors[0]?.value ?? '');
+    this.name = 'ApiError';
+    this.status = status;
+    this.errors = errors;
+    this.code = errors[0]?.code;
+  }
 }
 
 type ApiConfig = { apiUrl: string; csrfToken: string };
@@ -27,125 +27,107 @@ type ApiConfig = { apiUrl: string; csrfToken: string };
 let config: ApiConfig = { apiUrl: '', csrfToken: '' };
 
 export const configureApi = (next: ApiConfig): void => {
-    config = { ...next };
+  config = { ...next };
 };
 
 export const getApiUrl = (): string => config.apiUrl;
 
-const isErrorItems = (value: unknown): value is ErrorItem[] =>
-    Array.isArray(value);
+const isErrorItems = (value: unknown): value is ErrorItem[] => Array.isArray(value);
 
 const readErrors = async (response: Response): Promise<ErrorItem[]> => {
-    const body: unknown = await response.json().catch(() => null);
-    if (
-        typeof body === 'object' &&
-        body !== null &&
-        'errors' in body &&
-        isErrorItems(body.errors)
-    ) {
-        return body.errors;
-    }
-    return [
-        {
-            type: 'error',
-            code: 'unexpected_response',
-            value: _t(
-                'Admin.UNEXPECTED_RESPONSE',
-                'The server sent an unexpected response.',
-            ),
-            id: 0,
-        },
-    ];
+  const body: unknown = await response.json().catch(() => null);
+  if (typeof body === 'object' && body !== null && 'errors' in body && isErrorItems(body.errors)) {
+    return body.errors;
+  }
+  return [
+    {
+      type: 'error',
+      code: 'unexpected_response',
+      value: _t('Admin.UNEXPECTED_RESPONSE', 'The server sent an unexpected response.'),
+      id: 0,
+    },
+  ];
 };
 
-const send = (
-    method: string,
-    url: string,
-    body: unknown,
-    requestId: string,
-): Promise<Response> => {
-    const headers = new Headers({
-        Accept: 'application/json',
-        [REQUEST_ID_HEADER]: requestId,
-    });
-    if (method !== 'GET' && method !== 'HEAD') {
-        headers.set('X-SecurityID', config.csrfToken);
-    }
-    const init: RequestInit = {
-        method,
-        credentials: 'same-origin',
-        headers,
-    };
-    if (body !== undefined) {
-        headers.set('Content-Type', 'application/json');
-        init.body = JSON.stringify(body);
-    }
-    return fetch(url, init);
+const send = (method: string, url: string, body: unknown, requestId: string): Promise<Response> => {
+  const headers = new Headers({
+    Accept: 'application/json',
+    [REQUEST_ID_HEADER]: requestId,
+  });
+  if (method !== 'GET' && method !== 'HEAD') {
+    headers.set('X-SecurityID', config.csrfToken);
+  }
+  const init: RequestInit = {
+    method,
+    credentials: 'same-origin',
+    headers,
+  };
+  if (body !== undefined) {
+    headers.set('Content-Type', 'application/json');
+    init.body = JSON.stringify(body);
+  }
+  return fetch(url, init);
 };
 
 const refreshCsrfToken = async (): Promise<void> => {
-    const response = await fetch(config.apiUrl, {
-        credentials: 'same-origin',
-        headers: { Accept: 'application/json' },
-    });
-    const root: unknown = await response.json().catch(() => null);
-    if (
-        typeof root === 'object' &&
-        root !== null &&
-        'csrfToken' in root &&
-        typeof root.csrfToken === 'string'
-    ) {
-        config = { ...config, csrfToken: root.csrfToken };
-    }
+  const response = await fetch(config.apiUrl, {
+    credentials: 'same-origin',
+    headers: { Accept: 'application/json' },
+  });
+  const root: unknown = await response.json().catch(() => null);
+  if (
+    typeof root === 'object' &&
+    root !== null &&
+    'csrfToken' in root &&
+    typeof root.csrfToken === 'string'
+  ) {
+    config = { ...config, csrfToken: root.csrfToken };
+  }
 };
 
-const request = async <T>(
-    method: string,
-    url: string,
-    body: unknown,
-): Promise<T | null> => {
-    const startedAt = Date.now();
-    const requestId = createRequestId();
-    let response = await send(method, url, body, requestId);
-    let errors = response.ok ? [] : await readErrors(response);
-    if (response.status === 403 && errors[0]?.code === 'invalid_csrf_token') {
-        await refreshCsrfToken();
-        response = await send(method, url, body, requestId);
-        errors = response.ok ? [] : await readErrors(response);
-    }
-    probe({
-        type: 'api-call',
-        requestId,
-        method,
-        url,
-        status: response.status,
-        ms: Date.now() - startedAt,
-    });
-    if (response.status === 401) {
-        window.location.href = `/Security/login?BackURL=${encodeURIComponent(
-            window.location.pathname + window.location.search,
-        )}`;
-    }
-    if (!response.ok) {
-        throw new ApiError(response.status, errors);
-    }
-    if (response.status === 204) {
-        return null;
-    }
-    // The caller names the shape; the server contract owns its correctness.
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the response body is untyped JSON
-    return (await response.json()) as T;
+const request = async <T>(method: string, url: string, body: unknown): Promise<T | null> => {
+  const startedAt = Date.now();
+  const requestId = createRequestId();
+  let response = await send(method, url, body, requestId);
+  let errors = response.ok ? [] : await readErrors(response);
+  if (response.status === 403 && errors[0]?.code === 'invalid_csrf_token') {
+    await refreshCsrfToken();
+    response = await send(method, url, body, requestId);
+    errors = response.ok ? [] : await readErrors(response);
+  }
+  probe({
+    type: 'api-call',
+    requestId,
+    method,
+    url,
+    status: response.status,
+    ms: Date.now() - startedAt,
+  });
+  if (response.status === 401) {
+    window.location.href = `/Security/login?BackURL=${encodeURIComponent(
+      window.location.pathname + window.location.search,
+    )}`;
+  }
+  if (!response.ok) {
+    throw new ApiError(response.status, errors);
+  }
+  if (response.status === 204) {
+    return null;
+  }
+  // The caller names the shape; the server contract owns its correctness.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the response body is untyped JSON
+  return (await response.json()) as T;
 };
 
 export const callApi = async <T>(
-    method: string,
-    url: string,
-    body?: unknown,
+  method: string,
+  url: string,
+  body?: unknown,
 ): Promise<T | null> => {
-    apiCallStarted();
-    try {
-        return await request<T>(method, url, body);
-    } finally {
-        apiCallFinished();
-    }
+  apiCallStarted();
+  try {
+    return await request<T>(method, url, body);
+  } finally {
+    apiCallFinished();
+  }
 };

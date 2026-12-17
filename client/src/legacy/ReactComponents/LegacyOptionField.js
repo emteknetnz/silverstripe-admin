@@ -70,13 +70,10 @@ class LegacyOptionField extends Component {
   }
 
   render() {
-    const leftTitle =
-      this.props.leftTitle !== null ? this.props.leftTitle : this.props.title;
+    const leftTitle = this.props.leftTitle !== null ? this.props.leftTitle : this.props.title;
 
     const labelText =
-      this.props.rightTitle !== null
-        ? `${leftTitle} ${this.props.rightTitle}`
-        : leftTitle;
+      this.props.rightTitle !== null ? `${leftTitle} ${this.props.rightTitle}` : leftTitle;
 
     return (
       <FormGroup check>
@@ -100,11 +97,7 @@ LegacyOptionField.propTypes = {
   name: PropTypes.string,
   onChange: PropTypes.func,
 
-  value: PropTypes.oneOfType([
-    PropTypes.string,
-    PropTypes.number,
-    PropTypes.bool,
-  ]),
+  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number, PropTypes.bool]),
   readOnly: PropTypes.bool,
   disabled: PropTypes.bool,
 };

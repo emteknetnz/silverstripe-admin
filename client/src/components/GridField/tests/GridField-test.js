@@ -12,10 +12,7 @@ jest.mock('i18n', () => ({
 jest.mock('../GridFieldAction', () => ({
   __esModule: true,
   default: ({ icon, onClick, record }) => (
-    <button
-      data-testid={`action-${icon}`}
-      onClick={(event) => onClick(event, record.ID)}
-    >
+    <button data-testid={`action-${icon}`} onClick={(event) => onClick(event, record.ID)}>
       {icon}
     </button>
   ),
@@ -49,9 +46,7 @@ test('GridFieldTable generateHeader() should return props.rows if it is set', ()
       }}
     />,
   );
-  expect(container.querySelectorAll('tbody .row')[0].classList).toContain(
-    'row',
-  );
+  expect(container.querySelectorAll('tbody .row')[0].classList).toContain('row');
 });
 
 test('GridFieldTable generateHeader() should return null if props.rows and props.data are both not set', () => {
@@ -128,11 +123,7 @@ test('GridField should call fetchRecords on mount', () => {
       })}
     />,
   );
-  expect(mockFetchRecords).toHaveBeenCalledWith(
-    'Campaign',
-    'get',
-    '/api/campaigns',
-  );
+  expect(mockFetchRecords).toHaveBeenCalledWith('Campaign', 'get', '/api/campaigns');
 });
 
 test('GridField should call deleteRecord when delete action is clicked after confirmation', async () => {
@@ -148,19 +139,13 @@ test('GridField should call deleteRecord when delete action is clicked after con
       })}
     />,
   );
-  const deleteButtons = container.querySelectorAll(
-    '[data-testid="action-cancel"]',
-  );
+  const deleteButtons = container.querySelectorAll('[data-testid="action-cancel"]');
   expect(deleteButtons.length).toBeGreaterThan(0);
   fireEvent.click(deleteButtons[0]);
   expect(window.confirm).toHaveBeenCalled();
-  expect(mockDeleteRecord).toHaveBeenCalledWith(
-    'Campaign',
-    1,
-    'delete',
-    '/api/campaigns/{id}',
-    { 'X-SecurityID': 'test-security-id' },
-  );
+  expect(mockDeleteRecord).toHaveBeenCalledWith('Campaign', 1, 'delete', '/api/campaigns/{id}', {
+    'X-SecurityID': 'test-security-id',
+  });
 });
 
 test('GridField should not call deleteRecord when user cancels deletion confirmation', async () => {
@@ -176,9 +161,7 @@ test('GridField should not call deleteRecord when user cancels deletion confirma
       })}
     />,
   );
-  const deleteButtons = container.querySelectorAll(
-    '[data-testid="action-cancel"]',
-  );
+  const deleteButtons = container.querySelectorAll('[data-testid="action-cancel"]');
   fireEvent.click(deleteButtons[0]);
   expect(mockDeleteRecord).not.toHaveBeenCalled();
 });
@@ -218,17 +201,13 @@ test('GridField should render drillable cells with correct className', () => {
       })}
     />,
   );
-  const drillableCells = container.querySelectorAll(
-    '.grid-field__cell--drillable',
-  );
+  const drillableCells = container.querySelectorAll('.grid-field__cell--drillable');
   expect(drillableCells.length).toBeGreaterThan(0);
 });
 
 test('GridField should not render drillable cells when onDrillDown is not provided', () => {
   const { container } = render(<GridField {...makeProps()} />);
-  const drillableCells = container.querySelectorAll(
-    '.grid-field__cell--drillable',
-  );
+  const drillableCells = container.querySelectorAll('.grid-field__cell--drillable');
   expect(drillableCells.length).toBe(0);
 });
 
@@ -268,9 +247,7 @@ test('GridField should handle multiple records with different statuses', () => {
 
 test('GridField should render action placeholder in header', () => {
   const { container } = render(<GridField {...makeProps()} />);
-  const actionPlaceholder = container.querySelector(
-    '.grid-field__action-placeholder',
-  );
+  const actionPlaceholder = container.querySelector('.grid-field__action-placeholder');
   expect(actionPlaceholder).not.toBeNull();
 });
 
@@ -284,9 +261,7 @@ test('GridField should render correct number of data rows', () => {
 test('GridField should include both edit and delete actions per row', () => {
   const { container } = render(<GridField {...makeProps()} />);
   const cogActions = container.querySelectorAll('[data-testid="action-cog"]');
-  const deleteActions = container.querySelectorAll(
-    '[data-testid="action-cancel"]',
-  );
+  const deleteActions = container.querySelectorAll('[data-testid="action-cancel"]');
   expect(cogActions.length).toBe(2);
   expect(deleteActions.length).toBe(2);
 });
@@ -312,9 +287,7 @@ test('GridField should handle onDrillDown being called with event and record', (
       })}
     />,
   );
-  const drillableCells = container.querySelectorAll(
-    '.grid-field__cell--drillable',
-  );
+  const drillableCells = container.querySelectorAll('.grid-field__cell--drillable');
   if (drillableCells.length > 0) {
     fireEvent.click(drillableCells[0]);
     expect(mockOnDrillDown).toHaveBeenCalled();
@@ -334,9 +307,7 @@ test('GridField should prevent default event behavior on delete action', () => {
       })}
     />,
   );
-  const deleteButtons = container.querySelectorAll(
-    '[data-testid="action-cancel"]',
-  );
+  const deleteButtons = container.querySelectorAll('[data-testid="action-cancel"]');
   if (deleteButtons.length > 0) {
     fireEvent.click(deleteButtons[0]);
     expect(mockDeleteRecord).toHaveBeenCalled();

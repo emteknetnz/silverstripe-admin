@@ -236,13 +236,9 @@
   },
   "etag": "\"5f2c9a\"",
   "meta": {
-    "extensions": [
-      "/_resources/vendor/silverstripe/cms/client/dist/js/extensions/page.js"
-    ],
+    "extensions": ["/_resources/vendor/silverstripe/cms/client/dist/js/extensions/page.js"],
     "slots": {
-      "record-actions": [
-        "/_resources/vendor/silverstripe/cms/client/dist/js/slots/publish.js"
-      ]
+      "record-actions": ["/_resources/vendor/silverstripe/cms/client/dist/js/slots/publish.js"]
     }
   }
 }

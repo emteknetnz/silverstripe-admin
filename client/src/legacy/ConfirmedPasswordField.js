@@ -68,15 +68,11 @@ async function evaulatePassword(event) {
   strengthEl.innerHTML = `<p class="alert alert-${level}" role="alert">${message}</p>`;
 }
 
-const debouncedEvaulatePassword = debounce(
-  (event) => evaulatePassword(event),
-  300,
-  {
-    leading: true,
-    trailing: true,
-    maxWait: 300,
-  },
-);
+const debouncedEvaulatePassword = debounce((event) => evaulatePassword(event), 300, {
+  leading: true,
+  trailing: true,
+  maxWait: 300,
+});
 
 // Use event delegation so that this still works as the user navigates around using pjax
 document.addEventListener('input', (event) => {

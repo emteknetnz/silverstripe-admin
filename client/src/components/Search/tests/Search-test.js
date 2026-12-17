@@ -48,18 +48,10 @@ test('Search handleChange', () => {
   const { container } = render(<Search {...props} />);
   const input = container.querySelector('.search-box__content-field');
   // handle change is called on initial render
-  expect(reduxFormChange).toHaveBeenCalledWith(
-    'mySchemaName',
-    'searchTerm',
-    '',
-  );
+  expect(reduxFormChange).toHaveBeenCalledWith('mySchemaName', 'searchTerm', '');
   fireEvent.change(input, { target: { value: 'foo' } });
   expect(input.value).toEqual('foo');
-  expect(reduxFormChange).toHaveBeenCalledWith(
-    'mySchemaName',
-    'searchTerm',
-    'foo',
-  );
+  expect(reduxFormChange).toHaveBeenCalledWith('mySchemaName', 'searchTerm', 'foo');
 });
 
 test('Search display NONE', () => {
@@ -82,9 +74,7 @@ test('Search display VISIBLE', () => {
     />,
   );
   expect(container.querySelector('.search')).not.toBeNull();
-  expect(container.querySelector('.search-form').classList).toContain(
-    'collapse',
-  );
+  expect(container.querySelector('.search-form').classList).toContain('collapse');
 });
 
 test('Search display EXPANDED', () => {
@@ -96,12 +86,8 @@ test('Search display EXPANDED', () => {
     />,
   );
   expect(container.querySelector('.search')).not.toBeNull();
-  expect(container.querySelector('.search-form').classList).toContain(
-    'collapsing',
-  );
-  expect(
-    container.querySelector('.search-form').getAttribute('style'),
-  ).toContain('height: 0px;');
+  expect(container.querySelector('.search-form').classList).toContain('collapsing');
+  expect(container.querySelector('.search-form').getAttribute('style')).toContain('height: 0px;');
 });
 
 test('Search doSearch', () => {
@@ -249,11 +235,7 @@ test('Search handleChange calls redux-form change when field exists in formData'
   const { container } = render(<Search {...props} />);
   const input = container.querySelector('.search-box__content-field');
   fireEvent.change(input, { target: { value: 'test' } });
-  expect(reduxFormChange).toHaveBeenCalledWith(
-    'TestSchema',
-    'searchTerm',
-    'test',
-  );
+  expect(reduxFormChange).toHaveBeenCalledWith('TestSchema', 'searchTerm', 'test');
 });
 
 test('Search getData() includes all non-empty formData fields', () => {

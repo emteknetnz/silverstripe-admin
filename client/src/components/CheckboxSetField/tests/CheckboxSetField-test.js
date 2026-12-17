@@ -2,9 +2,7 @@
 
 import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
-import CheckboxSetFieldDefault, {
-  Component as CheckboxSetField,
-} from '../CheckboxSetField';
+import CheckboxSetFieldDefault, { Component as CheckboxSetField } from '../CheckboxSetField';
 
 function makeProps(obj = {}) {
   return {
@@ -30,30 +28,14 @@ test('CheckboxSetField renders with two inputs checked', () => {
       })}
     />,
   );
-  expect(
-    container.querySelector('input#checkbox-one').getAttribute('value'),
-  ).toBe('1');
-  expect(
-    container.querySelector('input#checkbox-one').hasAttribute('checked'),
-  ).toBe(true);
-  expect(
-    container.querySelector('input#checkbox-two').getAttribute('value'),
-  ).toBe('1');
-  expect(
-    container.querySelector('input#checkbox-two').hasAttribute('checked'),
-  ).toBe(false);
-  expect(
-    container.querySelector('input#checkbox-three').getAttribute('value'),
-  ).toBe('1');
-  expect(
-    container.querySelector('input#checkbox-three').hasAttribute('checked'),
-  ).toBe(true);
-  expect(
-    container.querySelector('input#checkbox-four').getAttribute('value'),
-  ).toBe('1');
-  expect(
-    container.querySelector('input#checkbox-four').hasAttribute('checked'),
-  ).toBe(false);
+  expect(container.querySelector('input#checkbox-one').getAttribute('value')).toBe('1');
+  expect(container.querySelector('input#checkbox-one').hasAttribute('checked')).toBe(true);
+  expect(container.querySelector('input#checkbox-two').getAttribute('value')).toBe('1');
+  expect(container.querySelector('input#checkbox-two').hasAttribute('checked')).toBe(false);
+  expect(container.querySelector('input#checkbox-three').getAttribute('value')).toBe('1');
+  expect(container.querySelector('input#checkbox-three').hasAttribute('checked')).toBe(true);
+  expect(container.querySelector('input#checkbox-four').getAttribute('value')).toBe('1');
+  expect(container.querySelector('input#checkbox-four').hasAttribute('checked')).toBe(false);
   // labels
   expect(container.querySelectorAll('span')[0].innerHTML).toBe('1');
   expect(container.querySelectorAll('span')[1].innerHTML).toBe('2');
@@ -69,18 +51,10 @@ test('CheckboxSetField renders with string value', () => {
       })}
     />,
   );
-  expect(
-    container.querySelector('input#checkbox-one').hasAttribute('checked'),
-  ).toBe(false);
-  expect(
-    container.querySelector('input#checkbox-two').hasAttribute('checked'),
-  ).toBe(true);
-  expect(
-    container.querySelector('input#checkbox-three').hasAttribute('checked'),
-  ).toBe(false);
-  expect(
-    container.querySelector('input#checkbox-four').hasAttribute('checked'),
-  ).toBe(false);
+  expect(container.querySelector('input#checkbox-one').hasAttribute('checked')).toBe(false);
+  expect(container.querySelector('input#checkbox-two').hasAttribute('checked')).toBe(true);
+  expect(container.querySelector('input#checkbox-three').hasAttribute('checked')).toBe(false);
+  expect(container.querySelector('input#checkbox-four').hasAttribute('checked')).toBe(false);
 });
 
 test('CheckboxSetField renders with no value', () => {
@@ -91,18 +65,10 @@ test('CheckboxSetField renders with no value', () => {
       })}
     />,
   );
-  expect(
-    container.querySelector('input#checkbox-one').hasAttribute('checked'),
-  ).toBe(false);
-  expect(
-    container.querySelector('input#checkbox-two').hasAttribute('checked'),
-  ).toBe(false);
-  expect(
-    container.querySelector('input#checkbox-three').hasAttribute('checked'),
-  ).toBe(false);
-  expect(
-    container.querySelector('input#checkbox-four').hasAttribute('checked'),
-  ).toBe(false);
+  expect(container.querySelector('input#checkbox-one').hasAttribute('checked')).toBe(false);
+  expect(container.querySelector('input#checkbox-two').hasAttribute('checked')).toBe(false);
+  expect(container.querySelector('input#checkbox-three').hasAttribute('checked')).toBe(false);
+  expect(container.querySelector('input#checkbox-four').hasAttribute('checked')).toBe(false);
 });
 
 test('CheckboxSetField onChange adds a value', () => {
@@ -117,10 +83,10 @@ test('CheckboxSetField onChange adds a value', () => {
   );
   const input = container.querySelector('input#checkbox-one');
   fireEvent.click(input);
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'checkbox', value: ['one', 'two', 'three'] },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'checkbox',
+    value: ['one', 'two', 'three'],
+  });
 });
 
 test('CheckboxSetField onChange removes a value', () => {
@@ -135,10 +101,10 @@ test('CheckboxSetField onChange removes a value', () => {
   );
   const input = container.querySelector('input#checkbox-two');
   fireEvent.click(input);
-  expect(onChange).toBeCalledWith(
-    expect.objectContaining({ _reactName: 'onChange' }),
-    { id: 'checkbox', value: ['three'] },
-  );
+  expect(onChange).toBeCalledWith(expect.objectContaining({ _reactName: 'onChange' }), {
+    id: 'checkbox',
+    value: ['three'],
+  });
 });
 
 test('CheckboxSetField renders null without a source', () => {
@@ -165,17 +131,11 @@ test('CheckboxSetField coerces numeric values and empty item keys', () => {
       })}
     />,
   );
-  expect(
-    container.querySelector('input#numeric-checkbox-empty0'),
-  ).not.toBeNull();
-  expect(
-    container
-      .querySelector('input#numeric-checkbox-empty0')
-      .hasAttribute('checked'),
-  ).toBe(false);
-  expect(
-    container.querySelector('input#numeric-checkbox-2').hasAttribute('checked'),
-  ).toBe(true);
+  expect(container.querySelector('input#numeric-checkbox-empty0')).not.toBeNull();
+  expect(container.querySelector('input#numeric-checkbox-empty0').hasAttribute('checked')).toBe(
+    false,
+  );
+  expect(container.querySelector('input#numeric-checkbox-2').hasAttribute('checked')).toBe(true);
 });
 
 test('CheckboxSetField passes item classes and disabled state to options', () => {
@@ -191,20 +151,12 @@ test('CheckboxSetField passes item classes and disabled state to options', () =>
       })}
     />,
   );
-  expect(
-    container
-      .querySelector('input#checkbox-one')
-      .classList.contains('custom-item'),
-  ).toBe(true);
-  expect(
-    container.querySelector('input#checkbox-one').hasAttribute('disabled'),
-  ).toBe(true);
-  expect(
-    container.querySelector('input#checkbox-one').hasAttribute('readonly'),
-  ).toBe(true);
-  expect(
-    container.querySelector('input#checkbox-two').hasAttribute('disabled'),
-  ).toBe(true);
+  expect(container.querySelector('input#checkbox-one').classList.contains('custom-item')).toBe(
+    true,
+  );
+  expect(container.querySelector('input#checkbox-one').hasAttribute('disabled')).toBe(true);
+  expect(container.querySelector('input#checkbox-one').hasAttribute('readonly')).toBe(true);
+  expect(container.querySelector('input#checkbox-two').hasAttribute('disabled')).toBe(true);
 });
 
 test('CheckboxSetField does not call onChange when readOnly', () => {
@@ -237,9 +189,6 @@ test('CheckboxSetField default export renders with field holder', () => {
   expect(screen.getByText('Choose every option that applies')).not.toBeNull();
   expect(screen.getByRole('listbox')).not.toBeNull();
   expect(
-    screen
-      .getByText('Checkbox choices')
-      .closest('.field')
-      .classList.contains('extra-holder'),
+    screen.getByText('Checkbox choices').closest('.field').classList.contains('extra-holder'),
   ).toBe(true);
 });

@@ -39,9 +39,7 @@ test('UsedOnTable should not show a loading message if loading and there are alr
     <UsedOnTable
       {...makeProps({
         loading: true,
-        usedOn: [
-          { id: 'abc', title: 'now I know', type: 'Page', ancestors: [] },
-        ],
+        usedOn: [{ id: 'abc', title: 'now I know', type: 'Page', ancestors: [] }],
       })}
     />,
   );
@@ -78,9 +76,7 @@ test('UsedOnTable should convert index to 1-based count', () => {
   const { container } = render(
     <UsedOnTable
       {...makeProps({
-        usedOn: [
-          { id: 'abc', title: 'now I know', type: 'Page', ancestors: [] },
-        ],
+        usedOn: [{ id: 'abc', title: 'now I know', type: 'Page', ancestors: [] }],
       })}
     />,
   );
@@ -122,9 +118,7 @@ test('UsedOnTable should add a link to table cell if an link is blank and ancest
             id: 'abc',
             title: 'now I know',
             type: 'Page',
-            ancestors: [
-              { title: 'Trees', link: 'http://www.silverstripe.org/trees' },
-            ],
+            ancestors: [{ title: 'Trees', link: 'http://www.silverstripe.org/trees' }],
             link: '',
           },
         ],
@@ -164,9 +158,7 @@ test('UsedOnTable should show the title provided', () => {
   const { container } = render(
     <UsedOnTable
       {...makeProps({
-        usedOn: [
-          { id: 'abc', title: 'now I know', type: 'Boom!', ancestors: [] },
-        ],
+        usedOn: [{ id: 'abc', title: 'now I know', type: 'Boom!', ancestors: [] }],
       })}
     />,
   );
@@ -178,9 +170,7 @@ test('UsedOnTable should render table structure correctly', () => {
   const { container } = render(
     <UsedOnTable
       {...makeProps({
-        usedOn: [
-          { id: 'abc', title: 'Test Page', type: 'Page', ancestors: [] },
-        ],
+        usedOn: [{ id: 'abc', title: 'Test Page', type: 'Page', ancestors: [] }],
       })}
     />,
   );
@@ -230,9 +220,7 @@ test('UsedOnTable should display ancestors in reverse order with first ancestor 
   const titleItems = container.querySelectorAll('.used-on__title-item');
   expect(titleItems.length).toBe(3);
   expect(titleItems[0].textContent).toBe('Root');
-  expect(titleItems[0].classList.contains('used-on__title-item--first')).toBe(
-    true,
-  );
+  expect(titleItems[0].classList.contains('used-on__title-item--first')).toBe(true);
   expect(titleItems[1].textContent).toBe('Parent');
   expect(titleItems[2].textContent).toBe('Child Page');
 });

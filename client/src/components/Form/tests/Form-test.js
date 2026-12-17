@@ -14,9 +14,7 @@ function makeProps(obj = {}) {
     fields: [],
     mapFieldsToComponents: () => <div>my fields</div>,
     mapActionsToComponents: () => {},
-    FormAlertComponent: (message) => (
-      <div data-testid="test-form-alert">{message.message}</div>
-    ),
+    FormAlertComponent: (message) => <div data-testid="test-form-alert">{message.message}</div>,
     ...obj,
   };
 }
@@ -25,10 +23,7 @@ test('Form renderMessages returns form messages as alerts', async () => {
   render(
     <Form
       {...makeProps({
-        messages: [
-          { message: 'Looks good to me' },
-          { message: 'You could try this' },
-        ],
+        messages: [{ message: 'Looks good to me' }, { message: 'You could try this' }],
       })}
     />,
   );
@@ -98,11 +93,7 @@ test('Form adds message-box--panel-top class to first message only', async () =>
             {message.message}
           </div>
         ),
-        messages: [
-          { message: 'First' },
-          { message: 'Second' },
-          { message: 'Third' },
-        ],
+        messages: [{ message: 'First' }, { message: 'Second' }, { message: 'Third' }],
       })}
     />,
   );
@@ -233,9 +224,7 @@ test('Form calls mapFieldsToComponents with fields prop', async () => {
 });
 
 test('Form calls mapActionsToComponents with actions prop', async () => {
-  const mapActionsToComponents = jest.fn(() => [
-    <button key="1">Action</button>,
-  ]);
+  const mapActionsToComponents = jest.fn(() => [<button key="1">Action</button>]);
   render(
     <Form
       {...makeProps({
@@ -264,9 +253,7 @@ test('Form renders afterMessages content in fieldset', async () => {
   render(
     <Form
       {...makeProps({
-        afterMessages: (
-          <div data-testid="after-messages-content">After Messages</div>
-        ),
+        afterMessages: <div data-testid="after-messages-content">After Messages</div>,
       })}
     />,
   );

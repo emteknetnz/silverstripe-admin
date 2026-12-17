@@ -30,9 +30,7 @@ const FieldGroup = (_props) => {
     ..._props,
   };
 
-  return (
-    <CompositeField {...props} className={getClassName(props)} extraClass="" />
-  );
+  return <CompositeField {...props} className={getClassName(props)} extraClass="" />;
 };
 
 // Field group is essentially a composite field, but wrapped with a typical field holder

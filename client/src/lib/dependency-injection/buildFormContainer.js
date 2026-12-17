@@ -63,12 +63,7 @@ const buildFormContainer = (base = buildBaseContainer()) => ({
    */
   createTransformer(name, priorities) {
     const factory = (serviceName) => (context, wrapper) =>
-      base.customise.call(
-        this,
-        { name, ...priorities },
-        `${serviceName}.${context}`,
-        wrapper,
-      );
+      base.customise.call(this, { name, ...priorities }, `${serviceName}.${context}`, wrapper);
 
     return {
       alterSchema: factory(SCHEMA_MIDDLEWARE_SERVICE),

@@ -11,9 +11,7 @@ export function dropTopLevel(ancestorIds) {
 }
 
 function getChainLinks(chain) {
-  return chain
-    .slice(0, -1)
-    .map((parentId, index) => [parentId, chain[index + 1]]);
+  return chain.slice(0, -1).map((parentId, index) => [parentId, chain[index + 1]]);
 }
 
 export function areChildrenLoading(tree, parentId) {
@@ -25,10 +23,7 @@ function areChildrenLoaded(tree, parentId) {
 }
 
 function isChildLinked(tree, [parentId, childId]) {
-  return (
-    areChildrenLoaded(tree, parentId) &&
-    tree.childIds[parentId].includes(childId)
-  );
+  return areChildrenLoaded(tree, parentId) && tree.childIds[parentId].includes(childId);
 }
 
 // Return the chain of the item `id`, or null when the links do not reach the top level.
@@ -53,8 +48,7 @@ export function getStoredChain({ items }, id) {
 export function getStoredAncestorIds(tree, id) {
   const chain = getStoredChain(tree, id);
   const isChainComplete =
-    Boolean(chain) &&
-    getChainLinks(chain).every((link) => isChildLinked(tree, link));
+    Boolean(chain) && getChainLinks(chain).every((link) => isChildLinked(tree, link));
   return isChainComplete ? chain.slice(1, -1) : null;
 }
 
@@ -78,11 +72,7 @@ export function getHighlightedId(tree) {
 }
 
 // Check whether the title row and every stored ancestor of the item `id` are expanded.
-export function areStoredAncestorsExpanded(
-  tree,
-  id,
-  isTitleRowExpanded = true,
-) {
+export function areStoredAncestorsExpanded(tree, id, isTitleRowExpanded = true) {
   const chain = getStoredChain(tree, id);
   return (
     Boolean(chain) &&
@@ -96,9 +86,7 @@ export function areStoredAncestorsExpanded(
 export function isMissingFromLoadedChain(tree, id) {
   const chain = getStoredChain(tree, id);
   const links = chain ? getChainLinks(chain) : [];
-  const areAllChildrenLoaded = links.every(([parentId]) =>
-    areChildrenLoaded(tree, parentId),
-  );
+  const areAllChildrenLoaded = links.every(([parentId]) => areChildrenLoaded(tree, parentId));
   const isEveryChildLinked = links.every((link) => isChildLinked(tree, link));
   return Boolean(chain) && areAllChildrenLoaded && !isEveryChildLinked;
 }
@@ -115,9 +103,7 @@ export function getReloadParentIds(tree, reloadIds) {
       queue.push(...(tree.childIds[id] || []));
     }
   }
-  reloadIds
-    .filter((id) => tree.items[id])
-    .forEach((id) => parentIds.add(tree.items[id].parentId));
+  reloadIds.filter((id) => tree.items[id]).forEach((id) => parentIds.add(tree.items[id].parentId));
   return [...parentIds];
 }
 

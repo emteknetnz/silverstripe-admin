@@ -18,8 +18,7 @@ class LegacySingleSelectField extends Component {
    */
   getReadonlyField() {
     let label =
-      this.props.source &&
-      this.props.source.find((item) => item.value === this.props.value);
+      this.props.source && this.props.source.find((item) => item.value === this.props.value);
 
     label = typeof label === 'string' ? label : this.props.value || '';
 
@@ -39,10 +38,7 @@ class LegacySingleSelectField extends Component {
     // .slice() to copy the array, because we could modify it with an empty item
     const options = this.props.source ? this.props.source.slice() : [];
 
-    if (
-      this.props.data.hasEmptyDefault &&
-      !options.find((item) => !item.value)
-    ) {
+    if (this.props.data.hasEmptyDefault && !options.find((item) => !item.value)) {
       options.unshift({
         value: '',
         title: this.props.data.emptyString,
@@ -57,12 +53,7 @@ class LegacySingleSelectField extends Component {
           const description = item.description || null;
 
           return (
-            <option
-              key={key}
-              value={item.value}
-              disabled={item.disabled}
-              title={description}
-            >
+            <option key={key} value={item.value} disabled={item.disabled} title={description}>
               {item.title}
             </option>
           );

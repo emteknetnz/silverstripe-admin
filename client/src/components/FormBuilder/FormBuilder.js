@@ -18,14 +18,9 @@ import { withInjector } from 'lib/Injector';
 const normalizeFields = (fields, state) =>
   fields.map((field) => {
     const fieldState =
-      state && state.fields
-        ? state.fields.find((item) => item.id === field.id)
-        : {};
+      state && state.fields ? state.fields.find((item) => item.id === field.id) : {};
     const data = merge.recursive(true, schemaMerge(field, fieldState), {
-      schemaComponent:
-        fieldState && fieldState.component
-          ? fieldState.component
-          : field.component,
+      schemaComponent: fieldState && fieldState.component ? fieldState.component : field.component,
     });
     if (field.children) {
       data.children = normalizeFields(field.children, state);
@@ -103,8 +98,7 @@ const FormBuilder = (props, context) => {
   const getComponentForDataType = useCallback((dataType, name) => {
     const { injector: latestInjector } = latestRef.current.context;
     const { identifier: latestIdentifier } = latestRef.current.props;
-    const get = (type) =>
-      latestInjector.get(type, `${latestIdentifier}.${name}`);
+    const get = (type) => latestInjector.get(type, `${latestIdentifier}.${name}`);
 
     switch (dataType) {
       case 'Integer':
@@ -142,10 +136,7 @@ const FormBuilder = (props, context) => {
     const { identifier: latestIdentifier } = latestProps;
 
     if (latestProps.getCustomFields) {
-      const component = latestProps.getCustomFields(
-        schemaType,
-        `${latestIdentifier}.${name}`,
-      );
+      const component = latestProps.getCustomFields(schemaType, `${latestIdentifier}.${name}`);
       if (component) {
         return component;
       }
@@ -182,22 +173,15 @@ const FormBuilder = (props, context) => {
 
     if (SchemaComponent === null) {
       return null;
-    } else if (
-      propsForComponent.schemaComponent !== null &&
-      SchemaComponent === undefined
-    ) {
-      throw Error(
-        `Component not found in injector: ${propsForComponent.schemaComponent}`,
-      );
+    } else if (propsForComponent.schemaComponent !== null && SchemaComponent === undefined) {
+      throw Error(`Component not found in injector: ${propsForComponent.schemaComponent}`);
     }
 
     const latestProps = latestRef.current.props;
     if (typeof latestProps.createFn === 'function') {
       return latestProps.createFn(SchemaComponent, propsForComponent);
     }
-    return (
-      <SchemaComponent key={propsForComponent.id} {...propsForComponent} />
-    );
+    return <SchemaComponent key={propsForComponent.id} {...propsForComponent} />;
   }, []);
 
   /**
@@ -286,11 +270,7 @@ const FormBuilder = (props, context) => {
       action = schema.schema.actions[0].name;
     }
 
-    const dataWithAction = Object.assign(
-      {},
-      data,
-      action ? { [action]: 1 } : {},
-    );
+    const dataWithAction = Object.assign({}, data, action ? { [action]: 1 } : {});
     const requestedSchema = responseRequestedSchema.join();
     const headers = {
       'X-Formschema-Request': requestedSchema,
@@ -359,8 +339,7 @@ const FormBuilder = (props, context) => {
 
     let middlewareValidationResult = {};
     if (validationMiddleware) {
-      middlewareValidationResult =
-        validationMiddleware(valuesParam, schema.schema) || {};
+      middlewareValidationResult = validationMiddleware(valuesParam, schema.schema) || {};
     }
 
     return createErrorBlock(middlewareValidationResult);
@@ -412,10 +391,7 @@ const FormBuilder = (props, context) => {
     initialValues,
     onSubmit: handleSubmit,
     valid: schemaState && schemaState.valid,
-    messages:
-      schemaState && Array.isArray(schemaState.messages)
-        ? schemaState.messages
-        : [],
+    messages: schemaState && Array.isArray(schemaState.messages) ? schemaState.messages : [],
     mapActionsToComponents,
     mapFieldsToComponents,
     asyncValidate,

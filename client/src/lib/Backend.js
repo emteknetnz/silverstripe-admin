@@ -123,9 +123,7 @@ function addQuerystring(url, querystring) {
  * @return {Promise}
  */
 function parseResponse(response) {
-  return response
-    .text()
-    .then((body) => decode(response.headers.get('Content-Type'), body));
+  return response.text().then((body) => decode(response.headers.get('Content-Type'), body));
 }
 
 /**
@@ -160,12 +158,7 @@ function applySchemaToData(payloadSchema, data) {
  * @param  {Object} opts
  * @return {string}               New URL
  */
-function applySchemaToUrl(
-  payloadSchema,
-  url,
-  data,
-  opts = { setFromData: false },
-) {
+function applySchemaToUrl(payloadSchema, url, data, opts = { setFromData: false }) {
   let newUrl = url;
 
   // Set query parameters
@@ -173,8 +166,7 @@ function applySchemaToUrl(
     const schema = payloadSchema[key];
     const includeThroughSetFromData =
       opts.setFromData === true && !(schema && schema.remove === true);
-    const includeThroughSpec =
-      schema && schema.querystring === true && schema.remove !== true;
+    const includeThroughSpec = schema && schema.querystring === true && schema.remove !== true;
     if (includeThroughSetFromData || includeThroughSpec) {
       return Object.assign(prev, { [key]: data[key] });
     }
@@ -296,8 +288,7 @@ class Backend {
       urlencoded: 'application/x-www-form-urlencoded',
     };
     ['payloadFormat', 'responseFormat'].forEach((key) => {
-      if (formatShortcuts[refinedSpec[key]])
-        refinedSpec[key] = formatShortcuts[refinedSpec[key]];
+      if (formatShortcuts[refinedSpec[key]]) refinedSpec[key] = formatShortcuts[refinedSpec[key]];
     });
 
     return (data = {}, headers = {}) => {
@@ -335,9 +326,7 @@ class Backend {
           ? [url, mergedHeaders]
           : [url, encodedData, mergedHeaders];
 
-      return this[refinedSpec.method.toLowerCase()](...args).then(
-        parseResponse,
-      );
+      return this[refinedSpec.method.toLowerCase()](...args).then(parseResponse);
     };
   }
 

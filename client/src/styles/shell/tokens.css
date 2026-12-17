@@ -1,11 +1,7 @@
 :root {
   --ss-color-brand: #005a93;
   --ss-color-primary: #008a00;
-  --ss-color-primary-hover: color-mix(
-    in srgb,
-    var(--ss-color-primary) 85%,
-    black
-  );
+  --ss-color-primary-hover: color-mix(in srgb, var(--ss-color-primary) 85%, black);
   --ss-color-primary-contrast: #fff;
   --ss-color-success: #008a00;
   --ss-color-warning: #ffc107;

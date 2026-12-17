@@ -59,25 +59,22 @@ test('SudoMode renders a sudo mode verification screen when sudo mode is inactiv
 test('SudoMode renders a notice', () => {
   resetWindowConfig({ sudoModeActive: false });
   const { container } = render(<ComponentWithSudoMode />);
-  expect(
-    container.querySelector('.sudo-mode-password-field__notice-message')
-      .textContent,
-  ).toBe("Verify it's you first.");
+  expect(container.querySelector('.sudo-mode-password-field__notice-message').textContent).toBe(
+    "Verify it's you first.",
+  );
 });
 
 test('SudoMode renders a help link when one is provided', () => {
   resetWindowConfig({ sudoModeActive: false, helpLink: 'http://google.com' });
   const { container } = render(<ComponentWithSudoMode />);
-  expect(
-    container.querySelector('.sudo-mode-password-field__notice-help').href,
-  ).toBe('http://google.com/');
+  expect(container.querySelector('.sudo-mode-password-field__notice-help').href).toBe(
+    'http://google.com/',
+  );
 });
 
 test('SudoMode forwards all props to wrapped component when active', () => {
   resetWindowConfig({ sudoModeActive: true });
-  const { container } = render(
-    <ComponentWithSudoMode title="Test Title" data="Test Data" />,
-  );
+  const { container } = render(<ComponentWithSudoMode title="Test Title" data="Test Data" />);
   expect(container.querySelector('.test-title').textContent).toBe('Test Title');
   expect(container.querySelector('.test-data').textContent).toBe('Test Data');
 });
@@ -96,15 +93,11 @@ test('SudoMode respects initial sudoModeActive from config', () => {
   const { container } = render(<ComponentWithSudoMode title="My Component" />);
   expect(container.querySelector('.test-component')).not.toBeNull();
   expect(container.querySelector('.sudo-mode-password-field')).toBeNull();
-  expect(container.querySelector('.test-title').textContent).toBe(
-    'My Component',
-  );
+  expect(container.querySelector('.test-title').textContent).toBe('My Component');
 });
 
 test('SudoMode works with different wrapped components', () => {
-  const AnotherComponent = () => (
-    <div className="another-component">Another</div>
-  );
+  const AnotherComponent = () => <div className="another-component">Another</div>;
   const AnotherComponentWithSudoMode = withSudoMode(AnotherComponent);
 
   resetWindowConfig({ sudoModeActive: true });
@@ -133,18 +126,10 @@ test('SudoMode preserves props through state initialization', () => {
   const { container, rerender } = render(
     <ComponentWithSudoMode title="Initial Title" data="Initial Data" />,
   );
-  expect(container.querySelector('.test-title').textContent).toBe(
-    'Initial Title',
-  );
-  expect(container.querySelector('.test-data').textContent).toBe(
-    'Initial Data',
-  );
+  expect(container.querySelector('.test-title').textContent).toBe('Initial Title');
+  expect(container.querySelector('.test-data').textContent).toBe('Initial Data');
 
   rerender(<ComponentWithSudoMode title="Updated Title" data="Updated Data" />);
-  expect(container.querySelector('.test-title').textContent).toBe(
-    'Updated Title',
-  );
-  expect(container.querySelector('.test-data').textContent).toBe(
-    'Updated Data',
-  );
+  expect(container.querySelector('.test-title').textContent).toBe('Updated Title');
+  expect(container.querySelector('.test-data').textContent).toBe('Updated Data');
 });

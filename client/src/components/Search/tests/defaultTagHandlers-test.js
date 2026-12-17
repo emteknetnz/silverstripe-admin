@@ -55,21 +55,13 @@ test('defaultTagHandlers boolean checked', () => {
 
 test('defaultTagHandlers select singleSelect', () => {
   const inputTag = { key: 'SelectField', value: 1 };
-  const tag = defaultTagHandlers.SingleSelect(
-    inputTag,
-    formSchema.schema.fields[0],
-    formSchema,
-  );
+  const tag = defaultTagHandlers.SingleSelect(inputTag, formSchema.schema.fields[0], formSchema);
   expect(tag).toEqual({ key: 'SelectField', value: 'one' });
 });
 
 test('defaultTagHandlers select multiSelect', () => {
   const inputTag = { key: 'SelectField', value: [1, 3] };
-  const tag = defaultTagHandlers.MultiSelect(
-    inputTag,
-    formSchema.schema.fields[0],
-    formSchema,
-  );
+  const tag = defaultTagHandlers.MultiSelect(inputTag, formSchema.schema.fields[0], formSchema);
   expect(tag).toEqual({ key: 'SelectField', value: 'one, three' });
 });
 

@@ -5,9 +5,7 @@ import { render } from '@testing-library/react';
 import SingleSelectField from '../SingleSelectField';
 
 const { fireEvent } = require('@testing-library/react');
-const {
-  Component: UnwrappedSingleSelectField,
-} = require('../SingleSelectField');
+const { Component: UnwrappedSingleSelectField } = require('../SingleSelectField');
 
 function makeProps(obj = {}) {
   return {
@@ -71,9 +69,7 @@ const sourceItems = [
 
 test('SingleSelectField renders an option for each source item', () => {
   const { container } = render(
-    <UnwrappedSingleSelectField
-      {...makeProps({ source: sourceItems, value: 'a' })}
-    />,
+    <UnwrappedSingleSelectField {...makeProps({ source: sourceItems, value: 'a' })} />,
   );
   const options = container.querySelectorAll('option');
   expect(options).toHaveLength(2);
@@ -153,9 +149,7 @@ test('SingleSelectField applies className, extraClass, id, name and disabled to 
 test('SingleSelectField calls onChange with the event and id/value', () => {
   const onChange = jest.fn();
   const { container } = render(
-    <UnwrappedSingleSelectField
-      {...makeProps({ source: sourceItems, value: 'a', onChange })}
-    />,
+    <UnwrappedSingleSelectField {...makeProps({ source: sourceItems, value: 'a', onChange })} />,
   );
   fireEvent.change(container.querySelector('select'), {
     target: { value: 'b' },
@@ -166,9 +160,7 @@ test('SingleSelectField calls onChange with the event and id/value', () => {
 
 test('SingleSelectField does not throw on change when onChange is not a function', () => {
   const { container } = render(
-    <UnwrappedSingleSelectField
-      {...makeProps({ source: sourceItems, onChange: undefined })}
-    />,
+    <UnwrappedSingleSelectField {...makeProps({ source: sourceItems, onChange: undefined })} />,
   );
   expect(() => {
     fireEvent.change(container.querySelector('select'), {
@@ -197,18 +189,14 @@ test('SingleSelectField readOnly renders the value in a p tag without a select',
 
 test('SingleSelectField readOnly renders an empty p with a null value', () => {
   const { container } = render(
-    <UnwrappedSingleSelectField
-      {...makeProps({ readOnly: true, value: null })}
-    />,
+    <UnwrappedSingleSelectField {...makeProps({ readOnly: true, value: null })} />,
   );
   expect(container.querySelector('p').textContent).toBe('');
 });
 
 test('SingleSelectField wrapped export renders a field holder around the select', () => {
   const { container } = render(
-    <SingleSelectField
-      {...makeProps({ source: sourceItems, title: 'My title' })}
-    />,
+    <SingleSelectField {...makeProps({ source: sourceItems, title: 'My title' })} />,
   );
   expect(container.querySelectorAll('select')).toHaveLength(1);
   expect(container.querySelector('.form-group')).not.toBeNull();

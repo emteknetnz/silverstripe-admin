@@ -22,17 +22,13 @@ test('Preview render() renders', () => {
 });
 
 test('Preview renders with custom className', () => {
-  const { container } = render(
-    <Preview {...makeProps({ className: 'custom-class' })} />,
-  );
+  const { container } = render(<Preview {...makeProps({ className: 'custom-class' })} />);
   const previewDiv = container.querySelector('div.preview');
   expect(previewDiv.classList.contains('custom-class')).toBe(true);
 });
 
 test('Preview renders with default className when not provided', () => {
-  const { container } = render(
-    <Preview {...makeProps({ className: undefined })} />,
-  );
+  const { container } = render(<Preview {...makeProps({ className: undefined })} />);
   const previewDiv = container.querySelector('div.preview');
   expect(previewDiv.classList.contains('flexbox-area-grow')).toBe(true);
   expect(previewDiv.classList.contains('fill-height')).toBe(true);
@@ -49,12 +45,8 @@ test('Preview renders no preview message when itemId is 0', () => {
 });
 
 test('Preview renders no item preview message when no preview URL available', () => {
-  render(
-    <Preview {...makeProps({ itemId: 123, itemLinks: { preview: {} } })} />,
-  );
-  expect(
-    screen.getByText('There is no preview available for this item.'),
-  ).not.toBeNull();
+  render(<Preview {...makeProps({ itemId: 123, itemLinks: { preview: {} } })} />);
+  expect(screen.getByText('There is no preview available for this item.')).not.toBeNull();
 });
 
 test('Preview renders iframe when Stage preview is available', () => {
@@ -204,9 +196,7 @@ test('Preview renders edit button when edit link is available', () => {
   );
   const editLink = screen.getByText('Edit');
   expect(editLink).not.toBeNull();
-  expect(editLink.closest('a').getAttribute('href')).toBe(
-    'http://example.com/edit',
-  );
+  expect(editLink.closest('a').getAttribute('href')).toBe('http://example.com/edit');
 });
 
 test('Preview does not render edit button when edit link is not available', () => {
@@ -415,7 +405,5 @@ test('Preview with no itemLinks renders no preview overlay', () => {
       })}
     />,
   );
-  expect(
-    screen.getByText('There is no preview available for this item.'),
-  ).not.toBeNull();
+  expect(screen.getByText('There is no preview available for this item.')).not.toBeNull();
 });

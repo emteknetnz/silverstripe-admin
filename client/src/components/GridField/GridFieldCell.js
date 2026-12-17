@@ -13,11 +13,7 @@ const GridFieldCell = ({ className, onDrillDown, ...props }) => {
 
   return (
     // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
-    <td
-      {...props}
-      className={classnames(classNames)}
-      onClick={handleDrillDown}
-    />
+    <td {...props} className={classnames(classNames)} onClick={handleDrillDown} />
   );
 };
 

@@ -23,12 +23,8 @@ const togglePristineState = (field, isPristine = false) => {
   }
 
   // custom titles and icons to replace the default
-  const customTitle = isPristine
-    ? field.data.pristineTitle
-    : field.data.dirtyTitle;
-  const customIcon = isPristine
-    ? field.data.pristineIcon
-    : field.data.dirtyIcon;
+  const customTitle = isPristine ? field.data.pristineTitle : field.data.dirtyTitle;
+  const customIcon = isPristine ? field.data.pristineIcon : field.data.dirtyIcon;
 
   return {
     ...field,
@@ -41,9 +37,7 @@ const togglePristineState = (field, isPristine = false) => {
 const applyTransforms = () => {
   Injector.transform('field-holders', (updater) => {
     const fields = ['FieldGroup'];
-    fields.forEach((field) =>
-      updater.component('FieldGroup', fieldHolder, `${field}Holder`),
-    );
+    fields.forEach((field) => updater.component('FieldGroup', fieldHolder, `${field}Holder`));
   });
   Injector.transform('form-action-changed', (updater) => {
     updater.form.alterSchema('*', (form) => {
@@ -53,8 +47,7 @@ const applyTransforms = () => {
         return togglePristineState(field, isPristine);
       });
       form.mutateField('action_publish', (field) => {
-        const isPristine =
-          field.data.isPublished && !field.data.isModified && form.isPristine();
+        const isPristine = field.data.isPublished && !field.data.isModified && form.isPristine();
 
         return togglePristineState(field, isPristine);
       });

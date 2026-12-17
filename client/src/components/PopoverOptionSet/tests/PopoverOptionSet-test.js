@@ -21,9 +21,7 @@ const buttonTypeB = {
 function makeProps(obj = {}) {
   return {
     buttons: [buttonTypeA, buttonTypeB],
-    ButtonComponent: ({ className }) => (
-      <button data-testid="test-button" className={className} />
-    ),
+    ButtonComponent: ({ className }) => <button data-testid="test-button" className={className} />,
     PopoverComponent: ({ toggle, children }) => (
       <div data-testid="test-popover" onClick={toggle}>
         {children}
@@ -108,9 +106,7 @@ test('PopoverOptionSet renderOptionButtons render all available buttons', async 
 test('PopoverOptionSet render should render a Popover', async () => {
   render(<PopoverOptionSet {...makeProps()} />);
   const popover = await screen.findByTestId('test-popover');
-  expect(
-    popover.querySelector('.popover-option-set__button-container'),
-  ).not.toBeNull();
+  expect(popover.querySelector('.popover-option-set__button-container')).not.toBeNull();
 });
 
 test('PopoverOptionSet should not render the search box when disableSearch is true', async () => {
@@ -183,9 +179,7 @@ test('PopoverOptionSet pressing Escape should toggle and focus the target', asyn
   expect(toggle).not.toHaveBeenCalled();
   fireEvent.keyDown(popover, { key: 'Escape' });
   expect(toggle).toHaveBeenCalledTimes(1);
-  expect(document.activeElement).toBe(
-    screen.getByRole('button', { name: 'Target' }),
-  );
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Target' }));
 });
 
 test('PopoverOptionSet should render a message when there are no buttons', async () => {

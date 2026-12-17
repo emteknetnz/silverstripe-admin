@@ -55,9 +55,7 @@ class FormValidationManager {
    */
   clearErrors(fieldName) {
     if (!this.fieldExists(fieldName)) {
-      throw new Error(
-        `Tried to clear errors for non-existent field: ${fieldName}`,
-      );
+      throw new Error(`Tried to clear errors for non-existent field: ${fieldName}`);
     }
 
     delete this.errorMap[fieldName];
@@ -90,9 +88,7 @@ class FormValidationManager {
    */
   getErrors(fieldName) {
     if (!this.fieldExists(fieldName)) {
-      throw new Error(
-        `Tried to get errors for non-existent field: ${fieldName}`,
-      );
+      throw new Error(`Tried to get errors for non-existent field: ${fieldName}`);
     }
 
     return this.errorMap[fieldName] || [];

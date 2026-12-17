@@ -86,9 +86,7 @@ test('mapFormSchemaToTags mapping custom tag handler', () => {
     }),
   );
   expect(mockTagHandler.mock.calls).toHaveLength(1);
-  expect(mockTagHandler.mock.calls[0][0]).toEqual(
-    expectedTags.GenericFieldName,
-  );
+  expect(mockTagHandler.mock.calls[0][0]).toEqual(expectedTags.GenericFieldName);
   expect(mockTagHandler.mock.calls[0][1]).toEqual(formSchema.schema.fields[0]);
   expect(mockTagHandler.mock.calls[0][2]).toEqual(formSchema);
   expect(mockTagHandler.mock.calls[0][3]).toEqual(formData);

@@ -182,9 +182,7 @@ $.entwine('ss', function ($) {
       this._super(event, ui);
       // Remove tabset open classes (Last gets a unique class
       // in the bigger sitetree. Remove this if we have it)
-      $(this)
-        .closest('.ss-ui-action-tabset')
-        .removeClass('tabset-open tabset-open-last');
+      $(this).closest('.ss-ui-action-tabset').removeClass('tabset-open tabset-open-last');
     },
   });
 
@@ -225,9 +223,7 @@ $.entwine('ss', function ($) {
    * * Specific rules for when the site tree actions panel appears in
    * * the side-bar
    */
-  $(
-    '.cms-tree-view-sidebar .cms-actions-row.ss-tabset.ss-ui-action-tabset',
-  ).entwine({
+  $('.cms-tree-view-sidebar .cms-actions-row.ss-tabset.ss-ui-action-tabset').entwine({
     // If actions panel is within the sidebar, apply active class
     // to help animate open/close on hover
     'from .ui-tabs-nav li': {

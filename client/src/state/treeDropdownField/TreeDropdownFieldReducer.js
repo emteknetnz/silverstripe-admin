@@ -65,10 +65,7 @@ function idFromPath(path) {
   return 0;
 }
 
-export default function treeDropdownFieldReducer(
-  state = initialState,
-  action = null,
-) {
+export default function treeDropdownFieldReducer(state = initialState, action = null) {
   // Get field reducer
   const reduceField = getFieldReducer(state, action, initialFieldState);
 
@@ -79,8 +76,7 @@ export default function treeDropdownFieldReducer(
    * @param {*} remove Item ID to remove
    * @return {Array} new loading array
    */
-  const removeFromList = (list, remove) =>
-    list.filter((next) => next !== remove);
+  const removeFromList = (list, remove) => list.filter((next) => next !== remove);
 
   /**
    * Add item to array
@@ -146,9 +142,7 @@ export default function treeDropdownFieldReducer(
       return reduceField((field) => ({
         ...field,
         selectedValues: [
-          ...field.selectedValues.filter(
-            (value) => !values.find((item) => item.id === value.id),
-          ),
+          ...field.selectedValues.filter((value) => !values.find((item) => item.id === value.id)),
           ...values,
         ].sort((a, b) => a.id - b.id),
       }));

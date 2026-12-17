@@ -70,10 +70,8 @@ const server = {
     makePage(10, 5, 'Staff intranet', {
       tooltip: '(Record type: Redirector Page) Staff intranet',
       recordClass: 'SilverStripe\\CMS\\Model\\RedirectorPage',
-      classes:
-        'class-SilverStripe_CMS_Model_RedirectorPage status-externallink',
-      iconClasses:
-        'record-icon font-icon-p-redirect class-SilverStripe_CMS_Model_RedirectorPage',
+      classes: 'class-SilverStripe_CMS_Model_RedirectorPage status-externallink',
+      iconClasses: 'record-icon font-icon-p-redirect class-SilverStripe_CMS_Model_RedirectorPage',
       statusFlags: [externalLink],
     }),
   ],

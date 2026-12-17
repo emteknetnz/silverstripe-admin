@@ -6,12 +6,7 @@ import classnames from 'classnames';
  * Renders a dataless field that inserts an header inside a form
  * @returns {JSX.Element}
  */
-function HeaderField({
-  className = '',
-  extraClass = '',
-  id,
-  data: { headingLevel, title },
-}) {
+function HeaderField({ className = '', extraClass = '', id, data: { headingLevel, title } }) {
   const Heading = `h${headingLevel || 3}`;
   return (
     <div className="field">

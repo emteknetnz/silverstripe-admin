@@ -185,14 +185,10 @@ describe('Backend', () => {
         three: 3,
       });
 
-      expect(mock.post).toBeCalledWith(
-        'http://example.com/1/2/?foo=bar',
-        'two=2&three=3',
-        {
-          Accept: 'application/json',
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-      );
+      expect(mock.post).toBeCalledWith('http://example.com/1/2/?foo=bar', 'two=2&three=3', {
+        Accept: 'application/json',
+        'Content-Type': 'application/x-www-form-urlencoded',
+      });
 
       promise.catch((e) => expect(e).toBeFalsy()).then(done());
     });
@@ -214,14 +210,10 @@ describe('Backend', () => {
         three: 3,
       });
 
-      expect(mock.post).toBeCalledWith(
-        'http://example.com/1/2/?foo=bar&three=3',
-        '{"two":2}',
-        {
-          Accept: 'application/json',
-          'Content-Type': 'application/json',
-        },
-      );
+      expect(mock.post).toBeCalledWith('http://example.com/1/2/?foo=bar&three=3', '{"two":2}', {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      });
 
       promise.catch((e) => expect(e).toBeFalsy()).then(done());
     });
@@ -242,13 +234,10 @@ describe('Backend', () => {
         three: 3,
       });
 
-      expect(mock.get).toBeCalledWith(
-        'http://example.com/1/2/?foo=bar&two=2&three=3',
-        {
-          Accept: 'application/json',
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-      );
+      expect(mock.get).toBeCalledWith('http://example.com/1/2/?foo=bar&two=2&three=3', {
+        Accept: 'application/json',
+        'Content-Type': 'application/x-www-form-urlencoded',
+      });
 
       promise.catch((e) => expect(e).toBeFalsy()).then(done());
     });

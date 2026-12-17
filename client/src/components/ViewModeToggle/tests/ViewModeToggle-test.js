@@ -18,12 +18,10 @@ test('ViewModeToggle simulate click events in split mode', () => {
       }}
     />,
   );
-  expect(
-    container.querySelector('.viewmode-toggle__chosen-view-title').innerHTML,
-  ).toBe('Split mode');
-  fireEvent.click(
-    container.querySelectorAll('.font-icon-edit-write')[0].parentElement,
+  expect(container.querySelector('.viewmode-toggle__chosen-view-title').innerHTML).toBe(
+    'Split mode',
   );
+  fireEvent.click(container.querySelectorAll('.font-icon-edit-write')[0].parentElement);
   expect(mockOnEditSelect).toHaveBeenCalled();
 });
 
@@ -40,12 +38,10 @@ test('ViewModeToggle should call the preview button onClick function', () => {
       }}
     />,
   );
-  expect(
-    container.querySelector('.viewmode-toggle__chosen-view-title').innerHTML,
-  ).toBe('Split mode');
-  fireEvent.click(
-    container.querySelectorAll('.font-icon-eye')[0].parentElement,
+  expect(container.querySelector('.viewmode-toggle__chosen-view-title').innerHTML).toBe(
+    'Split mode',
   );
+  fireEvent.click(container.querySelectorAll('.font-icon-eye')[0].parentElement);
   expect(mockOnPreviewSelect).toHaveBeenCalled();
 });
 
@@ -62,12 +58,10 @@ test('ViewModeToggle simulate click events in edit mode should call the split bu
       }}
     />,
   );
-  expect(
-    container.querySelector('.viewmode-toggle__chosen-view-title').innerHTML,
-  ).toBe('Edit mode');
-  fireEvent.click(
-    container.querySelectorAll('.font-icon-columns')[0].parentElement,
+  expect(container.querySelector('.viewmode-toggle__chosen-view-title').innerHTML).toBe(
+    'Edit mode',
   );
+  fireEvent.click(container.querySelectorAll('.font-icon-columns')[0].parentElement);
   expect(mockOnSplitSelect).not.toHaveBeenCalled();
 });
 
@@ -84,12 +78,10 @@ test('ViewModeToggle simulate click events in edit mode should call the preview 
       }}
     />,
   );
-  expect(
-    container.querySelector('.viewmode-toggle__chosen-view-title').innerHTML,
-  ).toBe('Edit mode');
-  fireEvent.click(
-    container.querySelectorAll('.font-icon-eye')[0].parentElement,
+  expect(container.querySelector('.viewmode-toggle__chosen-view-title').innerHTML).toBe(
+    'Edit mode',
   );
+  fireEvent.click(container.querySelectorAll('.font-icon-eye')[0].parentElement);
   expect(mockOnPreviewSelect).toHaveBeenCalled();
 });
 
@@ -149,21 +141,12 @@ test('ViewModeToggle classes', () => {
   expect(container.querySelectorAll('.font-icon-columns')).toHaveLength(2);
   expect(container.querySelectorAll('.font-icon-edit-write')).toHaveLength(1);
   expect(container.querySelectorAll('.font-icon-eye')).toHaveLength(1);
-  const splitButton =
-    container.querySelectorAll('.font-icon-columns')[1].parentElement;
-  const editButton = container.querySelectorAll('.font-icon-edit-write')[0]
-    .parentElement;
-  const previewButton =
-    container.querySelectorAll('.font-icon-eye')[0].parentElement;
-  expect(splitButton.classList.contains('viewmode-toggle--selected')).toBe(
-    true,
-  );
-  expect(editButton.classList.contains('viewmode-toggle--selected')).toBe(
-    false,
-  );
-  expect(previewButton.classList.contains('viewmode-toggle--selected')).toBe(
-    false,
-  );
+  const splitButton = container.querySelectorAll('.font-icon-columns')[1].parentElement;
+  const editButton = container.querySelectorAll('.font-icon-edit-write')[0].parentElement;
+  const previewButton = container.querySelectorAll('.font-icon-eye')[0].parentElement;
+  expect(splitButton.classList.contains('viewmode-toggle--selected')).toBe(true);
+  expect(editButton.classList.contains('viewmode-toggle--selected')).toBe(false);
+  expect(previewButton.classList.contains('viewmode-toggle--selected')).toBe(false);
   expect(splitButton.getAttribute('id')).toEqual('splitModeButton');
   expect(splitButton.getAttribute('value')).toEqual('split');
   expect(editButton.getAttribute('value')).toEqual('content');
@@ -199,9 +182,9 @@ test('ViewModeToggle displays correct title for edit mode', () => {
       }}
     />,
   );
-  expect(
-    container.querySelector('.viewmode-toggle__chosen-view-title').innerHTML,
-  ).toBe('Edit mode');
+  expect(container.querySelector('.viewmode-toggle__chosen-view-title').innerHTML).toBe(
+    'Edit mode',
+  );
 });
 
 test('ViewModeToggle displays correct title for preview mode', () => {
@@ -214,9 +197,9 @@ test('ViewModeToggle displays correct title for preview mode', () => {
       }}
     />,
   );
-  expect(
-    container.querySelector('.viewmode-toggle__chosen-view-title').innerHTML,
-  ).toBe('Preview mode');
+  expect(container.querySelector('.viewmode-toggle__chosen-view-title').innerHTML).toBe(
+    'Preview mode',
+  );
 });
 
 test('ViewModeToggle displays disabled tooltip when splitAvailable is false', () => {
@@ -231,9 +214,9 @@ test('ViewModeToggle displays disabled tooltip when splitAvailable is false', ()
   );
   const disabledTooltip = container.querySelector('.disabled-tooltip');
   expect(disabledTooltip).not.toBeNull();
-  expect(
-    disabledTooltip.querySelector('.disabled-tooltip-span').innerHTML,
-  ).toBe('Screen size too small');
+  expect(disabledTooltip.querySelector('.disabled-tooltip-span').innerHTML).toBe(
+    'Screen size too small',
+  );
 });
 
 test('ViewModeToggle does not display disabled tooltip when splitAvailable is true', () => {
@@ -293,15 +276,9 @@ test('ViewModeToggle renders custom icon classes', () => {
       }}
     />,
   );
-  expect(
-    container.querySelectorAll('.custom-edit-icon').length,
-  ).toBeGreaterThanOrEqual(1);
-  expect(
-    container.querySelectorAll('.custom-preview-icon').length,
-  ).toBeGreaterThanOrEqual(1);
-  expect(
-    container.querySelectorAll('.custom-split-icon').length,
-  ).toBeGreaterThanOrEqual(1);
+  expect(container.querySelectorAll('.custom-edit-icon').length).toBeGreaterThanOrEqual(1);
+  expect(container.querySelectorAll('.custom-preview-icon').length).toBeGreaterThanOrEqual(1);
+  expect(container.querySelectorAll('.custom-split-icon').length).toBeGreaterThanOrEqual(1);
 });
 
 test('ViewModeToggle toggle button applies custom className from dropdownToggleProps', () => {
@@ -361,15 +338,9 @@ test('ViewModeToggle highlights correct button when activeState is preview', () 
       previewButton = btn;
     }
   });
-  expect(splitButton.classList.contains('viewmode-toggle--selected')).toBe(
-    false,
-  );
-  expect(editButton.classList.contains('viewmode-toggle--selected')).toBe(
-    false,
-  );
-  expect(previewButton.classList.contains('viewmode-toggle--selected')).toBe(
-    true,
-  );
+  expect(splitButton.classList.contains('viewmode-toggle--selected')).toBe(false);
+  expect(editButton.classList.contains('viewmode-toggle--selected')).toBe(false);
+  expect(previewButton.classList.contains('viewmode-toggle--selected')).toBe(true);
 });
 
 test('ViewModeToggle highlights correct button when activeState is edit', () => {
@@ -395,13 +366,9 @@ test('ViewModeToggle highlights correct button when activeState is edit', () => 
       previewButton = btn;
     }
   });
-  expect(splitButton.classList.contains('viewmode-toggle--selected')).toBe(
-    false,
-  );
+  expect(splitButton.classList.contains('viewmode-toggle--selected')).toBe(false);
   expect(editButton.classList.contains('viewmode-toggle--selected')).toBe(true);
-  expect(previewButton.classList.contains('viewmode-toggle--selected')).toBe(
-    false,
-  );
+  expect(previewButton.classList.contains('viewmode-toggle--selected')).toBe(false);
 });
 
 test('ViewModeToggle calls onSplitSelect when split button is clicked and available', () => {

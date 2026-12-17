@@ -2,9 +2,7 @@
 
 import React from 'react';
 import { render } from '@testing-library/react';
-import FieldGroup, {
-  getClassName as getFieldGroupClassName,
-} from '../FieldGroup';
+import FieldGroup, { getClassName as getFieldGroupClassName } from '../FieldGroup';
 
 test('FieldGroup renders children', () => {
   const { container } = render(
@@ -43,9 +41,7 @@ test('FieldGroup applies the field-group classes and inherited class names', () 
   expect(wrapper.classList).toContain('field-group-component');
   expect(wrapper.classList).toContain('my-classname');
   expect(wrapper.classList).toContain('my-extra-class');
-  expect(wrapper.classList).not.toContain(
-    'field-group-component__small-holder',
-  );
+  expect(wrapper.classList).not.toContain('field-group-component__small-holder');
 });
 
 test('FieldGroup uses the default smallholder class when no prop is provided', () => {
@@ -56,9 +52,7 @@ test('FieldGroup uses the default smallholder class when no prop is provided', (
   );
 
   expect(container.firstChild.classList).toContain('field-group-component');
-  expect(container.firstChild.classList).toContain(
-    'field-group-component__small-holder',
-  );
+  expect(container.firstChild.classList).toContain('field-group-component__small-holder');
 });
 
 test('FieldGroup re-exports the class name helper for subclasses', () => {
@@ -71,7 +65,5 @@ test('FieldGroup re-exports the class name helper for subclasses', () => {
   expect(classNames.split(' ')).toContain('field-group-component');
   expect(classNames.split(' ')).toContain('my-classname');
   expect(classNames.split(' ')).toContain('my-extra-class');
-  expect(classNames.split(' ')).not.toContain(
-    'field-group-component__small-holder',
-  );
+  expect(classNames.split(' ')).not.toContain('field-group-component__small-holder');
 });

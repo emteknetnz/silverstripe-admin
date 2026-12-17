@@ -62,8 +62,7 @@ const provideUsedOnData = (UsedOnTable) => {
   const mapStateToProps = (state, props) => {
     const { recordClass, recordId } = props.data;
 
-    const identifier =
-      recordClass && recordId ? `${recordClass}#${recordId}` : '';
+    const identifier = recordClass && recordId ? `${recordClass}#${recordId}` : '';
     const usedState = state.usedOn;
     const loading = usedState.loading.includes(identifier);
     const usedOn = usedState.usedOn[identifier] || null;

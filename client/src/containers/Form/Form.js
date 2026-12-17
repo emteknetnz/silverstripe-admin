@@ -18,9 +18,7 @@ InjectableForm.propTypes = {
   formComponent: PropTypes.elementType.isRequired,
 };
 
-const InjectedForm = inject(['Form'], (formComponent) => ({ formComponent }))(
-  InjectableForm,
-);
+const InjectedForm = inject(['Form'], (formComponent) => ({ formComponent }))(InjectableForm);
 
 export default reduxForm({
   getFormState,

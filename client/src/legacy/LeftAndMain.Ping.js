@@ -27,8 +27,7 @@ $.entwine('ss.ping', function ($) {
       _setupPinging: function () {
         var interval = null;
         var loginPopup = null;
-        var baseUrl =
-          (window.ss && window.ss.config && window.ss.config.baseUrl) || '/';
+        var baseUrl = (window.ss && window.ss.config && window.ss.config.baseUrl) || '/';
 
         var onSessionLost = function (xmlhttp, status) {
           if (xmlhttp.status < 400 && xmlhttp.responseText != 0) {

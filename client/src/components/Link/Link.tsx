@@ -6,30 +6,27 @@ import { useInRouterContext, Link as RouterLink } from 'react-router-dom';
  * might be rendered in both context within a router (e.g. asset admin) and
  * contexts without a router (e.g. inside an image upload modal).
  */
-export type LinkProps = Omit<
-    AnchorHTMLAttributes<HTMLAnchorElement>,
-    'href' | 'children'
-> & {
-    children: ReactNode;
-    href: string;
+export type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'children'> & {
+  children: ReactNode;
+  href: string;
 };
 
 const Link = ({ children, href, ...props }: LinkProps) => {
-    const hasRouter = useInRouterContext();
+  const hasRouter = useInRouterContext();
 
-    if (hasRouter) {
-        return (
-            <RouterLink {...props} to={href}>
-                {children}
-            </RouterLink>
-        );
-    }
-
+  if (hasRouter) {
     return (
-        <a {...props} href={href}>
-            {children}
-        </a>
+      <RouterLink {...props} to={href}>
+        {children}
+      </RouterLink>
     );
+  }
+
+  return (
+    <a {...props} href={href}>
+      {children}
+    </a>
+  );
 };
 
 export default Link;

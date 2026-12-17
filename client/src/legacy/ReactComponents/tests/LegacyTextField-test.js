@@ -58,7 +58,5 @@ test('TextField attributs should assign placeholder', () => {
       })}
     />,
   );
-  expect(container.querySelector('input').getAttribute('placeholder')).toBe(
-    'txt',
-  );
+  expect(container.querySelector('input').getAttribute('placeholder')).toBe('txt');
 });

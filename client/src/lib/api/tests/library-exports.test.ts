@@ -4,11 +4,11 @@ import * as library from '../../../esm/library';
 import { ApiError, callApi } from '../api';
 
 test('the library exports the shell own callApi and ApiError', () => {
-    expect(library.callApi).toBe(callApi);
-    expect(library.ApiError).toBe(ApiError);
+  expect(library.callApi).toBe(callApi);
+  expect(library.ApiError).toBe(ApiError);
 });
 
 test('the library exports the shell own useQuery and useQueryClient', () => {
-    expect(library.useQuery).toBe(useQuery);
-    expect(library.useQueryClient).toBe(useQueryClient);
+  expect(library.useQuery).toBe(useQuery);
+  expect(library.useQueryClient).toBe(useQueryClient);
 });

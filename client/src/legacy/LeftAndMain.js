@@ -62,10 +62,7 @@ window.ss.formatTabStateUrl = function (url) {
   return url
     .replace(/\?.*/, '')
     .replace(/#.*/, '')
-    .replace(
-      new RegExp(`^${escapeRegExp(window.ss.config.absoluteBaseUrl)}/?`),
-      '',
-    );
+    .replace(new RegExp(`^${escapeRegExp(window.ss.config.absoluteBaseUrl)}/?`), '');
 };
 
 $(window).on('resize.leftandmain', function (e) {
@@ -91,8 +88,7 @@ $.entwine('ss', function ($) {
       data = null;
 
     try {
-      data =
-        typeof event.data === 'object' ? event.data : JSON.parse(event.data);
+      data = typeof event.data === 'object' ? event.data : JSON.parse(event.data);
     } catch (e) {
       // Invalid json received
     }
@@ -100,8 +96,7 @@ $.entwine('ss', function ($) {
     // Reject invalid data or messages outside of the same origin
     if (
       !data ||
-      $.path.parseUrl(window.location.href).domain !==
-        $.path.parseUrl(event.origin).domain
+      $.path.parseUrl(window.location.href).domain !== $.path.parseUrl(event.origin).domain
     )
       return;
 
@@ -164,17 +159,12 @@ $.entwine('ss', function ($) {
    */
   var isSameUrl = function (url1, url2) {
     var baseUrl = document.baseURI;
-    ((url1 = $.path.isAbsoluteUrl(url1)
-      ? url1
-      : $.path.makeUrlAbsolute(url1, baseUrl)),
-      (url2 = $.path.isAbsoluteUrl(url2)
-        ? url2
-        : $.path.makeUrlAbsolute(url2, baseUrl)));
+    ((url1 = $.path.isAbsoluteUrl(url1) ? url1 : $.path.makeUrlAbsolute(url1, baseUrl)),
+      (url2 = $.path.isAbsoluteUrl(url2) ? url2 : $.path.makeUrlAbsolute(url2, baseUrl)));
     var url1parts = $.path.parseUrl(url1),
       url2parts = $.path.parseUrl(url2);
     return (
-      url1parts.pathname.replace(/\/*$/, '') ==
-        url2parts.pathname.replace(/\/*$/, '') &&
+      url1parts.pathname.replace(/\/*$/, '') == url2parts.pathname.replace(/\/*$/, '') &&
       url1parts.search == url2parts.search
     );
   };
@@ -203,10 +193,7 @@ $.entwine('ss', function ($) {
       ignoredMessages = ['OK', 'success', 'load', 'HTTP/2.0 200'];
 
     // Only redirect if controller url differs to the requested or current one
-    if (
-      url !== null &&
-      (!isSameUrl(origUrl, url) || !isSameUrl(destUrl, url))
-    ) {
+    if (url !== null && (!isSameUrl(origUrl, url) || !isSameUrl(destUrl, url))) {
       window.ss.router.show(url, {
         id: new Date().getTime() + String(Math.random()).replace(/\D/g, ''), // Ensure that redirections are followed through by history API by handing it a unique ID
         pjax: xhr.getResponseHeader('X-Pjax')
@@ -382,10 +369,7 @@ $.entwine('ss', function ($) {
       content.css({ 'min-width': 0 });
       preview.css({ 'min-width': 0 });
 
-      if (
-        content.width() + preview.width() >=
-        options.minContentWidth + options.minPreviewWidth
-      ) {
+      if (content.width() + preview.width() >= options.minContentWidth + options.minPreviewWidth) {
         content.css({ 'min-width': options.minContentWidth });
         preview.css({ 'min-width': options.minPreviewWidth });
         preview.trigger('enable');
@@ -437,17 +421,9 @@ $.entwine('ss', function ($) {
      * @param {Boolean} forceReload Forces the replacement of the current history state, even if the URL is the same, i.e. allows reloading.
      * @param {String} forceReferer
      */
-    loadPanel: function (
-      url,
-      title = '',
-      data = {},
-      forceReload,
-      forceReferer = document.URL,
-    ) {
+    loadPanel: function (url, title = '', data = {}, forceReload, forceReferer = document.URL) {
       // Check for unsaved changes
-      if (
-        !this.checkCanNavigate(data.pjax ? data.pjax.split(',') : ['Content'])
-      ) {
+      if (!this.checkCanNavigate(data.pjax ? data.pjax.split(',') : ['Content'])) {
         return;
       }
 
@@ -548,10 +524,7 @@ $.entwine('ss', function ($) {
             }
             if (invalid) {
               jQuery.noticeAdd({
-                text: window.ss.i18n._t(
-                  'Admin.VALIDATIONERROR',
-                  'Validation Error',
-                ),
+                text: window.ss.i18n._t('Admin.VALIDATIONERROR', 'Validation Error'),
                 type: 'error',
                 stayTime: 5000,
                 inEffect: {
@@ -606,18 +579,12 @@ $.entwine('ss', function ($) {
                   clearButton();
                 },
                 success: function (data, status, xhr) {
-                  beforeSubmitFormEventData.onAjaxSuccessCallbacks.forEach(
-                    (fn) => fn(),
-                  );
+                  beforeSubmitFormEventData.onAjaxSuccessCallbacks.forEach((fn) => fn());
                   clearButton();
                   form.removeClass('changed');
                   if (callback) callback(data, status, xhr);
 
-                  var newContentEls = self.handleAjaxResponse(
-                    data,
-                    status,
-                    xhr,
-                  );
+                  var newContentEls = self.handleAjaxResponse(data, status, xhr);
                   if (!newContentEls) return;
 
                   newContentEls.filter('form').trigger('aftersubmitform', {
@@ -740,10 +707,7 @@ $.entwine('ss', function ($) {
         .fail((xhr, status, error) => {
           // Ignoring aborts: The server request failed, so prevent a mixed UI state by rolling back to previously
           // succesfully loaded URL (consistent with currently loaded content).
-          if (
-            xhr.readyState !== 0 &&
-            xhr.getResponseHeader('X-Reauthenticate') !== '1'
-          ) {
+          if (xhr.readyState !== 0 && xhr.getResponseHeader('X-Reauthenticate') !== '1') {
             this.reverseStateChange();
           }
         })
@@ -836,9 +800,7 @@ $.entwine('ss', function ($) {
         fragmentXHR[pjaxFragments] = null;
       }
 
-      url = $.path.isAbsoluteUrl(url)
-        ? url
-        : $.path.makeUrlAbsolute(url, baseUrl);
+      url = $.path.isAbsoluteUrl(url) ? url : $.path.makeUrlAbsolute(url, baseUrl);
       headers['X-Pjax'] = pjaxFragments;
 
       xhr = $.ajax({
@@ -895,15 +857,10 @@ $.entwine('ss', function ($) {
       let guessFragment, fragment, $data;
 
       // Support a full reload
-      if (
-        xhr.getResponseHeader('X-Reload') &&
-        xhr.getResponseHeader('X-ControllerURL')
-      ) {
+      if (xhr.getResponseHeader('X-Reload') && xhr.getResponseHeader('X-ControllerURL')) {
         const baseUrl = document.baseURI;
         const rawURL = xhr.getResponseHeader('X-ControllerURL');
-        const url = $.path.isAbsoluteUrl(rawURL)
-          ? rawURL
-          : $.path.makeUrlAbsolute(rawURL, baseUrl);
+        const url = $.path.isAbsoluteUrl(rawURL) ? rawURL : $.path.makeUrlAbsolute(rawURL, baseUrl);
 
         document.location.href = url;
         return;
@@ -920,11 +877,7 @@ $.entwine('ss', function ($) {
       let newFragments = {};
       let newContentEls;
       // If content type is application/json (ignoring charset and other parameters)
-      if (
-        xhr
-          .getResponseHeader('Content-Type')
-          .match(/^((text)|(application))\/json[ \t]*;?/i)
-      ) {
+      if (xhr.getResponseHeader('Content-Type').match(/^((text)|(application))\/json[ \t]*;?/i)) {
         newFragments = data;
       } else {
         // Fall back to replacing the content fragment if HTML is returned
@@ -943,12 +896,7 @@ $.entwine('ss', function ($) {
         // Replace each fragment individually
         $.each(newFragments, function (newFragment, html) {
           var contentEl = $('[data-pjax-fragment]').filter(function () {
-              return (
-                $.inArray(
-                  newFragment,
-                  $(this).data('pjaxFragment').split(' '),
-                ) != -1
-              );
+              return $.inArray(newFragment, $(this).data('pjaxFragment').split(' ')) != -1;
             }),
             newContentEl = $(html);
 
@@ -964,14 +912,7 @@ $.entwine('ss', function ($) {
           // Set loading state and store element state
           var origStyle = contentEl.attr('style');
           var origParent = contentEl.parent();
-          var layoutClasses = [
-            'east',
-            'west',
-            'center',
-            'north',
-            'south',
-            'column-hidden',
-          ];
+          var layoutClasses = ['east', 'west', 'center', 'north', 'south', 'column-hidden'];
           var elemClasses = contentEl.attr('class');
           var origLayoutClasses = [];
           if (elemClasses) {
@@ -980,9 +921,7 @@ $.entwine('ss', function ($) {
             });
           }
 
-          newContentEl
-            .removeClass(layoutClasses.join(' '))
-            .addClass(origLayoutClasses.join(' '));
+          newContentEl.removeClass(layoutClasses.join(' ')).addClass(origLayoutClasses.join(' '));
           if (origStyle) newContentEl.attr('style', origStyle);
 
           // Allow injection of inline styles, as they're not allowed in the document body.
@@ -998,32 +937,23 @@ $.entwine('ss', function ($) {
             if (clonable) {
               shadowSettings['clonable'] = true;
             }
-            const delegatesFocus = template.getAttribute(
-              'shadowrootdelegatesfocus',
-            );
+            const delegatesFocus = template.getAttribute('shadowrootdelegatesfocus');
             if (delegatesFocus) {
               shadowSettings['delegatesFocus'] = true;
             }
-            const referenceTarget = template.getAttribute(
-              'shadowrootreferencetarget',
-            );
+            const referenceTarget = template.getAttribute('shadowrootreferencetarget');
             if (referenceTarget !== null) {
               shadowSettings['referenceTarget'] = referenceTarget;
             }
-            const slotAssignment = template.getAttribute(
-              'shadowrootslotassignment',
-            );
+            const slotAssignment = template.getAttribute('shadowrootslotassignment');
             if (slotAssignment !== null) {
               shadowSettings['slotAssignment'] = slotAssignment;
             }
-            const serializable = template.getAttribute(
-              'shadowrootserializable',
-            );
+            const serializable = template.getAttribute('shadowrootserializable');
             if (serializable) {
               shadowSettings['serializable'] = true;
             }
-            const shadowRoot =
-              template.parentElement.attachShadow(shadowSettings);
+            const shadowRoot = template.parentElement.attachShadow(shadowSettings);
             shadowRoot.appendChild(template.content);
             template.remove();
           });
@@ -1041,9 +971,7 @@ $.entwine('ss', function ($) {
       }
 
       this.redraw();
-      this.restoreTabState(
-        state && typeof state.tabState !== 'undefined' ? state.tabState : null,
-      );
+      this.restoreTabState(state && typeof state.tabState !== 'undefined' ? state.tabState : null);
 
       return newContentEls;
     },
@@ -1089,11 +1017,7 @@ $.entwine('ss', function ($) {
      *  (Boolean) resetTab true force selected tab to first, else current active
      */
     saveTabState: function (url, resetTab) {
-      if (
-        typeof window.sessionStorage == 'undefined' ||
-        window.sessionStorage === null
-      )
-        return;
+      if (typeof window.sessionStorage == 'undefined' || window.sessionStorage === null) return;
       if (url === undefined) {
         const url = window.ss.tabStateUrl();
       }
@@ -1118,10 +1042,7 @@ $.entwine('ss', function ($) {
         try {
           window.sessionStorage.setItem(tabsUrl, JSON.stringify(selectedTabs));
         } catch (err) {
-          if (
-            err.code === DOMException.QUOTA_EXCEEDED_ERR &&
-            window.sessionStorage.length === 0
-          ) {
+          if (err.code === DOMException.QUOTA_EXCEEDED_ERR && window.sessionStorage.length === 0) {
             // If this fails we ignore the error as the only issue is that it
             // does not remember the tab state.
             // This is a Safari bug which happens when private browsing is enabled.
@@ -1149,9 +1070,7 @@ $.entwine('ss', function ($) {
           const tabset = $(this);
           const tabsetId = tabset.attr('id');
           const overrideState =
-            overrideStates && overrideStates[tabsetId]
-              ? overrideStates[tabsetId]
-              : null;
+            overrideStates && overrideStates[tabsetId] ? overrideStates[tabsetId] : null;
           tabset.restoreState(overrideState);
         });
       } else {
@@ -1348,9 +1267,7 @@ $.entwine('ss', function ($) {
       var loading = $(this).find('.ss-ui-loading-icon');
 
       if (loading.length < 1) {
-        loading = $('<span></span>').addClass(
-          'ss-ui-loading-icon ui-button-icon-primary ui-icon',
-        );
+        loading = $('<span></span>').addClass('ss-ui-loading-icon ui-button-icon-primary ui-icon');
 
         $(this).prepend(loading);
       }
@@ -1505,19 +1422,14 @@ $.entwine('ss', function ($) {
   /**
    * Reset button handler. IE8 does not bubble reset events to
    */
-  $(
-    '.cms-search-form button[type=reset], .cms-search-form input[type=reset]',
-  ).entwine({
+  $('.cms-search-form button[type=reset], .cms-search-form input[type=reset]').entwine({
     onclick: function (e) {
       e.preventDefault();
 
       var form = $(this).parents('form');
 
       form.clearForm();
-      form
-        .find('.dropdown select')
-        .prop('selectedIndex', 0)
-        .trigger('chosen:updated'); // Reset chosen.js
+      form.find('.dropdown select').prop('selectedIndex', 0).trigger('chosen:updated'); // Reset chosen.js
       form.submit();
     },
   });
@@ -1540,8 +1452,7 @@ $.entwine('ss', function ($) {
 
       // Save the HTML state at the last possible moment.
       // Don't store the DOM to avoid memory leaks.
-      if (!this.data('deferredNoCache'))
-        window._panelDeferredCache[this.data('url')] = this.html();
+      if (!this.data('deferredNoCache')) window._panelDeferredCache[this.data('url')] = this.html();
       this._super();
     },
     redraw: function () {
@@ -1549,15 +1460,11 @@ $.entwine('ss', function ($) {
 
       var self = this,
         url = this.data('url');
-      if (!url)
-        throw 'Elements of class .cms-panel-deferred need a "data-url" attribute';
+      if (!url) throw 'Elements of class .cms-panel-deferred need a "data-url" attribute';
 
       this._super();
 
-      if (
-        !this.data('deferredNoCache') &&
-        typeof window._panelDeferredCache[url] !== 'undefined'
-      ) {
+      if (!this.data('deferredNoCache') && typeof window._panelDeferredCache[url] !== 'undefined') {
         this.html(window._panelDeferredCache[url]);
       } else {
         this.addClass('loading');
@@ -1637,10 +1544,7 @@ $.entwine('ss', function ($) {
           if (!$(this).attr('href')) return;
           var matches = $(this).attr('href').match(/#.*/);
           if (!matches) return;
-          $(this).attr(
-            'href',
-            document.location.href.replace(/#.*/, '') + matches[0],
-          );
+          $(this).attr('href', document.location.href.replace(/#.*/, '') + matches[0]);
         });
     },
   });
@@ -1656,19 +1560,14 @@ $.entwine('ss', function ($) {
       // 1. Check that the href has a #hash component.
       if (!match || !match[1]) {
         // Use console.error instead of throwing an error, which can halt other JS.
-        console.error(
-          'Skip link error: Could not extract an ID from the href',
-          e.target,
-        );
+        console.error('Skip link error: Could not extract an ID from the href', e.target);
         return;
       }
       const id = match[1];
       const targetElement = document.getElementById(id);
       // 2. Check that the target element actually exists on the page.
       if (!targetElement) {
-        console.error(
-          `Skip link error: Could not find element with ID "${id}"`,
-        );
+        console.error(`Skip link error: Could not find element with ID "${id}"`);
         return;
       }
       // 3. Check that the target is properly configured to be focusable.
@@ -1793,8 +1692,7 @@ $.entwine('ss', function ($) {
       const handleHide = () => this.close();
       const handleSearch = (data) => this.search(data);
       const narrowView =
-        this.closest('.cms-content-tools').attr('id') ===
-        'cms-content-tools-CMSMain';
+        this.closest('.cms-content-tools').attr('id') === 'cms-content-tools-CMSMain';
 
       let root = this.getReactRoot();
       if (!root) {

@@ -30,12 +30,7 @@ const resetTabindexToCurrentPage = ($tree) => {
   if ($currentPage.length) {
     $currentPage.attr('tabindex', 0);
   } else {
-    const $firstPage = $tree
-      .find('li[data-id]')
-      .not('[data-id="0"]')
-      .first()
-      .find('> a')
-      .first();
+    const $firstPage = $tree.find('li[data-id]').not('[data-id="0"]').first().find('> a').first();
     if ($firstPage.length) {
       $firstPage.attr('tabindex', 0);
     }
@@ -74,10 +69,7 @@ const collectAncestorPath = (parentId, tree, path = []) => {
 const openTreeToRecord = (id, parentId, tree) =>
   collectAncestorPath(parentId, tree)
     .then((path) =>
-      path.reduce(
-        (chain, nodeId) => chain.then(() => tree.openNode(nodeId)),
-        Promise.resolve(),
-      ),
+      path.reduce((chain, nodeId) => chain.then(() => tree.openNode(nodeId)), Promise.resolve()),
     )
     .then(() => {
       if (tree.hasNode(id)) {
@@ -112,12 +104,9 @@ if (typeof $.entwine === 'function') {
             newParentNode = data.rslt.np,
             newParentID = $(newParentNode).data('id') || 0,
             nodeID = $(movedNode).data('id'),
-            siblingIDs = $.map(
-              $(movedNode).siblings().addBack(),
-              function (el) {
-                return $(el).data('id');
-              },
-            );
+            siblingIDs = $.map($(movedNode).siblings().addBack(), function (el) {
+              return $(el).data('id');
+            });
 
           if (self.getIsUpdatingTree()) return;
 
@@ -137,10 +126,7 @@ if (typeof $.entwine === 'function') {
           self.setCanMoveCheckCompleted(false);
 
           $.ajax({
-            url: $.path.addSearchParams(
-              self.data('urlSavetreenode'),
-              self.data('extraParams'),
-            ),
+            url: $.path.addSearchParams(self.data('urlSavetreenode'), self.data('extraParams')),
             type: 'POST',
             data: {
               ID: nodeID,
@@ -219,22 +205,15 @@ if (typeof $.entwine === 'function') {
           })
           .on('move_node.jstree', moveNodeCallback)
           // Make some jstree events delegatable
-          .on(
-            'select_node.jstree check_node.jstree uncheck_node.jstree',
-            function (e, data) {
-              // Clear out namespace before triggering so entwine handlers are called
-              e.namespace = '';
-              $(document).triggerHandler(e, data);
-            },
-          )
+          .on('select_node.jstree check_node.jstree uncheck_node.jstree', function (e, data) {
+            // Clear out namespace before triggering so entwine handlers are called
+            e.namespace = '';
+            $(document).triggerHandler(e, data);
+          })
           // Update roving tabindex when a node is selected for keyboard accessibility
           // Skip if root node is selected (e.g. mouse click on toggle) to preserve existing tabindex
           .on('select_node.jstree', function (e, data) {
-            if (
-              data.rslt &&
-              data.rslt.obj &&
-              data.rslt.obj.attr('id') === 'record-0'
-            ) {
+            if (data.rslt && data.rslt.obj && data.rslt.obj.attr('id') === 'record-0') {
               return;
             }
             resetTabindexToCurrentPage(self);
@@ -260,10 +239,7 @@ if (typeof $.entwine === 'function') {
               // previous sibling's deepest visible descendant
               var $prev = $li.prev('li');
               if ($prev.length) {
-                while (
-                  $prev.hasClass('jstree-open') &&
-                  $prev.find('> ul > li').length
-                ) {
+                while ($prev.hasClass('jstree-open') && $prev.find('> ul > li').length) {
                   $prev = $prev.find('> ul > li').last();
                 }
                 return getDirectAnchor($prev);
@@ -366,10 +342,7 @@ if (typeof $.entwine === 'function') {
               }
             } else if (key === 'Home') {
               // Focus on first page node (not root)
-              var $firstPage = self
-                .find('li[data-id]')
-                .not('[data-id="0"]')
-                .first();
+              var $firstPage = self.find('li[data-id]').not('[data-id="0"]').first();
               if ($firstPage.length) {
                 var firstAnchor = getDirectAnchor($firstPage);
                 if (firstAnchor) {
@@ -457,31 +430,22 @@ if (typeof $.entwine === 'function') {
               check_move: function (data) {
                 var movedNode = $(data.o),
                   newParent = $(data.np),
-                  isMovedOntoContainer =
-                    data.ot.get_container()[0] == data.np[0],
+                  isMovedOntoContainer = data.ot.get_container()[0] == data.np[0],
                   movedNodeClass = movedNode.getClassname(),
                   newParentClass = newParent.getClassname(),
                   // Check allowedChildren of newParent or against root node rules
                   hints = self.getHints(),
                   disallowedChildren = [],
                   hintKey = newParentClass ? newParentClass : 'Root',
-                  hint =
-                    hints && typeof hints[hintKey] != 'undefined'
-                      ? hints[hintKey]
-                      : null;
+                  hint = hints && typeof hints[hintKey] != 'undefined' ? hints[hintKey] : null;
 
                 // Special case for VirtualPage: Check that original page type is an allowed child
-                if (
-                  hint &&
-                  movedNode.attr('class').match(/VirtualPage-([^\s]*)/)
-                )
+                if (hint && movedNode.attr('class').match(/VirtualPage-([^\s]*)/))
                   movedNodeClass = RegExp.$1;
 
                 if (hint)
                   disallowedChildren =
-                    typeof hint.disallowedChildren != 'undefined'
-                      ? hint.disallowedChildren
-                      : [];
+                    typeof hint.disallowedChildren != 'undefined' ? hint.disallowedChildren : [];
                 var isAllowed =
                   // Don't allow moving the root node
                   movedNode.data('id') !== 0 &&
@@ -509,8 +473,7 @@ if (typeof $.entwine === 'function') {
           themes: {
             theme: 'apple',
             url:
-              $('body').data('frameworkpath') +
-              '/admin/thirdparty/jstree/themes/apple/style.css',
+              $('body').data('frameworkpath') + '/admin/thirdparty/jstree/themes/apple/style.css',
           },
           // Caution: SilverStripe has disabled $.vakata.css.add_sheet() for performance reasons,
           // which means you need to add any CSS manually to framework/admin/scss/_tree.css
@@ -565,8 +528,7 @@ if (typeof $.entwine === 'function') {
        */
       createNode: function (html, data, callback) {
         var self = this,
-          parentNode =
-            data.ParentID !== void 0 ? self.getNodeByID(data.ParentID) : false, // Explicitly check for undefined as 0 is a valid ParentID
+          parentNode = data.ParentID !== void 0 ? self.getNodeByID(data.ParentID) : false, // Explicitly check for undefined as 0 is a valid ParentID
           newNode = $(html);
 
         // Extract the state for the new node from the properties taken from the provided HTML template.
@@ -616,21 +578,16 @@ if (typeof $.entwine === 'function') {
 
         var nextNode = data.NextID ? this.getNodeByID(data.NextID) : false;
         var prevNode = data.PrevID ? this.getNodeByID(data.PrevID) : false;
-        var parentNode = data.ParentID
-          ? this.getNodeByID(data.ParentID)
-          : false;
+        var parentNode = data.ParentID ? this.getNodeByID(data.ParentID) : false;
 
         // Store some of the node properties before we update them
         var parentOpen = this.jstree('is_open', parentNode);
 
         // Copy attributes. We can't replace the node completely
         // without removing or detaching its children nodes.
-        $.each(
-          ['id', 'style', 'class', 'data-pagetype'],
-          function (i, attrName) {
-            node.attr(attrName, newNode.attr(attrName));
-          },
-        );
+        $.each(['id', 'style', 'class', 'data-pagetype'], function (i, attrName) {
+          node.attr(attrName, newNode.attr(attrName));
+        });
 
         // Replace inner content
         var origChildren = node.children('ul').detach();
@@ -685,10 +642,7 @@ if (typeof $.entwine === 'function') {
        *  (Promise) Resolves with the parent ID, or null if the record can't be retrieved
        */
       getParentIDFromServer: function (id) {
-        var url = $.path.addSearchParams(
-          this.data('urlUpdatetreenodes'),
-          'ids=' + id,
-        );
+        var url = $.path.addSearchParams(this.data('urlUpdatetreenodes'), 'ids=' + id);
         return new Promise(function (resolve) {
           $.ajax({ url: url, dataType: 'json' })
             .done(function (data) {
@@ -778,10 +732,7 @@ if (typeof $.entwine === 'function') {
 
         return new Promise((resolve) => {
           $.ajax({
-            url: $.path.addSearchParams(
-              this.data('urlUpdatetreenodes'),
-              'ids=' + ids.join(','),
-            ),
+            url: $.path.addSearchParams(this.data('urlUpdatetreenodes'), 'ids=' + ids.join(',')),
             dataType: 'json',
             success: function (data, xhr) {
               resolve(data);
@@ -893,9 +844,4 @@ if (typeof $.entwine === 'function') {
   });
 }
 
-export {
-  updateRovingTabindex,
-  resetTabindexToCurrentPage,
-  openTreeToRecord,
-  isOpenButUnloaded,
-};
+export { updateRovingTabindex, resetTabindexToCurrentPage, openTreeToRecord, isOpenButUnloaded };

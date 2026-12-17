@@ -30,9 +30,7 @@ const FormAction = (_props) => {
    */
   const isPrimary = () =>
     props.name === 'action_save' ||
-    !!props.extraClass
-      .split(' ')
-      .find((className) => className === 'ss-ui-action-constructive');
+    !!props.extraClass.split(' ').find((className) => className === 'ss-ui-action-constructive');
 
   /**
    * Gets the bootstrap classname for this action
@@ -50,11 +48,7 @@ const FormAction = (_props) => {
     }
 
     // defined their own `btn-${something}` class
-    if (
-      props.extraClass
-        .split(' ')
-        .find((className) => className.indexOf('btn-') > -1)
-    ) {
+    if (props.extraClass.split(' ').find((className) => className.indexOf('btn-') > -1)) {
       return null;
     }
 
@@ -109,8 +103,7 @@ const FormAction = (_props) => {
    */
   const getButtonProps = () => {
     // Merge attributes
-    const buttonAttributes =
-      typeof props.attributes === 'undefined' ? {} : props.attributes;
+    const buttonAttributes = typeof props.attributes === 'undefined' ? {} : props.attributes;
     return {
       ...buttonAttributes,
       id: props.id,
@@ -150,12 +143,7 @@ const FormAction = (_props) => {
   const iconName = getIcon();
   return (
     <button {...getButtonProps()}>
-      {iconName && (
-        <span
-          className={`font-icon-${iconName} btn__icon`}
-          aria-hidden="true"
-        />
-      )}
+      {iconName && <span className={`font-icon-${iconName} btn__icon`} aria-hidden="true" />}
       {getLoadingIcon()}
       {castStringToElement('span', props.title, { className: 'btn__title' })}
     </button>

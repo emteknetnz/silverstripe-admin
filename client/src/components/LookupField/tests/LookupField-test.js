@@ -126,9 +126,7 @@ test('LookupField applies id, name and classes to the plaintext element', () => 
 
 test('LookupField uses empty class defaults', () => {
   const { container } = render(<LookupField {...makeProps()} />);
-  expect(container.querySelector('p').getAttribute('class')).toBe(
-    '  form-control-plaintext',
-  );
+  expect(container.querySelector('p').getAttribute('class')).toBe('  form-control-plaintext');
 });
 
 test('LookupField wrapped in fieldHolder renders the value', () => {

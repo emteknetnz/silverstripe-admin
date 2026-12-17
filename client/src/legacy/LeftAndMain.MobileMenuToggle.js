@@ -9,12 +9,7 @@ $.entwine('ss', function ($) {
       const menuToggleWrapper = $('.cms-mobile-menu-toggle-wrapper');
       if (menuToggleWrapper.length > 0) {
         const root = createRoot(menuToggleWrapper[0]);
-        root.render(
-          <MobileMenuToggleContainer
-            store={window.ss.store}
-            controls="cms-menu"
-          />,
-        );
+        root.render(<MobileMenuToggleContainer store={window.ss.store} controls="cms-menu" />);
       }
 
       const store = window.ss.store;

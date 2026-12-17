@@ -90,9 +90,7 @@ class Validator {
     return this.validateField(
       fieldSchema.name,
       fieldSchema.validation,
-      fieldSchema.leftTitle !== null
-        ? fieldSchema.leftTitle
-        : fieldSchema.title,
+      fieldSchema.leftTitle !== null ? fieldSchema.leftTitle : fieldSchema.title,
       fieldSchema.customValidationMessage,
     );
   }
@@ -104,10 +102,7 @@ class Validator {
         ? config.message
         : i18n._t(
             `Admin.VALIDATOR_MESSAGE_${rule.toUpperCase()}`,
-            i18n._t(
-              'Admin.VALIDATOR_MESSAGE_DEFAULT',
-              '{name} is not a valid value.',
-            ),
+            i18n._t('Admin.VALIDATOR_MESSAGE_DEFAULT', '{name} is not a valid value.'),
           );
 
     return i18n.inject(message, { name });
@@ -143,10 +138,7 @@ class Validator {
 
     // required rule given and empty value, so skip all other validation
     if (rules.required && emptyValues.includes(value)) {
-      const config = Object.assign(
-        { title: title !== '' ? title : name },
-        rules.required,
-      );
+      const config = Object.assign({ title: title !== '' ? title : name }, rules.required);
       const message = overrideMessage || this.getMessage('required', config);
       return {
         valid: false,

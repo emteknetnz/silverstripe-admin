@@ -19,26 +19,24 @@ const BACKWARD = false;
  * @returns {boolean} Whatever a sibling was found in the requested direction.
  */
 const moveFocus = (direction: boolean): boolean => {
-    const sibling =
-        document.activeElement?.[
-            direction ? 'nextElementSibling' : 'previousElementSibling'
-        ];
+  const sibling =
+    document.activeElement?.[direction ? 'nextElementSibling' : 'previousElementSibling'];
 
-    if (sibling instanceof HTMLElement) {
-        sibling.focus();
-        return true;
-    }
+  if (sibling instanceof HTMLElement) {
+    sibling.focus();
+    return true;
+  }
 
-    return false;
+  return false;
 };
 
 export type TagListProps = {
-    tags: TagData[];
-    deletable?: boolean;
-    focusable?: boolean;
-    onTagDelete?: (key: string) => void;
-    onTagClick?: (key: string) => void;
-    onHolderFocus?: () => void;
+  tags: TagData[];
+  deletable?: boolean;
+  focusable?: boolean;
+  onTagDelete?: (key: string) => void;
+  onTagClick?: (key: string) => void;
+  onHolderFocus?: () => void;
 };
 
 /**
@@ -61,53 +59,53 @@ export type TagListProps = {
  * @constructor
  */
 const TagList = ({
-    tags,
-    deletable = false,
-    focusable = true,
-    onTagDelete = () => {},
-    onTagClick = () => {},
-    onHolderFocus = () => {},
+  tags,
+  deletable = false,
+  focusable = true,
+  onTagDelete = () => {},
+  onTagClick = () => {},
+  onHolderFocus = () => {},
 }: TagListProps) => {
-    const onDeleteKey = (key: string) => {
-        if (!moveFocus(FORWARD)) {
-            onHolderFocus();
-        }
-        onTagDelete(key);
-    };
+  const onDeleteKey = (key: string) => {
+    if (!moveFocus(FORWARD)) {
+      onHolderFocus();
+    }
+    onTagDelete(key);
+  };
 
-    const onBackSpace = (key: string) => {
-        if (!moveFocus(BACKWARD) && !moveFocus(FORWARD)) {
-            onHolderFocus();
-        }
-        onTagDelete(key);
-    };
+  const onBackSpace = (key: string) => {
+    if (!moveFocus(BACKWARD) && !moveFocus(FORWARD)) {
+      onHolderFocus();
+    }
+    onTagDelete(key);
+  };
 
-    return (
-        <ul className="tag-list">
-            {tags.map(({ key, ...props }) => (
-                <Tag
-                    {...props}
-                    key={key}
-                    tag="li"
-                    deletable={deletable}
-                    dataKey={key}
-                    focusable={focusable}
-                    onDelete={onTagDelete}
-                    onDeleteKey={deletable ? onDeleteKey : undefined}
-                    onBackSpace={deletable ? onBackSpace : undefined}
-                    onNext={() => {
-                        if (!moveFocus(FORWARD)) {
-                            onHolderFocus();
-                        }
-                    }}
-                    onPrevious={() => {
-                        moveFocus(BACKWARD);
-                    }}
-                    onClick={onTagClick}
-                />
-            ))}
-        </ul>
-    );
+  return (
+    <ul className="tag-list">
+      {tags.map(({ key, ...props }) => (
+        <Tag
+          {...props}
+          key={key}
+          tag="li"
+          deletable={deletable}
+          dataKey={key}
+          focusable={focusable}
+          onDelete={onTagDelete}
+          onDeleteKey={deletable ? onDeleteKey : undefined}
+          onBackSpace={deletable ? onBackSpace : undefined}
+          onNext={() => {
+            if (!moveFocus(FORWARD)) {
+              onHolderFocus();
+            }
+          }}
+          onPrevious={() => {
+            moveFocus(BACKWARD);
+          }}
+          onClick={onTagClick}
+        />
+      ))}
+    </ul>
+  );
 };
 
 export { TagList as Component };

@@ -7,10 +7,7 @@ const GridFieldAction = ({ onClick, icon, record }) => {
   };
 
   return (
-    <button
-      className="grid-field__icon-action btn--icon-lg"
-      onClick={handleClick}
-    >
+    <button className="grid-field__icon-action btn--icon-lg" onClick={handleClick}>
       <span className={`font-icon-${icon}`} aria-hidden="true" />
     </button>
   );

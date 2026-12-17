@@ -32,8 +32,7 @@ function Tabs({
   defaultActiveKey,
 }) {
   const containerProps = { className: classnames([className, extraClass]), id };
-  const currentTab =
-    activeTab || getDefaultActiveKey(defaultActiveKey, children);
+  const currentTab = activeTab || getDefaultActiveKey(defaultActiveKey, children);
   const tabContext = useTabContext();
   const isOnActiveTab = tabContext ? tabContext.isOnActiveTab : undefined;
   const nextTabContext = useMemo(
@@ -53,9 +52,7 @@ function Tabs({
           </TabNav>
         )}
         <TabContent activeTab={currentTab}>
-          <TabContext.Provider value={nextTabContext}>
-            {children}
-          </TabContext.Provider>
+          <TabContext.Provider value={nextTabContext}>{children}</TabContext.Provider>
         </TabContent>
       </div>
     </div>

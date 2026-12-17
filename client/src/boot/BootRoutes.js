@@ -6,11 +6,7 @@ import $ from 'jquery';
 import React from 'react';
 import { Provider as ReduxProvider } from 'react-redux';
 import { createRoot } from 'react-dom/client';
-import {
-  createBrowserRouter,
-  createRoutesFromElements,
-  RouterProvider,
-} from 'react-router-dom';
+import { createBrowserRouter, createRoutesFromElements, RouterProvider } from 'react-router-dom';
 import Config from 'lib/Config';
 import pageRouter from 'lib/Router';
 import reactRouteRegister from 'lib/ReactRouteRegister';
@@ -63,10 +59,7 @@ class BootRoutes {
     const currBeforeUnload = window.onbeforeunload;
     window.onbeforeunload = () => {
       if (this.shouldConfirmBeforeUnload()) {
-        return i18n._t(
-          'Admin.CONFIRMUNSAVEDSHORT',
-          'WARNING: Your changes have not been saved.',
-        );
+        return i18n._t('Admin.CONFIRMUNSAVEDSHORT', 'WARNING: Your changes have not been saved.');
       }
 
       if (typeof currBeforeUnload === 'function') {
@@ -85,9 +78,7 @@ class BootRoutes {
    */
   matchesReactRoute(location) {
     const sections = Config.get('sections');
-    const currentPath = pageRouter
-      .resolveURLToBase(location)
-      .replace(/\/$/, '');
+    const currentPath = pageRouter.resolveURLToBase(location).replace(/\/$/, '');
 
     // Check if the current url matches a react route
     return !!sections.find((section) => {
@@ -124,11 +115,7 @@ class BootRoutes {
           }
         >
           {reactRouteRegister.getChildRoutes().map((route) => (
-            <Route
-              key={route.path}
-              path={route.path}
-              element={<route.component />}
-            />
+            <Route key={route.path} path={route.path} element={<route.component />} />
           ))}
         </Route>,
       ),
@@ -223,12 +210,9 @@ class BootRoutes {
     const schemas = state.form.formSchemas;
 
     const changedForms = forms.filter((form) => {
-      const schema = Object.values(schemas).find(
-        (item) => item.name === form.name,
-      );
+      const schema = Object.values(schemas).find((item) => item.name === form.name);
 
-      const notify =
-        schema && schema.state && schema.state.notifyUnsavedChanges;
+      const notify = schema && schema.state && schema.state.notifyUnsavedChanges;
 
       if (!notify) {
         return false;

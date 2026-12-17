@@ -59,8 +59,7 @@ import debounceByElement from 'lib/debounceByElement';
     }
 
     this.defaults = {
-      fieldSelector:
-        ':input:not(:button,[type="submit"],[type="search"],.gridstate)',
+      fieldSelector: ':input:not(:button,[type="submit"],[type="search"],.gridstate)',
       ignoreFieldSelector: '',
       changedCssClass: 'changed',
     };
@@ -86,9 +85,7 @@ import debounceByElement from 'lib/debounceByElement';
       var fieldValue = function ($field) {
         // Get radio
         if ($field.is(':radio')) {
-          var checkedItems = self.find(
-            ':input[name=' + $field.attr('name') + ']:checked',
-          );
+          var checkedItems = self.find(':input[name=' + $field.attr('name') + ']:checked');
           return checkedItems.length ? checkedItems.val() : 0;
         }
 
@@ -174,11 +171,7 @@ import debounceByElement from 'lib/debounceByElement';
 
       const debounceOptions = { leading: true, trailing: true };
       const debounceWait = 250;
-      var ondetect = debounceByElement(
-        detectChanges,
-        debounceWait,
-        debounceOptions,
-      );
+      var ondetect = debounceByElement(detectChanges, debounceWait, debounceOptions);
       var onchange = debounce(handleChanges, debounceWait, debounceOptions);
 
       // Delegate handlers
@@ -229,9 +222,7 @@ import debounceByElement from 'lib/debounceByElement';
      * @param DOMElement field
      */
     this.resetField = function (field) {
-      return $(field)
-        .removeData('changetracker.origVal')
-        .removeClass(options.changedCssClass);
+      return $(field).removeData('changetracker.origVal').removeClass(options.changedCssClass);
     };
 
     /**

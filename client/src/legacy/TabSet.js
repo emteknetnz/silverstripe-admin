@@ -188,10 +188,7 @@ $.entwine('ss', function ($) {
 
             var matches = $(this).attr('href').match(/#.*/);
             if (!matches) return;
-            $(this).attr(
-              'href',
-              document.location.href.replace(/#.*/, '') + matches[0],
-            );
+            $(this).attr('href', document.location.href.replace(/#.*/, '') + matches[0]);
           });
       },
     }));

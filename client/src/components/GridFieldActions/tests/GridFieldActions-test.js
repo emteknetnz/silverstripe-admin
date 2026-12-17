@@ -49,9 +49,9 @@ test('GridFieldActions.render() should render a menu, if there is more than one 
       }}
     />,
   );
-  expect(
-    container.querySelector('.action-menu__toggle').getAttribute('aria-label'),
-  ).toBe('View actions');
+  expect(container.querySelector('.action-menu__toggle').getAttribute('aria-label')).toBe(
+    'View actions',
+  );
 });
 
 test('GridFieldActions.renderSingleAction() should render a button', () => {
@@ -393,14 +393,10 @@ test('GridFieldActions.renderMultipleActions() should render actions with multip
       }}
     />,
   );
-  const actionIcons = container.querySelectorAll(
-    '.action [class*="font-icon-"]',
-  );
+  const actionIcons = container.querySelectorAll('.action [class*="font-icon-"]');
   expect(actionIcons).toHaveLength(2);
   expect(actionIcons[0].classList.contains('font-icon-save')).toBe(true);
-  expect(actionIcons[1].classList.contains('font-icon-external-link')).toBe(
-    true,
-  );
+  expect(actionIcons[1].classList.contains('font-icon-external-link')).toBe(true);
 });
 
 test('GridFieldActions.renderMultipleActions() should throw error when action has no group', () => {
@@ -452,9 +448,7 @@ test('GridFieldActions.renderMultipleActions() should render action menu with co
   );
   const dropdownMenu = container.querySelector('.action-menu__dropdown');
   expect(dropdownMenu).not.toBeNull();
-  expect(
-    dropdownMenu.parentElement.querySelector('.action-menu__toggle'),
-  ).not.toBeNull();
+  expect(dropdownMenu.parentElement.querySelector('.action-menu__toggle')).not.toBeNull();
 });
 
 test('GridFieldActions.renderMultipleActions() should group actions by group name correctly', () => {

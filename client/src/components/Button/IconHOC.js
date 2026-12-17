@@ -10,10 +10,7 @@ import classnames from 'classnames';
  */
 const IconHOC = (Component) => {
   const IconComponent = ({ icon, className, ...props }) => (
-    <Component
-      className={classnames(className, icon && `font-icon-${icon}`)}
-      {...props}
-    />
+    <Component className={classnames(className, icon && `font-icon-${icon}`)} {...props} />
   );
 
   IconComponent.propTypes = {

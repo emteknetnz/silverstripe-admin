@@ -207,9 +207,7 @@ test('TreeDropdownField should clear search on reset', async () => {
       })}
     />,
   );
-  const input = container.querySelector(
-    '.treedropdownfield__value-container input',
-  );
+  const input = container.querySelector('.treedropdownfield__value-container input');
   // arrow down will trigger search reset
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   // ensure that 500 TreeDropdownField::SEARCH_DELAY is exceeded
@@ -250,9 +248,7 @@ test('TreeDropdownField should set search after a delay', async () => {
       })}
     />,
   );
-  const input = container.querySelector(
-    '.treedropdownfield__value-container input',
-  );
+  const input = container.querySelector('.treedropdownfield__value-container input');
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   act(() => jest.runAllTimers());
@@ -278,9 +274,7 @@ test('TreeDropdownField handleChange() single-select should return the id for th
       })}
     />,
   );
-  const input = container.querySelector(
-    '.treedropdownfield__value-container input',
-  );
+  const input = container.querySelector('.treedropdownfield__value-container input');
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   fireEvent.keyDown(input, { key: 'Enter' });
@@ -313,9 +307,7 @@ test('TreeDropdownField handleChange() multi-select should return an array of id
       })}
     />,
   );
-  const input = container.querySelector(
-    '.treedropdownfield__value-container input',
-  );
+  const input = container.querySelector('.treedropdownfield__value-container input');
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   fireEvent.keyDown(input, { key: 'Enter' });
@@ -365,15 +357,12 @@ test('TreeDropdownField getBreadcrumb() should traverse the path given and retur
       })}
     />,
   );
-  const input = container.querySelector(
-    '.treedropdownfield__value-container input',
-  );
+  const input = container.querySelector('.treedropdownfield__value-container input');
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
-  expect(
-    container.querySelector('.treedropdownfield__breadcrumbs-crumbs')
-      .textContent,
-  ).toBe('page five / page nine / page twenty-six');
+  expect(container.querySelector('.treedropdownfield__breadcrumbs-crumbs').textContent).toBe(
+    'page five / page nine / page twenty-six',
+  );
 });
 
 test('TreeDropdownField getBreadcrumb() should traverse and terminate early if using a missing node', () => {
@@ -384,15 +373,12 @@ test('TreeDropdownField getBreadcrumb() should traverse and terminate early if u
       })}
     />,
   );
-  const input = container.querySelector(
-    '.treedropdownfield__value-container input',
-  );
+  const input = container.querySelector('.treedropdownfield__value-container input');
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
-  expect(
-    container.querySelector('.treedropdownfield__breadcrumbs-crumbs')
-      .textContent,
-  ).toBe('page five');
+  expect(container.querySelector('.treedropdownfield__breadcrumbs-crumbs').textContent).toBe(
+    'page five',
+  );
 });
 
 test('TreeDropdownField handleBack() should go up one level in the path', () => {
@@ -410,9 +396,7 @@ test('TreeDropdownField handleBack() should go up one level in the path', () => 
       })}
     />,
   );
-  const input = container.querySelector(
-    '.treedropdownfield__value-container input',
-  );
+  const input = container.querySelector('.treedropdownfield__value-container input');
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   fireEvent.keyDown(input, { key: 'ArrowRight' });
@@ -433,9 +417,7 @@ test('TreeDropdownField should render a readonly textbox with the selected title
   );
   expect(getByRole('textbox').textContent).toBe('page five');
   expect(container.querySelector('input[type="hidden"]').value).toBe('5');
-  expect(
-    container.querySelector('.treedropdownfield__value-container'),
-  ).toBeNull();
+  expect(container.querySelector('.treedropdownfield__value-container')).toBeNull();
 });
 
 test('TreeDropdownField should render joined titles when readonly and multiple', () => {
@@ -497,17 +479,11 @@ test('TreeDropdownField should reload the tree when the search, url or cache key
   rerender(<TreeDropdownField {...props} search="abc" />);
   expect(beginTreeUpdating).toHaveBeenLastCalledWith('Form_Test', [5]);
   beginTreeUpdating.mockClear();
-  rerender(
-    <TreeDropdownField {...props} search="abc" data={{ urlTree: 'other' }} />,
-  );
+  rerender(<TreeDropdownField {...props} search="abc" data={{ urlTree: 'other' }} />);
   expect(beginTreeUpdating).toHaveBeenLastCalledWith('Form_Test', []);
   beginTreeUpdating.mockClear();
   rerender(
-    <TreeDropdownField
-      {...props}
-      search="abc"
-      data={{ urlTree: 'other', cacheKey: 'k' }}
-    />,
+    <TreeDropdownField {...props} search="abc" data={{ urlTree: 'other', cacheKey: 'k' }} />,
   );
   expect(beginTreeUpdating).toHaveBeenLastCalledWith('Form_Test', []);
 });
@@ -542,9 +518,7 @@ test('TreeDropdownField should debounce setting the search value', () => {
       })}
     />,
   );
-  const input = container.querySelector(
-    '.treedropdownfield__value-container input',
-  );
+  const input = container.querySelector('.treedropdownfield__value-container input');
   fireEvent.change(input, { target: { value: 'a' } });
   fireEvent.change(input, { target: { value: 'ab' } });
   expect(setSearch).not.toHaveBeenCalledWith('Form_Test', 'a');
@@ -584,19 +558,13 @@ test('TreeDropdownField should show a no options message for an empty tree', () 
   const { container } = render(
     <TreeDropdownField {...makeProps({ tree: { children: [], count: 0 } })} />,
   );
-  const input = container.querySelector(
-    '.treedropdownfield__value-container input',
-  );
+  const input = container.querySelector('.treedropdownfield__value-container input');
   fireEvent.focus(input);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
-  expect(
-    container.querySelector('.treedropdownfield__menu').textContent,
-  ).toContain('No options');
+  expect(container.querySelector('.treedropdownfield__menu').textContent).toContain('No options');
 });
 
 test('TreeDropdownField should apply extraClass', () => {
-  const { container } = render(
-    <TreeDropdownField {...makeProps({ extraClass: 'my-class' })} />,
-  );
+  const { container } = render(<TreeDropdownField {...makeProps({ extraClass: 'my-class' })} />);
   expect(container.querySelector('.treedropdownfield.my-class')).not.toBeNull();
 });

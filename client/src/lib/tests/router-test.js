@@ -6,15 +6,11 @@ describe('Router', () => {
   router.getAbsoluteBase = () => 'http://www.testsite.com/base/';
 
   it('URLS resolve to the correct base route', () => {
-    expect(
-      router.resolveURLToBase('http://www.testsite.com/base/somepage/subpage'),
-    ).toBe('/somepage/subpage');
-    expect(router.resolveURLToBase('/base/somepage/subpage')).toBe(
+    expect(router.resolveURLToBase('http://www.testsite.com/base/somepage/subpage')).toBe(
       '/somepage/subpage',
     );
-    expect(router.resolveURLToBase('somepage/subpage')).toBe(
-      '/somepage/subpage',
-    );
+    expect(router.resolveURLToBase('/base/somepage/subpage')).toBe('/somepage/subpage');
+    expect(router.resolveURLToBase('somepage/subpage')).toBe('/somepage/subpage');
   });
 
   it('External URLS are normalised to absolute paths', () => {

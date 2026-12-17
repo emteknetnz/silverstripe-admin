@@ -58,9 +58,7 @@ test('TreeViewReducer clears the pending item on a failure of the latest open re
       openCount: pending.openCount - 1,
     }),
   ).toBe(pending);
-  expect(
-    reducer(pending, { type: ACTION_TYPES.REVEAL_REQUEST, id: 1 }).pendingId,
-  ).toBe(4);
+  expect(reducer(pending, { type: ACTION_TYPES.REVEAL_REQUEST, id: 1 }).pendingId).toBe(4);
 
   expect(
     reducer(pending, {
@@ -68,12 +66,8 @@ test('TreeViewReducer clears the pending item on a failure of the latest open re
       openCount: pending.openCount,
     }).pendingId,
   ).toBeNull();
-  expect(
-    reducer(pending, { type: ACTION_TYPES.REVEAL_REQUEST, id: 2 }).pendingId,
-  ).toBeNull();
-  expect(
-    reducer(pending, { type: ACTION_TYPES.REVEAL_REQUEST, id: null }).pendingId,
-  ).toBeNull();
+  expect(reducer(pending, { type: ACTION_TYPES.REVEAL_REQUEST, id: 2 }).pendingId).toBeNull();
+  expect(reducer(pending, { type: ACTION_TYPES.REVEAL_REQUEST, id: null }).pendingId).toBeNull();
 });
 
 test('TreeViewReducer ignores a response for a parent that is no longer loading', () => {
@@ -85,9 +79,7 @@ test('TreeViewReducer ignores a response for a parent that is no longer loading'
       items: [makeItem(8, 4)],
     }),
   ).toBe(loaded);
-  expect(
-    reducer(loaded, { type: ACTION_TYPES.FETCH_CHILDREN_FAILURE, parentId: 4 }),
-  ).toBe(loaded);
+  expect(reducer(loaded, { type: ACTION_TYPES.FETCH_CHILDREN_FAILURE, parentId: 4 })).toBe(loaded);
 
   const received = reduce(loadActions(4, [makeItem(9, 4)]), loaded);
   expect(
@@ -114,10 +106,7 @@ test('TreeViewReducer stores received items under the parent they were requested
 });
 
 test('TreeViewReducer takes a received item out of the children of its old parent', () => {
-  const tree = reduce(
-    loadActions(2, [makeItem(7, 2), makeItem(4, 2)]),
-    makeLoadedState(),
-  );
+  const tree = reduce(loadActions(2, [makeItem(7, 2), makeItem(4, 2)]), makeLoadedState());
   expect(tree.childIds[1]).toEqual([3]);
   expect(tree.childIds[2]).toEqual([7, 4]);
   expect(tree.items[4].parentId).toBe(2);
@@ -153,9 +142,7 @@ test('TreeViewReducer ignores the response to a reveal that a later reveal repla
     makeLoadedState(),
   );
   expect(tree.revealCount).toBe(2);
-  expect(
-    reducer(tree, { type: ACTION_TYPES.REVEAL_FAILURE, revealCount: 1 }),
-  ).toBe(tree);
+  expect(reducer(tree, { type: ACTION_TYPES.REVEAL_FAILURE, revealCount: 1 })).toBe(tree);
   expect(
     reducer(tree, {
       type: ACTION_TYPES.REVEAL_SUCCESS,
@@ -163,10 +150,9 @@ test('TreeViewReducer ignores the response to a reveal that a later reveal repla
       ancestorIds: [2],
     }),
   ).toBe(tree);
-  expect(
-    reducer(tree, { type: ACTION_TYPES.REVEAL_FAILURE, revealCount: 2 })
-      .isRevealFailed,
-  ).toBe(true);
+  expect(reducer(tree, { type: ACTION_TYPES.REVEAL_FAILURE, revealCount: 2 }).isRevealFailed).toBe(
+    true,
+  );
 });
 
 test('TreeViewReducer keeps the children on the chain of the current item that lack the next item down', () => {
@@ -195,18 +181,13 @@ test('getStoredAncestorIds walks the stored ancestors to the top level, and isIt
   expect(getStoredAncestorIds(tree, 9)).toBeNull();
   expect(isItemShown(tree, 5)).toBe(true);
   expect(isItemShown(tree, 5, false)).toBe(false);
-  expect(
-    isItemShown(reducer(tree, { type: ACTION_TYPES.COLLAPSE_ITEM, id: 1 }), 5),
-  ).toBe(false);
+  expect(isItemShown(reducer(tree, { type: ACTION_TYPES.COLLAPSE_ITEM, id: 1 }), 5)).toBe(false);
 
   const moved = reduce(loadActions(1, [makeItem(4, 1)]), tree);
   expect(getStoredAncestorIds(moved, 5)).toBeNull();
   expect(isItemShown(moved, 5)).toBe(false);
 
-  const cycle = reduce([
-    ...loadActions(1, [makeItem(2, 1)]),
-    ...loadActions(2, [makeItem(1, 2)]),
-  ]);
+  const cycle = reduce([...loadActions(1, [makeItem(2, 1)]), ...loadActions(2, [makeItem(1, 2)])]);
   expect(getStoredAncestorIds(cycle, 1)).toBeNull();
 });
 
@@ -216,23 +197,15 @@ test('areStoredAncestorsExpanded needs the title row expanded and each stored an
   expect(areStoredAncestorsExpanded(tree, 1, false)).toBe(false);
   expect(areStoredAncestorsExpanded(tree, 5)).toBe(true);
   const revealed = reducer(tree, { type: ACTION_TYPES.REVEAL_REQUEST, id: 5 });
+  expect(areStoredAncestorsExpanded(reduce(loadActions(3, []), revealed), 5)).toBe(true);
   expect(
-    areStoredAncestorsExpanded(reduce(loadActions(3, []), revealed), 5),
-  ).toBe(true);
-  expect(
-    areStoredAncestorsExpanded(
-      reducer(tree, { type: ACTION_TYPES.COLLAPSE_ITEM, id: 3 }),
-      5,
-    ),
+    areStoredAncestorsExpanded(reducer(tree, { type: ACTION_TYPES.COLLAPSE_ITEM, id: 3 }), 5),
   ).toBe(false);
   expect(areStoredAncestorsExpanded(tree, 9)).toBe(false);
   expect(areStoredAncestorsExpanded(tree, null)).toBe(false);
 
   const orphan = reduce(
-    [
-      ...loadActions(8, [makeItem(9, 8)]),
-      { type: ACTION_TYPES.EXPAND_ITEM, id: 8 },
-    ],
+    [...loadActions(8, [makeItem(9, 8)]), { type: ACTION_TYPES.EXPAND_ITEM, id: 8 }],
     tree,
   );
   expect(areStoredAncestorsExpanded(orphan, 9)).toBe(false);
@@ -250,15 +223,10 @@ test('isMissingFromLoadedChain is true only when the children of every parent ab
   const tree = makeLoadedState();
   expect(isMissingFromLoadedChain(tree, 5)).toBe(false);
   const revealed = reducer(tree, { type: ACTION_TYPES.REVEAL_REQUEST, id: 5 });
-  expect(
-    isMissingFromLoadedChain(reduce(loadActions(3, []), revealed), 5),
-  ).toBe(true);
-  expect(
-    isMissingFromLoadedChain(
-      reduce(loadActions(1, [makeItem(4, 1)]), revealed),
-      5,
-    ),
-  ).toBe(true);
+  expect(isMissingFromLoadedChain(reduce(loadActions(3, []), revealed), 5)).toBe(true);
+  expect(isMissingFromLoadedChain(reduce(loadActions(1, [makeItem(4, 1)]), revealed), 5)).toBe(
+    true,
+  );
 
   const childrenToLoad = reduce(
     [
@@ -273,10 +241,7 @@ test('isMissingFromLoadedChain is true only when the children of every parent ab
   expect(isMissingFromLoadedChain(tree, 9)).toBe(false);
   expect(isMissingFromLoadedChain(tree, null)).toBe(false);
 
-  const cycle = reduce([
-    ...loadActions(1, [makeItem(2, 1)]),
-    ...loadActions(2, [makeItem(1, 2)]),
-  ]);
+  const cycle = reduce([...loadActions(1, [makeItem(2, 1)]), ...loadActions(2, [makeItem(1, 2)])]);
   expect(isMissingFromLoadedChain(cycle, 1)).toBe(false);
 });
 
@@ -284,10 +249,7 @@ test('TreeViewReducer drops the children of a parent that stops being limited an
   const limited = reduce(
     [
       { type: ACTION_TYPES.FETCH_CHILDREN_REQUEST, parentId: 2 },
-      ...loadActions(0, [
-        makeItem(1, 0),
-        makeItem(2, 0, { hasChildren: true, limited: true }),
-      ]),
+      ...loadActions(0, [makeItem(1, 0), makeItem(2, 0, { hasChildren: true, limited: true })]),
     ],
     makeLoadedState(),
   );

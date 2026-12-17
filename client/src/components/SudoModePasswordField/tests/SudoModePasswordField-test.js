@@ -104,17 +104,11 @@ test('SudoModePasswordField when initiallyCollapsed is false', async () => {
     />,
   );
   const action = await screen.findByText('Verify to continue');
-  expect(
-    container.querySelector('.sudo-mode-password-field__notice-button'),
-  ).not.toBeNull();
-  expect(
-    container.querySelector('.sudo-mode-password-field__expander'),
-  ).toBeNull();
+  expect(container.querySelector('.sudo-mode-password-field__notice-button')).not.toBeNull();
+  expect(container.querySelector('.sudo-mode-password-field__expander')).toBeNull();
   fireEvent.click(action);
   await screen.findByText('Enter your password');
-  expect(
-    container.querySelector('.sudo-mode-password-field__verify-button'),
-  ).not.toBeNull();
+  expect(container.querySelector('.sudo-mode-password-field__verify-button')).not.toBeNull();
 });
 
 test('SudoModePasswordField when initiallyCollapsed is true', async () => {
@@ -126,17 +120,11 @@ test('SudoModePasswordField when initiallyCollapsed is true', async () => {
     />,
   );
   const action = await screen.findByText('Verify');
-  expect(
-    container.querySelector('.sudo-mode-password-field__notice-button'),
-  ).toBeNull();
-  expect(
-    container.querySelector('.sudo-mode-password-field__expander'),
-  ).not.toBeNull();
+  expect(container.querySelector('.sudo-mode-password-field__notice-button')).toBeNull();
+  expect(container.querySelector('.sudo-mode-password-field__expander')).not.toBeNull();
   fireEvent.click(action);
   await screen.findByText('Enter your password');
-  expect(
-    container.querySelector('.sudo-mode-password-field__verify-button'),
-  ).not.toBeNull();
+  expect(container.querySelector('.sudo-mode-password-field__verify-button')).not.toBeNull();
 });
 
 test('SudoModePasswordField when sectionTitle is empty', async () => {
@@ -144,10 +132,9 @@ test('SudoModePasswordField when sectionTitle is empty', async () => {
   await screen.findByText('Verify to continue');
   const expected =
     "This section is protected and is in read-only mode. Before editing please verify that it's you first.";
-  expect(
-    container.querySelector('.sudo-mode-password-field__notice-message')
-      .innerHTML,
-  ).toBe(expected);
+  expect(container.querySelector('.sudo-mode-password-field__notice-message').innerHTML).toBe(
+    expected,
+  );
 });
 
 test('SudoModePasswordField when sectionTitle is not empty', async () => {
@@ -161,8 +148,7 @@ test('SudoModePasswordField when sectionTitle is not empty', async () => {
   await screen.findByText('Verify to continue');
   const expected =
     '"Hello world" is protected and is in read-only mode. Before editing please verify that it\'s you first.';
-  expect(
-    container.querySelector('.sudo-mode-password-field__notice-message')
-      .innerHTML,
-  ).toBe(expected);
+  expect(container.querySelector('.sudo-mode-password-field__notice-message').innerHTML).toBe(
+    expected,
+  );
 });

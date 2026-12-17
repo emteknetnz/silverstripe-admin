@@ -30,9 +30,7 @@ const GridFieldDropdownAction = ({ type, title, data, url }) => {
       data-action-state={data['data-action-state']}
       name={data.name}
     >
-      {data.icon && (
-        <span className={`font-icon-${data.icon}`} aria-hidden="true" />
-      )}
+      {data.icon && <span className={`font-icon-${data.icon}`} aria-hidden="true" />}
       {title}
     </DropdownItem>
   );

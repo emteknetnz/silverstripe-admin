@@ -12,11 +12,7 @@ jQuery.entwine('ss', ($) => {
       }
 
       // disabled, readonly or already applied
-      if (
-        this.prop('disabled') ||
-        this.prop('readonly') ||
-        this.hasClass('hasDatepicker')
-      ) {
+      if (this.prop('disabled') || this.prop('readonly') || this.hasClass('hasDatepicker')) {
         return;
       }
 
@@ -44,10 +40,9 @@ jQuery.entwine('ss', ($) => {
       this.val(localDate);
 
       // Set useful localised placeholder
-      const placeholder = i18n.inject(
-        i18n._t('Admin.FormatExample', 'Example: {format}'),
-        { format: moment().endOf('month').format('L') },
-      );
+      const placeholder = i18n.inject(i18n._t('Admin.FormatExample', 'Example: {format}'), {
+        format: moment().endOf('month').format('L'),
+      });
       this.attr('placeholder', placeholder);
 
       this.updateValue();

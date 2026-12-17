@@ -17,10 +17,7 @@ $.entwine('ss', function ($) {
       this.toggleCheckboxes();
     },
     toggleCheckboxes: function () {
-      var checkboxes = $(this)
-        .parents('.field:eq(0)')
-        .find('.checkbox')
-        .not(this);
+      var checkboxes = $(this).parents('.field:eq(0)').find('.checkbox').not(this);
 
       if ($(this).is(':checked')) {
         checkboxes.each(function () {
@@ -69,27 +66,15 @@ $.entwine('ss', function ($) {
       var checkboxes = this.getCheckboxesExceptThisOne();
       if ($(this).is(':checked')) {
         checkboxes.each(function () {
-          $(this).data(
-            'PermissionCheckboxSetField.oldChecked',
-            $(this).is(':checked'),
-          );
-          $(this).data(
-            'PermissionCheckboxSetField.oldDisabled',
-            $(this).is(':disabled'),
-          );
+          $(this).data('PermissionCheckboxSetField.oldChecked', $(this).is(':checked'));
+          $(this).data('PermissionCheckboxSetField.oldDisabled', $(this).is(':disabled'));
           $(this).prop('disabled', 'disabled');
           $(this).prop('checked', 'checked');
         });
       } else {
         checkboxes.each(function () {
-          $(this).prop(
-            'checked',
-            $(this).data('PermissionCheckboxSetField.oldChecked'),
-          );
-          $(this).prop(
-            'disabled',
-            $(this).data('PermissionCheckboxSetField.oldDisabled'),
-          );
+          $(this).prop('checked', $(this).data('PermissionCheckboxSetField.oldChecked'));
+          $(this).prop('disabled', $(this).data('PermissionCheckboxSetField.oldDisabled'));
         });
       }
     },

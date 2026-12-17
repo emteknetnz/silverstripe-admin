@@ -59,9 +59,7 @@ jQuery.entwine('ss', ($) => {
   $('.cms-edit-form').entwine({
     onmatch() {
       this._super();
-      const container = this.find(
-        '.unsaved-changes-indicator__container',
-      ).first();
+      const container = this.find('.unsaved-changes-indicator__container').first();
       if (!container.length) {
         return;
       }

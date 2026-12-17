@@ -67,10 +67,7 @@ function mapDispatchToProps(dispatch, props) {
   };
 }
 
-const ConnectedFileSchemaHandler = connect(
-  () => ({}),
-  mapDispatchToProps(),
-)(FileSchemaHandler);
+const ConnectedFileSchemaHandler = connect(() => ({}), mapDispatchToProps())(FileSchemaHandler);
 
 function fileSchemaModalHandler(AssetAdmin) {
   function mapStateToProps() {

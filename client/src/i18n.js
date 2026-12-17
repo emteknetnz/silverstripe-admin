@@ -39,9 +39,7 @@ class i18n {
    * @return {String}
    */
   getLocale() {
-    return this.currentLocale !== null
-      ? this.currentLocale
-      : this.defaultLocale;
+    return this.currentLocale !== null ? this.currentLocale : this.defaultLocale;
   }
 
   /**
@@ -155,17 +153,14 @@ class i18n {
 
     let i = 0;
 
-    return s.replace(
-      regx,
-      function (match, subMatch1, subMatch2, offset, string) {
-        // skip %%s
-        if (subMatch1 === '%') {
-          return match;
-        }
+    return s.replace(regx, function (match, subMatch1, subMatch2, offset, string) {
+      // skip %%s
+      if (subMatch1 === '%') {
+        return match;
+      }
 
-        return subMatch1 + params[i++];
-      },
-    );
+      return subMatch1 + params[i++];
+    });
   }
 
   /**
@@ -206,8 +201,7 @@ class i18n {
       for (let i = 0; i < metas.length; i++) {
         if (
           metas[i].attributes['http-equiv'] &&
-          metas[i].attributes['http-equiv'].nodeValue.toLowerCase() ===
-            'content-language'
+          metas[i].attributes['http-equiv'].nodeValue.toLowerCase() === 'content-language'
         ) {
           rawLocale = metas[i].attributes['content'].nodeValue;
         }
@@ -223,9 +217,7 @@ class i18n {
     // by looking at i18n.lang tables
     if (rawLocale.length === 2) {
       for (let compareLocale in this.lang) {
-        if (
-          compareLocale.substr(0, 2).toLowerCase() === rawLocale.toLowerCase()
-        ) {
+        if (compareLocale.substr(0, 2).toLowerCase() === rawLocale.toLowerCase()) {
           return compareLocale;
         }
       }
@@ -234,9 +226,7 @@ class i18n {
     // Parse raw locale
     const rawLocaleParts = rawLocale.match(/([^-|_]*)[-|_](.*)/);
     if (rawLocaleParts) {
-      return (
-        rawLocaleParts[1].toLowerCase() + '_' + rawLocaleParts[2].toUpperCase()
-      );
+      return rawLocaleParts[1].toLowerCase() + '_' + rawLocaleParts[2].toUpperCase();
     }
 
     return null;

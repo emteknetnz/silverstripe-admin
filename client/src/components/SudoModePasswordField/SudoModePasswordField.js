@@ -12,20 +12,12 @@ import { InputGroup, Input, FormGroup, Label, FormFeedback } from 'reactstrap';
  * The page will be reloaded if the request is successful.
  */
 function SudoModePasswordField(props) {
-  const {
-    onSuccess,
-    autocomplete,
-    initiallyCollapsed,
-    verifyMessage,
-    sectionTitle,
-  } = props;
+  const { onSuccess, autocomplete, initiallyCollapsed, verifyMessage, sectionTitle } = props;
   const passwordFieldRef = createRef();
   const [responseMessage, setResponseMessage] = useState('');
   const [showVerify, setShowVerify] = useState(false);
 
-  const clientConfig = Config.getSection(
-    'SilverStripe\\Admin\\SudoModeController',
-  );
+  const clientConfig = Config.getSection('SilverStripe\\Admin\\SudoModeController');
 
   let verifyMessageValue = verifyMessage;
   if (!verifyMessageValue) {
@@ -120,9 +112,7 @@ function SudoModePasswordField(props) {
   function renderConfirm() {
     return (
       <div className="sudo-mode__notice sudo-mode-password-field__notice--required">
-        <p className="sudo-mode-password-field__notice-message">
-          {verifyMessageValue}
-        </p>
+        <p className="sudo-mode-password-field__notice-message">{verifyMessageValue}</p>
         {!showVerify && (
           <Button
             className="sudo-mode-password-field__notice-button"
@@ -151,9 +141,7 @@ function SudoModePasswordField(props) {
       innerRef: passwordFieldRef,
       autoFocus: true,
     };
-    const validationProps = responseMessage
-      ? { valid: false, invalid: true }
-      : {};
+    const validationProps = responseMessage ? { valid: false, invalid: true } : {};
     return (
       <div className="sudo-mode-password-field__verify">
         <FormGroup className="sudo-mode-password-field__verify-form-group form-group">

@@ -2,9 +2,7 @@
 
 import React from 'react';
 import { render } from '@testing-library/react';
-import HtmlReadonlyField, {
-  Component as UnwrappedHtmlReadonlyField,
-} from '../HtmlReadonlyField';
+import HtmlReadonlyField, { Component as UnwrappedHtmlReadonlyField } from '../HtmlReadonlyField';
 
 const makeProps = (obj = {}) => ({
   id: 'field-id',
@@ -29,16 +27,12 @@ test('HtmlReadonlyField renders value as raw HTML', () => {
 
 test('HtmlReadonlyField uses plaintext styling', () => {
   const { container } = render(<UnwrappedHtmlReadonlyField {...makeProps()} />);
-  expect(
-    container.querySelector('p').classList.contains('form-control-plaintext'),
-  ).toBe(true);
+  expect(container.querySelector('p').classList.contains('form-control-plaintext')).toBe(true);
 });
 
 test('HtmlReadonlyField applies className and extraClass', () => {
   const { container } = render(
-    <UnwrappedHtmlReadonlyField
-      {...makeProps({ className: 'holder', extraClass: 'extra' })}
-    />,
+    <UnwrappedHtmlReadonlyField {...makeProps({ className: 'holder', extraClass: 'extra' })} />,
   );
   const p = container.querySelector('p');
   expect(p.classList.contains('holder')).toBe(true);
@@ -51,9 +45,7 @@ test('HtmlReadonlyField defaults className and extraClass to empty strings', () 
 });
 
 test('HtmlReadonlyField renders empty when value is missing', () => {
-  const { container } = render(
-    <UnwrappedHtmlReadonlyField {...makeProps({ value: undefined })} />,
-  );
+  const { container } = render(<UnwrappedHtmlReadonlyField {...makeProps({ value: undefined })} />);
   expect(container.querySelector('p').innerHTML).toBe('');
 });
 

@@ -91,67 +91,35 @@ describe('MiddlwareRegistry', () => {
     it('caches contexts', () => {
       const HOC1 = (original) => (str) => original(`${str}1`);
       registry.add({ name: '1', before: '*' }, HOC1, ['Universe']);
-      const matches = registry.getMatchesForContext(
-        'Universe.World.Mathematics.Numbers',
-      );
-      const matches2 = registry.getMatchesForContext(
-        'Universe.World.Mathematics.Numbers',
-      );
-      const matches3 = registry.getMatchesForContext(
-        'Universe.World.Mathematics.Numbers',
-      );
+      const matches = registry.getMatchesForContext('Universe.World.Mathematics.Numbers');
+      const matches2 = registry.getMatchesForContext('Universe.World.Mathematics.Numbers');
+      const matches3 = registry.getMatchesForContext('Universe.World.Mathematics.Numbers');
       expect(matches2).toBe(matches);
       expect(matches3).toBe(matches);
     });
 
     it('matches contexts', () => {
       registry.add({ name: 'global' }, () => {});
-      registry.add({ name: 'wellington' }, () => {}, [
-        'Earth',
-        'Australasia',
-        'NZ',
-        'Wellington',
-      ]);
-      let matches = registry.getMatchesForContext(
-        'Earth.Australasia.NZ.Wellington',
-      );
+      registry.add({ name: 'wellington' }, () => {}, ['Earth', 'Australasia', 'NZ', 'Wellington']);
+      let matches = registry.getMatchesForContext('Earth.Australasia.NZ.Wellington');
       expect(matches.map((m) => m.name)).toEqual(['global', 'wellington']);
 
       registry = new MiddlewareRegistry();
       registry.add({ name: 'continent' }, () => {}, ['Earth', 'Australasia']);
-      registry.add({ name: 'oz' }, () => {}, [
-        'Earth',
-        'Australasia',
-        'Australia',
-      ]);
-      matches = registry.getMatchesForContext(
-        'Earth.Australasia.NZ.Wellington',
-      );
+      registry.add({ name: 'oz' }, () => {}, ['Earth', 'Australasia', 'Australia']);
+      matches = registry.getMatchesForContext('Earth.Australasia.NZ.Wellington');
       expect(matches.map((m) => m.name)).toEqual(['continent']);
 
       registry.add({ name: 'country' }, () => {}, ['Earth', '*', 'NZ']);
-      matches = registry.getMatchesForContext(
-        'Earth.Australasia.NZ.Wellington',
-      );
+      matches = registry.getMatchesForContext('Earth.Australasia.NZ.Wellington');
       expect(matches.map((m) => m.name)).toEqual(['continent', 'country']);
 
-      registry.add({ name: 'auckland' }, () => {}, [
-        'Earth',
-        'Australasia',
-        'NZ',
-        'Auckland',
-      ]);
+      registry.add({ name: 'auckland' }, () => {}, ['Earth', 'Australasia', 'NZ', 'Auckland']);
       matches = registry.getMatchesForContext('Earth.Australasia.NZ');
       expect(matches.map((m) => m.name)).toEqual(['continent', 'country']);
 
-      matches = registry.getMatchesForContext(
-        'Earth.Australasia.NZ.Auckland.QueenStreet',
-      );
-      expect(matches.map((m) => m.name)).toEqual([
-        'continent',
-        'country',
-        'auckland',
-      ]);
+      matches = registry.getMatchesForContext('Earth.Australasia.NZ.Auckland.QueenStreet');
+      expect(matches.map((m) => m.name)).toEqual(['continent', 'country', 'auckland']);
 
       registry.add({ name: 'saturn' }, () => {}, ['Saturn', 'Europa']);
       registry.add({ name: 'europa' }, () => {}, ['*', 'Europa']);
@@ -168,12 +136,7 @@ describe('MiddlwareRegistry', () => {
       const HOCC = (original) => (str) => original(`${str}C`);
 
       const numbers = { name: 'numbers' };
-      registry.add(numbers, HOC1, [
-        'Universe',
-        'World',
-        'Mathematics',
-        'Numbers',
-      ]);
+      registry.add(numbers, HOC1, ['Universe', 'World', 'Mathematics', 'Numbers']);
       registry.add(numbers, HOC2, ['Universe', 'World', 'Mathematics', '*']);
       registry.add(numbers, HOC2, ['Universe', '*', 'Mathematics']);
       registry.add(numbers, HOC3, ['Universe']);
@@ -186,12 +149,8 @@ describe('MiddlwareRegistry', () => {
 
       registry.sort();
 
-      const numberMatches = registry.getMatchesForContext(
-        'Universe.World.Mathematics.Numbers',
-      );
-      const letterMatches = registry.getMatchesForContext(
-        'Universe.World.Language.Letters',
-      );
+      const numberMatches = registry.getMatchesForContext('Universe.World.Mathematics.Numbers');
+      const letterMatches = registry.getMatchesForContext('Universe.World.Language.Letters');
       expect(numberMatches[0].factory).toBe(HOC1);
       expect(numberMatches[1].factory).toBe(HOC2);
       expect(numberMatches[2].factory).toBe(HOC2);

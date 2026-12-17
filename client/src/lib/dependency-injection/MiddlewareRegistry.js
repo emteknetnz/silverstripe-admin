@@ -44,11 +44,7 @@ const WILDCARD = '*';
  */
 const validateMeta = (meta) => {
   PRIORITIES.forEach((k) => {
-    if (
-      typeof meta[k] !== 'undefined' &&
-      typeof meta[k] !== 'string' &&
-      !Array.isArray(meta[k])
-    ) {
+    if (typeof meta[k] !== 'undefined' && typeof meta[k] !== 'string' && !Array.isArray(meta[k])) {
       throw new Error(`Middleware key ${k} must be a string or array`);
     }
   });
@@ -198,8 +194,7 @@ class MiddlewareRegistry {
         (middleware) =>
           middleware.context[0] === GLOBAL_CONTEXT ||
           middleware.context.every(
-            (part, index) =>
-              part === WILDCARD || requestedContext[index] === part,
+            (part, index) => part === WILDCARD || requestedContext[index] === part,
           ),
       );
     }

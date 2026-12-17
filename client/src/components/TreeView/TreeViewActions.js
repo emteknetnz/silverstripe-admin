@@ -38,10 +38,7 @@ async function requestChildren(store, parentId, fetchChildren) {
   const isItemArray =
     Array.isArray(children) &&
     children.every(
-      (item) =>
-        item !== null &&
-        typeof item === 'object' &&
-        parseItemId(item.id) !== null,
+      (item) => item !== null && typeof item === 'object' && parseItemId(item.id) !== null,
     );
   // The server can send an id as a string. The tree compares ids as numbers.
   store.dispatch(
@@ -71,9 +68,7 @@ export function loadChildren(store, parentId, fetchChildren) {
   // A reload has cleared the loading status, but `activeRequest` is still out. The reducer ignores its response, so
   // fetch again once it settles.
   if (activeRequest) {
-    return activeRequest.then(() =>
-      loadChildren(store, parentId, fetchChildren),
-    );
+    return activeRequest.then(() => loadChildren(store, parentId, fetchChildren));
   }
   if (parentItem && parentItem.limited) {
     return Promise.resolve();
@@ -118,9 +113,7 @@ export async function revealItem(store, id, fetchChildren, fetchPath) {
     // The server can send an id as a string, and can start the path with the id of the top level.
     const ancestorIds = Array.isArray(path)
       ? path.map((ancestorId) =>
-          Number(ancestorId) === TOP_LEVEL_ID
-            ? TOP_LEVEL_ID
-            : parseItemId(ancestorId),
+          Number(ancestorId) === TOP_LEVEL_ID ? TOP_LEVEL_ID : parseItemId(ancestorId),
         )
       : [null];
     if (ancestorIds.includes(null)) {
@@ -134,9 +127,7 @@ export async function revealItem(store, id, fetchChildren, fetchPath) {
       ancestorIds,
     });
     await Promise.all(
-      unloadedParentIds.map((parentId) =>
-        loadChildren(store, parentId, fetchChildren),
-      ),
+      unloadedParentIds.map((parentId) => loadChildren(store, parentId, fetchChildren)),
     );
   } catch (error) {
     store.dispatch({ type: ACTION_TYPES.REVEAL_FAILURE, revealCount });
@@ -151,9 +142,7 @@ function shouldRevealAfterReload(
   const isLatestReload = tree.reloadKey === reloadKey;
   // An item that became current during the reload counts as shown.
   const wasItemShown =
-    tree.currentId === currentIdBefore
-      ? wasCurrentItemShown
-      : tree.currentId !== null;
+    tree.currentId === currentIdBefore ? wasCurrentItemShown : tree.currentId !== null;
   const areAncestorsStillExpanded = areStoredAncestorsExpanded(
     tree,
     tree.currentId,
@@ -162,8 +151,7 @@ function shouldRevealAfterReload(
   const hasItemMoved = isMissingFromLoadedChain(tree, tree.currentId);
   return (
     isLatestReload &&
-    (tree.isRevealFailed ||
-      (wasItemShown && areAncestorsStillExpanded && hasItemMoved))
+    (tree.isRevealFailed || (wasItemShown && areAncestorsStillExpanded && hasItemMoved))
   );
 }
 
@@ -180,17 +168,10 @@ export async function reloadTree(
   const treeBefore = store.getState();
   const currentIdBefore = treeBefore.currentId;
   const isTitleRowExpanded = isTitleRowExpandedIn(treeBefore, titleRowText);
-  const wasCurrentItemShown = isItemShown(
-    treeBefore,
-    currentIdBefore,
-    isTitleRowExpanded,
-  );
-  const validReloadIds = (reloadIds || [])
-    .map(parseItemId)
-    .filter((id) => id !== null);
+  const wasCurrentItemShown = isItemShown(treeBefore, currentIdBefore, isTitleRowExpanded);
+  const validReloadIds = (reloadIds || []).map(parseItemId).filter((id) => id !== null);
   const isReloadedItemHidden = validReloadIds.some(
-    (id) =>
-      treeBefore.items[id] && !isItemShown(treeBefore, id, isTitleRowExpanded),
+    (id) => treeBefore.items[id] && !isItemShown(treeBefore, id, isTitleRowExpanded),
   );
   const parentIds =
     validReloadIds.length && !isReloadedItemHidden
@@ -200,9 +181,7 @@ export async function reloadTree(
   const keptParentIds = Object.keys(store.getState().childIds)
     .map(Number)
     .filter((id) => parentIds === null || parentIds.includes(id));
-  await Promise.all(
-    keptParentIds.map((id) => loadChildren(store, id, fetchChildren)),
-  );
+  await Promise.all(keptParentIds.map((id) => loadChildren(store, id, fetchChildren)));
 
   const treeAfter = store.getState();
   if (

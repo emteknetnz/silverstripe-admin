@@ -123,8 +123,7 @@ $.entwine('ss', function ($) {
       var controller = xhr.getResponseHeader('X-Controller');
       if (controller) {
         var item = this.find(
-          'li#Menu-' +
-            controller.replace(/\\/g, '-').replace(/[^a-zA-Z0-9\-_:.]+/, ''),
+          'li#Menu-' + controller.replace(/\\/g, '-').replace(/[^a-zA-Z0-9\-_:.]+/, ''),
         );
         if (!item.hasClass('current')) item.select();
       }
@@ -170,8 +169,7 @@ $.entwine('ss', function ($) {
       var currentID = $('.cms-content input[name=ID]').val();
       if (currentID) {
         this.find('li').each(function () {
-          if (typeof $(this).setRecordID === 'function')
-            $(this).setRecordID(currentID);
+          if (typeof $(this).setRecordID === 'function') $(this).setRecordID(currentID);
         });
       }
     },
@@ -261,9 +259,7 @@ $.entwine('ss', function ($) {
         persistedCollapsedState = $menu.getPersistedCollapsedState(),
         persistedStickyState = $menu.getPersistedStickyState(),
         newStickyState =
-          persistedStickyState === void 0
-            ? !this.hasClass('active')
-            : !persistedStickyState;
+          persistedStickyState === void 0 ? !this.hasClass('active') : !persistedStickyState;
 
       // Update the persisted collapsed state
       if (persistedCollapsedState === void 0) {
@@ -271,10 +267,7 @@ $.entwine('ss', function ($) {
         // This will be the case if the user has never manually expanded or collapsed the menu,
         // or the menu has previously been made unsticky.
         $menu.setPersistedCollapsedState($menu.hasClass('collapsed'));
-      } else if (
-        persistedCollapsedState !== void 0 &&
-        newStickyState === false
-      ) {
+      } else if (persistedCollapsedState !== void 0 && newStickyState === false) {
         // If there is a persisted state and the menu has been made unsticky, remove the persisted state.
         $menu.clearPersistedCollapsedState();
       }

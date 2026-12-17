@@ -40,9 +40,7 @@ test('GridFieldTable renders header prop in thead when provided', () => {
       <th>Header</th>
     </tr>
   );
-  const { container } = render(
-    <GridFieldTable {...makeProps({ header: headerContent })} />,
-  );
+  const { container } = render(<GridFieldTable {...makeProps({ header: headerContent })} />);
   const thead = container.querySelector('thead');
   expect(thead.querySelector('.test-header')).not.toBeNull();
   expect(thead.textContent).toBe('Header');
@@ -63,9 +61,7 @@ test('GridFieldTable renders rows prop in tbody when provided', () => {
       <td>Row 2</td>
     </tr>,
   ];
-  const { container } = render(
-    <GridFieldTable {...makeProps({ rows: rowsContent })} />,
-  );
+  const { container } = render(<GridFieldTable {...makeProps({ rows: rowsContent })} />);
   const tbody = container.querySelector('tbody');
   expect(tbody.querySelector('.test-row1')).not.toBeNull();
   expect(tbody.querySelector('.test-row2')).not.toBeNull();
@@ -108,9 +104,7 @@ test('GridFieldTable renders with both header and rows provided', () => {
     </tr>,
   ];
   const { container } = render(
-    <GridFieldTable
-      {...makeProps({ header: headerContent, rows: rowsContent })}
-    />,
+    <GridFieldTable {...makeProps({ header: headerContent, rows: rowsContent })} />,
   );
   const thead = container.querySelector('thead');
   const tbody = container.querySelector('tbody');
@@ -126,9 +120,7 @@ test('GridFieldTable renders header element containing table header cells', () =
       <th>Column 3</th>
     </tr>
   );
-  const { container } = render(
-    <GridFieldTable {...makeProps({ header: headerContent })} />,
-  );
+  const { container } = render(<GridFieldTable {...makeProps({ header: headerContent })} />);
   const headerCells = container.querySelectorAll('thead th');
   expect(headerCells.length).toBe(3);
   expect(headerCells[0].textContent).toBe('Column 1');
@@ -151,9 +143,7 @@ test('GridFieldTable renders multiple rows with consistent structure', () => {
       <td>Data C2</td>
     </tr>,
   ];
-  const { container } = render(
-    <GridFieldTable {...makeProps({ rows: rowsContent })} />,
-  );
+  const { container } = render(<GridFieldTable {...makeProps({ rows: rowsContent })} />);
   const rows = container.querySelectorAll('tbody tr');
   expect(rows.length).toBe(3);
   rows.forEach((row) => {
@@ -195,9 +185,7 @@ test('GridFieldTable renders header prop if header is defined even if other prop
       <th>Header Only</th>
     </tr>
   );
-  const { container } = render(
-    <GridFieldTable {...makeProps({ header: headerContent })} />,
-  );
+  const { container } = render(<GridFieldTable {...makeProps({ header: headerContent })} />);
   const thead = container.querySelector('thead');
   expect(thead.textContent).toBe('Header Only');
   const tbody = container.querySelector('tbody');
@@ -210,9 +198,7 @@ test('GridFieldTable renders rows prop if rows is defined even if header is miss
       <td>Data Only</td>
     </tr>,
   ];
-  const { container } = render(
-    <GridFieldTable {...makeProps({ rows: rowsContent })} />,
-  );
+  const { container } = render(<GridFieldTable {...makeProps({ rows: rowsContent })} />);
   const tbody = container.querySelector('tbody');
   expect(tbody.textContent).toBe('Data Only');
   const thead = container.querySelector('thead');
@@ -231,9 +217,7 @@ test('GridFieldTable table has correct semantic HTML structure', () => {
     </tr>,
   ];
   const { container } = render(
-    <GridFieldTable
-      {...makeProps({ header: headerContent, rows: rowsContent })}
-    />,
+    <GridFieldTable {...makeProps({ header: headerContent, rows: rowsContent })} />,
   );
   const table = container.querySelector('table');
   expect(table.firstChild.tagName).toBe('THEAD');
@@ -250,9 +234,7 @@ test('GridFieldTable renders with complex nested JSX in header', () => {
       </th>
     </tr>
   );
-  const { container } = render(
-    <GridFieldTable {...makeProps({ header: headerContent })} />,
-  );
+  const { container } = render(<GridFieldTable {...makeProps({ header: headerContent })} />);
   const headerSpan = container.querySelector('.header-wrapper');
   expect(headerSpan).not.toBeNull();
   expect(headerSpan.textContent).toBe('Important Header');
@@ -268,9 +250,7 @@ test('GridFieldTable renders with complex nested JSX in rows', () => {
       </td>
     </tr>,
   ];
-  const { container } = render(
-    <GridFieldTable {...makeProps({ rows: rowsContent })} />,
-  );
+  const { container } = render(<GridFieldTable {...makeProps({ rows: rowsContent })} />);
   const cellSpan = container.querySelector('.cell-wrapper');
   expect(cellSpan).not.toBeNull();
   expect(cellSpan.textContent).toBe('Data Content');
@@ -304,26 +284,20 @@ test('GridFieldTable renders with multiple tbody rows having different content t
       </td>
     </tr>,
   ];
-  const { container } = render(
-    <GridFieldTable {...makeProps({ rows: rowsContent })} />,
-  );
+  const { container } = render(<GridFieldTable {...makeProps({ rows: rowsContent })} />);
   expect(container.querySelector('input[type="checkbox"]')).not.toBeNull();
   expect(container.querySelector('a')).not.toBeNull();
   expect(container.querySelector('button')).not.toBeNull();
 });
 
 test('GridFieldTable renders with undefined header prop explicitly set', () => {
-  const { container } = render(
-    <GridFieldTable {...makeProps({ header: undefined })} />,
-  );
+  const { container } = render(<GridFieldTable {...makeProps({ header: undefined })} />);
   const thead = container.querySelector('thead');
   expect(thead.innerHTML.trim()).toBe('');
 });
 
 test('GridFieldTable renders with undefined rows prop explicitly set', () => {
-  const { container } = render(
-    <GridFieldTable {...makeProps({ rows: undefined })} />,
-  );
+  const { container } = render(<GridFieldTable {...makeProps({ rows: undefined })} />);
   const tbody = container.querySelector('tbody');
   expect(tbody.innerHTML.trim()).toBe('');
 });
@@ -346,9 +320,7 @@ test('GridFieldTable properly renders header with React fragments', () => {
       </tr>
     </>
   );
-  const { container } = render(
-    <GridFieldTable {...makeProps({ header: headerContent })} />,
-  );
+  const { container } = render(<GridFieldTable {...makeProps({ header: headerContent })} />);
   const thead = container.querySelector('thead');
   expect(thead.querySelector('.header1')).not.toBeNull();
   expect(thead.querySelector('.header2')).not.toBeNull();
@@ -363,9 +335,7 @@ test('GridFieldTable handles null values in row arrays gracefully', () => {
       <td>Row 3</td>
     </tr>,
   ];
-  const { container } = render(
-    <GridFieldTable {...makeProps({ rows: rowsContent })} />,
-  );
+  const { container } = render(<GridFieldTable {...makeProps({ rows: rowsContent })} />);
   const tbody = container.querySelector('tbody');
   const rows = tbody.querySelectorAll('tr');
   expect(rows.length).toBeGreaterThanOrEqual(2);

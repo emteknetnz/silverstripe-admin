@@ -27,9 +27,7 @@ function TabNav({ currentTab, children, onToggle }) {
     } else if (e.key === 'End') {
       tabRefs.current[tabCount - 1]?.focus();
     } else {
-      const currentIndex = tabRefs.current.findIndex(
-        (el) => el === document.activeElement,
-      );
+      const currentIndex = tabRefs.current.findIndex((el) => el === document.activeElement);
       const direction = ['ArrowRight'].includes(e.key) ? 1 : -1;
       const nextIndex = currentIndex + direction;
       let wrappedIndex = nextIndex;

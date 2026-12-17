@@ -1,12 +1,6 @@
 import classnames from 'classnames';
 import setIn from 'redux-form/lib/structure/plain/setIn';
-import {
-  getFormValues,
-  isDirty,
-  isPristine,
-  isValid,
-  isInvalid,
-} from 'redux-form';
+import { getFormValues, isDirty, isPristine, isValid, isInvalid } from 'redux-form';
 import { schemaMerge, findField } from 'lib/schemaFieldValues';
 import createClassMap from '../createClassMap';
 
@@ -47,9 +41,7 @@ class FormStateManager {
     };
     const fields = [...schemaForm.fields, ...schemaForm.actions];
     const schema = findField(fields, fieldName);
-    const state = this.schema.state.fields.find(
-      (field) => field.name === fieldName,
-    );
+    const state = this.schema.state.fields.find((field) => field.name === fieldName);
 
     return schemaMerge(schema, state);
   }
@@ -157,9 +149,7 @@ class FormStateManager {
    * @returns {object}
    */
   getValues() {
-    return (
-      getFormValues(this.schema.name, getFormState)(this.mockGlobalState) || {}
-    );
+    return getFormValues(this.schema.name, getFormState)(this.mockGlobalState) || {};
   }
 
   /**

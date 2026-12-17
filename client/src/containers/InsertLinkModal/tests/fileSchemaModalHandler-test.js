@@ -64,15 +64,12 @@ test('FileSchemaHandler calls setSchemaStateOverrides on mount with overrides', 
       })}
     />,
   );
-  expect(setSchemaStateOverrides).toHaveBeenCalledWith(
-    'http://example.com/schema',
-    {
-      fields: [
-        { name: 'Title', value: 'Test File' },
-        { name: 'Description', value: 'Test Description' },
-      ],
-    },
-  );
+  expect(setSchemaStateOverrides).toHaveBeenCalledWith('http://example.com/schema', {
+    fields: [
+      { name: 'Title', value: 'Test File' },
+      { name: 'Description', value: 'Test Description' },
+    ],
+  });
 });
 
 test('FileSchemaHandler excludes ID from overrides', () => {
@@ -106,10 +103,7 @@ test('FileSchemaHandler calls setSchemaStateOverrides with null on unmount', () 
   );
   setSchemaStateOverrides.mockClear();
   unmount();
-  expect(setSchemaStateOverrides).toHaveBeenCalledWith(
-    'http://example.com/schema',
-    null,
-  );
+  expect(setSchemaStateOverrides).toHaveBeenCalledWith('http://example.com/schema', null);
 });
 
 test('FileSchemaHandler does not call setSchemaStateOverrides on mount without schemaUrl', () => {
@@ -156,10 +150,7 @@ test('FileSchemaHandler handles empty fileAttributes', () => {
       })}
     />,
   );
-  expect(setSchemaStateOverrides).toHaveBeenCalledWith(
-    'http://example.com/schema',
-    { fields: [] },
-  );
+  expect(setSchemaStateOverrides).toHaveBeenCalledWith('http://example.com/schema', { fields: [] });
 });
 
 test('FileSchemaHandler handles fileAttributes with only ID', () => {
@@ -174,10 +165,7 @@ test('FileSchemaHandler handles fileAttributes with only ID', () => {
       })}
     />,
   );
-  expect(setSchemaStateOverrides).toHaveBeenCalledWith(
-    'http://example.com/schema',
-    { fields: [] },
-  );
+  expect(setSchemaStateOverrides).toHaveBeenCalledWith('http://example.com/schema', { fields: [] });
 });
 
 test('FileSchemaHandler handles multiple attributes correctly', () => {

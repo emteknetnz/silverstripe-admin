@@ -54,12 +54,7 @@ test('Home key should focus first page node', () => {
     </div>
   `);
   const $tree = $('.cms-tree');
-  const $firstPage = $tree
-    .find('li[data-id]')
-    .not('[data-id="0"]')
-    .first()
-    .find('> a')
-    .first();
+  const $firstPage = $tree.find('li[data-id]').not('[data-id="0"]').first().find('> a').first();
   updateRovingTabindex($tree, $firstPage);
   expect($('.node-1').attr('tabindex')).toBe('0');
   expect($('.node-2').attr('tabindex')).toBe('-1');

@@ -17,9 +17,7 @@ export const findTreeByPath = (tree, path) => {
 
   const subPath = path.slice(0);
   const nextID = subPath.shift();
-  const subTree = tree.children.find(
-    (nextSubTree) => nextSubTree.id === nextID,
-  );
+  const subTree = tree.children.find((nextSubTree) => nextSubTree.id === nextID);
 
   // Deepen search
   if (subTree) {

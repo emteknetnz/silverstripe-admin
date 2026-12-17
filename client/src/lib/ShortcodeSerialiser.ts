@@ -3,11 +3,11 @@ import { sprintf } from './i18n';
 export type ShortcodeProperties = Record<string, string>;
 
 export type Shortcode = {
-    name: string;
-    wrapped: boolean;
-    properties: ShortcodeProperties;
-    original?: string;
-    content?: string | null;
+  name: string;
+  wrapped: boolean;
+  properties: ShortcodeProperties;
+  original?: string;
+  content?: string | null;
 };
 
 /**
@@ -22,15 +22,14 @@ export type Shortcode = {
  */
 // Used to match outer regexp and get attrs as a string
 // All attrs extracted into matches[1]
-const stringifyRegex = (regexp: RegExp): string =>
-    regexp.toString().slice(1, -1);
+const stringifyRegex = (regexp: RegExp): string => regexp.toString().slice(1, -1);
 const SHORTCODE_ATTRS = stringifyRegex(
-    /((?:[,\s]+(?:[a-z0-9\-_]+)=(?:(?:[a-z0-9\-_]+)|(?:\d+\.\d+)|(?:'[^']*')|(?:"[^"]*")))*)/,
+  /((?:[,\s]+(?:[a-z0-9\-_]+)=(?:(?:[a-z0-9\-_]+)|(?:\d+\.\d+)|(?:'[^']*')|(?:"[^"]*")))*)/,
 );
 // Used to extract individual items from above regexp
 // Each item matches[1] is key, and matches[2] || matches[3] || matches[4] || matches[5] is value
 const SHORTCODE_ATTR =
-    /[,\s]+([a-z0-9\-_]+)=(?:([a-z0-9\-_]+)|(\d+\.\d+)|(?:'([^']*)')|(?:"([^"]*)"))/;
+  /[,\s]+([a-z0-9\-_]+)=(?:([a-z0-9\-_]+)|(\d+\.\d+)|(?:'([^']*)')|(?:"([^"]*)"))/;
 const SHORTCODE_OPEN = stringifyRegex(/\[%s/);
 const SHORTCODE_RIGHT_BRACKET = '\\]';
 const SHORTCODE_CLOSE = stringifyRegex(/\[\s*\/\s*%s\s*]/);
@@ -41,123 +40,121 @@ const SHORTCODE_SPACE = stringifyRegex(/\s*/);
  */
 
 const ShortcodeSerialiser = {
-    /**
-     * Matches the next occurance of a shortcode in a string.
-     *
-     * Returns object with keys:
-     *  - name (tag name)
-     *  - original (original matched string)
-     *  - properties (key-value pair of properties)
-     *  - content (between open / close tags)
-     *  - wrapped (bool flag)
-     *
-     */
-    match(name: string, wrapped: boolean, content: string): Shortcode | null {
-        // Build matching regexp
-        const open = sprintf(SHORTCODE_OPEN, name);
-        let pattern = `${open}${SHORTCODE_ATTRS}${SHORTCODE_SPACE}${SHORTCODE_RIGHT_BRACKET}`;
-        if (wrapped) {
-            pattern = `${pattern}${SHORTCODE_CONTENT}${sprintf(SHORTCODE_CLOSE, name)}`;
-        }
+  /**
+   * Matches the next occurance of a shortcode in a string.
+   *
+   * Returns object with keys:
+   *  - name (tag name)
+   *  - original (original matched string)
+   *  - properties (key-value pair of properties)
+   *  - content (between open / close tags)
+   *  - wrapped (bool flag)
+   *
+   */
+  match(name: string, wrapped: boolean, content: string): Shortcode | null {
+    // Build matching regexp
+    const open = sprintf(SHORTCODE_OPEN, name);
+    let pattern = `${open}${SHORTCODE_ATTRS}${SHORTCODE_SPACE}${SHORTCODE_RIGHT_BRACKET}`;
+    if (wrapped) {
+      pattern = `${pattern}${SHORTCODE_CONTENT}${sprintf(SHORTCODE_CLOSE, name)}`;
+    }
 
-        // Get next match
-        const regex = new RegExp(pattern, 'i');
-        const match = regex.exec(content);
-        if (!match) {
-            return null;
-        }
+    // Get next match
+    const regex = new RegExp(pattern, 'i');
+    const match = regex.exec(content);
+    if (!match) {
+      return null;
+    }
 
-        // parse attributes
-        const properties = this.parseProperties(match[1]);
-        return {
-            name,
-            wrapped,
-            properties,
-            original: match[0],
-            content: wrapped ? match[2] : null,
-        };
-    },
+    // parse attributes
+    const properties = this.parseProperties(match[1]);
+    return {
+      name,
+      wrapped,
+      properties,
+      original: match[0],
+      content: wrapped ? match[2] : null,
+    };
+  },
 
-    /**
-     * Parse shortcode props from string
-     *
-     */
-    parseProperties(input: string): ShortcodeProperties {
-        let unmatched = input;
-        const result: ShortcodeProperties = {};
-        let match = unmatched.match(SHORTCODE_ATTR);
-        while (match) {
-            // Save key / value
-            const key = match[1] || '';
-            const value = match[2] || match[3] || match[4] || match[5] || '';
-            if (key) {
-                result[key] = value;
-            }
+  /**
+   * Parse shortcode props from string
+   *
+   */
+  parseProperties(input: string): ShortcodeProperties {
+    let unmatched = input;
+    const result: ShortcodeProperties = {};
+    let match = unmatched.match(SHORTCODE_ATTR);
+    while (match) {
+      // Save key / value
+      const key = match[1] || '';
+      const value = match[2] || match[3] || match[4] || match[5] || '';
+      if (key) {
+        result[key] = value;
+      }
 
-            // Trim off matched content from unmatched and continue parsing
-            const idx = unmatched.indexOf(match[0]);
-            unmatched = unmatched.substr(idx + match[0].length);
-            match = unmatched.match(SHORTCODE_ATTR);
-        }
-        return result;
-    },
+      // Trim off matched content from unmatched and continue parsing
+      const idx = unmatched.indexOf(match[0]);
+      unmatched = unmatched.substr(idx + match[0].length);
+      match = unmatched.match(SHORTCODE_ATTR);
+    }
+    return result;
+  },
 
-    /**
-     * Turn shortcode object into string.
-     * Note that if a shortcode is placed into a html attribute, use attributesafe to true to
-     * use attribute protected characters. For example:
-     *  - [sitetree_link id="3"] (attributesafe = false)
-     *  - [sitetree_link,id='3'] (attributesafe = true)
-     *
-     * Note that special characters (e.g. quotes) will be stripped if they would otherwise
-     * break the shortcode.
-     *
-     */
-    serialise(object: Shortcode, attributesafe = false): string {
-        // attributesafe can only encode alphanumeric characters
-        const rule = attributesafe
-            ? { sep: ',', quote: '', replacer: /[^a-z0-9\-_.]/gi }
-            : { sep: ' ', quote: '"', replacer: /"/g };
-        const attrs = Object.entries(object.properties)
-            .map(([name, value]) =>
-                value
-                    ? `${rule.sep}${name}=${rule.quote}${`${value}`.replace(rule.replacer, '')}${rule.quote}`
-                    : null,
-            )
-            .filter((attr) => attr !== null)
-            .join('');
+  /**
+   * Turn shortcode object into string.
+   * Note that if a shortcode is placed into a html attribute, use attributesafe to true to
+   * use attribute protected characters. For example:
+   *  - [sitetree_link id="3"] (attributesafe = false)
+   *  - [sitetree_link,id='3'] (attributesafe = true)
+   *
+   * Note that special characters (e.g. quotes) will be stripped if they would otherwise
+   * break the shortcode.
+   *
+   */
+  serialise(object: Shortcode, attributesafe = false): string {
+    // attributesafe can only encode alphanumeric characters
+    const rule = attributesafe
+      ? { sep: ',', quote: '', replacer: /[^a-z0-9\-_.]/gi }
+      : { sep: ' ', quote: '"', replacer: /"/g };
+    const attrs = Object.entries(object.properties)
+      .map(([name, value]) =>
+        value
+          ? `${rule.sep}${name}=${rule.quote}${`${value}`.replace(rule.replacer, '')}${rule.quote}`
+          : null,
+      )
+      .filter((attr) => attr !== null)
+      .join('');
 
-        if (object.wrapped) {
-            return `[${object.name}${attrs}]${object.content}[/${object.name}]`;
-        }
-        return `[${object.name}${attrs}]`;
-    },
+    if (object.wrapped) {
+      return `[${object.name}${attrs}]${object.content}[/${object.name}]`;
+    }
+    return `[${object.name}${attrs}]`;
+  },
 };
 
 const createHTMLSanitiser = () => {
-    const div = document.createElement('div');
-    return (str?: string): string => {
-        if (str === undefined) {
-            return '';
-        }
+  const div = document.createElement('div');
+  return (str?: string): string => {
+    if (str === undefined) {
+      return '';
+    }
 
-        div.textContent = str;
+    div.textContent = str;
 
-        return div.innerHTML;
-    };
+    return div.innerHTML;
+  };
 };
 
-const sanitiseShortCodeProperties = (
-    rawProperties: ShortcodeProperties,
-): ShortcodeProperties => {
-    const sanitise = createHTMLSanitiser();
-    return Object.entries(rawProperties).reduce(
-        (props, [name, value]) => ({
-            ...props,
-            [name]: sanitise(value),
-        }),
-        {} as ShortcodeProperties,
-    );
+const sanitiseShortCodeProperties = (rawProperties: ShortcodeProperties): ShortcodeProperties => {
+  const sanitise = createHTMLSanitiser();
+  return Object.entries(rawProperties).reduce(
+    (props, [name, value]) => ({
+      ...props,
+      [name]: sanitise(value),
+    }),
+    {} as ShortcodeProperties,
+  );
 };
 
 export { sanitiseShortCodeProperties, createHTMLSanitiser };

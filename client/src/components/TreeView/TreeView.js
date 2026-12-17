@@ -85,9 +85,7 @@ const TreeView = ({
   );
 
   const handleTitleRowToggle = () =>
-    isTitleRowExpanded
-      ? collapseItem(store, TOP_LEVEL_ID)
-      : expandItem(store, TOP_LEVEL_ID);
+    isTitleRowExpanded ? collapseItem(store, TOP_LEVEL_ID) : expandItem(store, TOP_LEVEL_ID);
 
   return (
     <nav
@@ -128,9 +126,7 @@ TreeView.propTypes = {
   fetchPath: PropTypes.func,
   currentId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
   reloadKey: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-  reloadIds: PropTypes.arrayOf(
-    PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-  ),
+  reloadIds: PropTypes.arrayOf(PropTypes.oneOfType([PropTypes.number, PropTypes.string])),
   onOpen: PropTypes.func,
   onShowAsList: PropTypes.func,
   label: PropTypes.string.isRequired,

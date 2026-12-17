@@ -2,169 +2,169 @@
 import type { CastHtml } from './CastHtml';
 
 export interface AnchorList {
-    items: string[];
+  items: string[];
 }
 
 export interface ApiRoot {
-    csrfToken: string;
-    version: string;
-    config: {
-        baseUrl: string;
-        absoluteBaseUrl: string;
-        adminUrl: string;
-        environment: string;
-        debugging: boolean;
-    };
-    modules: {
+  csrfToken: string;
+  version: string;
+  config: {
+    baseUrl: string;
+    absoluteBaseUrl: string;
+    adminUrl: string;
+    environment: string;
+    debugging: boolean;
+  };
+  modules: {
+    [k: string]: {
+      resources: {
         [k: string]: {
-            resources: {
-                [k: string]: {
-                    can: CollectionCan;
-                    columns: {
-                        name: string;
-                        title: string;
-                    }[];
-                    actions: string[];
-                    collectionActions: {
-                        name: string;
-                        needsBody: boolean;
-                    }[];
-                };
-            };
+          can: CollectionCan;
+          columns: {
+            name: string;
+            title: string;
+          }[];
+          actions: string[];
+          collectionActions: {
+            name: string;
+            needsBody: boolean;
+          }[];
         };
+      };
     };
+  };
 }
 
 export interface CollectionCan {
-    view: boolean;
-    create: boolean;
+  view: boolean;
+  create: boolean;
 }
 
 export interface ApiTokenList {
-    items: {
-        ID: number;
-        name: string;
-        expires: string;
-    }[];
-}
-
-export interface ApiToken {
+  items: {
     ID: number;
     name: string;
     expires: string;
-    token: string;
+  }[];
+}
+
+export interface ApiToken {
+  ID: number;
+  name: string;
+  expires: string;
+  token: string;
 }
 
 export interface ArchiveList {
-    items: {
-        className: string;
-        id: number;
-        resource: string;
-        title: string;
-        archivedAt: string;
-        archivedBy: string | null;
-        restoreToRoot: boolean;
-        can: {
-            restore: boolean;
-        };
-    }[];
-    total: number;
-    limit: number;
-    offset: number;
+  items: {
+    className: string;
+    id: number;
+    resource: string;
+    title: string;
+    archivedAt: string;
+    archivedBy: string | null;
+    restoreToRoot: boolean;
+    can: {
+      restore: boolean;
+    };
+  }[];
+  total: number;
+  limit: number;
+  offset: number;
 }
 
 export interface ArchiveRestore {
-    resource: string;
-    id: number;
-    movedToRoot: boolean;
-    links: Links;
+  resource: string;
+  id: number;
+  movedToRoot: boolean;
+  links: Links;
 }
 
 export interface Links {
-    self: string;
+  self: string;
 }
 
 export type ListValue = unknown;
 
 export interface BatchActionResult {
-    items: LightItem[];
-    removed: number[];
-    errors: ErrorItem[];
+  items: LightItem[];
+  removed: number[];
+  errors: ErrorItem[];
 }
 
 export interface LightItem {
-    ID: number;
-    meta: Meta & {
-        [k: string]: unknown;
-    };
-    links: Links;
-    join?: JoinFields;
-    [k: string]: ListValue;
+  ID: number;
+  meta: Meta & {
+    [k: string]: unknown;
+  };
+  links: Links;
+  join?: JoinFields;
+  [k: string]: ListValue;
 }
 
 export interface Meta {
-    className?: string;
-    can?: {
-        [k: string]: boolean;
+  className?: string;
+  can?: {
+    [k: string]: boolean;
+  };
+  etag?: string;
+  status?: 'draft' | 'modified' | 'published' | 'not_localised';
+  ownedChanges?: boolean;
+  componentFile?: string;
+  extensions?: string[];
+  slots?: {
+    [k: string]: string[];
+  };
+  confirm?: {
+    [k: string]: string;
+  };
+  hasChildren?: boolean;
+  ancestors?: Ancestor[];
+  access?: {
+    view: {
+      type: string;
+      from: string;
     };
-    etag?: string;
-    status?: 'draft' | 'modified' | 'published' | 'not_localised';
-    ownedChanges?: boolean;
-    componentFile?: string;
-    extensions?: string[];
-    slots?: {
-        [k: string]: string[];
+    edit: {
+      type: string;
+      from: string;
     };
-    confirm?: {
-        [k: string]: string;
-    };
-    hasChildren?: boolean;
-    ancestors?: Ancestor[];
-    access?: {
-        view: {
-            type: string;
-            from: string;
-        };
-        edit: {
-            type: string;
-            from: string;
-        };
-    };
-    thumbnail?: string;
-    locale?: {
-        code: string;
-        localised: boolean;
-        sourceLocale: string | null;
-    };
+  };
+  thumbnail?: string;
+  locale?: {
+    code: string;
+    localised: boolean;
+    sourceLocale: string | null;
+  };
 }
 
 export interface Ancestor {
-    ID: number;
-    Title: string;
+  ID: number;
+  Title: string;
 }
 
 export interface JoinFields {
-    [k: string]: ListValue;
+  [k: string]: ListValue;
 }
 
 export interface ErrorItem {
-    type?: 'error';
-    code?: string;
-    value?: string;
-    field?: string;
-    index?: number;
-    id: number;
-    row?: number;
+  type?: 'error';
+  code?: string;
+  value?: string;
+  field?: string;
+  index?: number;
+  id: number;
+  row?: number;
 }
 
 export interface CandidateList {
-    items: {
-        ID: number;
-        Title: string;
-    }[];
-    total: number;
-    limit: number;
-    offset: number;
+  items: {
+    ID: number;
+    Title: string;
+  }[];
+  total: number;
+  limit: number;
+  offset: number;
 }
 
 export type PlainOrHtml = string | Html;
@@ -172,336 +172,336 @@ export type PlainOrHtml = string | Html;
 export type AnyValue = unknown;
 
 export interface Html {
-    html: CastHtml;
+  html: CastHtml;
 }
 
 export interface RecordLinks {
-    self: string;
-    schema?: string;
+  self: string;
+  schema?: string;
 }
 
 export interface ErrorEnvelope {
-    status: 'error';
-    errors: [ErrorItem, ...ErrorItem[]];
+  status: 'error';
+  errors: [ErrorItem, ...ErrorItem[]];
 }
 
 export type NullableText = null | PlainOrHtml;
 
 export interface FormSchemaAnswer {
-    schema: FormSchema;
-    state: FormState;
-    etag?: string;
-    meta?: FormSchemaMeta;
+  schema: FormSchema;
+  state: FormState;
+  etag?: string;
+  meta?: FormSchemaMeta;
 }
 
 export interface FormSchema {
-    name: string;
-    id: string;
-    action: string;
-    method: string;
-    attributes: {
-        [k: string]: string;
-    };
-    fields: FormField[];
-    actions: FormField[];
-    data: {
-        [k: string]: unknown;
-    };
+  name: string;
+  id: string;
+  action: string;
+  method: string;
+  attributes: {
+    [k: string]: string;
+  };
+  fields: FormField[];
+  actions: FormField[];
+  data: {
+    [k: string]: unknown;
+  };
 }
 
 export interface FormField {
-    name: string;
-    id: string;
-    type: string;
-    schemaType:
-        | 'String'
-        | 'Hidden'
-        | 'Text'
-        | 'HTML'
-        | 'Integer'
-        | 'Decimal'
-        | 'MultiSelect'
-        | 'SingleSelect'
-        | 'Date'
-        | 'Datetime'
-        | 'Time'
-        | 'Boolean'
-        | 'Custom'
-        | 'Structural'
-        | 'StructuralCustom'
-        | null;
-    component: string | null;
-    componentFile?: string;
-    holderId: string;
-    title: NullableText;
-    description: NullableText;
-    rightTitle: NullableText;
-    leftTitle: NullableText;
-    source: null;
-    extraClass: string;
-    readOnly: boolean;
-    disabled: boolean;
-    autoFocus: boolean;
-    attributes: {
-        [k: string]: unknown;
-    };
-    data: {
-        [k: string]: unknown;
-    };
-    titleTip?: TitleTip;
-    children?: FormField[];
+  name: string;
+  id: string;
+  type: string;
+  schemaType:
+    | 'String'
+    | 'Hidden'
+    | 'Text'
+    | 'HTML'
+    | 'Integer'
+    | 'Decimal'
+    | 'MultiSelect'
+    | 'SingleSelect'
+    | 'Date'
+    | 'Datetime'
+    | 'Time'
+    | 'Boolean'
+    | 'Custom'
+    | 'Structural'
+    | 'StructuralCustom'
+    | null;
+  component: string | null;
+  componentFile?: string;
+  holderId: string;
+  title: NullableText;
+  description: NullableText;
+  rightTitle: NullableText;
+  leftTitle: NullableText;
+  source: null;
+  extraClass: string;
+  readOnly: boolean;
+  disabled: boolean;
+  autoFocus: boolean;
+  attributes: {
+    [k: string]: unknown;
+  };
+  data: {
+    [k: string]: unknown;
+  };
+  titleTip?: TitleTip;
+  children?: FormField[];
 }
 
 export interface TitleTip {
-    content: string;
-    icon: string;
-    importance: string;
+  content: string;
+  icon: string;
+  importance: string;
 }
 
 export interface FormState {
-    id: string;
-    fields: FieldState[];
-    messages: FormMessage[];
-    notifyUnsavedChanges: boolean;
+  id: string;
+  fields: FieldState[];
+  messages: FormMessage[];
+  notifyUnsavedChanges: boolean;
 }
 
 export interface FieldState {
-    id: string;
-    name: string;
-    value: AnyValue;
-    message: null | FormMessage;
-    data: {
-        [k: string]: unknown;
-    };
-    source?: StateOption[];
-    hideNav?: boolean;
+  id: string;
+  name: string;
+  value: AnyValue;
+  message: null | FormMessage;
+  data: {
+    [k: string]: unknown;
+  };
+  source?: StateOption[];
+  hideNav?: boolean;
 }
 
 export interface FormMessage {
-    value: PlainOrHtml;
-    type: string;
+  value: PlainOrHtml;
+  type: string;
 }
 
 export interface StateOption {
-    value: string | number;
-    title: string;
-    disabled: boolean;
-    [k: string]: AnyValue;
+  value: string | number;
+  title: string;
+  disabled: boolean;
+  [k: string]: AnyValue;
 }
 
 export interface FormSchemaMeta {
-    extensions?: string[];
-    slots?: {
-        [k: string]: string[];
-    };
-    warnings?: string[];
+  extensions?: string[];
+  slots?: {
+    [k: string]: string[];
+  };
+  warnings?: string[];
 }
 
 export interface FormValues {
-    values: {
-        [k: string]: unknown;
-    };
+  values: {
+    [k: string]: unknown;
+  };
 }
 
 export interface JobBody {
-    id: number;
-    status: 'queued' | 'running' | 'complete' | 'failed' | 'cancelled';
-    progress: {
-        processed: number;
-        total: number;
-    };
-    links: {
-        self: string;
-        result?: string;
-        target?: string;
-    };
+  id: number;
+  status: 'queued' | 'running' | 'complete' | 'failed' | 'cancelled';
+  progress: {
+    processed: number;
+    total: number;
+  };
+  links: {
+    self: string;
+    result?: string;
+    target?: string;
+  };
 }
 
 export interface ListBatchResult {
-    items: {
-        ID: number;
-        meta?: Meta;
-        links?: RecordLinks;
-        [k: string]: AnyValue;
-    }[];
-    errors: ErrorItem[];
+  items: {
+    ID: number;
+    meta?: Meta;
+    links?: RecordLinks;
+    [k: string]: AnyValue;
+  }[];
+  errors: ErrorItem[];
 }
 
 export interface ListItem {
-    ID: number;
-    meta: Meta & {
-        [k: string]: unknown;
-    };
-    links: Links;
-    join?: JoinFields;
-    [k: string]: ListValue;
+  ID: number;
+  meta: Meta & {
+    [k: string]: unknown;
+  };
+  links: Links;
+  join?: JoinFields;
+  [k: string]: ListValue;
 }
 
 export interface LoginSessionList {
-    items: {
-        ID: number;
-        IPAddress: string | null;
-        UserAgent: string;
-        IsCurrent: boolean;
-        Persistent: boolean;
-        Created: string;
-        LastAccessed: string;
-    }[];
-    total: number;
-    limit: number;
-    offset: number;
+  items: {
+    ID: number;
+    IPAddress: string | null;
+    UserAgent: string;
+    IsCurrent: boolean;
+    Persistent: boolean;
+    Created: string;
+    LastAccessed: string;
+  }[];
+  total: number;
+  limit: number;
+  offset: number;
 }
 
 export interface Menu {
-    items: MenuEntry[];
+  items: MenuEntry[];
 }
 
 export interface MenuEntry {
-    code: string;
-    title: string;
-    url: string;
-    type: 'model' | 'placeholder' | 'link';
-    resources?: MenuResource[];
-    componentFile?: string;
+  code: string;
+  title: string;
+  url: string;
+  type: 'model' | 'placeholder' | 'link';
+  resources?: MenuResource[];
+  componentFile?: string;
 }
 
 export interface MenuResource {
-    name: string;
-    title: string;
+  name: string;
+  title: string;
 }
 
 export interface PagedList {
-    items: LightItem[];
-    total: number;
-    limit: number;
-    offset: number;
-    can?: CollectionCan;
-    meta?: {
-        ancestors?: Ancestor[];
-    };
+  items: LightItem[];
+  total: number;
+  limit: number;
+  offset: number;
+  can?: CollectionCan;
+  meta?: {
+    ancestors?: Ancestor[];
+  };
 }
 
 export interface PasswordStrength {
-    score: number;
-    max: number;
-    passes: boolean;
+  score: number;
+  max: number;
+  passes: boolean;
 }
 
 export interface PlainList {
-    items: AnyValue[];
+  items: AnyValue[];
 }
 
 export interface ApiRecord {
-    ID: number;
-    meta: Meta & {
-        can: {
-            [k: string]: unknown;
-        };
-        [k: string]: unknown;
+  ID: number;
+  meta: Meta & {
+    can: {
+      [k: string]: unknown;
     };
-    links: RecordLinks & {
-        [k: string]: unknown;
-    };
-    [k: string]: AnyValue;
+    [k: string]: unknown;
+  };
+  links: RecordLinks & {
+    [k: string]: unknown;
+  };
+  [k: string]: AnyValue;
 }
 
 export interface ReportDetail {
+  name: string;
+  title: string;
+  description: string;
+  columns: {
     name: string;
     title: string;
-    description: string;
-    columns: {
-        name: string;
-        title: string;
-    }[];
-    filterSchema: null | FormSchemaAnswer;
+  }[];
+  filterSchema: null | FormSchemaAnswer;
 }
 
 export interface ReportRows {
-    items: {
-        ID?: number;
-        [k: string]: ListValue;
-    }[];
-    total: number;
-    limit: number;
-    offset: number;
+  items: {
+    ID?: number;
+    [k: string]: ListValue;
+  }[];
+  total: number;
+  limit: number;
+  offset: number;
 }
 
 export interface SsBoot {
-    apiUrl: string;
-    routerBase: string;
-    registry: {
-        [k: string]: string;
-    };
+  apiUrl: string;
+  routerBase: string;
+  registry: {
+    [k: string]: string;
+  };
 }
 
 export interface SudoMode {
-    active: boolean;
+  active: boolean;
 }
 
 export interface TreeChildren {
-    items: TreeNode[];
-    total: number;
-    limit: number;
-    offset: number;
-    can?: CollectionCan;
-    meta: {
-        ancestors: Ancestor[];
-    };
+  items: TreeNode[];
+  total: number;
+  limit: number;
+  offset: number;
+  can?: CollectionCan;
+  meta: {
+    ancestors: Ancestor[];
+  };
 }
 
 export interface TreeNode {
-    ID: number;
-    Title: string;
-    MenuTitle: string | null;
-    URLSegment: string;
-    ParentID: number;
-    Sort: number;
-    ShowInMenus: boolean;
-    meta: Meta & {
-        can: {
-            [k: string]: unknown;
-        };
-        [k: string]: unknown;
+  ID: number;
+  Title: string;
+  MenuTitle: string | null;
+  URLSegment: string;
+  ParentID: number;
+  Sort: number;
+  ShowInMenus: boolean;
+  meta: Meta & {
+    can: {
+      [k: string]: unknown;
     };
-    links: Links;
+    [k: string]: unknown;
+  };
+  links: Links;
 }
 
 export interface TypeList {
-    items: {
-        className: string;
-        title: string;
-        description?: string;
-    }[];
-    total: number;
+  items: {
+    className: string;
+    title: string;
+    description?: string;
+  }[];
+  total: number;
 }
 
 export interface UrlSegment {
-    URLSegment: string;
+  URLSegment: string;
 }
 
 export interface UsageList {
-    items: {
-        ID: number;
-        className: string;
-        title: string;
-        type: string;
-        links: {
-            self?: string;
-        };
-    }[];
-    total: number;
+  items: {
+    ID: number;
+    className: string;
+    title: string;
+    type: string;
+    links: {
+      self?: string;
+    };
+  }[];
+  total: number;
 }
 
 export interface VersionList {
-    items: {
-        version: number;
-        title: string;
-        lastEdited: string;
-        author: string | null;
-        published: boolean;
-        isCurrent: boolean;
-    }[];
-    total: number;
-    limit: number;
-    offset: number;
+  items: {
+    version: number;
+    title: string;
+    lastEdited: string;
+    author: string | null;
+    published: boolean;
+    isCurrent: boolean;
+  }[];
+  total: number;
+  limit: number;
+  offset: number;
 }

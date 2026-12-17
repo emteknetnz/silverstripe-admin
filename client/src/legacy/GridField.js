@@ -40,9 +40,7 @@ $.entwine('ss', function ($) {
       if (this.data('gridfield-lazy-load-state') !== 'ready') {
         this.data('gridfield-lazy-load-state', 'force');
       } else {
-        this.removeClass('grid-field--lazy-loadable').addClass(
-          'grid-field--lazy-loaded',
-        );
+        this.removeClass('grid-field--lazy-loadable').addClass('grid-field--lazy-loaded');
         this.reload();
       }
     },
@@ -81,9 +79,7 @@ $.entwine('ss', function ($) {
 
       // Enable loading animation
       tbody.find('tr').remove();
-      var loadingCell = $('<td />')
-        .addClass('ss-gridfield-item loading')
-        .attr('colspan', colspan);
+      var loadingCell = $('<td />').addClass('ss-gridfield-item loading').attr('colspan', colspan);
       tbody.append($('<tr />').append(loadingCell));
 
       var request = $.ajax(
@@ -101,8 +97,7 @@ $.entwine('ss', function ($) {
 
               // Refocus previously focused element. Useful e.g. for finding+adding
               // multiple relationships via keyboard.
-              if (focusedElName)
-                self.find(':input[name="' + focusedElName + '"]').focus();
+              if (focusedElName) self.find(':input[name="' + focusedElName + '"]').focus();
 
               if (successCallback) successCallback.apply(this, arguments);
               self.trigger('reload', self);
@@ -145,17 +140,13 @@ $.entwine('ss', function ($) {
     setState: function (k, v) {
       var state = this.getState();
       state[k] = v;
-      this.find(':input[name="' + this.data('name') + '[GridState]"]').val(
-        JSON.stringify(state),
-      );
+      this.find(':input[name="' + this.data('name') + '[GridState]"]').val(JSON.stringify(state));
     },
     /**
      * @return {Object}
      */
     getState: function () {
-      const rawState = this.find(
-        ':input[name="' + this.data('name') + '[GridState]"]',
-      ).val();
+      const rawState = this.find(':input[name="' + this.data('name') + '[GridState]"]').val();
       if (!rawState) {
         return {};
       }
@@ -183,17 +174,12 @@ $.entwine('ss', function ($) {
      * This allows users to bookmark different views in the CMS
      */
     keepStateInHistory: function () {
-      const newSchema = $(this)
-        .find('.gridfield-actionmenu__container')
-        .data('schema');
+      const newSchema = $(this).find('.gridfield-actionmenu__container').data('schema');
       const gridFieldName = $(this).data('name');
       if (newSchema && newSchema.length > 0) {
         newSchema.filter((e) => {
           if (e.type === 'link') {
-            const urlQueryString = this.buildUrlQueryString(
-              e.url,
-              gridFieldName,
-            );
+            const urlQueryString = this.buildUrlQueryString(e.url, gridFieldName);
             const url = window.location.pathname + urlQueryString;
             window.ss.router.replace(url, undefined, undefined, false);
           }
@@ -213,9 +199,7 @@ $.entwine('ss', function ($) {
      */
     buildUrlQueryString: function (pjaxUrl, gridFieldName) {
       const locationObj = {};
-      for (const param of window.location.search
-        .replace(/^\?/, '')
-        .split('&')) {
+      for (const param of window.location.search.replace(/^\?/, '').split('&')) {
         const [key, val] = param.split('=');
         // This regex will naively match the gridfield number \-[0-9]$, so if there are multiple
         // gridfields with the same name (i.e. class) on the screen, it will be overly
@@ -274,11 +258,7 @@ $.entwine('ss', function ($) {
         }
         pairs.push(pair);
       }
-      const url =
-        window.location.origin +
-        window.location.pathname +
-        '?' +
-        pairs.join('&');
+      const url = window.location.origin + window.location.pathname + '?' + pairs.join('&');
       window.ss.router.replace(url, undefined, undefined, false);
     },
   });
@@ -377,8 +357,7 @@ $.entwine('ss', function ($) {
       }
     },
     onmouseover: function () {
-      if (this.find('.edit-link, .view-link').length)
-        this.css('cursor', 'pointer');
+      if (this.find('.edit-link, .view-link').length) this.css('cursor', 'pointer');
     },
     onmouseout: function () {
       this.css('cursor', 'default');
@@ -469,10 +448,7 @@ $.entwine('ss', function ($) {
         filterState = 'hidden';
       }
 
-      if (
-        this.hasClass('ss-gridfield-pagination-action') ||
-        this.hasClass('grid-field__sort')
-      ) {
+      if (this.hasClass('ss-gridfield-pagination-action') || this.hasClass('grid-field__sort')) {
         triggerChange = false;
       }
 
@@ -522,11 +498,7 @@ $.entwine('ss', function ($) {
         csrf = form.find('input[name="SecurityID"]').val();
 
       // Add current button
-      data +=
-        '&' +
-        encodeURIComponent(btn.attr('name')) +
-        '=' +
-        encodeURIComponent(btn.val());
+      data += '&' + encodeURIComponent(btn.attr('name')) + '=' + encodeURIComponent(btn.val());
 
       // Add csrf
       if (csrf) {
@@ -536,8 +508,7 @@ $.entwine('ss', function ($) {
       // Add action data
       var actionState = this.data('action-state');
       if (actionState) {
-        data +=
-          '&ActionState=' + encodeURIComponent(JSON.stringify(actionState));
+        data += '&ActionState=' + encodeURIComponent(JSON.stringify(actionState));
       }
 
       // Include any GET parameters from the current URL, as the view
@@ -550,10 +521,7 @@ $.entwine('ss', function ($) {
       // decide whether we should use ? or & to connect the URL
       var connector = grid.data('url').indexOf('?') == -1 ? '?' : '&';
 
-      return $.path.makeUrlAbsolute(
-        grid.data('url') + connector + data,
-        document.baseURI,
-      );
+      return $.path.makeUrlAbsolute(grid.data('url') + connector + data, document.baseURI);
     },
   });
 
@@ -579,10 +547,7 @@ $.entwine('ss', function ($) {
         inputHasValue = $input.val() !== '',
         buttonDisabled = $button.is(':disabled');
 
-      if (
-        (inputHasValue && buttonDisabled) ||
-        (!inputHasValue && !buttonDisabled)
-      ) {
+      if ((inputHasValue && buttonDisabled) || (!inputHasValue && !buttonDisabled)) {
         $button.attr('disabled', !buttonDisabled);
       }
     },
@@ -597,28 +562,19 @@ $.entwine('ss', function ($) {
         'Admin.DELETECONFIRMMESSAGE',
         'Are you sure you want to delete this record?',
       );
-      let toastNotificationMessage = i18n._t(
-        'Admin.DELETE_CONFIRM_MESSAGE',
-        'Deleted',
-      );
+      let toastNotificationMessage = i18n._t('Admin.DELETE_CONFIRM_MESSAGE', 'Deleted');
       if ($(this).hasClass('action--archive')) {
         confirmMessage = i18n._t(
           'Admin.ARCHIVECONFIRMMESSAGE',
           'Are you sure you want to archive this record?',
         );
-        toastNotificationMessage = i18n._t(
-          'Admin.ARCHIVE_CONFIRM_MESSAGE',
-          'Archived',
-        );
+        toastNotificationMessage = i18n._t('Admin.ARCHIVE_CONFIRM_MESSAGE', 'Archived');
       } else if ($(this).hasClass('action--unlink')) {
         confirmMessage = i18n._t(
           'Admin.UNLINKCONFIRMMESSAGE',
           'Are you sure you want to unlink this record?',
         );
-        toastNotificationMessage = i18n._t(
-          'Admin.UNLINK_CONFIRM_MESSAGE',
-          'Unlinked',
-        );
+        toastNotificationMessage = i18n._t('Admin.UNLINK_CONFIRM_MESSAGE', 'Unlinked');
       }
 
       if (!confirm(confirmMessage)) {
@@ -677,20 +633,14 @@ $.entwine('ss', function ($) {
    * Useful e.g. for actions which rely on HTTP response headers being
    * interpreted natively by the browser, like file download triggers.
    */
-  $('.grid-field .action.no-ajax, .grid-field .no-ajax .action:button').entwine(
-    {
-      onclick: function (event) {
-        const url = this.actionurl();
-        this.getGridField().openUrl(
-          event,
-          url,
-          () => (window.location.href = url),
-        );
-        event.preventDefault();
-        return false;
-      },
+  $('.grid-field .action.no-ajax, .grid-field .no-ajax .action:button').entwine({
+    onclick: function (event) {
+      const url = this.actionurl();
+      this.getGridField().openUrl(event, url, () => (window.location.href = url));
+      event.preventDefault();
+      return false;
     },
-  );
+  });
 
   $('.grid-field .action-detail').entwine({
     onclick: function (event) {
@@ -865,9 +815,7 @@ $.entwine('ss', function ($) {
             .closest('.grid-field')
             .find('.action_gridfield_relationfind')
             .replaceWith(hiddenField);
-          var addbutton = $(this)
-            .closest('.grid-field')
-            .find('.action_gridfield_relationadd');
+          var addbutton = $(this).closest('.grid-field').find('.action_gridfield_relationadd');
 
           addbutton.removeAttr('disabled');
         },

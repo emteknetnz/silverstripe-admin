@@ -10,10 +10,7 @@ import { markTabValidationErrors } from '../LeftAndMain.EditForm';
  * reduced to the tab, panel, nav and alert elements. See fixtures/README.md.
  */
 const loadForm = (fixture) => {
-  const html = fs.readFileSync(
-    path.join(__dirname, 'fixtures', `${fixture}.html`),
-    'utf8',
-  );
+  const html = fs.readFileSync(path.join(__dirname, 'fixtures', `${fixture}.html`), 'utf8');
   document.body.innerHTML = html;
   return $('.cms-edit-form');
 };
@@ -136,16 +133,9 @@ test('marks a tab once when it is the active tab and holds several invalid field
   const $pane = $('#Root_Questions_set_SectionB');
   // make the invalid sub-tab the open one, as it is after the editor clicks into it
   $pane.attr('aria-hidden', 'false').css('display', 'block');
-  $tabLi('Root_Questions_set_SectionB').addClass(
-    'ui-tabs-active ui-state-active',
-  );
+  $tabLi('Root_Questions_set_SectionB').addClass('ui-tabs-active ui-state-active');
   // a second field on the same sub-tab also fails
-  $pane.append(
-    $pane
-      .find('.alert-danger')
-      .clone()
-      .attr('id', 'message-Form_EditForm_GammaValue'),
-  );
+  $pane.append($pane.find('.alert-danger').clone().attr('id', 'message-Form_EditForm_GammaValue'));
   expect($pane.find('.alert-danger').length).toBe(2);
 
   markTabValidationErrors($form);
@@ -178,9 +168,7 @@ test('marks the tabs before jQuery UI has decorated the nested tabsets', () => {
 
   expect($tabLi('Root_Questions_set').find('.tab-attention').length).toBe(1);
   expect(
-    $('a[id="tab-Root_Questions_set_SectionB"]')
-      .closest('li')
-      .find('.tab-attention').length,
+    $('a[id="tab-Root_Questions_set_SectionB"]').closest('li').find('.tab-attention').length,
   ).toBe(1);
 });
 

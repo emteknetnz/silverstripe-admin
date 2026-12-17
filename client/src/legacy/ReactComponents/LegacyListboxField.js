@@ -166,9 +166,7 @@ class LegacyListboxField extends Component {
       ...passThroughAttributes
     } = this.props;
 
-    const optionAttributes = lazyLoad
-      ? { loadOptions: this.getOptions }
-      : { options };
+    const optionAttributes = lazyLoad ? { loadOptions: this.getOptions } : { options };
 
     let DynamicSelect = SelectComponent;
     if (lazyLoad && creatable) {
@@ -188,10 +186,7 @@ class LegacyListboxField extends Component {
     // if this is a single select then we just need the first value
     if (!multi && passThroughAttributes.value) {
       if (Object.keys(passThroughAttributes.value).length > 0) {
-        const value =
-          passThroughAttributes.value[
-            Object.keys(passThroughAttributes.value)[0]
-          ];
+        const value = passThroughAttributes.value[Object.keys(passThroughAttributes.value)[0]];
 
         if (typeof value === 'object') {
           passThroughAttributes.value = value;
@@ -242,15 +237,9 @@ LegacyListboxField.propTypes = {
   onChange: PropTypes.func,
   onBlur: PropTypes.func,
   SelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  AsyncCreatableSelectComponent: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.func,
-  ]),
+  AsyncCreatableSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
   AsyncSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
-  CreatableSelectComponent: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.func,
-  ]),
+  CreatableSelectComponent: PropTypes.oneOfType([PropTypes.object, PropTypes.func]),
 };
 
 LegacyListboxField.defaultProps = {

@@ -93,9 +93,7 @@ test('FormAction prefers data.buttonStyle over the buttonStyle prop and uses dat
 
   expect(button.classList.contains('btn-info')).toBe(true);
   expect(button.classList.contains('btn-danger')).toBe(false);
-  expect(container.querySelector('.font-icon-download.btn__icon')).not.toBe(
-    null,
-  );
+  expect(container.querySelector('.font-icon-download.btn__icon')).not.toBe(null);
 });
 
 test('FormAction uses the buttonStyle prop when no schema buttonStyle is provided', () => {
@@ -108,11 +106,9 @@ test('FormAction uses the buttonStyle prop when no schema buttonStyle is provide
     />,
   );
 
-  expect(
-    screen
-      .getByRole('button', { name: 'Delete' })
-      .classList.contains('btn-danger'),
-  ).toBe(true);
+  expect(screen.getByRole('button', { name: 'Delete' }).classList.contains('btn-danger')).toBe(
+    true,
+  );
 });
 
 test('FormAction does not add a default button style when extraClass already includes a btn-* class', () => {
@@ -144,9 +140,7 @@ test('FormAction renders loading markup and applies the loading class', () => {
   const button = screen.getByRole('button', { name: 'Save' });
 
   expect(button.classList.contains('btn--loading')).toBe(true);
-  expect(
-    container.querySelectorAll('.btn__loading-icon .btn__circle').length,
-  ).toBe(3);
+  expect(container.querySelectorAll('.btn__loading-icon .btn__circle').length).toBe(3);
 });
 
 test('FormAction uses the explicit icon prop in preference to the data icon', () => {
@@ -236,7 +230,5 @@ test('FormAction allows clicks when no onClick callback is provided', () => {
     />,
   );
 
-  expect(() =>
-    fireEvent.click(screen.getByRole('button', { name: 'Plain button' })),
-  ).not.toThrow();
+  expect(() => fireEvent.click(screen.getByRole('button', { name: 'Plain button' }))).not.toThrow();
 });

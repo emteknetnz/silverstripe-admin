@@ -123,9 +123,7 @@ const SearchBox = ({
     if (!nodeRef.current) {
       return;
     }
-    const lastTag = nodeRef.current.querySelector(
-      '.compact-tag-list__visible .tag:last-child',
-    );
+    const lastTag = nodeRef.current.querySelector('.compact-tag-list__visible .tag:last-child');
     if (lastTag) {
       lastTag.focus();
     }
@@ -276,9 +274,7 @@ const SearchBox = ({
         title={i18n._t('Admin.ADVANCED', 'Advanced')}
         icon="caret-down-two"
       >
-        <span className={spanClass}>
-          {i18n._t('Admin.SEARCH_OPTIONS', 'Search options')}
-        </span>
+        <span className={spanClass}>{i18n._t('Admin.SEARCH_OPTIONS', 'Search options')}</span>
       </Button>
     );
   };

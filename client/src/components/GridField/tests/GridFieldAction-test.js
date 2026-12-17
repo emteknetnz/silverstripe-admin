@@ -24,9 +24,7 @@ test('GridFieldAction renders a button with correct className', () => {
 });
 
 test('GridFieldAction renders icon span with correct font-icon class', () => {
-  const { container } = render(
-    <GridFieldAction {...makeProps({ icon: 'edit' })} />,
-  );
+  const { container } = render(<GridFieldAction {...makeProps({ icon: 'edit' })} />);
   const iconSpan = container.querySelector('span');
   expect(iconSpan).not.toBeNull();
   expect(iconSpan.classList.contains('font-icon-edit')).toBe(true);
@@ -40,9 +38,7 @@ test('GridFieldAction renders icon span with aria-hidden attribute', () => {
 
 test('GridFieldAction calls onClick with event and record ID on button click', () => {
   const mockOnClick = jest.fn();
-  const { container } = render(
-    <GridFieldAction {...makeProps({ onClick: mockOnClick })} />,
-  );
+  const { container } = render(<GridFieldAction {...makeProps({ onClick: mockOnClick })} />);
   const button = container.querySelector('button');
   fireEvent.click(button);
   expect(mockOnClick).toHaveBeenCalledTimes(1);
@@ -55,22 +51,16 @@ test('GridFieldAction handles different icon types', () => {
   );
   expect(deleteContainer.querySelector('.font-icon-delete')).not.toBeNull();
 
-  const { container: editContainer } = render(
-    <GridFieldAction {...makeProps({ icon: 'edit' })} />,
-  );
+  const { container: editContainer } = render(<GridFieldAction {...makeProps({ icon: 'edit' })} />);
   expect(editContainer.querySelector('.font-icon-edit')).not.toBeNull();
 
-  const { container: viewContainer } = render(
-    <GridFieldAction {...makeProps({ icon: 'eye' })} />,
-  );
+  const { container: viewContainer } = render(<GridFieldAction {...makeProps({ icon: 'eye' })} />);
   expect(viewContainer.querySelector('.font-icon-eye')).not.toBeNull();
 });
 
 test('GridFieldAction handles multiple clicks', () => {
   const mockOnClick = jest.fn();
-  const { container } = render(
-    <GridFieldAction {...makeProps({ onClick: mockOnClick })} />,
-  );
+  const { container } = render(<GridFieldAction {...makeProps({ onClick: mockOnClick })} />);
   const button = container.querySelector('button');
   fireEvent.click(button);
   fireEvent.click(button);
@@ -81,9 +71,7 @@ test('GridFieldAction handles multiple clicks', () => {
 test('GridFieldAction passes correct record ID with different record values', () => {
   const mockOnClick = jest.fn();
   const { container } = render(
-    <GridFieldAction
-      {...makeProps({ onClick: mockOnClick, record: { ID: 456 } })}
-    />,
+    <GridFieldAction {...makeProps({ onClick: mockOnClick, record: { ID: 456 } })} />,
   );
   const button = container.querySelector('button');
   fireEvent.click(button);
@@ -92,9 +80,7 @@ test('GridFieldAction passes correct record ID with different record values', ()
 
 test('GridFieldAction button is always clickable', () => {
   const mockOnClick = jest.fn();
-  const { container } = render(
-    <GridFieldAction {...makeProps({ onClick: mockOnClick })} />,
-  );
+  const { container } = render(<GridFieldAction {...makeProps({ onClick: mockOnClick })} />);
   const button = container.querySelector('button');
   expect(button.disabled).toBe(false);
 });

@@ -75,9 +75,7 @@ test('GridFieldCell handles multiple clicks', () => {
 });
 
 test('GridFieldCell passes through additional props to td element', () => {
-  const { container } = renderCell(
-    makeProps({ 'data-testid': 'test-cell', title: 'Test Title' }),
-  );
+  const { container } = renderCell(makeProps({ 'data-testid': 'test-cell', title: 'Test Title' }));
   const td = container.querySelector('td');
   expect(td.getAttribute('data-testid')).toBe('test-cell');
   expect(td.getAttribute('title')).toBe('Test Title');
@@ -108,9 +106,7 @@ test('GridFieldCell excludes onDrillDown from td props', () => {
 });
 
 test('GridFieldCell supports multiple class names together', () => {
-  const { container } = renderCell(
-    makeProps({ className: 'class-one class-two class-three' }),
-  );
+  const { container } = renderCell(makeProps({ className: 'class-one class-two class-three' }));
   const td = container.querySelector('td');
   expect(td.classList.contains('grid-field__cell')).toBe(true);
   expect(td.classList.contains('class-one')).toBe(true);
@@ -124,9 +120,7 @@ test('GridFieldCell passes click event to onDrillDown handler', () => {
   const td = container.querySelector('td');
   const clickEvent = new MouseEvent('click', { bubbles: true });
   td.dispatchEvent(clickEvent);
-  expect(mockOnDrillDown).toHaveBeenCalledWith(
-    expect.objectContaining({ type: 'click' }),
-  );
+  expect(mockOnDrillDown).toHaveBeenCalledWith(expect.objectContaining({ type: 'click' }));
 });
 
 test('GridFieldCell with undefined onDrillDown does not throw', () => {

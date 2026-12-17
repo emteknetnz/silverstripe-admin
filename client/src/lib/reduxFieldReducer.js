@@ -32,11 +32,7 @@ export default function getFieldReducer(state, action, initialFieldState = {}) {
     return deepFreeze(
       Object.assign({}, state, {
         fields: Object.assign({}, fields, {
-          [action.payload.fieldId]: Object.assign(
-            {},
-            field,
-            fieldReducer(field),
-          ),
+          [action.payload.fieldId]: Object.assign({}, field, fieldReducer(field)),
         }),
       }),
     );

@@ -11,9 +11,7 @@ var refreshAfterImport = function (e) {
   var existingFormMessage = $($(this).contents()).find('.message');
   if (existingFormMessage && existingFormMessage.html()) {
     // Refresh member listing
-    var memberTableField = $(window.parent.document)
-      .find('#Form_EditForm_Members')
-      .get(0);
+    var memberTableField = $(window.parent.document).find('#Form_EditForm_Members').get(0);
     if (memberTableField) memberTableField.refresh();
 
     // Refresh tree

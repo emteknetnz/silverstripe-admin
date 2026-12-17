@@ -18,9 +18,7 @@ function makeProps(obj = {}) {
     onChange: () => {},
     passRef: false,
     SelectComponent: () => <div className="test-dynamic test-select" />,
-    AsyncSelectComponent: () => (
-      <div className="test-dynamic test-async-select" />
-    ),
+    AsyncSelectComponent: () => <div className="test-dynamic test-async-select" />,
     ...obj,
   };
 }

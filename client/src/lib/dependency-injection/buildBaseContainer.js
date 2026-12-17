@@ -30,9 +30,7 @@ const buildBaseContainer = () => ({
 
   isProtected() {
     if (this.initialised) {
-      throw new Error(
-        'Cannot mutate DI container after it has been initialised',
-      );
+      throw new Error('Cannot mutate DI container after it has been initialised');
     }
   },
 
@@ -146,9 +144,7 @@ const buildBaseContainer = () => ({
     this.isProtected();
 
     const mapKeys = Object.keys(map);
-    const existing = Object.keys(this.services).filter((service) =>
-      mapKeys.includes(service),
-    );
+    const existing = Object.keys(this.services).filter((service) => mapKeys.includes(service));
     if (existing.length && force !== true) {
       const list = existing.join(', ');
 
