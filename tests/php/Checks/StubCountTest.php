@@ -16,9 +16,9 @@ class StubCountTest extends ApiTestCase
     private const SAMPLES_FILE = __DIR__ . '/../../../../../../jig/route-samples.json';
 
     /**
-     * Set by the decision "The stub count starts at 52" in build/runs/e2-1-shell/run-report.md
+     * Set by the decision "The stub count falls to 26" in build/runs/e2-2-forms/run-report.md
      */
-    private const MAX_STUBS = 52;
+    private const MAX_STUBS = 26;
 
     protected function setUp(): void
     {

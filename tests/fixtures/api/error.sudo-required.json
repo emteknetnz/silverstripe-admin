@@ -1,0 +1,10 @@
+{
+  "status": "error",
+  "errors": [
+    {
+      "type": "error",
+      "code": "sudo_required",
+      "value": "Confirm your password to make this change."
+    }
+  ]
+}

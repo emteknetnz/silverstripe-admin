@@ -1,0 +1,77 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+import TextField from '../TextField';
+import { getFixtureField } from './fixtureField';
+
+afterEach(cleanup);
+
+const renderField = (readOnly = false) => {
+  const { field, state, title } = getFixtureField('Title');
+  const onChange = vi.fn();
+  const onBlur = vi.fn();
+  render(
+    <>
+      <label htmlFor={field.id}>{title}</label>
+      <TextField
+        {...field}
+        value={state.value}
+        onChange={onChange}
+        onBlur={onBlur}
+        message={null}
+        readOnly={readOnly}
+      />
+    </>,
+  );
+  return { field, state, title, onChange, onBlur };
+};
+
+test('TextField renders a text input with the field id and its value', () => {
+  const { field, state, title } = renderField();
+  const input = screen.getByRole('textbox', { name: title });
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error('Expected an input element');
+  }
+  expect(input.tagName).toBe('INPUT');
+  expect(input.getAttribute('type')).toBe('text');
+  expect(input.id).toBe(field.id);
+  expect(input.value).toBe(state.value);
+  expect(input.readOnly).toBe(false);
+  expect(input.disabled).toBe(false);
+  expect(screen.getAllByText(title)).toHaveLength(1);
+});
+
+test('TextField calls onChange with the new string only', () => {
+  const { title, onChange } = renderField();
+  fireEvent.change(screen.getByRole('textbox', { name: title }), {
+    target: { value: 'New title' },
+  });
+  expect(onChange).toHaveBeenCalledTimes(1);
+  expect(onChange.mock.calls[0]).toEqual(['New title']);
+});
+
+test('TextField with readOnly renders a read-only input', () => {
+  const { state, title } = renderField(true);
+  const input = screen.getByRole('textbox', { name: title });
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error('Expected an input element');
+  }
+  expect(input.readOnly).toBe(true);
+  expect(input.value).toBe(state.value);
+});
+
+test('TextField calls onBlur when the input loses focus', () => {
+  const { title, onChange, onBlur } = renderField();
+  fireEvent.blur(screen.getByRole('textbox', { name: title }));
+  expect(onBlur).toHaveBeenCalledTimes(1);
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+test('the recorded schemas name the TextField file', () => {
+  cleanup();
+  const pattern =
+    /\/_resources\/vendor\/silverstripe\/admin\/client\/dist\/esm\/fields\/TextField\.js(\?h=0{12})?$/;
+  for (const fixture of ['form-schema.fields-record-edit', 'form-schema.fields-record-new']) {
+    const { field } = getFixtureField('Title', fixture);
+    expect(field.componentFile).toMatch(pattern);
+  }
+});

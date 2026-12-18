@@ -6,6 +6,8 @@ use SilverStripe\Dev\SapphireTest;
 
 class RouteSourcesTest extends SapphireTest
 {
+    use AppResourceRoutes;
+
     protected $usesDatabase = false;
 
     public function testTemplatesMatchTheContractSnapshotRoutes(): void
@@ -31,7 +33,9 @@ class RouteSourcesTest extends SapphireTest
         $this->assertNotEmpty(RouteSources::all());
         $sourceTemplates = [];
         foreach (RouteSources::all() as $route) {
-            $sourceTemplates[] = $route['template'];
+            if (!RouteSourcesTest::isAppRoute($route['template'])) {
+                $sourceTemplates[] = $route['template'];
+            }
         }
         $snapshotTemplates = array_unique($snapshotTemplates);
         $sourceTemplates = array_unique($sourceTemplates);
@@ -63,10 +67,37 @@ class RouteSourcesTest extends SapphireTest
         $this->assertSame(array_values(array_unique($lines)), $lines);
         $expected = [];
         foreach (RouteSources::all() as $route) {
-            $expected[] = $route['method'] . ' ' . $route['template'];
+            if (!RouteSourcesTest::isAppRoute($route['template'])) {
+                $expected[] = $route['method'] . ' ' . $route['template'];
+            }
         }
         $expected = array_unique($expected);
         sort($expected, SORT_STRING);
         $this->assertSame(array_values($expected), $lines);
+    }
+
+    public function testTheSnapshotRoutesNameOnlyResourcesWhoseClassIsUnderVendor(): void
+    {
+        $kept = [];
+        $offending = [];
+        $inRoutes = false;
+        foreach (explode("\n", file_get_contents(__DIR__ . '/../../contract/snapshot.txt')) as $line) {
+            if ($line === '# routes') {
+                $inRoutes = true;
+            } elseif (str_starts_with($line, '# ')) {
+                $inRoutes = false;
+            } elseif ($inRoutes && $line !== '') {
+                $template = explode(' ', $line)[1];
+                if (RouteSourcesTest::servedClassFile($template) === null) {
+                    continue;
+                }
+                $kept[] = $line;
+                if (RouteSourcesTest::isAppRoute($template)) {
+                    $offending[] = $line;
+                }
+            }
+        }
+        $this->assertNotEmpty($kept);
+        $this->assertSame([], $offending);
     }
 }

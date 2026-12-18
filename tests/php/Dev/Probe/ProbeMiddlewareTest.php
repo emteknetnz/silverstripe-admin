@@ -219,6 +219,42 @@ class ProbeMiddlewareTest extends FunctionalTest
         $this->assertArrayNotHasKey('role', $lines[0]);
     }
 
+    public function testHeaderRoleWinsOverTheLoggedInMember(): void
+    {
+        $member = Member::create(['Email' => 'jig-editor@example.com']);
+        $member->write();
+        $this->logInAs($member);
+        $response = $this->get('probe-middleware-test/item/1', null, ['X-Jig-Role' => 'viewer']);
+        $this->assertSame(200, $response->getStatusCode());
+        $lines = $this->linesOfType('request');
+        $this->assertCount(1, $lines);
+        $this->assertSame('viewer', $lines[0]['role'] ?? null);
+    }
+
+    public static function provideMemberRoleKeptWithoutAValidHeader(): array
+    {
+        return [
+            'no header' => ['headers' => []],
+            'unknown role' => ['headers' => ['X-Jig-Role' => 'superuser']],
+            'wrong case' => ['headers' => ['X-Jig-Role' => 'Editor']],
+            'empty' => ['headers' => ['X-Jig-Role' => '']],
+            'padded' => ['headers' => ['X-Jig-Role' => ' editor']],
+        ];
+    }
+
+    #[DataProvider('provideMemberRoleKeptWithoutAValidHeader')]
+    public function testMemberRoleKeptWithoutAValidHeader(array $headers): void
+    {
+        $member = Member::create(['Email' => 'jig-editor@example.com']);
+        $member->write();
+        $this->logInAs($member);
+        $response = $this->get('probe-middleware-test/item/1', null, $headers);
+        $this->assertSame(200, $response->getStatusCode());
+        $lines = $this->linesOfType('request');
+        $this->assertCount(1, $lines);
+        $this->assertSame('editor', $lines[0]['role'] ?? null);
+    }
+
     public function testErrorResponseRecordsItsErrorCodes(): void
     {
         $response = $this->get('probe-middleware-test/invalid');

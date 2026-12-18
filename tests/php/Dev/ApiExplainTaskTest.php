@@ -34,6 +34,10 @@ class ApiExplainTaskTest extends SapphireTest
 
     private const LABELS = ['class', 'resource', 'singleton', 'permission source', 'section code', 'stage', 'writable', 'component'];
 
+    private const TEXT_FIELD_FILE = 'silverstripe/admin:client/dist/esm/fields/TextField.js';
+
+    private const CHECKBOX_FIELD_FILE = 'silverstripe/admin:client/dist/esm/fields/CheckboxField.js';
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -110,8 +114,8 @@ class ApiExplainTaskTest extends SapphireTest
             'section code: none',
             'stage: Stage',
             'writable: Title, Visible',
-            'component: Title none',
-            'component: Visible none',
+            'component: Title ' . ImportMapBuilder::create()->urlFor(self::TEXT_FIELD_FILE),
+            'component: Visible ' . ImportMapBuilder::create()->urlFor(self::CHECKBOX_FIELD_FILE),
         ], $this->labelLines($lines));
     }
 
@@ -132,7 +136,7 @@ class ApiExplainTaskTest extends SapphireTest
             'stage: Stage',
             'writable: Title, Visible',
             'component: Title ' . ImportMapBuilder::create()->urlFor($file),
-            'component: Visible none',
+            'component: Visible ' . ImportMapBuilder::create()->urlFor(self::CHECKBOX_FIELD_FILE),
         ], $this->labelLines($lines));
     }
 

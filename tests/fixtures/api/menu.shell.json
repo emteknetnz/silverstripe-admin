@@ -1,0 +1,100 @@
+{
+  "items": [
+    {
+      "code": "SilverStripe-CMS-Controllers-CMSMain",
+      "title": "Pages",
+      "url": "/admin/pages/",
+      "type": "placeholder",
+      "resources": [
+        {
+          "name": "pages",
+          "title": "Page"
+        }
+      ]
+    },
+    {
+      "code": "SilverStripe-AssetAdmin-Controller-AssetAdmin",
+      "title": "Files",
+      "url": "/admin/assets/",
+      "type": "placeholder",
+      "resources": [
+        {
+          "name": "files",
+          "title": "File"
+        }
+      ]
+    },
+    {
+      "code": "SilverStripe-Reports-ReportAdmin",
+      "title": "Reports",
+      "url": "/admin/reports/",
+      "type": "placeholder",
+      "resources": [
+        {
+          "name": "reports",
+          "title": "Reports"
+        }
+      ]
+    },
+    {
+      "code": "SilverStripe-Admin-SecurityAdmin",
+      "title": "Security",
+      "url": "/admin/security/",
+      "type": "model",
+      "resources": [
+        {
+          "name": "members",
+          "title": "Users"
+        },
+        {
+          "name": "groups",
+          "title": "Groups"
+        },
+        {
+          "name": "permission-roles",
+          "title": "Roles"
+        }
+      ]
+    },
+    {
+      "code": "SilverStripe-VersionedAdmin-ArchiveAdmin",
+      "title": "Archive",
+      "url": "/admin/archive/",
+      "type": "placeholder",
+      "resources": [
+        {
+          "name": "pages",
+          "title": "Page"
+        }
+      ]
+    },
+    {
+      "code": "SilverStripe-Admin-Tests-Contract-ShellFixturesTest-FieldsAdmin",
+      "title": "Fields test",
+      "url": "/admin/fields-test/",
+      "type": "model",
+      "resources": [
+        {
+          "name": "fields-records",
+          "title": "Fields Records"
+        },
+        {
+          "name": "fields-layout-records",
+          "title": "Fields Layout Records"
+        }
+      ]
+    },
+    {
+      "code": "SilverStripe-SiteConfig-SiteConfigLeftAndMain",
+      "title": "Settings",
+      "url": "/admin/settings/",
+      "type": "placeholder",
+      "resources": [
+        {
+          "name": "site-config",
+          "title": "Site Config"
+        }
+      ]
+    }
+  ]
+}

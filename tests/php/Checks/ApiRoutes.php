@@ -22,6 +22,26 @@ class ApiRoutes
     use Configurable;
 
     /**
+     * The permission codes of each role the tests act as. An app merges its own codes into a role in config.
+     */
+    private static array $role_permissions = [
+        'administrator' => ['ADMIN'],
+        'editor' => [
+            'CMS_ACCESS_CMSMain',
+            'CMS_ACCESS_AssetAdmin',
+            'CMS_ACCESS_ReportAdmin',
+            'SITETREE_REORGANISE',
+            'EDIT_SITECONFIG',
+        ],
+        'viewer' => [
+            'CMS_ACCESS_CMSMain',
+            'CMS_ACCESS_AssetAdmin',
+            'CMS_ACCESS_ReportAdmin',
+        ],
+        'no-permissions' => [],
+    ];
+
+    /**
      * The body of a create or an update, by resource address. An app adds its resources in config.
      */
     private static array $write_bodies = [

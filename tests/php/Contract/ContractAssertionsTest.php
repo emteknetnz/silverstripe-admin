@@ -5,6 +5,7 @@ namespace SilverStripe\Admin\Tests\Contract;
 use LogicException;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Core\Environment;
 use SilverStripe\Dev\SapphireTest;
 
 class ContractAssertionsTest extends SapphireTest
@@ -115,6 +116,52 @@ class ContractAssertionsTest extends SapphireTest
             } else {
                 $this->assertContractFails($form);
             }
+        }
+    }
+
+    public function testFixtureDirEnvironmentVariableNamesTheRecordingFolder(): void
+    {
+        $originalRecord = Environment::getEnv('SS_CONTRACT_RECORD');
+        $originalDir = Environment::getEnv('SS_CONTRACT_FIXTURE_DIR');
+        $parent = sys_get_temp_dir() . '/contract-env-' . uniqid();
+        $dir = $parent . '/nested';
+        $stray = __DIR__ . '/../../fixtures/api/error.env-dir.json';
+        try {
+            Environment::setEnv('SS_CONTRACT_RECORD', '1');
+            Environment::setEnv('SS_CONTRACT_FIXTURE_DIR', $dir);
+            $this->recordContractFixture(json_decode(self::VALID_JSON, true), 'error', 'env-dir');
+            $this->assertFileExists($dir . '/error.env-dir.json');
+            $this->assertSame(
+                json_decode(self::VALID_JSON, true),
+                json_decode(file_get_contents($dir . '/error.env-dir.json'), true)
+            );
+            $this->assertFileDoesNotExist($stray);
+        } finally {
+            Environment::setEnv('SS_CONTRACT_RECORD', $originalRecord === false ? '' : $originalRecord);
+            Environment::setEnv('SS_CONTRACT_FIXTURE_DIR', $originalDir === false ? '' : $originalDir);
+            foreach ([$dir . '/error.env-dir.json', $stray] as $file) {
+                if (file_exists($file)) {
+                    unlink($file);
+                }
+            }
+            foreach ([$dir, $parent] as $folder) {
+                if (is_dir($folder)) {
+                    rmdir($folder);
+                }
+            }
+        }
+    }
+
+    public function testEmptyFixtureDirEnvironmentVariableKeepsTheDefaultFolder(): void
+    {
+        $originalDir = Environment::getEnv('SS_CONTRACT_FIXTURE_DIR');
+        try {
+            Environment::setEnv('SS_CONTRACT_FIXTURE_DIR', '');
+            $default = realpath(__DIR__ . '/../../fixtures/api');
+            $this->assertNotFalse($default);
+            $this->assertSame($default, realpath($this->getContractFixtureDir()));
+        } finally {
+            Environment::setEnv('SS_CONTRACT_FIXTURE_DIR', $originalDir === false ? '' : $originalDir);
         }
     }
 

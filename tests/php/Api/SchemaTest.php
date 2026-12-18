@@ -567,11 +567,9 @@ class SchemaTest extends ApiTestCase
             $this->assertCount(1, $matching);
             $this->assertSame($this->unhashed('text.js'), $matching[0]['componentFile']);
         }
-        foreach (['Code', 'IsFeatured'] as $name) {
-            $matching = array_values(array_filter($leaves, fn (array $field) => $field['name'] === $name));
-            $this->assertCount(1, $matching);
-            $this->assertArrayNotHasKey('componentFile', $matching[0]);
-        }
+        $matching = array_values(array_filter($leaves, fn (array $field) => $field['name'] === 'Code'));
+        $this->assertCount(1, $matching);
+        $this->assertArrayNotHasKey('componentFile', $matching[0]);
         $groups = array_values(array_filter($fields, fn (array $field) => str_ends_with($field['id'], '_Group')));
         $this->assertCount(1, $groups);
         $this->assertSame($this->unhashed('group.js'), $groups[0]['componentFile']);
@@ -582,13 +580,30 @@ class SchemaTest extends ApiTestCase
         }
     }
 
-    public function testNoFieldOfTheTestFormHasComponentFileWithTheShippedConfig(): void
+    public function testOnlyFieldsOfTheFiveCoreClassesHaveComponentFileWithTheShippedConfig(): void
     {
         $this->actAs('administrator');
         $record = $this->createFullRecord();
         $answer = $this->readSchema($this->recordUrl($record) . '/schema');
-        foreach ($this->walkFields($answer['schema']['fields']) as $field) {
-            $this->assertArrayNotHasKey('componentFile', $field);
+        $expected = [
+            'Title' => 'TextField',
+            'Unmapped' => 'TextField',
+            'Subtitle' => 'TextField',
+            'IsFeatured' => 'CheckboxField',
+        ];
+        $base = Director::baseURL() . '_resources/vendor/silverstripe/admin/client/dist/esm/fields/';
+        $fields = $this->walkFields($answer['schema']['fields']);
+        $this->assertNotEmpty($fields);
+        foreach ($fields as $field) {
+            if (array_key_exists('children', $field) || !isset($expected[$field['name']])) {
+                $this->assertArrayNotHasKey('componentFile', $field);
+                continue;
+            }
+            $pattern = '#^' . preg_quote($base . $expected[$field['name']] . '.js', '#') . '(\?h=[0-9a-f]{12})?$#';
+            $this->assertMatchesRegularExpression($pattern, $field['componentFile'] ?? '');
         }
+        $named = array_column($this->leafFields($answer), 'name');
+        $named = array_values(array_intersect($named, array_keys($expected)));
+        $this->assertEqualsCanonicalizing(array_keys($expected), $named);
     }
 }

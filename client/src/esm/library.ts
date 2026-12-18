@@ -9,3 +9,6 @@ export { callApi, ApiError } from '../lib/api/api';
 export { useQuery, useQueryClient } from '@tanstack/react-query';
 export { Slot } from '../containers/AdminShell/Slot';
 export { applyExtensions, useExtensions } from '../lib/modules/extensions';
+export { useField, useFieldValue, useFormState, useFormValues } from '../lib/form/hooks';
+export { useDirtyRegistry, useReportDirty } from '../lib/form/dirty';
+export { FormEditScreen } from '../containers/AdminShell/FormEditScreen';

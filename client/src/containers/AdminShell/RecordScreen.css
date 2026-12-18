@@ -1,0 +1,10 @@
+.record-screen__header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ss-space-3);
+  margin-bottom: var(--ss-space-3);
+}
+
+.record-screen__title {
+  margin: 0;
+}

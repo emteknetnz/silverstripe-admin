@@ -1,13 +1,21 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test } from 'vitest';
+import { readFixture } from '../../../contract/tests/readFixture';
+import type { FormSchemaAnswer } from '../../../contract/types';
 import {
   API_URL,
+  FIELDS,
+  LAYOUTS,
   MENU,
   MENU_URL,
   NOT_FOUND,
+  PAGES,
+  RECORDS,
   ROOT,
+  ROUTER_BASE,
   SCREEN_NOT_YET,
   SECTION_NOT_YET,
+  addressOf,
   flush,
   installShell,
   json,
@@ -15,6 +23,17 @@ import {
   restoreShell,
   urlOf,
 } from '../../../esm/tests/shellHarness';
+import {
+  EDIT,
+  NEW,
+  RECORD,
+  answer,
+  answerKey,
+  seedFreshFieldFiles,
+  type Answers,
+} from './recordFixtures';
+
+const LAYOUT = readFixture<FormSchemaAnswer>('form-schema.fields-record-layout');
 
 beforeEach(resetShellDom);
 
@@ -29,31 +48,23 @@ const boot = async (path: string) => {
   return shell;
 };
 
+const MODEL_RESOURCES = [FIELDS.url, `${FIELDS.url}${RECORDS}/`, `${FIELDS.url}${LAYOUTS}/`];
+
 test('the menu lists every entry in order, as links to their url', async () => {
-  await boot('/sub/admin/pages/');
+  await boot(PAGES.url);
   const navigation = await screen.findByRole('navigation');
-  expect(within(navigation).getAllByRole('listitem')).toHaveLength(3);
+  expect(within(navigation).getAllByRole('listitem')).toHaveLength(MENU.items.length);
   const links = within(navigation).getAllByRole('link');
-  expect(links.map((link) => link.textContent)).toEqual(['Shop', 'Pages', 'Help']);
-  expect(links.map((link) => link.getAttribute('href'))).toEqual([
-    '/sub/admin/shop/',
-    '/sub/admin/pages/',
-    'https://docs.example.com/help',
-  ]);
+  expect(links.map((link) => link.textContent)).toEqual(MENU.items.map((item) => item.title));
+  expect(links.map((link) => link.getAttribute('href'))).toEqual(
+    MENU.items.map((item) => item.url),
+  );
 });
 
 test.each([
-  {
-    path: '/sub/admin/pages/edit/3',
-    active: 'Pages',
-    others: ['Shop', 'Help'],
-  },
-  {
-    path: '/sub/admin/shop/products/',
-    active: 'Shop',
-    others: ['Pages', 'Help'],
-  },
-])('the menu link for $active carries aria-current at $path', async ({ path, active, others }) => {
+  { path: `${PAGES.url}edit/3`, active: PAGES.title },
+  { path: `${FIELDS.url}${RECORDS}/`, active: FIELDS.title },
+])('the menu link for $active carries aria-current at $path', async ({ path, active }) => {
   await boot(path);
   const navigation = await screen.findByRole('navigation');
   await waitFor(() =>
@@ -61,86 +72,84 @@ test.each([
       within(navigation).getByRole('link', { name: active }).getAttribute('aria-current'),
     ).toBe('page'),
   );
-  for (const name of others) {
-    expect(within(navigation).getByRole('link', { name }).hasAttribute('aria-current')).toBe(false);
+  for (const { title } of MENU.items.filter((item) => item.title !== active)) {
+    expect(within(navigation).getByRole('link', { name: title }).hasAttribute('aria-current')).toBe(
+      false,
+    );
   }
 });
 
-test.each([
-  '/sub/admin/pages',
-  '/sub/admin/pages/',
-  '/sub/admin/pages/edit/12',
-  '/sub/admin/pages/a/b/c',
-])('a placeholder section shows its message at %s', async (path) => {
-  await boot(path);
-  const main = await screen.findByRole('main');
-  expect(await within(main).findByText(SECTION_NOT_YET)).toBeTruthy();
-  expect(screen.queryByText(NOT_FOUND)).toBeNull();
-});
-
-test.each(['/sub/admin/shop/', '/sub/admin/shop/products/', '/sub/admin/shop/product-tags/'])(
-  'a model section shows its list, not a message, at %s',
+test.each([PAGES.url.slice(0, -1), PAGES.url, `${PAGES.url}edit/12`, `${PAGES.url}a/b/c`])(
+  'a placeholder section shows its message at %s',
   async (path) => {
-    const shell = installShell(path);
-    const resource = {
-      can: { view: true, create: false },
-      columns: [{ name: 'Title', title: 'Title' }],
-      actions: [],
-      collectionActions: [],
-    };
-    shell.answerWith(API_URL, () =>
-      json(200, {
-        ...ROOT,
-        modules: {
-          app: {
-            resources: {
-              products: resource,
-              'product-tags': resource,
-            },
-          },
-        },
-      }),
-    );
-    const original = shell.fetchMock.getMockImplementation();
-    shell.fetchMock.mockImplementation((input, init) =>
-      new URL(urlOf(input), 'http://x').pathname.startsWith(`${API_URL}/app/`)
-        ? Promise.resolve(json(200, { items: [], total: 0, limit: 20, offset: 0 }))
-        : original!(input, init),
-    );
-    const { bootShell } = await import('../../../esm/bootShell');
-    act(() => {
-      bootShell();
-    });
-    await waitFor(() =>
-      expect(screen.getByRole('link', { name: 'Shop' }).getAttribute('aria-current')).toBe('page'),
-    );
-    await shell.waitForReady();
-    expect(screen.getAllByRole('main')).toHaveLength(1);
+    await boot(path);
+    const main = await screen.findByRole('main');
+    expect(await within(main).findByText(SECTION_NOT_YET)).toBeTruthy();
     expect(screen.queryByText(NOT_FOUND)).toBeNull();
-    expect(screen.queryByText(SECTION_NOT_YET)).toBeNull();
-    expect(screen.queryByText(SCREEN_NOT_YET)).toBeNull();
   },
 );
 
-test.each([
-  '/sub/admin/shop/products/5',
-  '/sub/admin/shop/products/new',
-  '/sub/admin/shop/product-tags/7',
-])('a model section shows the edit placeholder at %s', async (path) => {
-  await boot(path);
-  const main = await screen.findByRole('main');
-  expect(await within(main).findByText(SCREEN_NOT_YET)).toBeTruthy();
+test.each(MODEL_RESOURCES)('a model section shows its list, not a message, at %s', async (path) => {
+  const shell = installShell(path);
+  const original = shell.fetchMock.getMockImplementation();
+  shell.fetchMock.mockImplementation((input, init) =>
+    [addressOf(RECORDS), addressOf(LAYOUTS)].includes(new URL(urlOf(input), 'http://x').pathname)
+      ? Promise.resolve(json(200, readFixture('paged-list.fields-records')))
+      : original!(input, init),
+  );
+  const { bootShell } = await import('../../../esm/bootShell');
+  act(() => {
+    bootShell();
+  });
+  await waitFor(() =>
+    expect(screen.getByRole('link', { name: FIELDS.title }).getAttribute('aria-current')).toBe(
+      'page',
+    ),
+  );
+  await shell.waitForReady();
+  expect(screen.getAllByRole('main')).toHaveLength(1);
   expect(screen.queryByText(NOT_FOUND)).toBeNull();
+  expect(screen.queryByText(SECTION_NOT_YET)).toBeNull();
+  expect(screen.queryByText(SCREEN_NOT_YET)).toBeNull();
 });
 
 test.each([
-  '/sub/admin/shop/widgets/',
-  '/sub/admin/shop/widgets/5',
-  '/sub/admin/shop/products/5/extra',
-  '/sub/admin',
-  '/sub/admin/',
-  '/sub/admin/nonsense/',
-  '/sub/admin/nonsense/1/2',
+  { path: `${FIELDS.url}${RECORDS}/5`, resource: RECORDS, id: '5', schema: EDIT },
+  { path: `${FIELDS.url}${RECORDS}/new`, resource: RECORDS, id: 'new', schema: NEW },
+  { path: `${FIELDS.url}${LAYOUTS}/7`, resource: LAYOUTS, id: '7', schema: LAYOUT },
+])('a model section shows the record screen at $path', async ({ path, resource, id, schema }) => {
+  const shell = installShell(path);
+  const original = shell.fetchMock.getMockImplementation();
+  const base = addressOf(resource);
+  const answers: Answers = {
+    [answerKey('GET', `${base}/${id}`)]: answer(RECORD),
+    [answerKey('GET', `${base}/${id}/schema`)]: answer(schema),
+  };
+  shell.fetchMock.mockImplementation((input, init) => {
+    const reply = answers[answerKey(init?.method ?? 'GET', urlOf(input))];
+    return reply ? Promise.resolve(reply()) : original!(input, init);
+  });
+  await seedFreshFieldFiles(schema);
+  const { bootShell } = await import('../../../esm/bootShell');
+  act(() => {
+    bootShell();
+  });
+  const main = await screen.findByRole('main');
+  const title = FIELDS.resources?.find((entry) => entry.name === resource)?.title ?? '';
+  expect(await within(main).findByRole('link', { name: title })).toBeTruthy();
+  expect(screen.queryByText(NOT_FOUND)).toBeNull();
+  expect(screen.queryByText(SCREEN_NOT_YET)).toBeNull();
+  await shell.waitForReady();
+});
+
+test.each([
+  `${FIELDS.url}widgets/`,
+  `${FIELDS.url}widgets/5`,
+  `${FIELDS.url}${RECORDS}/5/extra`,
+  ROUTER_BASE,
+  `${ROUTER_BASE}/`,
+  `${ROUTER_BASE}/nonsense/`,
+  `${ROUTER_BASE}/nonsense/1/2`,
 ])('any other URL shows the not-found message beside the menu at %s', async (path) => {
   const shell = await boot(path);
   const main = await screen.findByRole('main');
@@ -149,14 +158,14 @@ test.each([
   expect(screen.queryByText(SECTION_NOT_YET)).toBeNull();
   expect(
     within(screen.getByRole('navigation')).getByRole('link', {
-      name: 'Pages',
+      name: PAGES.title,
     }),
   ).toBeTruthy();
   await shell.waitForReady();
 });
 
 test('the shell layout holds the notice area', async () => {
-  const shell = await boot('/sub/admin/pages/');
+  const shell = await boot(PAGES.url);
   await shell.waitForReady();
   const region = shell.root.querySelector('[aria-live="polite"]');
   expect(region).not.toBeNull();
@@ -164,7 +173,7 @@ test('the shell layout holds the notice area', async () => {
 });
 
 test('the ready signal waits for the API root and then for the menu', async () => {
-  const shell = installShell('/sub/admin/pages/');
+  const shell = installShell(PAGES.url);
   const releaseRoot = shell.defer(API_URL);
   const releaseMenu = shell.defer(MENU_URL);
   const { bootShell } = await import('../../../esm/bootShell');
@@ -182,7 +191,7 @@ test('the ready signal waits for the API root and then for the menu', async () =
 });
 
 test('the ready signal is set only once the first screen is in the DOM', async () => {
-  const shell = installShell('/sub/admin/pages/');
+  const shell = installShell(PAGES.url);
   let hasScreenAtReady: boolean | undefined;
   const observer = new MutationObserver(() => {
     if (hasScreenAtReady === undefined && shell.root.getAttribute('data-ss-ready') === 'true') {
@@ -203,7 +212,7 @@ test('the ready signal is set only once the first screen is in the DOM', async (
 });
 
 test('a pending screen load, such as a slow dynamic import(), delays the ready signal', async () => {
-  const shell = installShell('/sub/admin/pages/');
+  const shell = installShell(PAGES.url);
   const { screenLoadStarted, screenLoadFinished } = await import('../../../lib/probe');
   const { bootShell } = await import('../../../esm/bootShell');
   screenLoadStarted();

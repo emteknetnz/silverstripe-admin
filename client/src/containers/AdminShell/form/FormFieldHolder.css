@@ -1,0 +1,20 @@
+.form-field-holder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ss-space-1);
+  margin-bottom: var(--ss-space-3);
+}
+
+.form-field-holder__label {
+  font-weight: 600;
+}
+
+.form-field-holder__description {
+  margin: 0;
+  color: var(--ss-color-text-muted);
+}
+
+.form-field-holder__message {
+  margin: 0;
+  color: var(--ss-color-danger);
+}

@@ -1,0 +1,179 @@
+{
+  "csrfToken": "<csrfToken>",
+  "version": "4.x-dev",
+  "config": {
+    "baseUrl": "/",
+    "absoluteBaseUrl": "http://localhost",
+    "adminUrl": "admin",
+    "environment": "dev",
+    "debugging": true
+  },
+  "modules": {
+    "assets": {
+      "resources": {
+        "files": {
+          "can": {
+            "view": true,
+            "create": true
+          },
+          "columns": [
+            {
+              "name": "Title",
+              "title": "Title"
+            },
+            {
+              "name": "Name",
+              "title": "Name"
+            },
+            {
+              "name": "ParentID",
+              "title": "Parent ID"
+            },
+            {
+              "name": "Created",
+              "title": "Created"
+            },
+            {
+              "name": "LastEdited",
+              "title": "Last edited"
+            }
+          ],
+          "actions": [],
+          "collectionActions": []
+        }
+      }
+    },
+    "cms": {
+      "resources": {
+        "pages": {
+          "can": {
+            "view": true,
+            "create": true
+          },
+          "columns": [
+            {
+              "name": "Title",
+              "title": "Page name"
+            },
+            {
+              "name": "MenuTitle",
+              "title": "Navigation label"
+            },
+            {
+              "name": "URLSegment",
+              "title": "URL segment"
+            },
+            {
+              "name": "ParentID",
+              "title": "Parent page"
+            },
+            {
+              "name": "Sort",
+              "title": "Sort"
+            },
+            {
+              "name": "ShowInMenus",
+              "title": "Show in menus?"
+            }
+          ],
+          "actions": [],
+          "collectionActions": []
+        }
+      }
+    },
+    "framework": {
+      "resources": {
+        "members": {
+          "can": {
+            "view": true,
+            "create": true
+          },
+          "columns": [
+            {
+              "name": "FirstName",
+              "title": "First Name"
+            },
+            {
+              "name": "Surname",
+              "title": "Surname"
+            },
+            {
+              "name": "Email",
+              "title": "Email"
+            }
+          ],
+          "actions": [],
+          "collectionActions": []
+        },
+        "groups": {
+          "can": {
+            "view": true,
+            "create": true
+          },
+          "columns": [
+            {
+              "name": "Title",
+              "title": "Group name"
+            },
+            {
+              "name": "Description",
+              "title": "Description"
+            }
+          ],
+          "actions": [],
+          "collectionActions": []
+        },
+        "permission-roles": {
+          "can": {
+            "view": true,
+            "create": true
+          },
+          "columns": [
+            {
+              "name": "Title",
+              "title": "Title"
+            }
+          ],
+          "actions": [],
+          "collectionActions": []
+        }
+      }
+    },
+    "admin": {
+      "resources": {
+        "fields-records": {
+          "can": {
+            "view": true,
+            "create": true
+          },
+          "columns": [
+            {
+              "name": "Title",
+              "title": "Title"
+            },
+            {
+              "name": "Description",
+              "title": "Description"
+            }
+          ],
+          "actions": [],
+          "collectionActions": []
+        },
+        "fields-layout-records": {
+          "can": {
+            "view": true,
+            "create": true
+          },
+          "columns": [
+            {
+              "name": "Title",
+              "title": "Title"
+            }
+          ],
+          "actions": [],
+          "collectionActions": []
+        }
+      }
+    }
+  }
+}

@@ -17,6 +17,13 @@ use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\Forms\CheckboxField;
+use SilverStripe\Forms\DropdownField;
+use SilverStripe\Forms\EmailField;
+use SilverStripe\Forms\GroupedDropdownField;
+use SilverStripe\Forms\HTMLEditor\HTMLEditorField;
+use SilverStripe\Forms\LiteralField;
+use SilverStripe\Forms\NumericField;
+use SilverStripe\Forms\TextareaField;
 use SilverStripe\Forms\TextField;
 use SilverStripe\ORM\Connect\TempDatabase;
 use SilverStripe\ORM\DataObject;
@@ -53,6 +60,16 @@ class ComponentRegistryTest extends SapphireTest
     {
         Config::modify()->remove(ComponentRegistry::class, DataObject::class);
         Config::modify()->remove(ComponentRegistry::class, UnsupportedField::class);
+        $coreFields = [
+            TextField::class,
+            TextareaField::class,
+            CheckboxField::class,
+            DropdownField::class,
+            NumericField::class,
+        ];
+        foreach ($coreFields as $class) {
+            Config::modify()->remove(ComponentRegistry::class, $class);
+        }
     }
 
     private function setEntry(string $class, array $entry): void
@@ -121,7 +138,7 @@ class ComponentRegistryTest extends SapphireTest
         $this->setEntry(RegistrySubField::class, ['extensions' => ['x' => self::RESOURCE . 'ext.js']]);
         $registry = ComponentRegistry::create(false);
         $this->assertSame($this->unhashed('field.js'), $registry->resolveField(RegistrySubField::create('Sub')));
-        $this->assertNull($registry->resolveField(CheckboxField::create('Box')));
+        $this->assertNull($registry->resolveField(LiteralField::create('Box', 'Text')));
     }
 
     public function testResolveClassUsesTheNearestParentEntry(): void
@@ -372,5 +389,36 @@ class ComponentRegistryTest extends SapphireTest
             $registry->resolveField(UnsupportedField::create('Odd'))
         );
         $this->assertSame([], $registry->resolveExtensions(Member::class));
+    }
+
+    public static function provideShippedCoreFieldEntries(): array
+    {
+        return [
+            'TextField' => ['class' => TextField::class, 'shortName' => 'TextField', 'subclass' => EmailField::class],
+            'TextareaField' => [
+                'class' => TextareaField::class,
+                'shortName' => 'TextareaField',
+                'subclass' => HTMLEditorField::class,
+            ],
+            'CheckboxField' => ['class' => CheckboxField::class, 'shortName' => 'CheckboxField', 'subclass' => null],
+            'DropdownField' => [
+                'class' => DropdownField::class,
+                'shortName' => 'DropdownField',
+                'subclass' => GroupedDropdownField::class,
+            ],
+            'NumericField' => ['class' => NumericField::class, 'shortName' => 'NumericField', 'subclass' => null],
+        ];
+    }
+
+    #[DataProvider('provideShippedCoreFieldEntries')]
+    public function testShippedCoreFieldEntries(string $class, string $shortName, ?string $subclass): void
+    {
+        $registry = ComponentRegistry::create();
+        $base = Director::baseURL() . '_resources/vendor/silverstripe/admin/client/dist/esm/fields/';
+        $pattern = '#^' . preg_quote($base . $shortName . '.js', '#') . '(\?h=[0-9a-f]{12})?$#';
+        $this->assertMatchesRegularExpression($pattern, (string) $registry->resolveField($class::create('F')));
+        if ($subclass !== null) {
+            $this->assertNull($registry->resolveField($subclass::create('F')));
+        }
     }
 }

@@ -4,14 +4,11 @@ import { _t } from '../../lib/i18n';
 import type { Importer } from '../../lib/modules/moduleLoader';
 import { Layout } from './Layout';
 import { ListScreen } from './ListScreen';
+import { RecordScreen } from './RecordScreen';
 import { SectionComponent } from './SectionComponent';
 import { toRoutePath } from './routePath';
 
 const Message = ({ text }: { text: string }) => <p>{text}</p>;
-
-const EditScreen = () => (
-  <Message text={_t('Admin.SHELL_SCREEN_NOT_YET', 'This screen is not available yet.')} />
-);
 
 const SectionPlaceholder = () => (
   <Message text={_t('Admin.SHELL_SECTION_NOT_YET', 'This section is not available yet.')} />
@@ -59,13 +56,19 @@ const createEntryRoutes = (
             },
           ]
         : []),
-      ...resources.flatMap(({ name }) => [
+      ...resources.flatMap(({ name, title }) => [
         {
           path: `${section}/${name}`,
           element: <ListScreen section={section} resource={name} />,
         },
-        { path: `${section}/${name}/new`, element: <EditScreen /> },
-        { path: `${section}/${name}/:id`, element: <EditScreen /> },
+        {
+          path: `${section}/${name}/new`,
+          element: <RecordScreen section={section} resource={name} title={title} mode="create" />,
+        },
+        {
+          path: `${section}/${name}/:id`,
+          element: <RecordScreen section={section} resource={name} title={title} mode="edit" />,
+        },
       ]),
     ];
   }

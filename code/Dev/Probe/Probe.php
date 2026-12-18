@@ -263,16 +263,19 @@ class Probe
     }
 
     /**
-     * The role of the current member from role_emails, or anonymous when there is no member and the header says so.
+     * The role the X-Jig-Role header names (one of ROLES), whatever member is logged in, else the current member's role from role_emails.
      * Reading the member must not add a query to the request line.
      */
     private static function currentRole(): ?string
     {
+        if (Probe::$headerRole !== null && in_array(Probe::$headerRole, Probe::ROLES, true)) {
+            return Probe::$headerRole;
+        }
         $queries = Probe::$queries;
         $member = Security::getCurrentUser();
         Probe::$queries = $queries;
         if ($member === null) {
-            return Probe::$headerRole === 'anonymous' ? 'anonymous' : null;
+            return null;
         }
         $role = Probe::config()->get('role_emails')[$member->Email] ?? null;
         return is_string($role) && in_array($role, Probe::ROLES, true) ? $role : null;

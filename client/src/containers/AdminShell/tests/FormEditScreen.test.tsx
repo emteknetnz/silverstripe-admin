@@ -1,0 +1,312 @@
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+import type { ApiRecord, FormSchemaAnswer } from '../../../contract/types';
+import { getFixtureField } from '../../../fields/tests/fixtureField';
+import { ROOT, flush } from '../../../esm/tests/shellHarness';
+import {
+  ADDRESS,
+  CLASS_NAME,
+  EDIT,
+  PATCHED,
+  RECORD,
+  RECORD_URL,
+  RegistryProbe,
+  SCHEMA_URL,
+  VALIDATION,
+  answer,
+  answerKey,
+  defer,
+  editAnswers,
+  findField,
+  renderEdit,
+  seedExtension,
+  seedFieldFiles,
+  stubApi,
+  withExtraField,
+  withIds,
+  type Answers,
+} from './recordHarness';
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const TITLE = getFixtureField('Title');
+const DESCRIPTION = getFixtureField('Description');
+const AVAILABLE = getFixtureField('IsAvailable');
+const CATEGORY = getFixtureField('Category');
+const STOCK = getFixtureField('Stock');
+
+const GET_RECORD = answerKey('GET', RECORD_URL);
+const GET_SCHEMA = answerKey('GET', SCHEMA_URL);
+const PATCH_RECORD = answerKey('PATCH', RECORD_URL);
+
+type Action = { name: string; label: string; onClick: () => void };
+
+const withMeta = (meta: Partial<ApiRecord['meta']>): ApiRecord => ({
+  ...RECORD,
+  meta: { ...RECORD.meta, ...meta },
+});
+
+const open = async (overrides: Answers = {}, extra?: Parameters<typeof renderEdit>[1]) => {
+  await seedFieldFiles(EDIT);
+  const api = stubApi({ ...editAnswers(), ...overrides });
+  const onSaved = vi.fn();
+  renderEdit({ address: ADDRESS, id: RECORD.ID, onSaved }, extra);
+  const titleBox = await screen.findByRole<HTMLInputElement>('textbox', { name: TITLE.title });
+  return { api, onSaved, titleBox };
+};
+
+const saveButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
+
+const type = (box: HTMLElement, value: string) => fireEvent.change(box, { target: { value } });
+
+test('edit mode reads the record and its schema once each and shows the schema state values', async () => {
+  const { api, titleBox } = await open();
+  expect(titleBox.value).toBe('First record');
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: DESCRIPTION.title }).value).toBe(
+    String(DESCRIPTION.state.value),
+  );
+  expect(screen.getByRole<HTMLInputElement>('checkbox', { name: AVAILABLE.title }).checked).toBe(
+    true,
+  );
+  expect(screen.getByRole<HTMLSelectElement>('combobox', { name: CATEGORY.title }).value).toBe(
+    'Beta',
+  );
+  expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: STOCK.title }).value).toBe('5');
+  expect(api.calls).toHaveLength(2);
+  expect(api.calls.every((call) => call.method === 'GET')).toBe(true);
+  expect(api.callsTo('GET', RECORD_URL)).toHaveLength(1);
+  expect(api.callsTo('GET', SCHEMA_URL)).toHaveLength(1);
+  expect(api.calls.some((call) => call.headers.has('X-Formschema-Request'))).toBe(false);
+});
+
+test('the first values come from the schema state, not the record', async () => {
+  const { titleBox } = await open({
+    [GET_RECORD]: answer({ ...RECORD, Title: 'Title from the record' }),
+  });
+  expect(titleBox.value).toBe('First record');
+  expect(screen.queryByDisplayValue('Title from the record')).toBeNull();
+});
+
+test('Save is disabled while the form is clean and enabled once a field changes', async () => {
+  const { titleBox } = await open();
+  expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(1);
+  expect(saveButton().disabled).toBe(true);
+  type(titleBox, 'Typed title');
+  expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(1);
+  expect(saveButton().disabled).toBe(false);
+});
+
+test('a save sends PATCH with only the dirty fields and the schema etag in If-Match', async () => {
+  const { api, titleBox } = await open({
+    [GET_SCHEMA]: answer({ ...EDIT, etag: '"schema-etag"' }),
+    [GET_RECORD]: answer(withMeta({ etag: '"record-etag"' })),
+    [PATCH_RECORD]: answer(PATCHED),
+  });
+  type(titleBox, 'Typed title');
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
+  const [patch] = api.callsTo('PATCH', RECORD_URL);
+  expect(patch.body).toEqual({ Title: 'Typed title' });
+  expect(patch.headers.get('If-Match')).toBe('"schema-etag"');
+  expect(patch.headers.get('X-SecurityID')).toBe(ROOT.csrfToken);
+  expect(api.calls.filter((call) => call.method === 'POST')).toHaveLength(0);
+  await screen.findByText('Saved');
+});
+
+test('the next save sends the etag of the last PATCH response', async () => {
+  const { api, titleBox } = await open({
+    [GET_SCHEMA]: answer({ ...EDIT, etag: '"schema-etag"' }),
+    [GET_RECORD]: answer(withMeta({ etag: '"record-etag"' })),
+    [PATCH_RECORD]: answer({ ...PATCHED, meta: { ...PATCHED.meta, etag: '"patched-etag"' } }),
+  });
+  type(titleBox, 'One');
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
+  await waitFor(() => expect(saveButton().disabled).toBe(true));
+  type(titleBox, 'Two');
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(2));
+  const [first, second] = api.callsTo('PATCH', RECORD_URL);
+  expect(first.headers.get('If-Match')).toBe('"schema-etag"');
+  expect(second.headers.get('If-Match')).toBe('"patched-etag"');
+  expect(second.body).toEqual({ Title: 'Two' });
+  await waitFor(() => expect(saveButton().disabled).toBe(true));
+});
+
+test('Save is disabled while a save is in flight', async () => {
+  const { pending, release } = defer();
+  const { api, titleBox } = await open({ [PATCH_RECORD]: () => pending });
+  type(titleBox, 'Typed title');
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
+  expect(saveButton().disabled).toBe(true);
+  expect(titleBox.value).toBe('Typed title');
+  await act(async () => {
+    release(new Response(JSON.stringify(PATCHED), { status: 200 }));
+    await Promise.resolve();
+  });
+  await screen.findByText('Saved');
+  expect(titleBox.value).toBe(PATCHED.Title);
+});
+
+test('a save that changes ClassName refetches the schema', async () => {
+  const schema = withExtraField(EDIT, {
+    name: 'ClassName',
+    title: 'Class name',
+    value: CLASS_NAME,
+  });
+  await seedFieldFiles(schema);
+  const { api } = await open({
+    [GET_SCHEMA]: answer(schema),
+    [PATCH_RECORD]: answer({
+      ...PATCHED,
+      ClassName: 'OtherClass',
+      meta: { ...PATCHED.meta, className: 'OtherClass' },
+    }),
+  });
+  fireEvent.change(await screen.findByRole('textbox', { name: 'Class name' }), {
+    target: { value: 'OtherClass' },
+  });
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
+  expect(api.callsTo('PATCH', RECORD_URL)[0].body).toEqual({ ClassName: 'OtherClass' });
+  await waitFor(() => expect(api.callsTo('GET', SCHEMA_URL)).toHaveLength(2));
+  await screen.findByText('Saved');
+});
+
+test('a 422 puts the field message on its field and the rest above the form, keeping the edits', async () => {
+  const [fieldItem] = withIds(VALIDATION.errors);
+  const { field: omitted, ...formItem } = {
+    ...fieldItem,
+    id: 2,
+    value: 'The record could not be saved.',
+  };
+  expect(omitted).toBe('Title');
+  const { api, onSaved, titleBox } = await open({
+    [PATCH_RECORD]: answer({ ...VALIDATION, errors: [fieldItem, formItem] }, 422),
+  });
+  type(titleBox, 'Typed title');
+  fireEvent.click(saveButton());
+  await screen.findByText('The record could not be saved.');
+  expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1);
+  expect(titleBox.closest('[role="group"]')?.textContent).toContain(fieldItem.value);
+  const alert = screen.getByRole('alert');
+  expect(alert.textContent).toContain('The record could not be saved.');
+  expect(alert.contains(titleBox)).toBe(false);
+  expect(titleBox.value).toBe('Typed title');
+  expect(saveButton().disabled).toBe(false);
+  expect(screen.queryByText('Saved')).toBeNull();
+  expect(onSaved).not.toHaveBeenCalled();
+});
+
+test('Save is left out when meta.can.edit is false', async () => {
+  const { titleBox } = await open({
+    [GET_RECORD]: answer(withMeta({ can: { ...RECORD.meta.can, edit: false } })),
+  });
+  expect(titleBox).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+});
+
+test('Save comes from updateFormActions with the record, and an added action follows it', async () => {
+  const probeClick = vi.fn();
+  await seedExtension('/record-ext.js', {
+    updateFormActions: (actions: Action[], record: ApiRecord | null): Action[] => [
+      ...actions,
+      {
+        name: 'probe',
+        label: record === null ? 'Record is null' : `Record ${record.ID}`,
+        onClick: probeClick,
+      },
+    ],
+  });
+  await open({ [GET_RECORD]: answer(withMeta({ extensions: ['/record-ext.js'] })) });
+  const probe = await screen.findByRole('button', { name: `Record ${RECORD.ID}` });
+  expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(1);
+  expect(
+    saveButton().compareDocumentPosition(probe) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  fireEvent.click(probe);
+  expect(probeClick).toHaveBeenCalledTimes(1);
+});
+
+test('edit mode takes extensions from the record meta, not the schema meta', async () => {
+  await seedExtension('/schema-only-ext.js', {
+    updateFormActions: (actions: Action[]): Action[] => [
+      ...actions,
+      { name: 'probe', label: 'From the schema meta', onClick: () => {} },
+    ],
+  });
+  await open({
+    [GET_SCHEMA]: answer({ ...EDIT, meta: { ...EDIT.meta, extensions: ['/schema-only-ext.js'] } }),
+  });
+  await screen.findByRole('button', { name: 'Save' });
+  await flush();
+  expect(screen.queryByRole('button', { name: 'From the schema meta' })).toBeNull();
+  expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(1);
+});
+
+test('an extension that removes save leaves no Save', async () => {
+  await seedExtension('/no-save-ext.js', {
+    updateFormActions: (actions: Action[]): Action[] =>
+      actions.filter((action) => action.name !== 'save'),
+  });
+  await open({ [GET_RECORD]: answer(withMeta({ extensions: ['/no-save-ext.js'] })) });
+  await flush();
+  expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+});
+
+test('the actions of the schema are ignored, so edit mode shows exactly one Save', async () => {
+  const actions: FormSchemaAnswer['schema']['actions'] = [
+    { ...TITLE.field, name: 'action_save', id: 'action_save', title: 'Save' },
+  ];
+  await open({ [GET_SCHEMA]: answer({ ...EDIT, schema: { ...EDIT.schema, actions } }) });
+  expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(1);
+});
+
+test('the form reports its dirty flag to the registry and a save clears it', async () => {
+  const { titleBox } = await open({ [PATCH_RECORD]: answer(PATCHED) }, <RegistryProbe />);
+  expect(screen.getByText('registry clean')).toBeTruthy();
+  type(titleBox, 'Typed title');
+  expect(screen.getByText('registry dirty')).toBeTruthy();
+  fireEvent.click(saveButton());
+  await screen.findByText('Saved');
+  expect(screen.getByText('registry clean')).toBeTruthy();
+});
+
+test('window focus and reconnect do not refetch or reset the edit form', async () => {
+  const { api, titleBox } = await open();
+  type(titleBox, 'Typed title');
+  const before = api.calls.length;
+  expect(before).toBe(2);
+  act(() => {
+    window.dispatchEvent(new Event('visibilitychange'));
+    window.dispatchEvent(new Event('offline'));
+    window.dispatchEvent(new Event('online'));
+  });
+  await flush();
+  expect(api.calls).toHaveLength(before);
+  expect(titleBox.value).toBe('Typed title');
+  expect(saveButton().disabled).toBe(false);
+});
+
+test('a read-only field is never sent', async () => {
+  const schema = structuredClone(EDIT);
+  const description = findField(schema.schema.fields, 'Description');
+  if (!description) {
+    throw new Error('The fixture has no Description field');
+  }
+  description.readOnly = true;
+  const { api, titleBox } = await open({
+    [GET_SCHEMA]: answer(schema),
+    [PATCH_RECORD]: answer(PATCHED),
+  });
+  type(titleBox, 'Typed title');
+  type(screen.getByRole('textbox', { name: DESCRIPTION.title }), 'Changed description');
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
+  expect(api.callsTo('PATCH', RECORD_URL)[0].body).toEqual({ Title: 'Typed title' });
+  await screen.findByText('Saved');
+});

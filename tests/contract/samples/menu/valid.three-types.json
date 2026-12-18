@@ -1,7 +1,7 @@
 {
   "items": [
     {
-      "code": "App-Admin-ProductAdmin",
+      "code": "Test-Admin-ItemAdmin",
       "title": "Products",
       "url": "/admin/products/",
       "type": "model",

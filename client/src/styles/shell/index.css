@@ -4,3 +4,7 @@
 @import url('../../components/Breadcrumb/Breadcrumb.css');
 @import url('../../containers/AdminShell/Menu.css');
 @import url('../../containers/AdminShell/ListScreen.css');
+@import url('../../containers/AdminShell/RecordScreen.css');
+@import url('../../containers/AdminShell/form/FormFieldHolder.css');
+@import url('../../containers/AdminShell/form/SchemaForm.css');
+@import url('../../containers/AdminShell/form/DeleteDialog.css');

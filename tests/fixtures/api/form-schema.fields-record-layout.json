@@ -1,0 +1,177 @@
+{
+  "schema": {
+    "name": "ApiForm_fields-layout-records_1",
+    "id": "Form_ApiForm_fields-layout-records_1",
+    "action": "/admin/api/admin/fields-layout-records/1",
+    "method": "POST",
+    "attributes": {
+      "id": "Form_ApiForm_fields-layout-records_1",
+      "action": "/admin/api/admin/fields-layout-records/1",
+      "method": "POST",
+      "enctype": "application/x-www-form-urlencoded",
+      "class": ""
+    },
+    "data": {},
+    "fields": [
+      {
+        "name": "Root",
+        "id": "Root",
+        "type": "text",
+        "schemaType": "Structural",
+        "component": "Tabs",
+        "holderId": "Form_ApiForm_fields-layout-records_1_Root_Holder",
+        "title": "Root",
+        "source": null,
+        "extraClass": "field CompositeField tabset",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "field CompositeField tabset"
+        },
+        "autoFocus": false,
+        "data": {
+          "tag": "div",
+          "legend": null,
+          "inherited": {
+            "data": {
+              "fieldholder": "small"
+            }
+          }
+        },
+        "children": [
+          {
+            "name": "Main",
+            "id": "Root_Main",
+            "type": "text",
+            "schemaType": "Structural",
+            "component": "TabItem",
+            "holderId": "Form_ApiForm_fields-layout-records_1_Main_Holder",
+            "title": "Main",
+            "source": null,
+            "extraClass": "",
+            "description": null,
+            "rightTitle": null,
+            "leftTitle": null,
+            "readOnly": false,
+            "disabled": false,
+            "attributes": {
+              "class": "tab "
+            },
+            "autoFocus": false,
+            "data": {
+              "tag": "div",
+              "legend": null,
+              "inherited": {
+                "data": {
+                  "fieldholder": "small"
+                }
+              }
+            },
+            "children": [
+              {
+                "name": "Title",
+                "id": "Form_ApiForm_fields-layout-records_1_Title",
+                "type": "text",
+                "schemaType": "Text",
+                "component": null,
+                "holderId": "Form_ApiForm_fields-layout-records_1_Title_Holder",
+                "title": "Title",
+                "source": null,
+                "extraClass": "text",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "text"
+                },
+                "autoFocus": false,
+                "data": {
+                  "maxlength": null
+                },
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+              },
+              {
+                "name": "Area",
+                "id": "Form_ApiForm_fields-layout-records_1_Area",
+                "type": "text",
+                "schemaType": "Structural",
+                "component": null,
+                "holderId": "Form_ApiForm_fields-layout-records_1_Area_Holder",
+                "title": "Area",
+                "source": null,
+                "extraClass": "layoutentry",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "layoutentry"
+                },
+                "autoFocus": false,
+                "data": {
+                  "layout": {
+                    "area": 5
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "actions": []
+  },
+  "state": {
+    "id": "Form_ApiForm_fields-layout-records_1",
+    "fields": [
+      {
+        "name": "Root",
+        "id": "Root",
+        "value": null,
+        "message": null,
+        "data": {},
+        "hideNav": false
+      },
+      {
+        "name": "Main",
+        "id": "Root_Main",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Title",
+        "id": "Form_ApiForm_fields-layout-records_1_Title",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Area",
+        "id": "Form_ApiForm_fields-layout-records_1_Area",
+        "value": null,
+        "message": null,
+        "data": {}
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  },
+  "etag": "<etag>",
+  "meta": {
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    }
+  }
+}

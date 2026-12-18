@@ -624,7 +624,11 @@ class SchemaFieldKindsTest extends ApiTestCase
         ) . '(\?h=[0-9a-f]{12})?$#';
         $this->assertMatchesRegularExpression($pattern, $this->field($answer, 'Legacy')['componentFile']);
         $this->assertMatchesRegularExpression($pattern, $this->field($answer, 'Archived')['componentFile']);
-        $this->assertArrayNotHasKey('componentFile', $this->field($answer, 'Title'));
+        $textPattern = '#^' . preg_quote(
+            Director::baseURL() . '_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js',
+            '#'
+        ) . '(\?h=[0-9a-f]{12})?$#';
+        $this->assertMatchesRegularExpression($textPattern, $this->field($answer, 'Title')['componentFile'] ?? '');
         $metaKeys = array_keys($answer['meta']);
         sort($metaKeys);
         $this->assertSame(['extensions', 'slots', 'warnings'], $metaKeys);

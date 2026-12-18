@@ -1,0 +1,28 @@
+{
+  "ID": 1,
+  "Title": "First record changed",
+  "Description": "The first record",
+  "IsAvailable": true,
+  "Category": "Beta",
+  "Stock": 5,
+  "meta": {
+    "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRecord",
+    "can": {
+      "edit": true,
+      "delete": true
+    },
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    },
+    "etag": "<etag>"
+  },
+  "links": {
+    "self": "/admin/api/admin/fields-records/1",
+    "schema": "/admin/api/admin/fields-records/1/schema"
+  }
+}

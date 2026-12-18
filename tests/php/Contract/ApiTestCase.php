@@ -5,6 +5,7 @@ namespace SilverStripe\Admin\Tests\Contract;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Dev\Probe\Probe;
 use SilverStripe\Admin\Dev\Sabotage;
+use SilverStripe\Admin\Tests\Checks\ApiRoutes;
 use SilverStripe\Admin\Tests\Checks\TableChecksums;
 use SilverStripe\Admin\Tests\Dev\Probe\ProbeLogAssertions;
 use InvalidArgumentException;
@@ -32,29 +33,6 @@ abstract class ApiTestCase extends FunctionalTest
         'no-permissions' => 'jig-none@example.com',
     ];
 
-    /**
-     * Copied from app/src/Jig/JigUsers.php, which admin may not use
-     */
-    private const ROLE_PERMISSIONS = [
-        'administrator' => ['ADMIN'],
-        'editor' => [
-            'CMS_ACCESS_CMSMain',
-            'CMS_ACCESS_AssetAdmin',
-            'CMS_ACCESS_ReportAdmin',
-            'CMS_ACCESS_ProductAdmin',
-            'PRODUCT_EDIT',
-            'SITETREE_REORGANISE',
-            'EDIT_SITECONFIG',
-        ],
-        'viewer' => [
-            'CMS_ACCESS_CMSMain',
-            'CMS_ACCESS_AssetAdmin',
-            'CMS_ACCESS_ReportAdmin',
-            'CMS_ACCESS_ProductAdmin',
-        ],
-        'no-permissions' => [],
-    ];
-
     private string $role = '';
 
     /**
@@ -64,7 +42,8 @@ abstract class ApiTestCase extends FunctionalTest
 
     protected function actAs(string $role): void
     {
-        if ($role !== 'anonymous' && !isset(ApiTestCase::ROLE_PERMISSIONS[$role])) {
+        $rolePermissions = ApiRoutes::config()->get('role_permissions');
+        if ($role !== 'anonymous' && !isset($rolePermissions[$role])) {
             throw new InvalidArgumentException("Unknown role \"$role\"");
         }
         $this->role = $role;
@@ -75,7 +54,7 @@ abstract class ApiTestCase extends FunctionalTest
         if (!isset($this->roleMembers[$role])) {
             $member = Member::create(['Email' => ApiTestCase::ROLE_EMAILS[$role]]);
             $member->write();
-            $permissions = ApiTestCase::ROLE_PERMISSIONS[$role];
+            $permissions = $rolePermissions[$role];
             if ($permissions) {
                 $group = Group::create(['Title' => "Jig $role"]);
                 $group->write();

@@ -1,0 +1,7 @@
+.schema-form__tabs {
+  margin-bottom: var(--ss-space-3);
+}
+
+.schema-form__tabs > [role='tabpanel'] {
+  padding-top: var(--ss-space-3);
+}

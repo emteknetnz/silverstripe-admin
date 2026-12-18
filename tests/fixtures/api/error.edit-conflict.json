@@ -1,0 +1,10 @@
+{
+  "status": "error",
+  "errors": [
+    {
+      "type": "error",
+      "code": "edit_conflict",
+      "value": "Someone else has changed this record. Reload it and try again."
+    }
+  ]
+}

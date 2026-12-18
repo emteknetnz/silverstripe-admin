@@ -61,3 +61,23 @@ test('an empty folder gives no failures', () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('the shell fixture set is recorded and passes the contract', () => {
+  const fixtureDir = path.resolve(here, '../../../../tests/fixtures/api');
+  expect(fs.readdirSync(fixtureDir)).toEqual(
+    expect.arrayContaining([
+      'api-root.shell.json',
+      'menu.shell.json',
+      'paged-list.fields-records.json',
+      'form-schema.fields-record-edit.json',
+      'form-schema.fields-record-new.json',
+      'form-schema.fields-record-layout.json',
+      'record.fields-record.json',
+      'record.fields-record-patched.json',
+      'record.fields-record-created.json',
+      'error.validation.json',
+      'error.edit-conflict.json',
+    ]),
+  );
+  expect(checkFixtures(fixtureDir)).toEqual([]);
+});

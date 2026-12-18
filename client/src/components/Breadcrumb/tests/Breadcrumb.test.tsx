@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
+import { FIELDS } from '../../../esm/tests/shellHarness';
 import Breadcrumb, { Component } from '../Breadcrumb';
 
 afterEach(cleanup);
@@ -286,12 +287,12 @@ test('the back link targets the parent crumb, not the first', () => {
 });
 
 test('the back link targets the first crumb when there are two', () => {
-  render(<Component crumbs={[{ text: 'Products', href: '/admin/products' }, { text: 'New' }]} />);
-  expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe('/admin/products');
+  render(<Component crumbs={[{ text: FIELDS.title, href: FIELDS.url }, { text: 'New' }]} />);
+  expect(screen.getByRole('link', { name: 'Back' }).getAttribute('href')).toBe(FIELDS.url);
 });
 
 test.each([
-  { name: 'one crumb', crumbs: [{ text: 'Products' }] },
+  { name: 'one crumb', crumbs: [{ text: FIELDS.title }] },
   { name: 'an empty array', crumbs: [] },
   { name: 'no crumbs prop', crumbs: undefined },
 ])('renders no back link with $name', ({ crumbs }) => {

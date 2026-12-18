@@ -2,8 +2,15 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { expectConsole } from '../../../../../../../../tests/setup/console-guard';
-import { MENU, installShell, resetShellDom, restoreShell } from '../../../esm/tests/shellHarness';
-import type { Menu } from '../../../contract/types';
+import {
+  FIELDS,
+  PAGES,
+  ROUTER_BASE,
+  installShell,
+  resetShellDom,
+  restoreShell,
+} from '../../../esm/tests/shellHarness';
+import type { Menu, MenuEntry } from '../../../contract/types';
 import { ToastsProvider } from '../../ToastsContainer/ToastsContainer';
 import { createShellRouter } from '../routes';
 
@@ -23,18 +30,10 @@ const REPORTS = '/_resources/app/client/dist/reports-section.js';
 const BROKEN = '/_resources/app/client/dist/broken-reports-section.js';
 const SHOP = '/_resources/app/client/dist/shop-section.js';
 
-const reports = {
-  code: 'CMS_ACCESS_Reports',
-  title: 'Reports',
-  url: '/sub/admin/reports/',
-  type: 'placeholder' as const,
-  componentFile: REPORTS,
-};
-
 const makeMenu = (reportsFile = REPORTS): Menu => ({
   items: [
-    { ...reports, componentFile: reportsFile },
-    { ...MENU.items[0], type: 'model' as const, componentFile: SHOP },
+    { ...PAGES, componentFile: reportsFile },
+    { ...FIELDS, componentFile: SHOP },
   ],
 });
 
@@ -47,7 +46,7 @@ const renderAt = (
   render(
     <ToastsProvider>
       <RouterProvider
-        router={createShellRouter(makeMenu(reportsFile), '/sub/admin', importer)}
+        router={createShellRouter(makeMenu(reportsFile), ROUTER_BASE, importer)}
         future={{ v7_startTransition: true }}
       />
     </ToastsProvider>,
@@ -74,22 +73,22 @@ const Section = (props: SectionProps) => (
   </p>
 );
 
+const textOf = (entry: MenuEntry, view: string | null, id: string | null) =>
+  JSON.stringify({
+    section: entry.title,
+    resources: entry.resources,
+    sectionPath: entry.url,
+    view,
+    id,
+  });
+
 test.each([
+  { path: PAGES.url, text: textOf(PAGES, null, null) },
+  { path: `${PAGES.url}edit/5`, text: textOf(PAGES, 'edit', '5') },
+  { path: `${PAGES.url}edit`, text: textOf(PAGES, 'edit', null) },
   {
-    path: '/sub/admin/reports/',
-    text: '{"section":"Reports","resources":[],"sectionPath":"/sub/admin/reports/","view":null,"id":null}',
-  },
-  {
-    path: '/sub/admin/reports/edit/5',
-    text: '{"section":"Reports","resources":[],"sectionPath":"/sub/admin/reports/","view":"edit","id":"5"}',
-  },
-  {
-    path: '/sub/admin/reports/edit',
-    text: '{"section":"Reports","resources":[],"sectionPath":"/sub/admin/reports/","view":"edit","id":null}',
-  },
-  {
-    path: '/sub/admin/shop/products/',
-    text: '{"section":"Shop","resources":[{"name":"products","title":"Products"},{"name":"product-tags","title":"Product tags"}],"sectionPath":"/sub/admin/shop/","view":"products","id":null}',
+    path: `${FIELDS.url}${FIELDS.resources?.[0]?.name}/`,
+    text: textOf(FIELDS, FIELDS.resources?.[0]?.name ?? null, null),
   },
 ])('a menu entry componentFile renders with its section props at $path', async ({ path, text }) => {
   const importer = (): Promise<Loaded> => Promise.resolve({ default: Section });
@@ -105,10 +104,10 @@ test('a section file that fails to import keeps the menu and logs the URL', asyn
   const importer = vi.fn<(url: string) => Promise<Loaded>>(() =>
     Promise.reject(new Error('no such file')),
   );
-  renderAt('/sub/admin/reports/', importer, BROKEN);
+  renderAt(PAGES.url, importer, BROKEN);
   await waitFor(() => expect(hasLogged('reports-section.js')).toBe(true));
   const navigation = screen.getByRole('navigation');
-  expect(within(navigation).getByRole('link', { name: 'Reports' })).toBeTruthy();
+  expect(within(navigation).getByRole('link', { name: PAGES.title })).toBeTruthy();
 });
 
 test('a section opens its own file after another section failed', async () => {
@@ -119,12 +118,12 @@ test('a section opens its own file after another section failed', async () => {
       ? Promise.resolve({ default: Section })
       : Promise.reject(new Error('no such file')),
   );
-  renderAt('/sub/admin/reports/', importer, BROKEN);
+  renderAt(PAGES.url, importer, BROKEN);
   expect(await screen.findByText('This section is not available yet.')).toBeTruthy();
   fireEvent.click(
     within(screen.getByRole('navigation')).getByRole('link', {
-      name: 'Shop',
+      name: FIELDS.title,
     }),
   );
-  expect(await screen.findByText(/"section":"Shop"/)).toBeTruthy();
+  expect(await screen.findByText(new RegExp(`"section":"${FIELDS.title}"`))).toBeTruthy();
 });

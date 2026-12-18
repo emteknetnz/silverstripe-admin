@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { ErrorItem } from '../../../contract/types';
+import { readFixture } from '../../../contract/tests/readFixture';
+import type { ApiRecord, ApiRoot, ErrorItem, PagedList } from '../../../contract/types';
+import { FIELDS, RECORDS, ROOT, addressOf } from '../../../esm/tests/shellHarness';
 import { apiCallFinished, inFlight } from '../../probe';
 import { ApiError, callApi, configureApi } from '../api';
 
@@ -13,12 +15,23 @@ const json = (status: number, body: unknown) =>
 
 const noContent = () => new Response(null, { status: 204 });
 
-const envelope = (code: string, value: string, extra = {}) => ({
-  status: 'error',
-  errors: [{ type: 'error', code, value, ...extra }],
+type Envelope = { status: string; errors: Record<string, unknown>[] };
+
+const VALIDATION = readFixture<Envelope>('error.validation');
+const CONFLICT = readFixture<Envelope>('error.edit-conflict');
+const LIST = readFixture<PagedList>('paged-list.fields-records');
+const CREATED = readFixture<ApiRecord>('record.fields-record-created');
+const PATCHED = readFixture<ApiRecord>('record.fields-record-patched');
+
+// Only two errors are recorded, so a test of another code takes the recorded body and sets its code
+const envelope = (code: string, value: string): Envelope => ({
+  ...VALIDATION,
+  errors: [{ ...VALIDATION.errors[0], code, value }],
 });
 
-const rootBody = { csrfToken: 'tok-2', config: {}, modules: {} };
+const rootBody: ApiRoot = { ...ROOT, csrfToken: 'tok-2' };
+const RECORDS_URL = addressOf(RECORDS);
+const RECORD_URL = `${RECORDS_URL}/${PATCHED.ID}`;
 
 const initOf = (call: number): RequestInit => {
   const init = fetchMock.mock.calls[call]?.[1];
@@ -86,11 +99,11 @@ test('ApiError with no items has no code and an empty message', () => {
 });
 
 test('a GET sends the common headers, no token and no body, and resolves the JSON', async () => {
-  fetchMock.mockResolvedValueOnce(json(200, { items: [{ ID: 1 }] }));
-  const result = await callApi('GET', '/admin/api/app/products');
-  expect(result).toEqual({ items: [{ ID: 1 }] });
+  fetchMock.mockResolvedValueOnce(json(200, LIST));
+  const result = await callApi('GET', RECORDS_URL);
+  expect(result).toEqual(LIST);
   expect(fetchMock).toHaveBeenCalledTimes(1);
-  expect(urlOf(0)).toBe('/admin/api/app/products');
+  expect(urlOf(0)).toBe(RECORDS_URL);
   expect(initOf(0).method).toBe('GET');
   expect(initOf(0).credentials).toBe('same-origin');
   expect(headersOf(0).get('Accept')).toBe('application/json');
@@ -101,7 +114,7 @@ test('a GET sends the common headers, no token and no body, and resolves the JSO
 
 test('HEAD sends no token', async () => {
   fetchMock.mockResolvedValueOnce(noContent());
-  const result = await callApi('HEAD', '/admin/api/app/products');
+  const result = await callApi('HEAD', RECORDS_URL);
   expect(result).toBeNull();
   expect(headersOf(0).get('X-SecurityID')).toBeNull();
   expect(initOf(0).method).toBe('HEAD');
@@ -110,21 +123,21 @@ test('HEAD sends no token', async () => {
 test.each([
   {
     method: 'POST',
-    url: '/admin/api/app/products',
+    url: RECORDS_URL,
     body: { Title: 'Kettle', Stock: 2 },
-    response: () => json(201, { ID: 3 }),
-    expected: { ID: 3 },
+    response: () => json(201, CREATED),
+    expected: CREATED,
   },
   {
     method: 'PATCH',
-    url: '/admin/api/app/products/3',
+    url: RECORD_URL,
     body: { Stock: 5 },
-    response: () => json(200, { ID: 3 }),
-    expected: { ID: 3 },
+    response: () => json(200, PATCHED),
+    expected: PATCHED,
   },
   {
     method: 'DELETE',
-    url: '/admin/api/app/products/3',
+    url: RECORD_URL,
     body: undefined,
     response: noContent,
     expected: null,
@@ -156,21 +169,21 @@ test('configureApi replaces the token', async () => {
   expect(headersOf(0).get('X-SecurityID')).toBe('tok-other');
 });
 
+const LIST_PATH = `${FIELDS.url}${RECORDS}/`;
+
 const stubLocation = () =>
   vi.stubGlobal('location', {
-    pathname: '/admin/products/app-products/',
+    pathname: LIST_PATH,
     search: '?page=2&q=a b',
-    href: 'http://localhost:3000/admin/products/app-products/?page=2&q=a%20b',
+    href: `http://localhost:3000${LIST_PATH}?page=2&q=a%20b`,
   });
 
 test('401 redirects to the login page with the back URL and rejects', async () => {
   stubLocation();
   fetchMock.mockResolvedValueOnce(json(401, envelope('unauthenticated', 'Not logged in')));
-  const error: unknown = await callApi('GET', '/admin/api/app/products').catch(
-    (caught: unknown) => caught,
-  );
+  const error: unknown = await callApi('GET', RECORDS_URL).catch((caught: unknown) => caught);
   expect(window.location.href).toBe(
-    '/Security/login?BackURL=%2Fadmin%2Fproducts%2Fapp-products%2F%3Fpage%3D2%26q%3Da%20b',
+    `/Security/login?BackURL=${encodeURIComponent(`${LIST_PATH}?page=2&q=a b`)}`,
   );
   expect(error).toBeInstanceOf(ApiError);
   expect(error).toMatchObject({ status: 401, code: 'unauthenticated' });
@@ -181,23 +194,23 @@ const queueCsrfRetry = () => {
   fetchMock
     .mockResolvedValueOnce(json(403, envelope('invalid_csrf_token', 'Bad token')))
     .mockResolvedValueOnce(json(200, rootBody))
-    .mockResolvedValueOnce(json(200, { ID: 7 }));
+    .mockResolvedValueOnce(json(200, PATCHED));
 };
 
 test('403 invalid_csrf_token refetches the root, stores the new token and resends once', async () => {
   queueCsrfRetry();
   fetchMock.mockResolvedValueOnce(noContent());
-  const result = await callApi('PATCH', '/admin/api/app/products/7', {
+  const result = await callApi('PATCH', RECORD_URL, {
     Stock: 1,
   });
-  await callApi('POST', '/admin/api/app/products', { Title: 'B' });
-  expect(result).toEqual({ ID: 7 });
+  await callApi('POST', RECORDS_URL, { Title: 'B' });
+  expect(result).toEqual(PATCHED);
   expect(fetchMock).toHaveBeenCalledTimes(4);
-  expect(urlOf(0)).toBe('/admin/api/app/products/7');
+  expect(urlOf(0)).toBe(RECORD_URL);
   expect(headersOf(0).get('X-SecurityID')).toBe('tok-1');
   expect(urlOf(1)).toBe('/admin/api');
   expect(initOf(1).method ?? 'GET').toBe('GET');
-  expect(urlOf(2)).toBe('/admin/api/app/products/7');
+  expect(urlOf(2)).toBe(RECORD_URL);
   expect(initOf(2).method).toBe('PATCH');
   expect(initOf(2).body).toBe(JSON.stringify({ Stock: 1 }));
   expect(headersOf(2).get('X-SecurityID')).toBe('tok-2');
@@ -210,7 +223,7 @@ test('a second invalid_csrf_token throws, with no further retry', async () => {
     .mockResolvedValueOnce(json(200, rootBody))
     .mockResolvedValueOnce(json(403, envelope('invalid_csrf_token', 'Still bad')))
     .mockResolvedValue(json(500, envelope('server_error', 'should not be called')));
-  const error: unknown = await callApi('POST', '/admin/api/app/products', {
+  const error: unknown = await callApi('POST', RECORDS_URL, {
     Title: 'A',
   }).catch((caught: unknown) => caught);
   expect(error).toBeInstanceOf(ApiError);
@@ -224,9 +237,7 @@ test('a second invalid_csrf_token throws, with no further retry', async () => {
 
 test('403 sudo_required throws without resending', async () => {
   fetchMock.mockResolvedValue(json(403, envelope('sudo_required', 'Sudo mode is required')));
-  const error: unknown = await callApi('DELETE', '/admin/api/app/products/1').catch(
-    (caught: unknown) => caught,
-  );
+  const error: unknown = await callApi('DELETE', RECORD_URL).catch((caught: unknown) => caught);
   expect(error).toBeInstanceOf(ApiError);
   expect(error).toMatchObject({ status: 403, code: 'sudo_required' });
   expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -237,44 +248,32 @@ test.each([
     name: '403 forbidden',
     method: 'PATCH',
     status: 403,
-    errors: [{ type: 'error', code: 'forbidden', value: 'Not allowed' }],
+    errors: envelope('forbidden', 'Not allowed').errors,
   },
   {
     name: '404 not_found',
     method: 'GET',
     status: 404,
-    errors: [{ type: 'error', code: 'not_found', value: 'Not found' }],
+    errors: envelope('not_found', 'Not found').errors,
   },
+  { name: '412 edit_conflict', method: 'PATCH', status: 412, errors: CONFLICT.errors },
   {
     name: '422 with two items',
     method: 'POST',
     status: 422,
-    errors: [
-      {
-        type: 'error',
-        code: 'validation_failed',
-        value: 'Title is required',
-        field: 'Title',
-      },
-      {
-        type: 'error',
-        code: 'value_not_allowed',
-        value: 'Bad',
-        field: 'Category',
-      },
-    ],
+    errors: [...VALIDATION.errors, { ...VALIDATION.errors[0], field: 'Category' }],
   },
   {
     name: '500 server_error',
     method: 'GET',
     status: 500,
-    errors: [{ type: 'error', code: 'server_error', value: 'Server error' }],
+    errors: envelope('server_error', 'Server error').errors,
   },
 ])('$name throws its ApiError with the envelope items', async ({ method, status, errors }) => {
   fetchMock.mockResolvedValue(json(status, { status: 'error', errors }));
   const error: unknown = await callApi(
     method,
-    '/admin/api/app/products',
+    RECORDS_URL,
     method === 'GET' ? undefined : {},
   ).catch((caught: unknown) => caught);
   expect(error).toBeInstanceOf(ApiError);
@@ -316,12 +315,12 @@ test('the probe counter falls back after a network failure', async () => {
 test('a 401 leaves the probe counter at 0', async () => {
   stubLocation();
   fetchMock.mockResolvedValueOnce(json(401, envelope('unauthenticated', 'Not logged in')));
-  await callApi('GET', '/admin/api/app/products').catch(() => {});
+  await callApi('GET', RECORDS_URL).catch(() => {});
   expect(inFlight()).toBe(0);
 });
 
 test('a CSRF retry leaves the probe counter at 0', async () => {
   queueCsrfRetry();
-  await callApi('PATCH', '/admin/api/app/products/7', { Stock: 1 });
+  await callApi('PATCH', RECORD_URL, { Stock: 1 });
   expect(inFlight()).toBe(0);
 });

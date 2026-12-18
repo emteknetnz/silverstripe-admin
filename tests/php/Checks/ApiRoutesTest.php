@@ -4,11 +4,14 @@ namespace SilverStripe\Admin\Tests\Checks;
 
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use ReflectionProperty;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\SapphireTest;
 
 class ApiRoutesTest extends SapphireTest
 {
+    use AppResourceRoutes;
+
     protected $usesDatabase = false;
 
     private const RESOURCES = ['framework/members', 'framework/groups', 'framework/permission-roles', 'cms/pages', 'assets/files'];
@@ -224,7 +227,6 @@ class ApiRoutesTest extends SapphireTest
             'GET /admin/api/framework/members',
             'GET /admin/api/framework/groups',
             'GET /admin/api/framework/permission-roles',
-            'GET /admin/api/app/products',
             'GET /admin/api/framework/groups/{id}/members',
             'GET /admin/api/cms/pages',
             'GET /admin/api/cms/pages/{id}/children',
@@ -241,7 +243,6 @@ class ApiRoutesTest extends SapphireTest
             'POST /admin/api/framework/members',
             'POST /admin/api/framework/groups',
             'POST /admin/api/framework/permission-roles',
-            'POST /admin/api/app/products',
             'POST /admin/api/framework/groups/{id}/members',
             'POST /admin/api/framework/tokens',
             'POST /admin/api/cms/pages',
@@ -253,6 +254,9 @@ class ApiRoutesTest extends SapphireTest
             ...array_keys(array_filter(ApiRoutesTest::relationAndVariantRoutes(), fn (array $expected, string $label) => str_starts_with($label, 'POST '), ARRAY_FILTER_USE_BOTH)),
         ];
         foreach (ApiRoutes::routes() as $route) {
+            if (ApiRoutesTest::isAppRoute($route['template'])) {
+                continue;
+            }
             $label = $route['method'] . ' ' . $route['template'];
             $this->assertSame([], array_diff(['method', 'template', 'list', 'writesLive', 'schema', 'body'], array_keys($route)));
             $this->assertSame([], array_diff(array_keys($route), ['method', 'template', 'list', 'writesLive', 'schema', 'body', 'samples', 'query']));
@@ -463,11 +467,9 @@ class ApiRoutesTest extends SapphireTest
 
     public function testTheDefaultWriteBodiesAreTheConformanceBodies(): void
     {
-        $bodies = ApiRoutes::config()->get('write_bodies');
+        $bodies = (new ReflectionProperty(ApiRoutes::class, 'write_bodies'))->getDefaultValue();
         $expected = ApiRoutesTest::writeBodies();
-        $expected['app/products'] = ['Title' => 'Conformance'];
         ksort($bodies);
-        ksort($expected);
         ksort($expected);
         $this->assertSame($expected, $bodies);
     }
@@ -485,10 +487,10 @@ class ApiRoutesTest extends SapphireTest
     public function testTheDefaultSampleRecordsNameTheClassOfEachSampledResource(): void
     {
         $samples = json_decode(file_get_contents(__DIR__ . '/../../../../../../jig/route-samples.json'), true, flags: JSON_THROW_ON_ERROR);
-        $records = ApiRoutes::config()->get('sample_records');
+        $records = (new ReflectionProperty(ApiRoutes::class, 'sample_records'))->getDefaultValue();
         $addresses = array_keys($records);
         sort($addresses);
-        $this->assertSame(['app/products', 'assets/files', 'cms/pages', 'framework/groups', 'framework/members', 'framework/permission-roles'], $addresses);
+        $this->assertSame(['assets/files', 'cms/pages', 'framework/groups', 'framework/members', 'framework/permission-roles'], $addresses);
         $classes = [
             'framework/members' => 'SilverStripe\\Security\\Member',
             'framework/groups' => 'SilverStripe\\Security\\Group',

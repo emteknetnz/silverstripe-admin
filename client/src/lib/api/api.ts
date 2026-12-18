@@ -49,8 +49,15 @@ const readErrors = async (response: Response): Promise<ErrorItem[]> => {
   ];
 };
 
-const send = (method: string, url: string, body: unknown, requestId: string): Promise<Response> => {
+const send = (
+  method: string,
+  url: string,
+  body: unknown,
+  requestId: string,
+  extraHeaders: Record<string, string>,
+): Promise<Response> => {
   const headers = new Headers({
+    ...extraHeaders,
     Accept: 'application/json',
     [REQUEST_ID_HEADER]: requestId,
   });
@@ -85,14 +92,19 @@ const refreshCsrfToken = async (): Promise<void> => {
   }
 };
 
-const request = async <T>(method: string, url: string, body: unknown): Promise<T | null> => {
+const request = async <T>(
+  method: string,
+  url: string,
+  body: unknown,
+  extraHeaders: Record<string, string>,
+): Promise<T | null> => {
   const startedAt = Date.now();
   const requestId = createRequestId();
-  let response = await send(method, url, body, requestId);
+  let response = await send(method, url, body, requestId, extraHeaders);
   let errors = response.ok ? [] : await readErrors(response);
   if (response.status === 403 && errors[0]?.code === 'invalid_csrf_token') {
     await refreshCsrfToken();
-    response = await send(method, url, body, requestId);
+    response = await send(method, url, body, requestId, extraHeaders);
     errors = response.ok ? [] : await readErrors(response);
   }
   probe({
@@ -123,10 +135,11 @@ export const callApi = async <T>(
   method: string,
   url: string,
   body?: unknown,
+  headers: Record<string, string> = {},
 ): Promise<T | null> => {
   apiCallStarted();
   try {
-    return await request<T>(method, url, body);
+    return await request<T>(method, url, body, headers);
   } finally {
     apiCallFinished();
   }

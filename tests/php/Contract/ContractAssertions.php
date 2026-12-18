@@ -53,7 +53,8 @@ trait ContractAssertions
 
     protected function getContractFixtureDir(): string
     {
-        return __DIR__ . '/../../fixtures/api';
+        $dir = Environment::getEnv('SS_CONTRACT_FIXTURE_DIR');
+        return $dir ? (string) $dir : __DIR__ . '/../../fixtures/api';
     }
 
     private function collectFixtureIds(mixed $value, array &$idMap, string $key = ''): void

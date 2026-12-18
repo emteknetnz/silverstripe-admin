@@ -170,30 +170,38 @@ class ProbePermissionTest extends ApiTestCase
         $this->assertSame($role, $this->requestLine()['role'] ?? null);
     }
 
-    public function testMemberWinsOverTheHeader(): void
+    public function testHeaderWinsOverTheMember(): void
     {
         $this->actAs('editor');
         $this->get('probe-permission-test/item', null, ['X-Jig-Role' => 'viewer']);
-        $this->assertSame('editor', $this->requestLine()['role'] ?? null);
+        $this->assertSame('viewer', $this->requestLine()['role'] ?? null);
     }
 
-    public function testMemberWithTheAnonymousHeaderKeepsTheMemberRole(): void
+    public function testMemberWithTheAnonymousHeaderGetsAnonymous(): void
     {
         $this->actAs('no-permissions');
         $response = $this->get('probe-permission-test/item', null, ['X-Jig-Role' => 'anonymous']);
         $this->assertSame(403, $response->getStatusCode());
-        $this->assertSame('no-permissions', $this->requestLine()['role'] ?? null);
+        $this->assertSame('anonymous', $this->requestLine()['role'] ?? null);
     }
 
-    public function testMemberOutsideTheMapHasNoRoleWhateverTheHeader(): void
+    public function testMemberOutsideTheMapGetsTheHeaderRole(): void
     {
         $this->logInAs($this->createAdminMember('someone@example.com'));
         $response = $this->get('probe-permission-test/item', null, ['X-Jig-Role' => 'administrator']);
         $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('administrator', $this->requestLine()['role'] ?? null);
+    }
+
+    public function testMemberOutsideTheMapWithNoHeaderHasNoRole(): void
+    {
+        $this->logInAs($this->createAdminMember('someone@example.com'));
+        $response = $this->get('probe-permission-test/item');
+        $this->assertSame(200, $response->getStatusCode());
         $this->assertArrayNotHasKey('role', $this->requestLine());
     }
 
-    public static function provideHeaderWithoutMemberIsLeftOut(): array
+    public static function provideHeaderWithoutMemberIsTheRole(): array
     {
         return [
             'administrator' => ['role' => 'administrator'],
@@ -203,13 +211,13 @@ class ProbePermissionTest extends ApiTestCase
         ];
     }
 
-    #[DataProvider('provideHeaderWithoutMemberIsLeftOut')]
-    public function testHeaderWithoutMemberIsLeftOut(string $role): void
+    #[DataProvider('provideHeaderWithoutMemberIsTheRole')]
+    public function testHeaderWithoutMemberIsTheRole(string $role): void
     {
         $this->actAs('anonymous');
         $response = $this->get('probe-permission-test/item', null, ['X-Jig-Role' => $role]);
         $this->assertSame(403, $response->getStatusCode());
-        $this->assertArrayNotHasKey('role', $this->requestLine());
+        $this->assertSame($role, $this->requestLine()['role'] ?? null);
     }
 
     public function testAnonymousHeaderWithoutMemberGivesAnonymous(): void

@@ -8,7 +8,7 @@
       "componentFile": "/_resources/vendor/silverstripe/cms/client/dist/esm/sections/PagesSection.js?h=0123456789ab"
     },
     {
-      "code": "App-Admin-ProductAdmin",
+      "code": "Test-Admin-ItemAdmin",
       "title": "Products",
       "url": "/admin/products/",
       "type": "model",

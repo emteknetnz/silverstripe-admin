@@ -16,7 +16,7 @@ export const FieldComponent = ({ field, importer, ...rest }: FieldComponentProps
   const placeholder = (
     <NotFoundComponent
       title={typeof field.title === 'string' ? field.title : undefined}
-      className={field.component ?? ''}
+      className={field.component ?? field.name}
     />
   );
   if (!field.componentFile) {

@@ -36,7 +36,7 @@ test('the snapshot has the exact section layout with the routes section last', (
   const text = buildSnapshot();
   expect(
     text.startsWith(
-      '# exports\nApiError\nBackButton\nButton\nModalCloseButton\nSlot\n_t\napplyExtensions\nbootShell\ncallApi\ninject\nsprintf\nuseExtensions\nuseQuery\nuseQueryClient\n\n# error codes\n400 invalid_json\n400 invalid_stage\n',
+      '# exports\nApiError\nBackButton\nButton\nFormEditScreen\nModalCloseButton\nSlot\n_t\napplyExtensions\nbootShell\ncallApi\ninject\nsprintf\nuseDirtyRegistry\nuseExtensions\nuseField\nuseFieldValue\nuseFormState\nuseFormValues\nuseQuery\nuseQueryClient\nuseReportDirty\n\n# error codes\n400 invalid_json\n400 invalid_stage\n',
     ),
   ).toBe(true);
   expect(text).toContain('\n500 server_error\n\n# routes\n');
@@ -47,11 +47,12 @@ test('the snapshot has the exact section layout with the routes section last', (
   ]);
 });
 
-test('the exports section is exactly the fourteen library names', () => {
+test('the exports section is exactly the twenty-one library names', () => {
   expect(sectionLines(buildSnapshot(), '# exports')).toEqual([
     'ApiError',
     'BackButton',
     'Button',
+    'FormEditScreen',
     'ModalCloseButton',
     'Slot',
     '_t',
@@ -60,9 +61,15 @@ test('the exports section is exactly the fourteen library names', () => {
     'callApi',
     'inject',
     'sprintf',
+    'useDirtyRegistry',
     'useExtensions',
+    'useField',
+    'useFieldValue',
+    'useFormState',
+    'useFormValues',
     'useQuery',
     'useQueryClient',
+    'useReportDirty',
   ]);
 });
 

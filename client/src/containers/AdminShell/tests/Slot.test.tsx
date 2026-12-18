@@ -1,6 +1,8 @@
 import { render, screen, cleanup } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { expectConsole } from '../../../../../../../../tests/setup/console-guard';
+import { readFixture } from '../../../contract/tests/readFixture';
+import type { ApiRecord } from '../../../contract/types';
 import { Slot } from '../Slot';
 
 afterEach(cleanup);
@@ -18,7 +20,10 @@ const GOOD = 'Good slot';
 const LAST = 'Last slot';
 const BODY = 'Screen body';
 
-const record = { ID: 1, meta: { className: 'App\\Models\\Product' } };
+const record = readFixture<ApiRecord>('record.fields-record');
+const CLASS = String(record.meta.className);
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 
 test('Slot renders each file in URL order with the slotProps as props', async () => {
   const urlA = '/_resources/app/client/dist/order-first.js';
@@ -34,14 +39,14 @@ test('Slot renders each file in URL order with the slotProps as props', async ()
   const { container } = render(
     <Slot
       urls={[urlA, urlB]}
-      slotProps={{ record, values: { Title: 'Lamp' }, dirty: true }}
+      slotProps={{ record, values: { Title: record.Title }, dirty: true }}
       importer={importer}
     />,
   );
   const first = await screen.findByText(/^first true /);
   const second = await screen.findByText(/^second /);
-  expect(first.textContent).toContain('"Title":"Lamp"');
-  expect(second.textContent).toContain('App\\\\Models\\\\Product');
+  expect(first.textContent).toContain(`"Title":"${String(record.Title)}"`);
+  expect(second.textContent).toContain(JSON.stringify(CLASS));
   expect(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(container.textContent?.indexOf('first')).toBeLessThan(
     container.textContent?.indexOf('second') ?? -1,
@@ -69,12 +74,9 @@ test.each([
   async ({ middle, load }) => {
     const good = '/_resources/app/client/dist/good-slot.js';
     const last = '/_resources/app/client/dist/last-slot.js';
-    expectConsole(
-      'error',
-      new RegExp(
-        `${middle.replace(/[.\\/]/g, '\\$&')}[\\s\\S]*App\\\\Models\\\\Product|App\\\\Models\\\\Product[\\s\\S]*${middle.replace(/[.\\/]/g, '\\$&')}`,
-      ),
-    );
+    const file = escapeRegExp(middle);
+    const className = escapeRegExp(CLASS);
+    expectConsole('error', new RegExp(`${file}[\\s\\S]*${className}|${className}[\\s\\S]*${file}`));
     expectConsole('error', /The above error occurred/);
     const importer = (url: string): Promise<Loaded> => {
       if (url === good) {

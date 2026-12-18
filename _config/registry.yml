@@ -14,3 +14,27 @@ SilverStripe\Admin\ComponentRegistry:
   SilverStripe\Admin\Api\UnsupportedField:
     component: 'silverstripe/admin:client/dist/esm/fields/UnsupportedField.js'
     exact: true
+  SilverStripe\Forms\TextField:
+    component: 'silverstripe/admin:client/dist/esm/fields/TextField.js'
+    exact: true
+  SilverStripe\Forms\TextareaField:
+    component: 'silverstripe/admin:client/dist/esm/fields/TextareaField.js'
+    exact: true
+  SilverStripe\Forms\CheckboxField:
+    component: 'silverstripe/admin:client/dist/esm/fields/CheckboxField.js'
+    exact: true
+  SilverStripe\Forms\DropdownField:
+    component: 'silverstripe/admin:client/dist/esm/fields/DropdownField.js'
+    exact: true
+  SilverStripe\Forms\NumericField:
+    component: 'silverstripe/admin:client/dist/esm/fields/NumericField.js'
+    exact: true
+  SilverStripe\Forms\ReadonlyField:
+    component: 'silverstripe/admin:client/dist/esm/fields/TextField.js'
+    exact: true
+  SilverStripe\Forms\SingleLookupField:
+    component: 'silverstripe/admin:client/dist/esm/fields/TextField.js'
+    exact: true
+  SilverStripe\Forms\CheckboxField_Readonly:
+    component: 'silverstripe/admin:client/dist/esm/fields/CheckboxField.js'
+    exact: true

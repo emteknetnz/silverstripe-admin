@@ -1,51 +1,52 @@
 import { act, waitFor } from '@testing-library/react';
 import { vi } from 'vitest';
+import { readFixture } from '../../contract/tests/readFixture';
+import type { ApiRoot, Menu, MenuEntry } from '../../contract/types';
 
-export const API_URL = '/sub/admin/api';
+type BootPayload = { apiUrl: string; routerBase: string; registry: Record<string, unknown> };
+
+const BOOT = readFixture<BootPayload>('ss-boot.shell-page');
+
+export const API_URL = BOOT.apiUrl;
+export const ROUTER_BASE = BOOT.routerBase;
 export const MENU_URL = `${API_URL}/admin/menu`;
 
 export const NOT_FOUND = 'This page could not be found.';
 export const SECTION_NOT_YET = 'This section is not available yet.';
 export const SCREEN_NOT_YET = 'This screen is not available yet.';
 
-export const ROOT = {
-  csrfToken: 'tok-root',
-  version: '7',
-  config: {
-    baseUrl: '/',
-    absoluteBaseUrl: 'http://localhost/',
-    adminUrl: '/sub/admin',
-    environment: 'dev',
-    debugging: false,
-  },
-  modules: {},
+export const ROOT = readFixture<ApiRoot>('api-root.shell');
+export const MENU = readFixture<Menu>('menu.shell');
+
+const entryTitled = (title: string): MenuEntry => {
+  const entry = MENU.items.find((item) => item.title === title);
+  if (!entry) {
+    throw new Error(`The menu fixture has no entry titled ${title}`);
+  }
+  return entry;
 };
 
-export const MENU = {
-  items: [
-    {
-      code: 'CMS_ACCESS_ShopAdmin',
-      title: 'Shop',
-      url: '/sub/admin/shop/',
-      type: 'model',
-      resources: [
-        { name: 'products', title: 'Products' },
-        { name: 'product-tags', title: 'Product tags' },
-      ],
-    },
-    {
-      code: 'CMS_ACCESS_CMSMain',
-      title: 'Pages',
-      url: '/sub/admin/pages/',
-      type: 'placeholder',
-    },
-    {
-      code: 'Help',
-      title: 'Help',
-      url: 'https://docs.example.com/help',
-      type: 'link',
-    },
-  ],
+/** A placeholder section */
+export const PAGES = entryTitled('Pages');
+/** The model section of the fixture classes, with two resources */
+export const FIELDS = entryTitled('Fields test');
+const resourceOf = (index: number): string => {
+  const resource = FIELDS.resources?.[index];
+  if (!resource) {
+    throw new Error(`The menu fixture lists no resource ${index} under ${FIELDS.title}`);
+  }
+  return resource.name;
+};
+export const RECORDS = resourceOf(0);
+export const LAYOUTS = resourceOf(1);
+
+/** The API address of a resource named in the API root, which lists it under its module */
+export const addressOf = (resource: string): string => {
+  const segment = Object.keys(ROOT.modules).find((key) => resource in ROOT.modules[key].resources);
+  if (segment === undefined) {
+    throw new Error(`The API root fixture lists no resource named ${resource}`);
+  }
+  return `${API_URL}/${segment}/${resource}`;
 };
 
 export const json = (status: number, body: unknown) =>
@@ -53,11 +54,6 @@ export const json = (status: number, body: unknown) =>
     status,
     headers: { 'Content-Type': 'application/json' },
   });
-
-export const errorEnvelope = (code: string, value: string) => ({
-  status: 'error',
-  errors: [{ type: 'error', code, value, id: 0 }],
-});
 
 export const flush = () =>
   act(async () => {
@@ -109,11 +105,7 @@ export const installShell = (
     const payload = document.createElement('script');
     payload.type = 'application/json';
     payload.id = 'ss-boot';
-    payload.textContent = JSON.stringify({
-      apiUrl: API_URL,
-      routerBase: '/sub/admin',
-      registry: {},
-    });
+    payload.textContent = JSON.stringify(BOOT);
     document.head.appendChild(payload);
   }
   const root = document.createElement('div');

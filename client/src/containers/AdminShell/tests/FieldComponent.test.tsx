@@ -109,3 +109,9 @@ test('FieldComponent imports a file again on the next mount after it failed', as
   expect(await screen.findByText(RETRIED)).toBeTruthy();
   expect(importer).toHaveBeenCalledTimes(2);
 });
+
+test('FieldComponent names the field in the placeholder when the schema has no component class', () => {
+  render(<FieldComponent field={{ ...makeField(), component: null }} value="Lamp" />);
+  expect(screen.getByText(/The component here \(Title\) failed to load/)).toBeTruthy();
+  expect(screen.queryByText(/\{component\}/)).toBeNull();
+});
