@@ -3,7 +3,7 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use LogicException;
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\SecurityAdmin;
 use SilverStripe\Admin\Api\ResourceRegistry;
@@ -29,7 +29,7 @@ class GenericModelAdminTest extends SapphireTest
 
     private function setConfig(array $servedClasses, array $modelAdmins): void
     {
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', $servedClasses);
         Config::modify()->set(MenuBuilder::class, 'served_model_admins', $modelAdmins);
     }

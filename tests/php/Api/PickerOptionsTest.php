@@ -3,7 +3,7 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\PickerOptionsTest\PickerGroupRecord;
 use SilverStripe\Admin\Tests\Api\PickerOptionsTest\PickerHiddenRecord;
@@ -41,7 +41,7 @@ class PickerOptionsTest extends ApiTestCase
     {
         parent::setUp();
         $module = 'picker-test';
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             [
                 'class' => PickerRecord::class,

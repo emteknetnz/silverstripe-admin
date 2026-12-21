@@ -2,7 +2,7 @@
 
 namespace SilverStripe\Admin\Tests\Api\ListTest;
 
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Core\Config\Config;
 
@@ -27,7 +27,7 @@ class ListFixtures
     public static function serve(): void
     {
         $module = 'list-test';
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             ['class' => ListRecord::class, 'module' => $module, 'name' => 'records', 'exclude' => [ListSubRecord::class]],
             ['class' => ListSubRecord::class, 'module' => $module, 'name' => 'sub-records'],

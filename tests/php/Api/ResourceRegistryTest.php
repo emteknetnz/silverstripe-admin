@@ -8,7 +8,7 @@ use SilverStripe\Admin\Api\ApiController;
 use SilverStripe\Admin\Api\ApiToken;
 use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ModuleRouteRegistry;
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestCategory;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestChild;
@@ -36,7 +36,7 @@ class ResourceRegistryTest extends SapphireTest
 
     private function setServedClasses(array $entries): void
     {
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', $entries);
         Config::modify()->set(MenuBuilder::class, 'served_model_admins', []);
     }

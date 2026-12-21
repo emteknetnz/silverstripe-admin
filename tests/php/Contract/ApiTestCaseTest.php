@@ -123,21 +123,21 @@ JSON;
     public function testRecorderWritesNormalisedFile(): void
     {
         Environment::setEnv('SS_CONTRACT_RECORD', '1');
-        $this->recordContractFixture(self::getNormalisationInput(), 'batch-action-result', 'normalised');
-        $this->assertSame(['batch-action-result.normalised.json'], $this->listFixtureFiles());
+        $this->recordContractFixture(self::getNormalisationInput(), 'batch-operation-result', 'normalised');
+        $this->assertSame(['batch-operation-result.normalised.json'], $this->listFixtureFiles());
         $this->assertSame(
             self::getNormalisedBytes(),
-            file_get_contents($this->fixtureDir . '/batch-action-result.normalised.json')
+            file_get_contents($this->fixtureDir . '/batch-operation-result.normalised.json')
         );
     }
 
     public function testSecondRecordingIsByteIdentical(): void
     {
         Environment::setEnv('SS_CONTRACT_RECORD', '1');
-        $path = $this->fixtureDir . '/batch-action-result.twice.json';
-        $this->recordContractFixture(self::getNormalisationInput(), 'batch-action-result', 'twice');
+        $path = $this->fixtureDir . '/batch-operation-result.twice.json';
+        $this->recordContractFixture(self::getNormalisationInput(), 'batch-operation-result', 'twice');
         $first = file_get_contents($path);
-        $this->recordContractFixture(self::getNormalisationInput(), 'batch-action-result', 'twice');
+        $this->recordContractFixture(self::getNormalisationInput(), 'batch-operation-result', 'twice');
         $second = file_get_contents($path);
         $this->assertSame($first, $second);
         $this->assertSame(self::getNormalisedBytes(), $second);

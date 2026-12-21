@@ -3,7 +3,7 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use SilverStripe\Admin\Api\RecordRepresenter;
+use SilverStripe\Admin\Api\Records\RecordRepresenter;
 use SilverStripe\Admin\Tests\Api\ListTest\ListClosedRecord;
 use SilverStripe\Admin\Tests\Api\ListTest\ListContextRecord;
 use SilverStripe\Admin\Tests\Api\ListTest\ListFixtures;

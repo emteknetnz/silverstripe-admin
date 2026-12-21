@@ -3,7 +3,7 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ApiController;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\ListBatchTest\BatchItem;
@@ -44,7 +44,7 @@ class ListBatchTest extends ApiTestCase
     {
         parent::setUp();
         $module = 'list-batch-test';
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             ['class' => BatchItem::class, 'module' => $module, 'name' => 'records'],
             ['class' => BatchOther::class, 'module' => $module, 'name' => 'others'],
@@ -168,7 +168,7 @@ class ListBatchTest extends ApiTestCase
         $this->assertSame('Other', BatchOther::get()->byID(ListBatchTest::OTHER_ID)->Title);
     }
 
-    public function testThrowableInOneItemIsActionFailedAndRollsThatItemBack(): void
+    public function testThrowableInOneItemIsOperationFailedAndRollsThatItemBack(): void
     {
         $this->expectProbeLog('error', '/Secret detail 42/');
         $this->actAs('editor');
@@ -181,7 +181,7 @@ class ListBatchTest extends ApiTestCase
         $this->assertCount(1, $body['errors']);
         $this->assertSame(0, $body['errors'][0]['index']);
         $this->assertSame($this->ids['A'], $body['errors'][0]['id']);
-        $this->assertSame('action_failed', $body['errors'][0]['code']);
+        $this->assertSame('operation_failed', $body['errors'][0]['code']);
         $this->assertStringNotContainsString('Secret detail', $body['errors'][0]['value']);
         $this->assertSame('A', $this->storedTitle($this->ids['A']));
         $this->assertSame('B2', $this->storedTitle($this->ids['B']));

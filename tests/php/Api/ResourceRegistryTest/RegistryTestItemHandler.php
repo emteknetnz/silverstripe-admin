@@ -3,9 +3,9 @@
 namespace SilverStripe\Admin\Tests\Api\ResourceRegistryTest;
 
 use SilverStripe\Admin\Api\ApiContext;
+use SilverStripe\Admin\Api\ApiController;
 use SilverStripe\Admin\Api\SubResourceItemHandler;
 use SilverStripe\Control\HTTPRequest;
-use SilverStripe\Control\RequestHandler;
 use SilverStripe\Dev\TestOnly;
 use SilverStripe\ORM\DataObject;
 
@@ -16,7 +16,7 @@ class RegistryTestItemHandler implements SubResourceItemHandler, TestOnly
         return true;
     }
 
-    public function readSubResource(HTTPRequest $request, ApiContext $context, string $item, RequestHandler $controller): array
+    public function readSubResource(HTTPRequest $request, ApiContext $context, string $item, ApiController $controller): array
     {
         return [];
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SilverStripe\Admin\Api;
 
 use LogicException;
+use SilverStripe\Admin\Api\Relations\RelationResolver;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
@@ -143,7 +144,7 @@ class ResourceRegistry
             $entries[$address] = $entry;
         }
         foreach ($entries as $entry) {
-            RelationResolver::singleton()->assertSegmentsDistinct($entry, $entries);
+            RelationResolver::singleton()->checkSegmentsDistinct($entry, $entries);
         }
         return $entries;
     }

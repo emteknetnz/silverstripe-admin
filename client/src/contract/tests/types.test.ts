@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, expectTypeOf, test } from 'vitest';
 import { generateTypes } from '../generateTypes';
 import type { CastHtml } from '../CastHtml';
-import type { FormField, FormSchemaAnswer, Html } from '../types';
+import type { ApiRoot, BatchOperationResult, FormField, FormSchemaAnswer, Html } from '../types';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const typesPath = path.resolve(here, '../types.ts');
@@ -94,4 +94,17 @@ test('FormSchemaAnswer fields are the recursive FormField', () => {
   } satisfies FormField;
   const field: FormField = { ...child, children: [child] };
   expect(field.children).toHaveLength(1);
+});
+
+type ResourceEntry = ApiRoot['modules'][string]['resources'][string];
+
+test('the API root resource entry and the batch result carry the operation names', () => {
+  expectTypeOf<ResourceEntry['operations']>().toEqualTypeOf<string[]>();
+  expectTypeOf<ResourceEntry['collectionOperations']>().toEqualTypeOf<
+    { name: string; needsBody: boolean }[]
+  >();
+  expectTypeOf<keyof ResourceEntry>().toEqualTypeOf<
+    'can' | 'columns' | 'operations' | 'collectionOperations'
+  >();
+  expectTypeOf<keyof BatchOperationResult>().toEqualTypeOf<'items' | 'removed' | 'errors'>();
 });

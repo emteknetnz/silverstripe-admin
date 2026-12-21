@@ -37,7 +37,6 @@ useReportDirty
 403 locale_forbidden
 403 session_required
 404 not_found
-409 job_not_complete
 409 already_localised
 409 not_archived
 412 edit_conflict
@@ -49,12 +48,12 @@ useReportDirty
 422 value_not_allowed
 422 class_not_served
 422 class_not_allowed
-422 action_not_available
+422 operation_not_available
 422 not_localised
 422 version_not_found
 422 invalid_parent
 422 not_published
-422 action_failed
+422 operation_failed
 428 precondition_required
 500 server_error
 

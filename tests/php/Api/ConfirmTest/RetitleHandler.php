@@ -3,14 +3,16 @@
 namespace SilverStripe\Admin\Tests\Api\ConfirmTest;
 
 use SilverStripe\Admin\Api\ApiContext;
+use SilverStripe\Admin\Api\Operations\RecordOperationHandler;
+use SilverStripe\Admin\Api\Records\RecordRepresenter;
 
-class RetitleHandler
+class RetitleHandler implements RecordOperationHandler
 {
-    public function handle(ApiContext $context, array $data): mixed
+    public function handle(ApiContext $context, array $data): array
     {
         $record = $context->getRecord();
         $record->Title = $data['Title'] ?? 'Retitled';
         $record->write();
-        return null;
+        return RecordRepresenter::singleton()->representWritten($context);
     }
 }

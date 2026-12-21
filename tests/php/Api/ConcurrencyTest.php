@@ -4,7 +4,7 @@ namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Api\ApiController;
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\ConcurrencyTest\ConcurrencyRecord;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
@@ -27,7 +27,7 @@ class ConcurrencyTest extends ApiTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             [
                 'class' => ConcurrencyRecord::class,

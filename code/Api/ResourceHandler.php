@@ -13,10 +13,7 @@ use SilverStripe\Control\HTTPResponse;
 interface ResourceHandler
 {
     /**
-     * Admin has already checked the login and, for a non-GET, the CSRF token.
-     *
-     * @param string $rest The path after <module>/<name> with no leading slash, '' for the resource itself,
-     *                     and ':<action>' with its colon for <module>/<name>:<action>
+     * @param string $rest The path after <module>/<name>: '' for the resource, 'items/3', or ':export' for an operation
      * @throws ApiException For a refusal. Answer 404 for an unknown path or method.
      */
     public function handleApiRequest(HTTPRequest $request, string $rest, ApiController $controller): HTTPResponse;

@@ -3,7 +3,7 @@
 namespace SilverStripe\Admin\Tests\Checks;
 
 use SilverStripe\Admin\Api\ResourceRegistry;
-use SilverStripe\Admin\Api\UnsupportedField;
+use SilverStripe\Admin\Api\Fields\UnsupportedField;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\Assets\Dev\TestAssetStore;

@@ -2,7 +2,7 @@
 
 namespace SilverStripe\Admin\Tests\Api;
 
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Dev\Probe\Probe;
 use SilverStripe\Admin\Tests\Api\LiveTableGuardTest\LiveGuardRecord;
@@ -24,7 +24,7 @@ class LiveTableGuardTest extends ApiTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             ['class' => LiveGuardRecord::class, 'module' => 'live-guard-test', 'name' => 'records'],
         ]);

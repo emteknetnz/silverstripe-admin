@@ -42,6 +42,7 @@ class ProbeErrorHandler extends MonologErrorHandler
                 return true;
             }
         }
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
         if (Sabotage::isOn('warnings')) {
             return true;
         }

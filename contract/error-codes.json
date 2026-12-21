@@ -17,7 +17,7 @@
     "session_required"
   ],
   "404": ["not_found"],
-  "409": ["job_not_complete", "already_localised", "not_archived"],
+  "409": ["already_localised", "not_archived"],
   "412": ["edit_conflict"],
   "415": ["unsupported_media_type"],
   "422": [
@@ -28,12 +28,12 @@
     "value_not_allowed",
     "class_not_served",
     "class_not_allowed",
-    "action_not_available",
+    "operation_not_available",
     "not_localised",
     "version_not_found",
     "invalid_parent",
     "not_published",
-    "action_failed"
+    "operation_failed"
   ],
   "428": ["precondition_required"],
   "500": ["server_error"]

@@ -4,7 +4,7 @@ namespace SilverStripe\Admin\Tests;
 
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use SilverStripe\Admin\Api\UnsupportedField;
+use SilverStripe\Admin\Api\Fields\UnsupportedField;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\ImportMapBuilder;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryChild;

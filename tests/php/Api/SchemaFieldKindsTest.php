@@ -5,7 +5,7 @@ namespace SilverStripe\Admin\Tests\Api;
 use Monolog\Handler\TestHandler;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\SchemaFieldKindsTest\KindsItem;
@@ -72,7 +72,7 @@ class SchemaFieldKindsTest extends ApiTestCase
         if ($withGroups) {
             $served[] = ['class' => Group::class, 'module' => 'framework', 'name' => 'groups'];
         }
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', $served);
         Config::modify()->set(MenuBuilder::class, 'served_model_admins', []);
     }

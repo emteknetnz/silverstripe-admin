@@ -6,6 +6,8 @@ namespace SilverStripe\Admin\Api;
 
 use Composer\InstalledVersions;
 use SilverStripe\Admin\AdminRootController;
+use SilverStripe\Admin\Api\Operations\OperationDefinition;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Security\Member;
@@ -32,8 +34,8 @@ class ApiRootBuilder
             $modules[$entry->getModule()]['resources'][$entry->getResourceName()] = [
                 'can' => ['view' => true, 'create' => $entry->canCreate($member)],
                 'columns' => $this->createColumns($entry),
-                'actions' => $this->createActionNames($entry),
-                'collectionActions' => $this->createCollectionActions($entry),
+                'operations' => $this->createOperationNames($entry),
+                'collectionOperations' => $this->createCollectionOperations($entry),
             ];
         }
         return [
@@ -54,22 +56,22 @@ class ApiRootBuilder
     /**
      * @return string[]
      */
-    private function createActionNames(ServedClass $entry): array
+    private function createOperationNames(ServedClass $entry): array
     {
-        $definitions = ActionRegistry::singleton()->findForResource($entry->getClassName(), false);
-        return array_values(array_unique(array_map(fn (ActionDefinition $definition) => $definition->getName(), $definitions)));
+        $definitions = OperationRegistry::singleton()->findForResource($entry->getClassName(), false);
+        return array_values(array_unique(array_map(fn (OperationDefinition $definition) => $definition->getName(), $definitions)));
     }
 
     /**
      * @return array<int, array{name: string, needsBody: bool}>
      */
-    private function createCollectionActions(ServedClass $entry): array
+    private function createCollectionOperations(ServedClass $entry): array
     {
-        $actions = [];
-        foreach (ActionRegistry::singleton()->findForResource($entry->getClassName(), true) as $definition) {
-            $actions[$definition->getName()] = ['name' => $definition->getName(), 'needsBody' => $definition->needsBody()];
+        $operations = [];
+        foreach (OperationRegistry::singleton()->findForResource($entry->getClassName(), true) as $definition) {
+            $operations[$definition->getName()] = ['name' => $definition->getName(), 'needsBody' => $definition->needsBody()];
         }
-        return array_values($actions);
+        return array_values($operations);
     }
 
     /**

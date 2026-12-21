@@ -3,7 +3,7 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaFile;
@@ -48,7 +48,7 @@ class SchemaTest extends ApiTestCase
             'silverstripe/htmleditor-tinymce:tests/php/TinyMCECombinedGeneratorTest/tinymce'
         );
         Config::modify()->set(TinyMCEConfig::class, 'editor_css', []);
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             [
                 'class' => SchemaRecord::class,

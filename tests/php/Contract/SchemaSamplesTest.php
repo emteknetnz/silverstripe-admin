@@ -10,7 +10,7 @@ class SchemaSamplesTest extends SapphireTest
 {
     protected $usesDatabase = false;
 
-    private const SCHEMA_NAMES = ['error', 'paged-list', 'type-list', 'plain-list', 'job', 'batch-action-result', 'list-batch-result', 'tree-node', 'tree-children', 'ss-boot', 'api-root', 'menu', 'form-schema', 'record', 'sudo-mode', 'candidate-list', 'password-strength', 'list-item', 'api-token', 'api-token-list', 'url-segment', 'anchor-list', 'version-list', 'archive-list', 'archive-restore', 'login-session-list', 'usage-list', 'report-detail', 'report-rows', 'form-values'];
+    private const SCHEMA_NAMES = ['error', 'paged-list', 'type-list', 'plain-list', 'batch-operation-result', 'list-batch-result', 'tree-node', 'tree-children', 'ss-boot', 'api-root', 'menu', 'form-schema', 'record', 'sudo-mode', 'candidate-list', 'password-strength', 'list-item', 'api-token', 'api-token-list', 'url-segment', 'anchor-list', 'version-list', 'archive-list', 'archive-restore', 'login-session-list', 'usage-list', 'report-detail', 'report-rows', 'form-values', 'removed-record'];
 
     private const VALID_PATTERN = '/^valid\.[a-z0-9-]+\.json$/';
 
@@ -111,6 +111,70 @@ class SchemaSamplesTest extends SapphireTest
             }
             $this->assertStringStartsWith('/', $error['path']);
         }
+    }
+
+    public static function provideApiRootInvalidSample(): array
+    {
+        return [
+            'can key' => [
+                'file' => 'invalid.additionalProperties.can-edit-key.json',
+                'expected' => [['additionalProperties', '/modules/cms/resources/pages/can']],
+            ],
+            'config api url' => [
+                'file' => 'invalid.additionalProperties.config-api-url.json',
+                'expected' => [['additionalProperties', '/config']],
+            ],
+            'collection operation missing needs body' => [
+                'file' => 'invalid.required.collection-operation-missing-needs-body.json',
+                'expected' => [['required', '/modules/cms/resources/pages/collectionOperations/0']],
+            ],
+            'column missing title' => [
+                'file' => 'invalid.required.column-missing-title.json',
+                'expected' => [['required', '/modules/cms/resources/pages/columns/0']],
+            ],
+        ];
+    }
+
+    #[DataProvider('provideApiRootInvalidSample')]
+    public function testApiRootInvalidSample(string $file, array $expected): void
+    {
+        $json = file_get_contents(self::getSamplesDir() . "/api-root/$file");
+        $result = (new ContractValidator())->validate($json, 'api-root');
+        $this->assertSame($expected, array_map(fn (array $error) => [$error['keyword'], $error['path']], $result));
+    }
+
+    public static function provideRemovedRecordSchemaTakesOnlyAnIntegerId(): array
+    {
+        return [
+            'valid' => [
+                'json' => '{"id": 12}',
+                'keyword' => null,
+            ],
+            'extra key' => [
+                'json' => '{"id": 12, "Title": "x"}',
+                'keyword' => 'additionalProperties',
+            ],
+            'missing id' => [
+                'json' => '{}',
+                'keyword' => 'required',
+            ],
+            'string id' => [
+                'json' => '{"id": "12"}',
+                'keyword' => 'type',
+            ],
+        ];
+    }
+
+    #[DataProvider('provideRemovedRecordSchemaTakesOnlyAnIntegerId')]
+    public function testRemovedRecordSchemaTakesOnlyAnIntegerId(string $json, ?string $keyword): void
+    {
+        $result = (new ContractValidator())->validate($json, 'removed-record');
+        if ($keyword === null) {
+            $this->assertSame([], $result);
+            return;
+        }
+        $this->assertNotEmpty($result);
+        $this->assertContains($keyword, array_column($result, 'keyword'));
     }
 
     private static function getSchemaDir(): string

@@ -187,11 +187,19 @@ class ServedClass
     }
 
     /**
-     * A key of the relation config of the entry, such as link_existing or remove, or the default when it is not set.
+     * Whether the entry lets a relation link an existing record, or the default when it does not say.
      */
-    public function getRelationConfig(string $relation, string $key, mixed $default): mixed
+    public function canRelationLinkExisting(string $relation, bool $default): bool
     {
-        return $this->config['relations'][$relation][$key] ?? $default;
+        return $this->config['relations'][$relation]['link_existing'] ?? $default;
+    }
+
+    /**
+     * How the entry removes a record from a relation, such as unlink or delete, or the default when it does not say.
+     */
+    public function getRelationRemove(string $relation, string $default): string
+    {
+        return $this->config['relations'][$relation]['remove'] ?? $default;
     }
 
     /**

@@ -291,9 +291,9 @@ class ApiRoutesTest extends SapphireTest
             'POST /admin/api/framework/groups/{id}/members' => 'record',
             'GET /admin/api/framework/groups/{id}/members/types' => 'type-list',
             'PATCH /admin/api/framework/groups/{id}/members' => 'plain-list',
-            'POST /admin/api/framework/members:unlock' => 'batch-action-result',
-            'POST /admin/api/framework/members:change-password' => 'batch-action-result',
-            'POST /admin/api/framework/members:set-password' => 'batch-action-result',
+            'POST /admin/api/framework/members:unlock' => 'batch-operation-result',
+            'POST /admin/api/framework/members:change-password' => 'batch-operation-result',
+            'POST /admin/api/framework/members:set-password' => 'batch-operation-result',
             'GET /admin/api/cms/pages/types' => 'type-list',
             'GET /admin/api/cms/pages/{id}/types' => 'type-list',
             'GET /admin/api/cms/pages/{id}/children' => 'paged-list',
@@ -348,27 +348,27 @@ class ApiRoutesTest extends SapphireTest
         $this->assertNull($found['body']);
     }
 
-    public static function providePageActionAndAnchorsRoutes(): array
+    public static function providePageOperationAndAnchorsRoutes(): array
     {
         $record = 'POST /admin/api/cms/pages/{id}:';
         $batch = 'POST /admin/api/cms/pages:';
         return [
             'publish' => ['label' => $record . 'publish', 'schema' => 'record', 'writesLive' => true, 'isBatch' => false],
             'unpublish' => ['label' => $record . 'unpublish', 'schema' => 'record', 'writesLive' => true, 'isBatch' => false],
-            'archive' => ['label' => $record . 'archive', 'schema' => 'record', 'writesLive' => true, 'isBatch' => false],
+            'archive' => ['label' => $record . 'archive', 'schema' => 'removed-record', 'writesLive' => true, 'isBatch' => false],
             'duplicate' => ['label' => $record . 'duplicate', 'schema' => 'record', 'writesLive' => false, 'isBatch' => false],
             'move' => ['label' => $record . 'move', 'schema' => 'record', 'writesLive' => false, 'isBatch' => false],
-            'batch publish' => ['label' => $batch . 'publish', 'schema' => 'batch-action-result', 'writesLive' => true, 'isBatch' => true],
-            'batch unpublish' => ['label' => $batch . 'unpublish', 'schema' => 'batch-action-result', 'writesLive' => true, 'isBatch' => true],
-            'batch archive' => ['label' => $batch . 'archive', 'schema' => 'batch-action-result', 'writesLive' => true, 'isBatch' => true],
-            'batch duplicate' => ['label' => $batch . 'duplicate', 'schema' => 'batch-action-result', 'writesLive' => false, 'isBatch' => true],
-            'batch move' => ['label' => $batch . 'move', 'schema' => 'batch-action-result', 'writesLive' => false, 'isBatch' => true],
+            'batch publish' => ['label' => $batch . 'publish', 'schema' => 'batch-operation-result', 'writesLive' => true, 'isBatch' => true],
+            'batch unpublish' => ['label' => $batch . 'unpublish', 'schema' => 'batch-operation-result', 'writesLive' => true, 'isBatch' => true],
+            'batch archive' => ['label' => $batch . 'archive', 'schema' => 'batch-operation-result', 'writesLive' => true, 'isBatch' => true],
+            'batch duplicate' => ['label' => $batch . 'duplicate', 'schema' => 'batch-operation-result', 'writesLive' => false, 'isBatch' => true],
+            'batch move' => ['label' => $batch . 'move', 'schema' => 'batch-operation-result', 'writesLive' => false, 'isBatch' => true],
             'anchors' => ['label' => 'GET /admin/api/cms/pages/{id}/anchors', 'schema' => 'anchor-list', 'writesLive' => false, 'isBatch' => false],
         ];
     }
 
-    #[DataProvider('providePageActionAndAnchorsRoutes')]
-    public function testPageActionAndAnchorsRoutes(string $label, string $schema, bool $writesLive, bool $isBatch): void
+    #[DataProvider('providePageOperationAndAnchorsRoutes')]
+    public function testPageOperationAndAnchorsRoutes(string $label, string $schema, bool $writesLive, bool $isBatch): void
     {
         $found = null;
         foreach (ApiRoutes::routes() as $route) {
@@ -393,12 +393,12 @@ class ApiRoutesTest extends SapphireTest
     public function testTheBodyOfABatchRouteNamesTheSampleRecordOfItsResource(): void
     {
         $samples = json_decode(file_get_contents(__DIR__ . '/../../../../../../jig/route-samples.json'), true, flags: JSON_THROW_ON_ERROR);
-        $actions = ['change-password', 'set-password', 'unlock'];
+        $operations = ['change-password', 'set-password', 'unlock'];
         $checked = 0;
         foreach (ApiRoutes::routes() as $route) {
             $template = $route['template'];
             $resource = null;
-            if ($route['method'] === 'POST' && preg_match('#^/admin/api/([^/]+/[^/:]+):(.+)$#', $template, $matches) && in_array($matches[2], $actions, true)) {
+            if ($route['method'] === 'POST' && preg_match('#^/admin/api/([^/]+/[^/:]+):(.+)$#', $template, $matches) && in_array($matches[2], $operations, true)) {
                 $resource = $matches[1];
                 $expected = ['ids' => [(int) $samples['{id}@' . $resource]]];
             } elseif ($route['method'] === 'PATCH' && preg_match('#^/admin/api/(framework/[^/]+)$#', $template, $matches)) {

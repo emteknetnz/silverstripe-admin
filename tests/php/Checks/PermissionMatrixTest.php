@@ -322,7 +322,7 @@ class PermissionMatrixTest extends ApiTestCase
                 'samples' => $samples,
                 'expected' => '/admin/api/framework/members/3',
             ],
-            'action of the resource' => [
+            'operation of the resource' => [
                 'template' => '/admin/api/framework/members/{id}:unlock',
                 'samples' => $samples,
                 'expected' => '/admin/api/framework/members/3:unlock',
@@ -342,7 +342,7 @@ class PermissionMatrixTest extends ApiTestCase
                 'samples' => $samples,
                 'expected' => '/admin/api/framework/members',
             ],
-            'collection action without a placeholder' => [
+            'collection operation without a placeholder' => [
                 'template' => '/admin/api/framework/members:password-strength',
                 'samples' => $samples,
                 'expected' => '/admin/api/framework/members:password-strength',

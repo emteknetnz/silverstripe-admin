@@ -2,7 +2,7 @@
 
 namespace SilverStripe\Admin\Tests\Api\RecordResolverTest;
 
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Security\Group;
@@ -29,7 +29,7 @@ trait ResolverFixtures
         ResolverRecord::$canViewCalls = 0;
         ResolverSecuredRecord::$canViewCalls = 0;
         $module = 'resolver-test';
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             ['class' => ResolverRecord::class, 'module' => $module, 'name' => 'records', 'exclude' => [ResolverExcludedRecord::class]],
             ['class' => ResolverExcludedRecord::class, 'module' => $module, 'name' => 'excluded-records'],

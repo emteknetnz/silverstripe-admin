@@ -5,9 +5,8 @@ After:
 ---
 SilverStripe\ORM\DataObject:
   extensions:
-    - SilverStripe\Admin\Api\WritableFieldsExtension
-    - SilverStripe\Admin\Api\KeptFieldsExtension
-    - SilverStripe\Admin\Api\ClassChangeExtension
+    - SilverStripe\Admin\Api\Extensions\WritableFieldsExtension
+    - SilverStripe\Admin\Api\Extensions\KeptFieldsExtension
 ---
 Name: adminmenuapi
 After:

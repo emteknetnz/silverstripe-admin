@@ -2,7 +2,7 @@
 
 namespace SilverStripe\Admin\Tests\Contract;
 
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ApiController;
 use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ResourceRegistry;
@@ -34,7 +34,7 @@ class ShellFixturesTest extends ApiTestCase
     {
         parent::setUp();
         DBDatetime::set_mock_now('2000-01-01 00:00:00');
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(MenuBuilder::class, 'served_model_admins', [SecurityAdmin::class, FieldsAdmin::class]);
         foreach (CMSMenu::get_menu_items() as $code => $item) {
             $controller = (string) $item->controller;

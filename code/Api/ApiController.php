@@ -6,6 +6,10 @@ namespace SilverStripe\Admin\Api;
 
 use Psr\Log\LoggerInterface;
 use SilverStripe\Admin\AdminRootController;
+use SilverStripe\Admin\Api\Forms\RecordlessFormHandler;
+use SilverStripe\Admin\Api\Forms\ServedFormFactory;
+use SilverStripe\Admin\Api\Records\RecordRepresenter;
+use SilverStripe\Admin\Api\Records\RecordResolver;
 use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\HTTPRequest;
@@ -15,8 +19,6 @@ use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\ORM\DataObject;
-use SilverStripe\ORM\ManyManyList;
-use SilverStripe\ORM\ManyManyThroughList;
 use SilverStripe\Security\Authenticator;
 use SilverStripe\Security\Security;
 use SilverStripe\Security\SecurityToken;
@@ -62,7 +64,7 @@ class ApiController extends Controller
         'PATCH $Module!/$Resource!' => 'patchResource',
         'POST $Module!/$Resource!/$ID!/children' => 'createHierarchyChild',
         'POST $Module!/$Resource!/$ID!/$Relation!' => 'createChild',
-        'POST $Module!/$Resource!/$ID!' => 'runRecordAction',
+        'POST $Module!/$Resource!/$ID!' => 'runRecordOperation',
         'POST $Module!/$Resource!' => 'createRecord',
         'DELETE $Module!/$Resource!/$ID!' => 'deleteRecord',
     ];
@@ -105,7 +107,7 @@ class ApiController extends Controller
         'patchResource' => true,
         'updateRecord' => true,
         'createRecord' => true,
-        'runRecordAction' => true,
+        'runRecordOperation' => true,
         'deleteRecord' => true,
         'listRelation' => true,
         'readSubResource' => true,
@@ -132,8 +134,9 @@ class ApiController extends Controller
                 $previousUser = Security::getCurrentUser();
                 try {
                     $this->authenticate($request);
+                    // Jig sabotage switch, removed before the pull requests (see Sabotage)
                     if (!$this->isBearerRequest && !Sabotage::isOn('no-csrf') && !in_array($request->httpMethod(), ['GET', 'HEAD'], true)) {
-                        $this->assertValidCsrfToken($request);
+                        $this->checkValidCsrfToken($request);
                     }
                     return parent::handleRequest($request);
                 } finally {
@@ -173,7 +176,7 @@ class ApiController extends Controller
             if ($this->resourceRest !== '') {
                 $request->shift(substr_count($this->resourceRest, '/') + 1);
             }
-            // <name>:<action> reaches the handler as ':<action>', so it differs from the item <name>/<action>
+            // <name>:<operation> reaches the handler as ':<operation>', so it differs from the item <name>/<action>
             $colon = strpos($segments[1], ':');
             if ($colon !== false) {
                 $this->resourceRest = substr($segments[1], $colon) . ($this->resourceRest === '' ? '' : '/' . $this->resourceRest);
@@ -225,7 +228,7 @@ class ApiController extends Controller
 
     public function activateSudoMode(HTTPRequest $request): HTTPResponse
     {
-        $this->assertSession();
+        $this->checkSession();
         $data = $this->parseJsonBody($request);
         $password = $data['password'] ?? null;
         if (!is_string($password) || $password === '' || !$this->isPasswordOfCurrentUser($password)) {
@@ -251,7 +254,7 @@ class ApiController extends Controller
 
     public function createToken(HTTPRequest $request): HTTPResponse
     {
-        $this->assertSession();
+        $this->checkSession();
         if (!$this->getSudoModeService()->check($request->getSession())) {
             throw new ApiException(
                 403,
@@ -318,8 +321,8 @@ class ApiController extends Controller
      */
     public function validateForm(HTTPRequest $request): HTTPResponse
     {
-        [$name, $action] = array_pad(explode(':', (string) $request->latestParam('Name'), 2), 2, '');
-        if ($action !== 'validate') {
+        [$name, $operation] = array_pad(explode(':', (string) $request->latestParam('Name'), 2), 2, '');
+        if ($operation !== 'validate') {
             throw $this->createNotFound();
         }
         $body = RecordlessFormHandler::singleton()->validate($request, $name, $this);
@@ -328,409 +331,117 @@ class ApiController extends Controller
 
     public function getRecord(HTTPRequest $request): HTTPResponse
     {
-        $context = RecordResolver::singleton()->resolveRecord(
-            $request,
-            (string) $request->latestParam('Module'),
-            (string) $request->latestParam('Resource'),
-            (string) $request->latestParam('ID')
-        );
-        $data = RecordRepresenter::singleton()->represent($context);
-        return $this->createJsonResponse(200, $data)
-            ->addHeader('ETag', $data['meta']['etag'])
-            ->addHeader('Cache-Control', 'no-store');
+        return RecordRouteHandler::create($this)->getRecord($request);
     }
 
-    /**
-     * The paged list of a resource. A singleton has no list, so its address answers its record.
-     */
     public function listRecords(HTTPRequest $request): HTTPResponse
     {
-        $module = (string) $request->latestParam('Module');
-        $resource = (string) $request->latestParam('Resource');
-        $served = ResourceRegistry::singleton()->findByAddress($module, $resource);
-        if ($served && $served->isSingleton()) {
-            return $this->getRecord($request);
-        }
-        if ($request->getVar('context') !== null) {
-            $body = OptionsResolver::singleton()->list($request, $this, $module, $resource, Security::getCurrentUser());
-            return $this->createJsonResponse(200, $body)->addHeader('Cache-Control', 'no-store');
-        }
-        $entry = RecordResolver::singleton()->resolveCollection($request, $module, $resource);
-        $body = RecordLister::create()->list($request, $entry, Security::getCurrentUser());
-        return $this->createJsonResponse(200, $body)->addHeader('Cache-Control', 'private');
+        return RecordRouteHandler::create($this)->listRecords($request);
     }
 
-    /**
-     * PATCH /<resource>: the list batch of a resource, or the record write of a singleton
-     */
     public function patchResource(HTTPRequest $request): HTTPResponse
     {
-        $served = ResourceRegistry::singleton()->findByAddress(
-            (string) $request->latestParam('Module'),
-            (string) $request->latestParam('Resource')
-        );
-        return $served && !$served->isSingleton() ? $this->runListBatch($request) : $this->updateRecord($request);
+        return RecordRouteHandler::create($this)->patchResource($request);
     }
 
     public function updateRecord(HTTPRequest $request): HTTPResponse
     {
-        $context = RecordResolver::singleton()->resolveRecord(
-            $request,
-            (string) $request->latestParam('Module'),
-            (string) $request->latestParam('Resource'),
-            (string) $request->latestParam('ID')
-        );
-        if (!$context->canEdit()) {
-            throw new ApiException(403, 'forbidden', _t(__CLASS__ . '.FORBIDDEN_EDIT', 'You cannot edit this record.'));
-        }
-        $this->assertSudoMode($request, $context->getRecord());
-        $this->assertIfMatch($request, $context);
-        $this->patchRecord($context, $this->parseJsonBody($request));
-        return $this->createWrittenResponse(200, $context);
+        return RecordRouteHandler::create($this)->updateRecord($request);
     }
 
     /**
-     * Writes the sent keys of a PATCH to the record of the context, and its position, in one transaction.
-     *
      * @param array<string, mixed> $data The decoded JSON object
      * @throws ApiException 422 for a refused key or a validation failure, and nothing is written
      */
     public function patchRecord(ApiContext $context, array $data): void
     {
-        $entry = $context->getEntry();
-        if ($entry->isHierarchy()) {
-            HierarchyResolver::singleton()->assertNoPositionKey($entry, $data);
-        }
-        $sortKey = $entry->getExplicitSort();
-        $position = null;
-        if ($sortKey !== null && $entry->getGroupField() !== null && array_key_exists($sortKey, $data)) {
-            $position = PositionWriter::singleton()->parsePosition($data[$sortKey], $sortKey);
-            unset($data[$sortKey]);
-        }
-        $form = ServedFormFactory::singleton()->createForm($context, $this);
-        if (ClassChanger::singleton()->isClassChange($context, $data)) {
-            ClassChanger::singleton()->change($context, $form, $data);
-            return;
-        }
-        $writer = RecordWriter::create();
-        $writer->inTransaction(function () use ($writer, $context, $form, $data, $position, $entry) {
-            if ($data || $position === null) {
-                $writer->write($context, $form, $data);
-            }
-            if ($position !== null) {
-                PositionWriter::singleton()->moveRecord($entry, $context->getRecord(), $position);
-            }
-        });
-    }
-
-    /**
-     * PATCH /<resource> with {"items": [...]}: each item a partial PATCH of its record, each in its own transaction
-     */
-    private function runListBatch(HTTPRequest $request): HTTPResponse
-    {
-        $entry = RecordResolver::singleton()->resolveCollection(
-            $request,
-            (string) $request->latestParam('Module'),
-            (string) $request->latestParam('Resource')
-        );
-        $this->assertSudoMode($request, DataObject::singleton($entry->getClassName()));
-        $batch = ListBatch::singleton();
-        $answer = $batch->run($this, $entry, $batch->parseItems($this->parseJsonBody($request)), Security::getCurrentUser());
-        return $this->createJsonResponse(200, $answer)->addHeader('Cache-Control', 'no-store');
+        RecordRouteHandler::create($this)->patchRecord($context, $data);
     }
 
     public function createRecord(HTTPRequest $request): HTTPResponse
     {
-        if (str_contains((string) $request->latestParam('Resource'), ':')) {
-            return $this->runCollectionAction($request);
-        }
-        $module = (string) $request->latestParam('Module');
-        $resource = (string) $request->latestParam('Resource');
-        $served = ResourceRegistry::singleton()->findByAddress($module, $resource);
-        $uploader = $served ? $this->createUploader($request, $served) : null;
-        if ($uploader) {
-            return $this->createUpload($uploader, $request, RecordResolver::singleton()->resolveCollection($request, $module, $resource), null);
-        }
-        return $this->createNewRecord($request);
+        return RecordRouteHandler::create($this)->createRecord($request);
     }
 
-    /**
-     * POST /<resource>/<id>/children
-     */
     public function createHierarchyChild(HTTPRequest $request): HTTPResponse
     {
-        $parent = $this->resolveHierarchyParent($request);
-        $uploader = $this->createUploader($request, $parent->getEntry());
-        if ($uploader) {
-            return $this->createUpload($uploader, $request, $parent->getEntry(), $parent->getRecord());
-        }
-        return $this->createNewRecord($request, $parent->getRecord());
+        return RecordRouteHandler::create($this)->createHierarchyChild($request);
     }
 
-    /**
-     * The uploader of the entry, when the request is an upload: its body is not JSON.
-     */
-    private function createUploader(HTTPRequest $request, ServedClass $entry): ?UploadHandler
-    {
-        $class = $entry->getUploaderClass();
-        $isJson = str_starts_with(strtolower((string) $request->getHeader('Content-Type')), 'application/json');
-        return $class === null || $isJson ? null : Injector::inst()->get($class);
-    }
-
-    /**
-     * An upload at the root, or below the parent of a hierarchy resource. The answer reads the new record the way
-     * the uploader's context says, and its Location is the address of that reading.
-     */
-    private function createUpload(UploadHandler $uploader, HTTPRequest $request, ServedClass $entry, ?DataObject $parent): HTTPResponse
-    {
-        $context = $uploader->upload($request, $entry, Security::getCurrentUser(), $parent);
-        $data = $this->representWritten($context);
-        return $this->createJsonResponse(201, $data)
-            ->addHeader('ETag', $data['meta']['etag'])
-            ->addHeader('Cache-Control', 'no-store')
-            ->addHeader('Location', $data['links']['self']);
-    }
-
-    /**
-     * GET /<resource>/types and GET /<resource>/<id>/types: the classes that may be created at the root or below a record
-     */
     public function listHierarchyTypes(HTTPRequest $request): HTTPResponse
     {
-        $member = Security::getCurrentUser();
-        if ($request->latestParam('ID') === null) {
-            $entry = RecordResolver::singleton()->resolveCollection(
-                $request,
-                (string) $request->latestParam('Module'),
-                (string) $request->latestParam('Resource')
-            );
-            $parent = null;
-        } else {
-            $context = $this->resolveHierarchyParent($request);
-            $entry = $context->getEntry();
-            $parent = $context->getRecord();
-        }
-        if (!$entry->isHierarchy()) {
-            throw $this->createNotFound();
-        }
-        return $this->createTypesResponse(HierarchyResolver::singleton()->listTypes($entry, $member, $parent));
+        return RecordRouteHandler::create($this)->listHierarchyTypes($request);
     }
 
-    /**
-     * GET /<resource>/<id>/children: the viewable children, and the ancestors of the parent with the parent
-     */
     public function listChildren(HTTPRequest $request): HTTPResponse
     {
-        $parent = $this->resolveHierarchyParent($request);
-        $entry = $parent->getEntry();
-        $sort = $entry->getExplicitSort();
-        $member = $parent->getMember();
-        $body = RecordLister::create()->list(
-            $request,
-            $entry,
-            $member,
-            DataObject::get($entry->getClassName())->filter($entry->getGroupField(), $parent->getRecord()->ID),
-            $sort === null ? [] : [$sort => 'ASC']
-        );
-        $body['meta'] = ['ancestors' => HierarchyResolver::singleton()->findAncestors($parent->getRecord(), $member, true)];
-        return $this->createJsonResponse(200, $body)->addHeader('Cache-Control', 'private');
+        return RecordRouteHandler::create($this)->listChildren($request);
     }
 
-    private function resolveHierarchyParent(HTTPRequest $request): ApiContext
+    public function deleteRecord(HTTPRequest $request): HTTPResponse
     {
-        $parent = $this->resolveRelationParent($request);
-        return $parent->getEntry()->isHierarchy() ? $parent : throw $this->createNotFound();
+        return RecordRouteHandler::create($this)->deleteRecord($request);
     }
 
-    /**
-     * A create at the root, or below the parent of a hierarchy resource.
-     */
-    private function createNewRecord(HTTPRequest $request, ?DataObject $parent = null): HTTPResponse
+    public function getSchema(HTTPRequest $request): HTTPResponse
     {
-        // The class is read before the body is checked, so a user who cannot create gets 403 for any body
-        $sent = json_decode((string) $request->getBody(), true);
-        $class = is_array($sent) && is_string($sent['ClassName'] ?? null) ? $sent['ClassName'] : null;
-        $context = RecordResolver::singleton()->resolveNew(
-            $request,
-            (string) $request->latestParam('Module'),
-            (string) $request->latestParam('Resource'),
-            $class,
-            $parent
-        );
-        $this->assertSudoMode($request, $context->getRecord());
-        $data = $this->parseJsonBody($request);
-        unset($data['ClassName']);
-        if ($context->getEntry()->isHierarchy()) {
-            HierarchyResolver::singleton()->assertNoGroupField($context->getEntry(), $data);
-        }
-        $form = ServedFormFactory::singleton()->createForm($context, $this);
-        RecordWriter::create()->write($context, $form, $data);
-        $record = $context->getRecord();
-        return $this->createWrittenResponse(201, $context)
-            ->addHeader('Location', $context->getEntry()->getRecordLink($record));
+        return RecordRouteHandler::create($this)->getSchema($request);
     }
 
-    /**
-     * POST /<resource>/<id>:<action>
-     */
-    public function runRecordAction(HTTPRequest $request): HTTPResponse
+    public function getNewSchema(HTTPRequest $request): HTTPResponse
     {
-        $parts = explode(':', (string) $request->latestParam('ID'), 2);
-        if (count($parts) !== 2) {
-            throw $this->createNotFound();
-        }
-        [$id, $name] = $parts;
-        $context = RecordResolver::singleton()->resolveRecord(
-            $request,
-            (string) $request->latestParam('Module'),
-            (string) $request->latestParam('Resource'),
-            $id
-        );
-        $registry = ActionRegistry::singleton();
-        $definition = $registry->findRecordAction($name, $context->getRecord()::class);
-        if (!$definition) {
-            throw $registry->isDeclared($name)
-                ? $this->createActionNotAvailable()
-                : $this->createNotFound();
-        }
-        $runner = ActionRunner::singleton();
-        $runner->assertRecordAllowed($definition, $context);
-        $this->assertSudoMode($request, $context->getRecord());
-        $this->assertIfMatch($request, $context);
-        $result = $runner->runRecordAction($definition, $context, $this->parseJsonBody($request));
-        return $this->createActionResponse($context, $result);
+        return RecordRouteHandler::create($this)->getNewSchema($request);
     }
 
-    /**
-     * POST /<resource>:<action>
-     */
-    private function runCollectionAction(HTTPRequest $request): HTTPResponse
+    public function runRecordOperation(HTTPRequest $request): HTTPResponse
     {
-        [$resource, $name] = explode(':', (string) $request->latestParam('Resource'), 2);
-        $entry = RecordResolver::singleton()->resolveCollection($request, (string) $request->latestParam('Module'), $resource);
-        $definition = ActionRegistry::singleton()->findCollectionAction($name, $entry->getClassName());
-        if (!$definition) {
-            return $this->runBatchAction($request, $entry, $name);
-        }
-        $member = Security::getCurrentUser();
-        ActionRunner::singleton()->assertCollectionAllowed($definition, $entry, $member);
-        $this->assertSudoMode($request, DataObject::singleton($entry->getClassName()));
-        return ActionRunner::singleton()->runCollectionAction($definition, $this->parseJsonBody($request), $member);
+        return OperationRouteHandler::create($this)->runRecordOperation($request);
     }
 
-    /**
-     * POST /<resource>:<action> with {"ids": [...]}: a record action on each record
-     */
-    private function runBatchAction(HTTPRequest $request, ServedClass $entry, string $name): HTTPResponse
-    {
-        if ($entry->isSingleton() || !ActionRegistry::singleton()->isRecordActionOfResource($name, $entry->getClassName())) {
-            throw $this->createNotFound();
-        }
-        $this->assertSudoMode($request, DataObject::singleton($entry->getClassName()));
-        $batch = ActionBatch::singleton();
-        [$ids, $data] = $batch->parseBody($this->parseJsonBody($request));
-        $answer = $batch->run(
-            $entry,
-            $name,
-            $ids,
-            $data,
-            Security::getCurrentUser(),
-            fn (DataObject $record) => $this->assertSudoMode($request, $record)
-        );
-        return $this->createJsonResponse(200, $answer)->addHeader('Cache-Control', 'no-store');
-    }
-
-    /**
-     * GET /<resource>/<id>/<name>: a sub-resource list, which wins over a relation of the same segment, or a relation list
-     */
     public function listRelation(HTTPRequest $request): HTTPResponse
     {
-        $parent = $this->resolveRelationParent($request);
-        $segment = (string) $request->latestParam('Relation');
-        $subResource = ModuleRouteRegistry::singleton()->getSubResources()[$segment] ?? null;
-        if ($subResource) {
-            $handler = isset($subResource['list']) ? Injector::inst()->get($subResource['list']) : null;
-            if (!$handler || !$handler->appliesTo($parent->getRecord())) {
-                throw $this->createNotFound();
-            }
-            return $this->createJsonResponse(200, $handler->listSubResource($request, $parent, $this))
-                ->addHeader('Cache-Control', 'private');
-        }
-        [$name, $kind, , $childEntry] = $this->findRelation($parent, $segment);
-        $member = $parent->getMember();
-        $writer = RelationWriter::singleton();
-        $writer->assertOffered($parent, $name, false);
-        if (!$childEntry->canViewCollection($member)) {
-            throw new ApiException(403, 'forbidden', _t(__CLASS__ . '.FORBIDDEN_VIEW', 'You cannot view this collection.'));
-        }
-        $list = $writer->createList($parent->getRecord(), $kind, $name);
-        $fields = $writer->findJoinFields($list);
-        $body = RecordLister::create()->list(
-            $request,
-            $childEntry,
-            $member,
-            $list,
-            $writer->createDefaultOrder($parent, $childEntry, $name, $list),
-            fn (array $item, DataObject $child) => $fields ? $item + ['join' => $writer->readJoin($list, $child, $fields)] : $item
-        );
-        return $this->createJsonResponse(200, $body)->addHeader('Cache-Control', 'private');
+        return RelationRouteHandler::create($this)->listRelation($request);
     }
 
-    /**
-     * GET /<resource>/<id>/<name>/<item>: the item of a sub-resource that has an item handler
-     */
     public function readSubResource(HTTPRequest $request): HTTPResponse
     {
-        $parent = $this->resolveRelationParent($request);
-        $subResource = ModuleRouteRegistry::singleton()->getSubResources()[(string) $request->latestParam('Relation')] ?? null;
-        $handler = isset($subResource['item']) ? Injector::inst()->get($subResource['item']) : null;
-        if (!$handler || !$handler->appliesTo($parent->getRecord())) {
-            throw $this->createNotFound();
-        }
-        return $this->createJsonResponse(200, $handler->readSubResource($request, $parent, (string) $request->latestParam('Child'), $this))
-            ->addHeader('Cache-Control', 'private');
+        return RelationRouteHandler::create($this)->readSubResource($request);
     }
 
-    /**
-     * PUT /<resource>/<id>/<relation>/<child>
-     */
     public function linkChild(HTTPRequest $request): HTTPResponse
     {
-        [$parent, $name, $kind, $childClass, $childEntry] = $this->resolveRelationWrite($request);
-        $child = $this->resolveRelationChild($request, $childEntry, $childClass);
-        $member = $parent->getMember();
-        if ($kind === 'has_many') {
-            if (!$child->canEdit($member)) {
-                throw new ApiException(403, 'forbidden', _t(__CLASS__ . '.FORBIDDEN_EDIT', 'You cannot edit this record.'));
-            }
-            $this->assertSudoMode($request, $child);
-        }
-        $this->assertIfMatch($request, $parent);
-        $writer = RelationWriter::singleton();
-        $list = $writer->createList($parent->getRecord(), $kind, $name);
-        $values = $writer->parseJoin($this->parseJsonBody($request, true), $writer->findJoinFields($list));
-        RecordWriter::create()->inTransaction(function () use ($writer, $list, $child, $values) {
-            $guard = LiveTableGuard::singleton();
-            $liveBefore = $guard->snapshot($child);
-            $writer->link($list, $child, $values);
-            $guard->assertUnchanged($child, $liveBefore);
-        });
-        return HTTPResponse::create('', 204);
+        return RelationRouteHandler::create($this)->linkChild($request);
     }
 
-    /**
-     * GET /<resource>/<id>/<relation>/types: the classes a child of the relation may have
-     */
     public function listChildTypes(HTTPRequest $request): HTTPResponse
     {
-        $parent = $this->resolveRelationParent($request);
-        [$name, , , $childEntry] = $this->findRelation($parent, (string) $request->latestParam('Relation'));
-        return $this->createTypesResponse(RelationResolver::singleton()->listChildTypes($parent, $name, $childEntry));
+        return RelationRouteHandler::create($this)->listChildTypes($request);
+    }
+
+    public function createChild(HTTPRequest $request): HTTPResponse
+    {
+        return RelationRouteHandler::create($this)->createChild($request);
+    }
+
+    public function batchRelation(HTTPRequest $request): HTTPResponse
+    {
+        return RelationRouteHandler::create($this)->batchRelation($request);
+    }
+
+    public function updateJoin(HTTPRequest $request): HTTPResponse
+    {
+        return RelationRouteHandler::create($this)->updateJoin($request);
+    }
+
+    public function unlinkChild(HTTPRequest $request): HTTPResponse
+    {
+        return RelationRouteHandler::create($this)->unlinkChild($request);
     }
 
     /**
      * @param string[] $classNames
      */
-    private function createTypesResponse(array $classNames): HTTPResponse
+    public function createTypesResponse(array $classNames): HTTPResponse
     {
         $items = [];
         foreach ($classNames as $className) {
@@ -743,112 +454,7 @@ class ApiController extends Controller
             ->addHeader('Cache-Control', 'private');
     }
 
-    /**
-     * POST /<resource>/<id>/<relation>: creates a child below the parent, and links it to a many_many
-     */
-    public function createChild(HTTPRequest $request): HTTPResponse
-    {
-        [$parent, $name, $kind, , $childEntry] = $this->resolveRelationWrite($request);
-        $this->assertIfMatch($request, $parent);
-        $sent = json_decode((string) $request->getBody(), true);
-        $class = is_array($sent) && is_string($sent['ClassName'] ?? null) ? $sent['ClassName'] : null;
-        $writer = RelationWriter::singleton();
-        $writer->assertNoForeignKey($parent->getRecord(), $name, is_array($sent) ? $sent : []);
-        $record = $writer->createChild($parent, $name, $childEntry, $class);
-        $this->assertSudoMode($request, $record);
-        $data = $this->parseJsonBody($request);
-        unset($data['ClassName']);
-        $context = ApiContext::create($parent->getMember(), $childEntry, $record, false);
-        $form = ServedFormFactory::singleton()->createForm($context, $this);
-        RecordWriter::create()->inTransaction(function () use ($writer, $parent, $name, $kind, $context, $form, $data, $record) {
-            RecordWriter::create()->write($context, $form, $data);
-            if ($kind === 'many_many') {
-                $writer->link($writer->createList($parent->getRecord(), $kind, $name), $record, []);
-            }
-        });
-        return $this->createWrittenResponse(201, $context)
-            ->addHeader('Location', $childEntry->getRecordLink($record));
-    }
-
-    /**
-     * PATCH /<resource>/<id>/<relation>: several children in one request
-     */
-    public function batchRelation(HTTPRequest $request): HTTPResponse
-    {
-        [$parent, $name, $kind, $childClass, $childEntry] = $this->resolveRelationWrite($request);
-        $this->assertIfMatch($request, $parent);
-        $batch = RelationBatch::singleton();
-        $items = $batch->parseItems($this->parseJsonBody($request));
-        $answer = $kind === 'has_many'
-            ? $batch->writeRows($this, $parent, $name, $childEntry, $childClass, $items, fn (DataObject $row) => $this->assertSudoMode($request, $row))
-            : $batch->writeJoins($parent, $kind, $name, $childEntry, $items);
-        return $this->createJsonResponse(200, ['items' => $answer])->addHeader('Cache-Control', 'no-store');
-    }
-
-    /**
-     * PATCH /<resource>/<id>/<relation>/<child>: the join fields of a child, answered as its list item
-     */
-    public function updateJoin(HTTPRequest $request): HTTPResponse
-    {
-        [$parent, $name, $kind, $childClass, $childEntry] = $this->resolveRelationWrite($request);
-        $child = $this->resolveRelationChild($request, $childEntry, $childClass);
-        $writer = RelationWriter::singleton();
-        $list = $writer->createList($parent->getRecord(), $kind, $name);
-        if (!$list->byID($child->ID)) {
-            throw $this->createNotFound();
-        }
-        if (!$list instanceof ManyManyList && !$list instanceof ManyManyThroughList) {
-            throw $this->createNotFound();
-        }
-        $this->assertIfMatch($request, $parent);
-        $fields = $writer->findJoinFields($list);
-        $data = $this->parseJsonBody($request);
-        $sortField = $parent->getEntry()->getRelationSort($name);
-        $position = null;
-        if ($sortField !== '' && array_key_exists($sortField, $data)) {
-            $position = PositionWriter::singleton()->parsePosition($data[$sortField], $sortField);
-            unset($data[$sortField]);
-        }
-        $values = $writer->parseJoin($data, $fields);
-        RecordWriter::create()->inTransaction(function () use ($writer, $list, $child, $values, $position, $parent, $name, $sortField) {
-            $writer->updateJoin($list, $child, $values);
-            if ($position !== null) {
-                PositionWriter::singleton()->moveLinked($parent->getRecord(), $name, $list, $sortField, [(string) $child->ID => $position]);
-            }
-        });
-        return $this->createJsonResponse(200, $writer->representLinked($parent, $kind, $name, $childEntry, (string) $child->ID))
-            ->addHeader('Cache-Control', 'no-store');
-    }
-
-    /**
-     * DELETE /<resource>/<id>/<relation>/<child>: unlinks a many_many child, deletes a has_many row
-     */
-    public function unlinkChild(HTTPRequest $request): HTTPResponse
-    {
-        [$parent, $name, $kind, $childClass, $childEntry] = $this->resolveRelationWrite($request);
-        $child = $this->resolveRelationChild($request, $childEntry, $childClass);
-        $writer = RelationWriter::singleton();
-        $list = $writer->createList($parent->getRecord(), $kind, $name);
-        if (!$list->byID($child->ID)) {
-            throw $this->createNotFound();
-        }
-        $childContext = ApiContext::create($parent->getMember(), $childEntry, $child, false);
-        if ($kind === 'has_many') {
-            if (!$childContext->canDelete()) {
-                throw new ApiException(403, 'forbidden', _t(__CLASS__ . '.FORBIDDEN_DELETE', 'You cannot delete this record.'));
-            }
-            $this->assertSudoMode($request, $child);
-        }
-        $this->assertIfMatch($request, $parent);
-        if ($kind === 'has_many') {
-            RecordWriter::create()->delete($childContext);
-        } else {
-            RecordWriter::create()->inTransaction(fn () => $list->removeByID($child->ID));
-        }
-        return HTTPResponse::create('', 204);
-    }
-
-    private function resolveRelationParent(HTTPRequest $request): ApiContext
+    public function resolveRelationParent(HTTPRequest $request): ApiContext
     {
         return RecordResolver::singleton()->resolveRecord(
             $request,
@@ -859,157 +465,16 @@ class ApiController extends Controller
     }
 
     /**
-     * @return array{string, string, string, ServedClass} The relation name, its kind, its target class and its child entry
-     * @throws ApiException 404 when the segment is a sub-resource, a route word or no relation with a served child
-     */
-    private function findRelation(ApiContext $parent, string $segment): array
-    {
-        $found = isset(ModuleRouteRegistry::singleton()->getSubResources()[$segment])
-            ? null
-            : RelationResolver::singleton()->findBySegment($parent->getRecord(), $segment);
-        return $found ?? throw $this->createNotFound();
-    }
-
-    /**
-     * The parent and relation of a write, after the access checks and before the child is read: the parent's form
-     * offers the relation and the user can edit the parent, and sudo mode is active.
-     *
-     * @return array{ApiContext, string, string, string, ServedClass}
-     */
-    private function resolveRelationWrite(HTTPRequest $request): array
-    {
-        $parent = $this->resolveRelationParent($request);
-        [$name, $kind, $childClass, $childEntry] = $this->findRelation($parent, (string) $request->latestParam('Relation'));
-        RelationWriter::singleton()->assertOffered($parent, $name, true);
-        $this->assertSudoMode($request, $parent->getRecord());
-        return [$parent, $name, $kind, $childClass, $childEntry];
-    }
-
-    /**
-     * @throws ApiException 404 when the child is not viewable, not served by the entry or not of the relation's class
-     */
-    private function resolveRelationChild(HTTPRequest $request, ServedClass $childEntry, string $childClass): DataObject
-    {
-        $child = RecordResolver::singleton()->findRecord(
-            $childEntry,
-            Security::getCurrentUser(),
-            (string) $request->latestParam('Child')
-        );
-        return $child instanceof $childClass ? $child : throw $this->createNotFound();
-    }
-
-    public function deleteRecord(HTTPRequest $request): HTTPResponse
-    {
-        $context = RecordResolver::singleton()->resolveRecord(
-            $request,
-            (string) $request->latestParam('Module'),
-            (string) $request->latestParam('Resource'),
-            (string) $request->latestParam('ID')
-        );
-        if (!$context->canDelete()) {
-            throw new ApiException(403, 'forbidden', _t(__CLASS__ . '.FORBIDDEN_DELETE', 'You cannot delete this record.'));
-        }
-        $this->assertSudoMode($request, $context->getRecord());
-        RecordWriter::create()->delete($context);
-        return HTTPResponse::create('', 204);
-    }
-
-    /**
-     * The form of a saved record or a singleton, for the current user and the variant the request names.
-     */
-    public function getSchema(HTTPRequest $request): HTTPResponse
-    {
-        $context = RecordResolver::singleton()->resolveRecord(
-            $request,
-            (string) $request->latestParam('Module'),
-            (string) $request->latestParam('Resource'),
-            (string) $request->latestParam('ID')
-        );
-        return $this->createSchemaResponse($context);
-    }
-
-    public function getNewSchema(HTTPRequest $request): HTTPResponse
-    {
-        $query = $request->getVar('context');
-        $context = RecordResolver::singleton()->resolveNew(
-            $request,
-            (string) $request->latestParam('Module'),
-            (string) $request->latestParam('Resource'),
-            is_array($query) && is_string($query['class'] ?? null) ? $query['class'] : null
-        );
-        return $this->createSchemaResponse($context);
-    }
-
-    /**
      * Reloads the record, so the answer shows what was stored.
      */
-    private function createWrittenResponse(int $status, ApiContext $context): HTTPResponse
+    public function createWrittenResponse(int $status, ApiContext $context): HTTPResponse
     {
-        $data = $this->representWritten($context);
+        $data = RecordRepresenter::singleton()->representWritten($context);
         return $this->createJsonResponse($status, $data)
             ->addHeader('ETag', $data['meta']['etag'])
             ->addHeader('Cache-Control', 'no-store');
     }
 
-    /**
-     * The full representation of the record of the context, reloaded, so it shows what was stored.
-     *
-     * @return array<string, mixed>
-     */
-    public function representWritten(ApiContext $context): array
-    {
-        $written = $context->getRecord();
-        $reloaded = ApiContext::create(
-            $context->getMember(),
-            $context->getEntry(),
-            DataObject::get_by_id($context->getEntry()->getClassName(), $written->ID),
-            false,
-            $context->getVariant()
-        );
-        return RecordRepresenter::singleton()->represent($reloaded);
-    }
-
-    /**
-     * The return value of a record action decides the answer.
-     */
-    private function createActionResponse(ApiContext $context, mixed $result): HTTPResponse
-    {
-        if ($result instanceof HTTPResponse) {
-            return $result;
-        }
-        if (is_array($result)) {
-            return $this->createJsonResponse(200, $result)->addHeader('Cache-Control', 'no-store');
-        }
-        if ($result instanceof DataObject) {
-            $entry = ResourceRegistry::singleton()->findForClass($result::class) ?? $context->getEntry();
-            $created = ApiContext::create($context->getMember(), $entry, $result, false);
-            return $this->createWrittenResponse(201, $created)
-                ->addHeader('Location', $entry->getRecordLink($result));
-        }
-        $record = $context->getRecord();
-        // The record is gone when the action removed it
-        if (!DataObject::get_by_id($record->ClassName, $record->ID)) {
-            return HTTPResponse::create('', 204);
-        }
-        return $this->createWrittenResponse(200, $context);
-    }
-
-    private function createActionNotAvailable(): ApiException
-    {
-        return new ApiException(
-            422,
-            'action_not_available',
-            _t(__CLASS__ . '.ACTION_NOT_AVAILABLE', 'The action does not apply to this record.')
-        );
-    }
-
-    private function createSchemaResponse(ApiContext $context): HTTPResponse
-    {
-        $form = ServedFormFactory::singleton()->createForm($context, $this);
-        $answer = ServedSchemaFactory::singleton()->createSchema($form, $context);
-        $response = $this->createJsonResponse(200, $answer)->addHeader('Cache-Control', 'no-store');
-        return isset($answer['etag']) ? $response->addHeader('ETag', $answer['etag']) : $response;
-    }
 
     public function Link($action = null)
     {
@@ -1073,8 +538,9 @@ class ApiController extends Controller
     /**
      * @throws ApiException 403 when the model needs sudo mode and the session has not got it
      */
-    private function assertSudoMode(HTTPRequest $request, DataObject $record): void
+    public function checkSudoMode(HTTPRequest $request, DataObject $record): void
     {
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
         if (!Sabotage::isOn('no-sudo') && $record->getRequireSudoMode() && !$this->hasSudoMode($request)) {
             throw new ApiException(
                 403,
@@ -1089,7 +555,7 @@ class ApiController extends Controller
      *
      * @throws ApiException 412 with the current token in its ETag header, 428 when the config needs a header and there is none
      */
-    private function assertIfMatch(HTTPRequest $request, ApiContext $context): void
+    public function checkIfMatch(HTTPRequest $request, ApiContext $context): void
     {
         $header = trim((string) $request->getHeader('If-Match'));
         if ($header === '') {
@@ -1102,7 +568,7 @@ class ApiController extends Controller
             }
             return;
         }
-        $this->assertToken($header, $context);
+        $this->checkToken($header, $context);
     }
 
     /**
@@ -1110,7 +576,7 @@ class ApiController extends Controller
      *
      * @throws ApiException 412 with the current token in its ETag header
      */
-    public function assertToken(string $header, ApiContext $context): void
+    public function checkToken(string $header, ApiContext $context): void
     {
         if ($header === '*') {
             return;
@@ -1132,7 +598,7 @@ class ApiController extends Controller
         }
     }
 
-    private function createJsonResponse(int $status, array $data): HTTPResponse
+    public function createJsonResponse(int $status, array $data): HTTPResponse
     {
         return HTTPResponse::create(json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), $status)
             ->addHeader('Content-Type', 'application/json');
@@ -1149,7 +615,7 @@ class ApiController extends Controller
     /**
      * @throws ApiException 403 when the request is a bearer request
      */
-    private function assertSession(): void
+    private function checkSession(): void
     {
         if ($this->isBearerRequest) {
             throw new ApiException(
@@ -1169,7 +635,7 @@ class ApiController extends Controller
     {
         $header = $request->getHeader('Authorization');
         if ($header === null || $header === '') {
-            $this->assertLoggedIn();
+            $this->checkLoggedIn();
             return;
         }
         $owner = null;
@@ -1178,8 +644,9 @@ class ApiController extends Controller
             $owner = ApiToken::findOwner(trim($parts[1]));
         }
         if (!$owner) {
+            // Jig sabotage switch, removed before the pull requests (see Sabotage)
             if (Sabotage::isOn('bearer-session-fallback')) {
-                $this->assertLoggedIn();
+                $this->checkLoggedIn();
                 return;
             }
             throw new ApiException(
@@ -1192,7 +659,7 @@ class ApiController extends Controller
         Security::setCurrentUser($owner);
     }
 
-    private function assertLoggedIn(): void
+    private function checkLoggedIn(): void
     {
         if (!Security::getCurrentUser()) {
             throw new ApiException(
@@ -1203,7 +670,7 @@ class ApiController extends Controller
         }
     }
 
-    private function assertValidCsrfToken(HTTPRequest $request): void
+    private function checkValidCsrfToken(HTTPRequest $request): void
     {
         // The session holds the token, because FunctionalTest swaps SecurityToken::inst() for a null token
         $expected = $request->getSession()->get(SecurityToken::get_default_name());

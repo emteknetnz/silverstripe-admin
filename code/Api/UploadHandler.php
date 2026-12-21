@@ -15,8 +15,7 @@ use SilverStripe\Security\Member;
 interface UploadHandler
 {
     /**
-     * Stores the file of the request as a new record, and answers the context to read it back with. The caller has
-     * checked the login and the CSRF token, and that the user may view the collection or the parent.
+     * Stores the file of the request as a new record, and answers the context to read it back with.
      *
      * @param DataObject|null $parent The record the URL names, null at the root
      * @throws ApiException 403 when the member may not create there, 422 with the field "file" when the upload is refused

@@ -3,8 +3,8 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use SilverStripe\Admin\Api\RecordRepresenter;
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Records\RecordRepresenter;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Tests\Api\RepresentationTest\RepresentationOther;
@@ -35,7 +35,7 @@ class RepresentationTest extends ApiTestCase
     {
         parent::setUp();
         $module = 'representation-test';
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             [
                 'class' => RepresentationRecord::class,

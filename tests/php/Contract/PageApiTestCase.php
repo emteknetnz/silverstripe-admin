@@ -107,15 +107,15 @@ abstract class PageApiTestCase extends ApiTestCase
         return $this->apiRequest($method, $url, $schema, $body, ['X-SecurityID' => 'jig-token'], null, $writesLive);
     }
 
-    protected function sendAction(
+    protected function sendOperation(
         SiteTree|int|string $page,
-        string $action,
+        string $operation,
         array|object|null $body = null,
         string $schema = 'record',
         bool $writesLive = false,
         string $query = ''
     ): HTTPResponse {
-        return $this->send('POST', $this->pageUrl($page, ":$action") . $query, $body ?? new stdClass(), $schema, $writesLive);
+        return $this->send('POST', $this->pageUrl($page, ":$operation") . $query, $body ?? new stdClass(), $schema, $writesLive);
     }
 
     protected function decode(HTTPResponse $response): array

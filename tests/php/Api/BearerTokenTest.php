@@ -3,7 +3,7 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ApiToken;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\SudoModeTest\SudoFreeRecord;
@@ -46,7 +46,7 @@ class BearerTokenTest extends ApiTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             ['class' => SudoRecord::class, 'module' => 'sudo-test', 'name' => 'records'],
             ['class' => SudoFreeRecord::class, 'module' => 'sudo-test', 'name' => 'free-records'],

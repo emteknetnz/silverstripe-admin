@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace SilverStripe\Admin\Dev;
 
 use SilverStripe\Admin\AdminRootController;
-use SilverStripe\Admin\Api\ApiFieldNames;
+use SilverStripe\Admin\Api\Records\ApiKeyMapper;
 use SilverStripe\Admin\Api\ApiController;
 use SilverStripe\Admin\Api\ApiException;
-use SilverStripe\Admin\Api\RecordResolver;
-use SilverStripe\Admin\Api\ServedFormFactory;
+use SilverStripe\Admin\Api\Records\RecordResolver;
+use SilverStripe\Admin\Api\Forms\ServedFormFactory;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
@@ -121,10 +121,10 @@ class ApiExplainTask extends BuildTask
             'writable: ' . ($writable ? implode(', ', $writable) : 'none'),
         ]);
         $form = ServedFormFactory::singleton()->createForm($context, Controller::curr());
-        $map = ApiFieldNames::singleton()->map($form);
+        $map = ApiKeyMapper::singleton()->map($form);
         $registry = ComponentRegistry::create();
         foreach ($writable as $key) {
-            $field = ApiFieldNames::singleton()->findField($form, $map, $key);
+            $field = ApiKeyMapper::singleton()->findField($form, $map, $key);
             $file = $field ? $registry->resolveField($field) : null;
             $output->writeln("component: $key " . ($file ?? 'none'));
         }

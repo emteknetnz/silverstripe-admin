@@ -4,7 +4,7 @@ namespace SilverStripe\Admin\Tests\Api;
 
 use Composer\InstalledVersions;
 use SilverStripe\Admin\AdminRootController;
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootContextRecord;
@@ -49,7 +49,7 @@ class ApiRootTest extends ApiTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(MenuBuilder::class, 'served_model_admins', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             ApiRootTest::OPEN,
@@ -114,8 +114,9 @@ class ApiRootTest extends ApiTestCase
             $can = $resource['can'];
             ksort($can);
             $this->assertSame(['create' => true, 'view' => true], $can);
-            $this->assertSame([], $resource['actions']);
-            $this->assertSame([], $resource['collectionActions']);
+            $this->assertSame(['can', 'collectionOperations', 'columns', 'operations'], $this->sortedKeys($resource));
+            $this->assertSame([], $resource['operations']);
+            $this->assertSame([], $resource['collectionOperations']);
         }
         $this->assertSame([
             ['name' => 'Title', 'title' => 'Headline & teaser'],

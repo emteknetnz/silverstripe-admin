@@ -11,7 +11,7 @@ SilverStripe\Admin\ComponentRegistry:
     slots:
       form-top:
         admin-record-status: 'silverstripe/admin:client/dist/esm/slots/RecordStatus.js'
-  SilverStripe\Admin\Api\UnsupportedField:
+  SilverStripe\Admin\Api\Fields\UnsupportedField:
     component: 'silverstripe/admin:client/dist/esm/fields/UnsupportedField.js'
     exact: true
   SilverStripe\Forms\TextField:

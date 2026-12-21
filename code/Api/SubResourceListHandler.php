@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace SilverStripe\Admin\Api;
 
 use SilverStripe\Control\HTTPRequest;
-use SilverStripe\Control\RequestHandler;
 use SilverStripe\ORM\DataObject;
 
 /**
@@ -15,5 +14,5 @@ interface SubResourceListHandler
 {
     public function appliesTo(DataObject $record): bool;
 
-    public function listSubResource(HTTPRequest $request, ApiContext $context, RequestHandler $controller): array;
+    public function listSubResource(HTTPRequest $request, ApiContext $context, ApiController $controller): array;
 }

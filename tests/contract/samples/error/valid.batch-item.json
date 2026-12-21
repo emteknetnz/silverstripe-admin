@@ -3,7 +3,7 @@
   "errors": [
     {
       "type": "error",
-      "code": "action_failed",
+      "code": "operation_failed",
       "value": "The action could not be completed.",
       "index": 0,
       "id": 12

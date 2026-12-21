@@ -22,8 +22,8 @@
               "title": "Title"
             }
           ],
-          "actions": ["publish", "unpublish"],
-          "collectionActions": [
+          "operations": ["publish", "unpublish"],
+          "collectionOperations": [
             {
               "name": "export",
               "needsBody": false

@@ -3,7 +3,7 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\ConfirmTest\ConfirmOther;
 use SilverStripe\Admin\Tests\Api\ConfirmTest\ConfirmRecord;
@@ -36,7 +36,7 @@ class ConfirmTest extends ApiTestCase
             ['class' => ConfirmRecord::class, 'module' => 'confirm-test', 'name' => 'records'],
             ['class' => ConfirmOther::class, 'module' => 'confirm-test', 'name' => 'others'],
         ]);
-        Config::modify()->set(ActionRegistry::class, 'actions', [
+        Config::modify()->set(OperationRegistry::class, 'operations', [
             ['name' => 'touch', 'classes' => [ConfirmRecord::class], 'can' => 'canEdit', 'handler' => RetitleHandler::class, 'confirm' => 'confirmTouch'],
             ['name' => 'shout', 'classes' => [ConfirmRecord::class], 'can' => 'canEdit', 'handler' => RetitleHandler::class, 'confirm' => 'confirmShout'],
             ['name' => 'plain', 'classes' => [ConfirmRecord::class], 'can' => 'canEdit', 'handler' => RetitleHandler::class],
@@ -68,7 +68,7 @@ class ConfirmTest extends ApiTestCase
         return $confirm;
     }
 
-    public static function provideRecordCarriesTheMessagesOfItsActions(): array
+    public static function provideRecordCarriesTheMessagesOfItsOperations(): array
     {
         return [
             'editor' => [
@@ -89,8 +89,8 @@ class ConfirmTest extends ApiTestCase
         ];
     }
 
-    #[DataProvider('provideRecordCarriesTheMessagesOfItsActions')]
-    public function testRecordCarriesTheMessagesOfItsActions(string $role, string $title, array $expected): void
+    #[DataProvider('provideRecordCarriesTheMessagesOfItsOperations')]
+    public function testRecordCarriesTheMessagesOfItsOperations(string $role, string $title, array $expected): void
     {
         $this->actAs($role);
         $response = $this->send('GET', 'records/' . $this->ids[$title]);
@@ -121,7 +121,7 @@ class ConfirmTest extends ApiTestCase
         }
     }
 
-    public function testPatchAndActionAnswersCarryConfirmBuiltFromTheStoredRecord(): void
+    public function testPatchAndOperationAnswersCarryConfirmBuiltFromTheStoredRecord(): void
     {
         $this->actAs('editor');
         $id = $this->ids['First'];

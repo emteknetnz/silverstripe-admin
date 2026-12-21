@@ -24,8 +24,8 @@ export interface ApiRoot {
             name: string;
             title: string;
           }[];
-          actions: string[];
-          collectionActions: {
+          operations: string[];
+          collectionOperations: {
             name: string;
             needsBody: boolean;
           }[];
@@ -86,7 +86,7 @@ export interface Links {
 
 export type ListValue = unknown;
 
-export interface BatchActionResult {
+export interface BatchOperationResult {
   items: LightItem[];
   removed: number[];
   errors: ErrorItem[];
@@ -303,20 +303,6 @@ export interface FormValues {
   };
 }
 
-export interface JobBody {
-  id: number;
-  status: 'queued' | 'running' | 'complete' | 'failed' | 'cancelled';
-  progress: {
-    processed: number;
-    total: number;
-  };
-  links: {
-    self: string;
-    result?: string;
-    target?: string;
-  };
-}
-
 export interface ListBatchResult {
   items: {
     ID: number;
@@ -403,6 +389,10 @@ export interface ApiRecord {
     [k: string]: unknown;
   };
   [k: string]: AnyValue;
+}
+
+export interface RemovedRecord {
+  id: number;
 }
 
 export interface ReportDetail {

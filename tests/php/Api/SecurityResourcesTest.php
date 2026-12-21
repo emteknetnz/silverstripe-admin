@@ -359,7 +359,7 @@ class SecurityResourcesTest extends SecurityApiTestCase
         $this->assertSame([$this->writersRole->ID], array_map('intval', $stored));
     }
 
-    public function testApiRootListsTheMemberActions(): void
+    public function testApiRootListsTheMemberOperations(): void
     {
         $this->logInAsRole('administrator');
         $response = $this->send('GET', 'admin/api', null, 'api-root');
@@ -367,13 +367,13 @@ class SecurityResourcesTest extends SecurityApiTestCase
         $modules = $this->decode($response)['modules'];
         $this->assertArrayHasKey('framework', $modules);
         $resources = $modules['framework']['resources'];
-        $actions = $resources['members']['actions'];
-        sort($actions);
-        $this->assertSame(['change-password', 'set-password', 'unlock'], $actions);
-        $this->assertSame([['name' => 'password-strength', 'needsBody' => true]], $resources['members']['collectionActions']);
+        $operations = $resources['members']['operations'];
+        sort($operations);
+        $this->assertSame(['change-password', 'set-password', 'unlock'], $operations);
+        $this->assertSame([['name' => 'password-strength', 'needsBody' => true]], $resources['members']['collectionOperations']);
         foreach (['groups', 'permission-roles'] as $name) {
-            $this->assertSame([], $resources[$name]['actions']);
-            $this->assertSame([], $resources[$name]['collectionActions']);
+            $this->assertSame([], $resources[$name]['operations']);
+            $this->assertSame([], $resources[$name]['collectionOperations']);
         }
         $this->logInAsRole('editor');
         $response = $this->send('GET', 'admin/api', null, 'api-root');
@@ -384,7 +384,7 @@ class SecurityResourcesTest extends SecurityApiTestCase
         }
     }
 
-    public function testMetaCanHoldsAFlagPerMemberAction(): void
+    public function testMetaCanHoldsAFlagPerMemberOperation(): void
     {
         $this->logInAsRole('administrator');
         $response = $this->sendToResource('GET', "members/{$this->plain->ID}");

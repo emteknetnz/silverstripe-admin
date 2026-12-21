@@ -10,8 +10,7 @@ const schemaNames = [
   'paged-list',
   'type-list',
   'plain-list',
-  'job',
-  'batch-action-result',
+  'batch-operation-result',
   'list-batch-result',
   'tree-node',
   'tree-children',
@@ -36,6 +35,7 @@ const schemaNames = [
   'report-detail',
   'report-rows',
   'form-values',
+  'removed-record',
 ];
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -149,9 +149,8 @@ test('the version history schemas carry the type names', () => {
   expect(readSchema('login-session-list.schema.json').title).toBe('LoginSessionList');
 });
 
-test('the action result schemas and recordLinks carry the type names', () => {
-  expect(readSchema('job.schema.json').title).toBe('JobBody');
-  expect(readSchema('batch-action-result.schema.json').title).toBe('BatchActionResult');
+test('the operation result schemas and recordLinks carry the type names', () => {
+  expect(readSchema('batch-operation-result.schema.json').title).toBe('BatchOperationResult');
   expect(readSchema('list-batch-result.schema.json').title).toBe('ListBatchResult');
   const defs = readDefs(readSchema('common.schema.json'));
   expect(readDefTitle(defs, 'recordLinks')).toBe('RecordLinks');
@@ -193,4 +192,8 @@ test('the report schemas carry the type names', () => {
 
 test('the form values schema carries the type name', () => {
   expect(readSchema('form-values.schema.json').title).toBe('FormValues');
+});
+
+test('the removed record schema carries the type name', () => {
+  expect(readSchema('removed-record.schema.json').title).toBe('RemovedRecord');
 });

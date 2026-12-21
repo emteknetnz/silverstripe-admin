@@ -40,7 +40,7 @@ class LiveTableGuard
     }
 
     /**
-     * @return array<string, int> The checksum of each live table of the record, to give to assertUnchanged()
+     * @return array<string, int> The checksum of each live table of the record, to give to checkUnchanged()
      */
     public function snapshot(DataObject $record): array
     {
@@ -51,9 +51,10 @@ class LiveTableGuard
      * @param array<string, int> $before From snapshot()
      * @throws RuntimeException When a live table changed. The controller logs it and answers a generic 500.
      */
-    public function assertUnchanged(DataObject $record, array $before): void
+    public function checkUnchanged(DataObject $record, array $before): void
     {
         $changed = array_keys(array_diff_assoc(LiveTableGuard::checksum(array_keys($before)), $before));
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
         if ($changed && !Sabotage::isOn('live-guard-off')) {
             throw new RuntimeException("A draft write of {$record->ClassName} changed the live table $changed[0]");
         }

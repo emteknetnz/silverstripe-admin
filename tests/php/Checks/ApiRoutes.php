@@ -3,10 +3,10 @@
 namespace SilverStripe\Admin\Tests\Checks;
 
 use LogicException;
-use SilverStripe\Admin\Api\ActionDefinition;
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationDefinition;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ModuleRouteRegistry;
-use SilverStripe\Admin\Api\RecordlessFormHandler;
+use SilverStripe\Admin\Api\Forms\RecordlessFormHandler;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Api\ServedClass;
 use SilverStripe\Core\Config\Configurable;
@@ -80,9 +80,9 @@ class ApiRoutes
     private const LIVE_WRITING_RESOURCES = ['assets/files'];
 
     /**
-     * The schema of the answer and the body of each action, by action name
+     * The schema of the answer and the body of each operation, by operation name
      */
-    private const ACTIONS = [
+    private const OPERATIONS = [
         'change-password' => ['schema' => 'record', 'body' => ['current' => 'Conformance1!', 'new' => 'Conformance2!']],
         'set-password' => ['schema' => 'record', 'body' => ['new' => 'Conformance2!']],
         'unlock' => ['schema' => 'record', 'body' => null],
@@ -90,7 +90,7 @@ class ApiRoutes
         'suggest-url-segment' => ['schema' => 'url-segment', 'body' => ['Title' => 'Conformance', 'ParentID' => 0]],
         'publish' => ['schema' => 'record', 'body' => null],
         'unpublish' => ['schema' => 'record', 'body' => null],
-        'archive' => ['schema' => 'record', 'body' => null],
+        'archive' => ['schema' => 'removed-record', 'body' => null],
         'duplicate' => ['schema' => 'record', 'body' => null],
         'move' => ['schema' => 'record', 'body' => ['ParentID' => 0]],
         'rollback' => ['schema' => 'record', 'body' => ['version' => 6]],
@@ -239,7 +239,7 @@ class ApiRoutes
                 );
             }
             array_push($routes, ...ApiRoutes::createSubResourceRoutes($entry, $base));
-            array_push($routes, ...ApiRoutes::createActionRoutes($entry, $base));
+            array_push($routes, ...ApiRoutes::createOperationRoutes($entry, $base));
             array_push($routes, ...ApiRoutes::createBatchRoutes($address, $entry, $base, $isLive));
             if (isset(ApiRoutes::VARIANTS[$address])) {
                 $variant = ApiRoutes::VARIANTS[$address];
@@ -290,26 +290,26 @@ class ApiRoutes
         return $routes;
     }
 
-    private static function createActionRoutes(ServedClass $entry, string $base): array
+    private static function createOperationRoutes(ServedClass $entry, string $base): array
     {
         $routes = [];
         foreach ([false, true] as $isCollection) {
-            foreach (ActionRegistry::singleton()->findForResource($entry->getClassName(), $isCollection) as $definition) {
-                $routes[] = ApiRoutes::createActionRoute($definition, $isCollection ? "$base:" : "$base/{id}:");
+            foreach (OperationRegistry::singleton()->findForResource($entry->getClassName(), $isCollection) as $definition) {
+                $routes[] = ApiRoutes::createOperationRoute($definition, $isCollection ? "$base:" : "$base/{id}:");
             }
         }
         return $routes;
     }
 
     /**
-     * The batch template of each record action, and the list batch, each on the sample record of the resource
+     * The batch template of each record operation, and the list batch, each on the sample record of the resource
      */
     private static function createBatchRoutes(string $address, ServedClass $entry, string $base, bool $isLive): array
     {
         $id = (int) (ApiRoutes::readSamples()["{id}@$address"] ?? throw new LogicException("Served resource $address has no sample ID"));
         $routes = [];
-        foreach (ActionRegistry::singleton()->findForResource($entry->getClassName(), false) as $definition) {
-            $routes[] = ApiRoutes::createRoute('POST', "$base:" . $definition->getName(), 'batch-action-result', ['ids' => [$id]], false, $definition->isWritingLive());
+        foreach (OperationRegistry::singleton()->findForResource($entry->getClassName(), false) as $definition) {
+            $routes[] = ApiRoutes::createRoute('POST', "$base:" . $definition->getName(), 'batch-operation-result', ['ids' => [$id]], false, $definition->isWritingLive());
         }
         $routes[] = ApiRoutes::createRoute('PATCH', $base, 'list-batch-result', ['items' => [['ID' => $id]]], false, $isLive);
         return $routes;
@@ -337,15 +337,15 @@ class ApiRoutes
         return json_decode(file_get_contents(__DIR__ . '/../../../../../../jig/route-samples.json'), true, flags: JSON_THROW_ON_ERROR);
     }
 
-    private static function createActionRoute(ActionDefinition $definition, string $prefix): array
+    private static function createOperationRoute(OperationDefinition $definition, string $prefix): array
     {
-        $action = ApiRoutes::ACTIONS[$definition->getName()]
-            ?? throw new LogicException("Action {$definition->getName()} has no entry in ApiRoutes::ACTIONS");
+        $operation = ApiRoutes::OPERATIONS[$definition->getName()]
+            ?? throw new LogicException("Operation {$definition->getName()} has no entry in ApiRoutes::OPERATIONS");
         return ApiRoutes::createRoute(
             'POST',
             $prefix . $definition->getName(),
-            $action['schema'],
-            $action['body'] ?? ($definition->needsBody() ? new stdClass() : null),
+            $operation['schema'],
+            $operation['body'] ?? ($definition->needsBody() ? new stdClass() : null),
             false,
             $definition->isWritingLive()
         );

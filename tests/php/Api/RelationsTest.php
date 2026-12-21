@@ -4,7 +4,7 @@ namespace SilverStripe\Admin\Tests\Api;
 
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ApiController;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Dev\Probe\Probe;
@@ -39,7 +39,7 @@ class RelationsTest extends ApiTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', $this->servedClasses());
     }
 

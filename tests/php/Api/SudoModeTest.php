@@ -3,7 +3,7 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use SilverStripe\Admin\Api\ActionRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\SudoModeTest\SudoFreeRecord;
 use SilverStripe\Admin\Tests\Api\SudoModeTest\SudoRecord;
@@ -37,7 +37,7 @@ class SudoModeTest extends ApiTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        Config::modify()->set(ActionRegistry::class, 'actions', []);
+        Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             ['class' => SudoRecord::class, 'module' => 'sudo-test', 'name' => 'records'],
             ['class' => SudoFreeRecord::class, 'module' => 'sudo-test', 'name' => 'free-records'],

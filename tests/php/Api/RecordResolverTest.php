@@ -5,7 +5,7 @@ namespace SilverStripe\Admin\Tests\Api;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\ApiException;
-use SilverStripe\Admin\Api\RecordResolver;
+use SilverStripe\Admin\Api\Records\RecordResolver;
 use SilverStripe\Admin\Dev\Probe\Probe;
 use SilverStripe\Admin\Tests\Api\RecordResolverTest\ResolverContextRecord;
 use SilverStripe\Admin\Tests\Api\RecordResolverTest\ResolverExcludedRecord;
@@ -319,5 +319,36 @@ class RecordResolverTest extends SapphireTest
         $this->assertCount(2, $lines);
         $this->assertSame([ResolverSubRecord::class], $lines[0]['notes']['class']);
         $this->assertArrayNotHasKey('class', (array) $lines[1]['notes']);
+    }
+
+    public static function provideIsID(): array
+    {
+        return [
+            'one' => ['id' => 1, 'expected' => true],
+            'forty two' => ['id' => 42, 'expected' => true],
+            'string one' => ['id' => '1', 'expected' => true],
+            'string forty two' => ['id' => '42', 'expected' => true],
+            'zero' => ['id' => 0, 'expected' => false],
+            'negative' => ['id' => -1, 'expected' => false],
+            'string zero' => ['id' => '0', 'expected' => false],
+            'leading zero' => ['id' => '01', 'expected' => false],
+            'string negative' => ['id' => '-1', 'expected' => false],
+            'string decimal' => ['id' => '1.0', 'expected' => false],
+            'float one' => ['id' => 1.0, 'expected' => false],
+            'float' => ['id' => 1.5, 'expected' => false],
+            'leading space' => ['id' => ' 1', 'expected' => false],
+            'trailing space' => ['id' => '1 ', 'expected' => false],
+            'trailing letter' => ['id' => '1a', 'expected' => false],
+            'empty string' => ['id' => '', 'expected' => false],
+            'null' => ['id' => null, 'expected' => false],
+            'true' => ['id' => true, 'expected' => false],
+            'empty array' => ['id' => [], 'expected' => false],
+        ];
+    }
+
+    #[DataProvider('provideIsID')]
+    public function testIsID(mixed $id, bool $expected): void
+    {
+        $this->assertSame($expected, RecordResolver::isID($id));
     }
 }

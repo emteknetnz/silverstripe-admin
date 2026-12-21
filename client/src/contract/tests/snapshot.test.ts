@@ -80,11 +80,29 @@ test('every code in error-codes.json appears once, in file order', () => {
   );
   const text = buildSnapshot();
   const lines = text.split('\n');
-  expect(expected).toHaveLength(35);
+  expect(expected).toHaveLength(34);
   expect(sectionLines(text, '# error codes')).toEqual(expected);
   for (const entry of expected) {
     expect(lines.filter((line) => line === entry)).toHaveLength(1);
   }
+});
+
+test('the 422 error codes are the operation codes in the spec order', () => {
+  expect(readErrorCodes()['422']).toEqual([
+    'field_not_writable',
+    'field_not_scalar',
+    'field_not_supported',
+    'validation_failed',
+    'value_not_allowed',
+    'class_not_served',
+    'class_not_allowed',
+    'operation_not_available',
+    'not_localised',
+    'version_not_found',
+    'invalid_parent',
+    'not_published',
+    'operation_failed',
+  ]);
 });
 
 test('buildSnapshot() is deterministic and does not write the file', () => {

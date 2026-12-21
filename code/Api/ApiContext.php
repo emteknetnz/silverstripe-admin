@@ -54,7 +54,7 @@ class ApiContext
     }
 
     /**
-     * Whether the form of the variant is built without the read_only list of the variant, as an action that names the
+     * Whether the form of the variant is built without the read_only list of the variant, as an operation that names the
      * variant checks its declared fields
      */
     public function isReadOnlyListIgnored(): bool
