@@ -7,7 +7,9 @@ use SilverStripe\Admin\Tests\CMSEditLinkExtensionTest\BasicNestedObject;
 use SilverStripe\Admin\Tests\CMSEditLinkExtensionTest\ManagedDataObject;
 use SilverStripe\Admin\Tests\CMSEditLinkExtensionTest\CMSEditModelAdmin;
 use SilverStripe\Admin\Tests\CMSEditLinkExtensionTest\NestedObject;
+use SilverStripe\Admin\Tests\CMSEditLinkExtensionTest\PlainModelAdmin;
 use SilverStripe\Admin\Tests\CMSEditLinkExtensionTest\PolymorphicNestedObject;
+use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\SapphireTest;
 
 class CMSEditLinkExtensionTest extends SapphireTest
@@ -25,6 +27,7 @@ class CMSEditLinkExtensionTest extends SapphireTest
 
     protected static $extra_controllers = [
         CMSEditModelAdmin::class,
+        PlainModelAdmin::class,
     ];
 
     public function testGetCMSEditOwner()
@@ -34,7 +37,6 @@ class CMSEditLinkExtensionTest extends SapphireTest
         $basicNested = $this->objFromFixture(BasicNestedObject::class, 'one');
         $nested = $this->objFromFixture(NestedObject::class, 'one');
         $polymorphic = $this->objFromFixture(PolymorphicNestedObject::class, 'one');
-
         $this->assertSame($adminSingleton, $root->getCMSEditOwner());
         $this->assertSame($root->ID, $basicNested->getCMSEditOwner()->ID);
         $this->assertSame($root->ID, $nested->getCMSEditOwner()->ID);
@@ -47,7 +49,6 @@ class CMSEditLinkExtensionTest extends SapphireTest
         $basicNested = $this->objFromFixture(BasicNestedObject::class, 'one');
         $nested = $this->objFromFixture(NestedObject::class, 'one');
         $polymorphic = $this->objFromFixture(PolymorphicNestedObject::class, 'one');
-
         $rootUrl = "http://localhost/admin/cms-edit-test/belongsHere/EditForm/field/belongsHere/item/$root->ID";
         $this->assertSame(
             "$rootUrl/ItemEditForm/field/BasicNested/item/$basicNested->ID",
@@ -67,7 +68,6 @@ class CMSEditLinkExtensionTest extends SapphireTest
     {
         $root = $this->objFromFixture(ManagedDataObject::class, 'root');
         $nested = $this->objFromFixture(NestedObject::class, 'redHerringOne');
-
         $this->expectException(LogicException::class);
         $this->assertNull($root->getCMSEditLinkForManagedDataObject($nested, 'AnotherOfTheSameClass'));
     }
@@ -78,7 +78,6 @@ class CMSEditLinkExtensionTest extends SapphireTest
         $basicNested = $this->objFromFixture(BasicNestedObject::class, 'one');
         $nested = $this->objFromFixture(NestedObject::class, 'one');
         $polymorphic = $this->objFromFixture(PolymorphicNestedObject::class, 'one');
-
         $rootUrl = "http://localhost/admin/cms-edit-test/belongsHere/EditForm/field/belongsHere/item/$root->ID";
         $this->assertSame($rootUrl, $root->getCMSEditLink());
         $this->assertSame(
@@ -93,5 +92,14 @@ class CMSEditLinkExtensionTest extends SapphireTest
             "$rootUrl/ItemEditForm/field/Polymorphic/item/$polymorphic->ID",
             $polymorphic->getCMSEditLink()
         );
+    }
+
+    public function testAModelAdminOwnerNeedsItsOwnEditLinkMethod()
+    {
+        Config::modify()->set(ManagedDataObject::class, 'cms_edit_owner', PlainModelAdmin::class);
+        $root = $this->objFromFixture(ManagedDataObject::class, 'root');
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('The cms_edit_owner must implement getCMSEditLinkForManagedDataObject()');
+        $root->getCMSEditLink();
     }
 }

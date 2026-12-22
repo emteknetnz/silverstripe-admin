@@ -3,7 +3,6 @@
 namespace SilverStripe\Admin\Tests\ModelAdminTest;
 
 use SilverStripe\Admin\ModelAdmin;
-use SilverStripe\Control\Controller;
 use SilverStripe\Dev\TestOnly;
 
 class MultiModelAdmin extends ModelAdmin implements TestOnly
@@ -24,17 +23,4 @@ class MultiModelAdmin extends ModelAdmin implements TestOnly
             'title' => 'Cricket Players',
         ],
     ];
-
-    // The purpose of this method is to increase the visibility of ModelAdmin::getManagedModelTabs()
-    // from protected to public
-    public function getManagedModelTabs()
-    {
-        return parent::getManagedModelTabs();
-    }
-
-    /** Allow public access to protected $modelTab attribute */
-    public function getModelTab()
-    {
-        return $this->modelTab;
-    }
 }

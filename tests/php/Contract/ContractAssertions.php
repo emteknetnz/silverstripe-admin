@@ -67,6 +67,14 @@ trait ContractAssertions
             }
             return;
         }
+        if (is_string($value)) {
+            // A form name holds its record ID, as in ApiForm_fields-records_9, with no ID key beside it
+            if (preg_match('/^(?:Form_)?ApiForm_[\w-]+_(\d+)/', $value, $matches)) {
+                $id = (int) $matches[1];
+                $idMap[$id] ??= count($idMap) + 1;
+            }
+            return;
+        }
         if ($value instanceof stdClass) {
             foreach (get_object_vars($value) as $childKey => $child) {
                 $this->collectFixtureIds($child, $idMap, (string) $childKey);
@@ -113,6 +121,11 @@ trait ContractAssertions
             return '2000-01-01';
         }
         $value = preg_replace('/\?h=[0-9a-f]{12}/', '?h=000000000000', $value);
+        $value = preg_replace_callback(
+            '/^((?:Form_)?ApiForm_[\w-]+_)(\d+)/',
+            fn(array $matches) => $matches[1] . ($idMap[(int) $matches[2]] ?? $matches[2]),
+            $value
+        );
         if (str_starts_with($value, '/')) {
             $value = preg_replace_callback(
                 '#(?<=/)\d+(?=[/?]|$)#',

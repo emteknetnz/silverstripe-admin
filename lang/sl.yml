@@ -115,7 +115,7 @@ sl:
     UPDATEDRECORDS: 'Posodobili smo {count} zapis/ov.'
   SilverStripe\Admin\Navigator\SilverStripeNavigatorItem:
     WONT_BE_SHOWN: 'Opomba: tega sporočila obiskovalcem ne bomo prikazali.'
-  SilverStripe\Admin\Navigator\SilverStripeNavigatorItem_Unversioned:
+  SilverStripe\Admin\Navigator\SilverStripeNavigatorItemUnversioned:
     PREVIEW: Predogled
     "PREVIEW'": Predogled
   SilverStripe\Admin\SecurityAdmin:

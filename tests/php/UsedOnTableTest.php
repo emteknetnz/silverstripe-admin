@@ -3,11 +3,11 @@
 namespace SilverStripe\Admin\Tests;
 
 use SilverStripe\Admin\Forms\UsedOnTable;
-use SilverStripe\Admin\Tests\UsedOnTableTest\ExtTest_Extension;
-use SilverStripe\Admin\Tests\UsedOnTableTest\ExtTest_Inner;
-use SilverStripe\Admin\Tests\UsedOnTableTest\ExtTest_Middle;
-use SilverStripe\Admin\Tests\UsedOnTableTest\ExtTest_Outer;
-use SilverStripe\Admin\Tests\UsedOnTableTest\ExtTest_UsedThing;
+use SilverStripe\Admin\Tests\UsedOnTableTest\ExtTestExtension;
+use SilverStripe\Admin\Tests\UsedOnTableTest\ExtTestInner;
+use SilverStripe\Admin\Tests\UsedOnTableTest\ExtTestMiddle;
+use SilverStripe\Admin\Tests\UsedOnTableTest\ExtTestOuter;
+use SilverStripe\Admin\Tests\UsedOnTableTest\ExtTestUsedThing;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\ORM\DataObject;
@@ -19,51 +19,45 @@ class UsedOnTableTest extends SapphireTest
 
     // This static is required to get Config to populate
     protected static $extra_data_objects = [
-        ExtTest_Inner::class,
-        ExtTest_Middle::class,
-        ExtTest_Outer::class,
-        ExtTest_UsedThing::class,
+        ExtTestInner::class,
+        ExtTestMiddle::class,
+        ExtTestOuter::class,
+        ExtTestUsedThing::class,
     ];
 
     // This is static is required to get the database tables to get created
     protected static $extra_dataobjects = [
-        ExtTest_Inner::class,
-        ExtTest_Middle::class,
-        ExtTest_Outer::class,
-        ExtTest_UsedThing::class,
+        ExtTestInner::class,
+        ExtTestMiddle::class,
+        ExtTestOuter::class,
+        ExtTestUsedThing::class,
     ];
 
     public function testExtensionLinkingAndExclusion()
     {
-        UsedOnTable::add_extension(ExtTest_Extension::class);
-
+        UsedOnTable::add_extension(ExtTestExtension::class);
         // This Thing is a basically a File
-        $thingObj = new ExtTest_UsedThing();
+        $thingObj = new ExtTestUsedThing();
         $thingObj->write();
-
         // This Inner is basically a Page
         $innerObjTitle = 'My inner';
-        $innerObj = new ExtTest_Inner();
+        $innerObj = new ExtTestInner();
         $innerObj->Title = $innerObjTitle;
         $innerObj->write();
-
         // This Middle is basically an ElementalArea
-        $middleObj = new ExtTest_Middle();
+        $middleObj = new ExtTestMiddle();
         $middleObj->write();
         $innerObj->MiddleObjs()->add($middleObj);
-
         // Add a Thing to Middle to test the Exclusion part of the Extension
         $middleObj->ThingObj = $thingObj;
         $middleObj->write();
-
         // This Outer is basically an Elemental FileBlock
         $outerObjTitle = 'My outer';
-        $outerObj = new ExtTest_Outer();
+        $outerObj = new ExtTestOuter();
         $outerObj->Title = $outerObjTitle;
         $outerObj->ThingObj = $thingObj;
         $outerObj->write();
         $middleObj->OuterObjs()->add($outerObj);
-
         $usage = $this->getUsage($thingObj);
         $this->assertSame(1, count($usage ?? []));
         $this->assertSame($outerObjTitle, $usage[0]['title']);

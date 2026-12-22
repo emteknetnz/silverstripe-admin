@@ -1,12 +1,12 @@
 {
   "schema": {
-    "name": "ApiForm_fields-records_7",
-    "id": "Form_ApiForm_fields-records_7",
-    "action": "/admin/api/admin/fields-records/7",
+    "name": "ApiForm_fields-records_1",
+    "id": "Form_ApiForm_fields-records_1",
+    "action": "/admin/api/admin/fields-records/1",
     "method": "POST",
     "attributes": {
-      "id": "Form_ApiForm_fields-records_7",
-      "action": "/admin/api/admin/fields-records/7",
+      "id": "Form_ApiForm_fields-records_1",
+      "action": "/admin/api/admin/fields-records/1",
       "method": "POST",
       "enctype": "application/x-www-form-urlencoded",
       "class": ""
@@ -19,7 +19,7 @@
         "type": "text",
         "schemaType": "Structural",
         "component": "Tabs",
-        "holderId": "Form_ApiForm_fields-records_7_Root_Holder",
+        "holderId": "Form_ApiForm_fields-records_1_Root_Holder",
         "title": "Root",
         "source": null,
         "extraClass": "field CompositeField tabset",
@@ -48,7 +48,7 @@
             "type": "text",
             "schemaType": "Structural",
             "component": "TabItem",
-            "holderId": "Form_ApiForm_fields-records_7_Main_Holder",
+            "holderId": "Form_ApiForm_fields-records_1_Main_Holder",
             "title": "Main",
             "source": null,
             "extraClass": "",
@@ -73,11 +73,11 @@
             "children": [
               {
                 "name": "Title",
-                "id": "Form_ApiForm_fields-records_7_Title",
+                "id": "Form_ApiForm_fields-records_1_Title",
                 "type": "text",
                 "schemaType": "Text",
                 "component": null,
-                "holderId": "Form_ApiForm_fields-records_7_Title_Holder",
+                "holderId": "Form_ApiForm_fields-records_1_Title_Holder",
                 "title": "Title",
                 "source": null,
                 "extraClass": "text",
@@ -99,11 +99,11 @@
               },
               {
                 "name": "Description",
-                "id": "Form_ApiForm_fields-records_7_Description",
+                "id": "Form_ApiForm_fields-records_1_Description",
                 "type": "text",
                 "schemaType": "Text",
                 "component": null,
-                "holderId": "Form_ApiForm_fields-records_7_Description_Holder",
+                "holderId": "Form_ApiForm_fields-records_1_Description_Holder",
                 "title": "Description",
                 "source": null,
                 "extraClass": "textarea",
@@ -127,11 +127,11 @@
               },
               {
                 "name": "IsAvailable",
-                "id": "Form_ApiForm_fields-records_7_IsAvailable",
+                "id": "Form_ApiForm_fields-records_1_IsAvailable",
                 "type": "text",
                 "schemaType": "Boolean",
                 "component": null,
-                "holderId": "Form_ApiForm_fields-records_7_IsAvailable_Holder",
+                "holderId": "Form_ApiForm_fields-records_1_IsAvailable_Holder",
                 "title": "Is available",
                 "source": null,
                 "extraClass": "checkbox",
@@ -150,11 +150,11 @@
               },
               {
                 "name": "Category",
-                "id": "Form_ApiForm_fields-records_7_Category",
+                "id": "Form_ApiForm_fields-records_1_Category",
                 "type": "text",
                 "schemaType": "SingleSelect",
                 "component": null,
-                "holderId": "Form_ApiForm_fields-records_7_Category_Holder",
+                "holderId": "Form_ApiForm_fields-records_1_Category_Holder",
                 "title": "Category",
                 "source": null,
                 "extraClass": "dropdown",
@@ -175,11 +175,11 @@
               },
               {
                 "name": "Stock",
-                "id": "Form_ApiForm_fields-records_7_Stock",
+                "id": "Form_ApiForm_fields-records_1_Stock",
                 "type": "number",
                 "schemaType": "Decimal",
                 "component": null,
-                "holderId": "Form_ApiForm_fields-records_7_Stock_Holder",
+                "holderId": "Form_ApiForm_fields-records_1_Stock_Holder",
                 "title": "Stock",
                 "source": null,
                 "extraClass": "numeric text",
@@ -205,7 +205,7 @@
     "actions": []
   },
   "state": {
-    "id": "Form_ApiForm_fields-records_7",
+    "id": "Form_ApiForm_fields-records_1",
     "fields": [
       {
         "name": "Root",
@@ -224,28 +224,28 @@
       },
       {
         "name": "Title",
-        "id": "Form_ApiForm_fields-records_7_Title",
+        "id": "Form_ApiForm_fields-records_1_Title",
         "value": "First record",
         "message": null,
         "data": {}
       },
       {
         "name": "Description",
-        "id": "Form_ApiForm_fields-records_7_Description",
+        "id": "Form_ApiForm_fields-records_1_Description",
         "value": "The first record",
         "message": null,
         "data": {}
       },
       {
         "name": "IsAvailable",
-        "id": "Form_ApiForm_fields-records_7_IsAvailable",
+        "id": "Form_ApiForm_fields-records_1_IsAvailable",
         "value": true,
         "message": null,
         "data": {}
       },
       {
         "name": "Category",
-        "id": "Form_ApiForm_fields-records_7_Category",
+        "id": "Form_ApiForm_fields-records_1_Category",
         "value": "Beta",
         "message": null,
         "data": {},
@@ -269,7 +269,7 @@
       },
       {
         "name": "Stock",
-        "id": "Form_ApiForm_fields-records_7_Stock",
+        "id": "Form_ApiForm_fields-records_1_Stock",
         "value": 5,
         "message": null,
         "data": {}

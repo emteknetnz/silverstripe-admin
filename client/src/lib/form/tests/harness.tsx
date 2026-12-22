@@ -2,10 +2,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { expect, vi } from 'vitest';
 import type { ErrorItem } from '../../../contract/types';
+import type { FormAdapterComponent } from '../context';
 import { FormStateProvider } from '../FormStateProvider';
 import { useField, useFieldValue, useFormState, useFormValues } from '../hooks';
 
-export type Adapter = 'react-hook-form' | 'tanstack-form';
+export type Adapter = FormAdapterComponent;
 export type Values = Record<string, unknown>;
 export type Submission = { values: Values; dirtyNames: string[] };
 export type SubmitResult = { errors?: ErrorItem[] } | void;

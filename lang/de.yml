@@ -110,7 +110,7 @@ de:
     UPDATEDRECORDS: '{count} Einträge aktualisiert.'
   SilverStripe\Admin\Navigator\SilverStripeNavigatorItem:
     WONT_BE_SHOWN: 'Hinweis: Diese Meldung wird den Nutzern nicht angezeigt.'
-  SilverStripe\Admin\Navigator\SilverStripeNavigatorItem_Unversioned:
+  SilverStripe\Admin\Navigator\SilverStripeNavigatorItemUnversioned:
     PREVIEW: Vorschau
     "PREVIEW'": Vorschau
   SilverStripe\Admin\SecurityAdmin:

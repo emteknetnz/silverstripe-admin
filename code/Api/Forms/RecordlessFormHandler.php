@@ -7,12 +7,15 @@ namespace SilverStripe\Admin\Api\Forms;
 use SilverStripe\Admin\AdminRootController;
 use SilverStripe\Admin\Api\ApiController;
 use SilverStripe\Admin\Api\ApiException;
+use SilverStripe\Admin\Forms\EditorEmailLinkFormFactory;
+use SilverStripe\Admin\Forms\EditorExternalLinkFormFactory;
+use SilverStripe\Admin\Forms\EditorPhoneLinkFormFactory;
 use SilverStripe\Admin\Forms\LinkFormFactory;
-use SilverStripe\Admin\ModalController;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\RequestHandler;
+use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\FieldList;
@@ -24,11 +27,23 @@ use SilverStripe\Versioned\Versioned;
 use stdClass;
 
 /**
- * Serves the forms that ModalController registers for the editor link dialogs, which have no record behind them.
+ * Serves the forms that its link_modal_form_factories config registers for the editor link dialogs, which have no
+ * record behind them.
  */
 class RecordlessFormHandler
 {
+    use Configurable;
     use Injectable;
+
+    /**
+     * Associative array of form names to form factory classes, for the WYSIWYG link dialogs.
+     * Form factories must subclass LinkFormFactory
+     */
+    private static array $link_modal_form_factories = [
+        'EditorExternalLink' => EditorExternalLinkFormFactory::class,
+        'EditorEmailLink' => EditorEmailLinkFormFactory::class,
+        'EditorPhoneLink' => EditorPhoneLinkFormFactory::class,
+    ];
 
     /**
      * @return array{schema: array, state: array}
@@ -130,7 +145,7 @@ class RecordlessFormHandler
     public function getFactories(): array
     {
         $factories = [];
-        foreach (ModalController::config()->get('link_modal_form_factories') as $key => $class) {
+        foreach (static::config()->get('link_modal_form_factories') as $key => $class) {
             if (is_a($class, LinkFormFactory::class, true)) {
                 $factories[strtolower((string) preg_replace('/(?<!^)[A-Z]/', '-$0', (string) $key))] = $class;
             }

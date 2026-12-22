@@ -3,12 +3,7 @@ Name: adminforms
 ---
 SilverStripe\Forms\GridField\GridFieldDetailForm_ItemRequest:
   extensions:
-    - SilverStripe\Admin\Forms\GridFieldDetailFormPreviewExtension
     - SilverStripe\Admin\Forms\GridFieldDetailFormUnsavedChangesIndicatorExtension
-
-SilverStripe\Forms\GridField\GridFieldPrintButton:
-  extensions:
-    - SilverStripe\Admin\Forms\GridFieldPrintButtonExtension
 
 SilverStripe\Forms\Form:
   extensions:
@@ -17,7 +12,3 @@ SilverStripe\Forms\Form:
 SilverStripe\Forms\FormField:
   extensions:
   - SilverStripe\Forms\FormMessageBootstrapExtension
-
-SilverStripe\Control\RequestHandler:
-  extensions:
-    - SilverStripe\Admin\AdminErrorExtension

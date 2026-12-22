@@ -109,7 +109,7 @@ sk:
     UPDATEDRECORDS: 'Počet upravených záznamov: {count}'
   SilverStripe\Admin\Navigator\SilverStripeNavigatorItem:
     WONT_BE_SHOWN: 'Poznámka: Táto správa sa nebude zobrazovať vašim návštevníkom'
-  SilverStripe\Admin\Navigator\SilverStripeNavigatorItem_Unversioned:
+  SilverStripe\Admin\Navigator\SilverStripeNavigatorItemUnversioned:
     PREVIEW: Náhľad
   SilverStripe\Admin\SecurityAdmin:
     ACCESS_HELP: 'Povoliť zobrazovanie, pridávanie a úpravu používateľov, ako aj priraďovanie im oprávnení a rolí.'

@@ -1,4 +1,4 @@
-import { createContext, type ReactNode } from 'react';
+import { createContext, type ComponentType, type ReactNode } from 'react';
 import type { ErrorItem } from '../../contract/types';
 
 export type FormValues = Record<string, unknown>;
@@ -10,9 +10,12 @@ export type SubmitResult = { errors?: ErrorItem[] } | void;
 export type FormStateProviderProps = {
   defaultValues: FormValues;
   onSubmit: (submission: Submission) => Promise<SubmitResult>;
-  adapter?: 'react-hook-form' | 'tanstack-form';
+  adapter?: FormAdapterComponent;
   children: ReactNode;
 };
+
+/** A component that runs one form library and provides the hooks' adapter context. */
+export type FormAdapterComponent = ComponentType<Omit<FormStateProviderProps, 'adapter'>>;
 
 export type FieldState = {
   value: unknown;

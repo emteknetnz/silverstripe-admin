@@ -3,7 +3,6 @@
 namespace SilverStripe\Admin\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use SilverStripe\Admin\AdminRootController;
 use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Tests\AdminRootControllerRedirectTest\RedirectTestAdmin;
 use SilverStripe\Admin\Tests\AdminRootControllerRedirectTest\RedirectTestDoohickey;
@@ -11,7 +10,6 @@ use SilverStripe\Admin\Tests\AdminRootControllerRedirectTest\RedirectTestGizmo;
 use SilverStripe\Admin\Tests\AdminRootControllerRedirectTest\RedirectTestWidget;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\FunctionalTest;
-use Throwable;
 
 class AdminRootControllerRedirectTest extends FunctionalTest
 {
@@ -259,26 +257,5 @@ class AdminRootControllerRedirectTest extends FunctionalTest
         $this->logInWithPermission('ADMIN');
         $this->assertNotRedirected('admin/redirect-test/redirect-test-widgets');
         $this->assertNotRedirected('admin/redirect-test/redirect-test-widgets/');
-    }
-
-    public function testNoRedirectUnderLegacyRouting(): void
-    {
-        $this->logInWithPermission('ADMIN');
-        $threw = false;
-        $response = null;
-        // The old controller renders a page whose built assets are missing in the test environment
-        set_error_handler(fn () => true, E_USER_NOTICE);
-        try {
-            $response = AdminRootController::withLegacyRouting(fn () => $this->get('admin/pages/edit/show/5'));
-        } catch (Throwable) {
-            $threw = true;
-        } finally {
-            restore_error_handler();
-        }
-        $this->assertTrue(
-            $threw
-            || $response->getStatusCode() !== 302
-            || !str_ends_with((string) $response->getHeader('Location'), '/admin/pages/edit/5')
-        );
     }
 }

@@ -106,7 +106,7 @@ eo:
     UPDATEDRECORDS: 'Ĝisdatigis {count} rikordojn.'
   SilverStripe\Admin\Navigator\SilverStripeNavigatorItem:
     WONT_BE_SHOWN: 'Noto: ĉi tiu meŝago ne vidiĝos al viaj vizitantoj'
-  SilverStripe\Admin\Navigator\SilverStripeNavigatorItem_Unversioned:
+  SilverStripe\Admin\Navigator\SilverStripeNavigatorItemUnversioned:
     PREVIEW: Antaŭvido
     "PREVIEW'": Antaŭvido
   SilverStripe\Admin\SecurityAdmin:

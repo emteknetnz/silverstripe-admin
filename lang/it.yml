@@ -113,7 +113,7 @@ it:
     UPDATEDRECORDS: 'Aggiornato {count} record.'
   SilverStripe\Admin\Navigator\SilverStripeNavigatorItem:
     WONT_BE_SHOWN: 'Attenzione: questo messaggio sarà mostrato ai tuoi visitatori'
-  SilverStripe\Admin\Navigator\SilverStripeNavigatorItem_Unversioned:
+  SilverStripe\Admin\Navigator\SilverStripeNavigatorItemUnversioned:
     PREVIEW: Anteprima
     "PREVIEW'": Anteprima
   SilverStripe\Admin\SecurityAdmin:

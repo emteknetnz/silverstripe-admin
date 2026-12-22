@@ -1,4 +1,3 @@
-import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import { createModuleBuild } from '../../../vite.module';
 
@@ -18,12 +17,4 @@ export default defineConfig(({ mode }) => ({
     cssFileName: 'shell',
     mode,
   }),
-  resolve: {
-    alias: {
-      'use-sync-external-store/shim/with-selector': resolve(
-        import.meta.dirname,
-        'client/src/esm/vendor/use-sync-external-store-with-selector.ts',
-      ),
-    },
-  },
 }));

@@ -3,11 +3,14 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Admin\Api\Forms\RecordlessFormHandler;
+use SilverStripe\Admin\Forms\EditorEmailLinkFormFactory;
 use SilverStripe\Admin\Forms\EditorExternalLinkFormFactory;
 use SilverStripe\Admin\Forms\EditorPhoneLinkFormFactory;
-use SilverStripe\Admin\ModalController;
 use SilverStripe\Admin\Tests\Api\RecordlessFormsTest\ListLinkFormFactory;
 use SilverStripe\Admin\Tests\Contract\PageApiTestCase;
+use SilverStripe\CMS\Forms\AnchorLinkFormFactory;
+use SilverStripe\CMS\Forms\InternalLinkFormFactory;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Config\Config;
@@ -144,10 +147,32 @@ class RecordlessFormsTest extends PageApiTestCase
         $this->assertSame($fields, $this->fieldNamesOf($response));
     }
 
+    public function testTheFormsAreReadFromRecordlessFormHandlerConfig(): void
+    {
+        $config = RecordlessFormHandler::config()->get('link_modal_form_factories');
+        ksort($config);
+        $this->assertSame([
+            'EditorEmailLink' => EditorEmailLinkFormFactory::class,
+            'EditorExternalLink' => EditorExternalLinkFormFactory::class,
+            'EditorPhoneLink' => EditorPhoneLinkFormFactory::class,
+            'editorAnchorLink' => AnchorLinkFormFactory::class,
+            'editorInternalLink' => InternalLinkFormFactory::class,
+        ], $config);
+        $factories = RecordlessFormHandler::singleton()->getFactories();
+        ksort($factories);
+        $this->assertSame([
+            'editor-anchor-link' => AnchorLinkFormFactory::class,
+            'editor-email-link' => EditorEmailLinkFormFactory::class,
+            'editor-external-link' => EditorExternalLinkFormFactory::class,
+            'editor-internal-link' => InternalLinkFormFactory::class,
+            'editor-phone-link' => EditorPhoneLinkFormFactory::class,
+        ], $factories);
+    }
+
     public function testApiNameIsTheRegisteredKeyWithAHyphenBeforeEachInnerCapital(): void
     {
         $this->actAs('editor');
-        Config::modify()->merge(ModalController::class, 'link_modal_form_factories', [
+        Config::modify()->merge(RecordlessFormHandler::class, 'link_modal_form_factories', [
             'myCustomLink' => EditorPhoneLinkFormFactory::class,
         ]);
         $response = $this->schemaOf('my-custom-link');
@@ -162,7 +187,7 @@ class RecordlessFormsTest extends PageApiTestCase
     public function testARunOfCapitalsGetsAHyphenBeforeEachOfThem(): void
     {
         $this->actAs('editor');
-        Config::modify()->merge(ModalController::class, 'link_modal_form_factories', [
+        Config::modify()->merge(RecordlessFormHandler::class, 'link_modal_form_factories', [
             'TestSMSLink' => EditorPhoneLinkFormFactory::class,
         ]);
         $response = $this->schemaOf('test-s-m-s-link');
@@ -176,7 +201,7 @@ class RecordlessFormsTest extends PageApiTestCase
         $this->actAs('editor');
         $this->assertSingleError(404, 'not_found', $this->schemaOf('editor-nope-link'));
         $this->assertSingleError(404, 'not_found', $this->validate('editor-nope-link', ['Link' => 'x']));
-        Config::modify()->set(ModalController::class, 'link_modal_form_factories', [
+        Config::modify()->set(RecordlessFormHandler::class, 'link_modal_form_factories', [
             'EditorExternalLink' => EditorExternalLinkFormFactory::class,
         ]);
         $this->assertSingleError(404, 'not_found', $this->schemaOf('editor-phone-link'));
@@ -273,7 +298,7 @@ class RecordlessFormsTest extends PageApiTestCase
     public function testAFieldNameLosesATrailingBrackets(): void
     {
         $this->actAs('editor');
-        Config::modify()->merge(ModalController::class, 'link_modal_form_factories', [
+        Config::modify()->merge(RecordlessFormHandler::class, 'link_modal_form_factories', [
             'ListLink' => ListLinkFormFactory::class,
         ]);
         $response = $this->schemaOf('list-link');

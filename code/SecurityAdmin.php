@@ -2,19 +2,11 @@
 
 namespace SilverStripe\Admin;
 
-use SilverStripe\CMS\Controllers\CMSMain;
-use SilverStripe\Forms\Form;
-use SilverStripe\Forms\GridField\GridFieldConfig;
-use SilverStripe\Forms\GridField\GridFieldImportButton;
-use SilverStripe\Forms\LiteralField;
 use SilverStripe\Security\Group;
-use SilverStripe\Security\GroupCsvBulkLoader;
 use SilverStripe\Security\Member;
-use SilverStripe\Security\MemberCsvBulkLoader;
 use SilverStripe\Security\Permission;
 use SilverStripe\Security\PermissionProvider;
 use SilverStripe\Security\PermissionRole;
-use SilverStripe\View\Requirements;
 
 /**
  * Security section of the CMS
@@ -34,22 +26,6 @@ class SecurityAdmin extends ModelAdmin implements PermissionProvider
             'title' => 'Roles',
             'dataClass' => PermissionRole::class
         ],
-    ];
-
-    /**
-     * We have to add both the model tab reference and the class name as keys for the importers because ModelAdmin
-     * currently checks for $importers[$modelClass] in some places and $importers[$this->modelTab] in others.
-     * This is a bug that we should fix in CMS 5
-     */
-    private static $model_importers = [
-        'users' => MemberCsvBulkLoader::class,
-        Member::class => MemberCsvBulkLoader::class,
-        'groups' => GroupCsvBulkLoader::class,
-        Group::class => GroupCsvBulkLoader::class,
-    ];
-
-    private static $allowed_actions = [
-        'ImportForm',
     ];
 
     private static $url_segment = 'security';
@@ -79,60 +55,6 @@ class SecurityAdmin extends ModelAdmin implements PermissionProvider
             }
         }
         return $models;
-    }
-
-    /**
-     * @return Form|false
-     */
-    public function ImportForm()
-    {
-        $form = parent::ImportForm();
-        if (!$form) {
-            return $form;
-        }
-        $form->Fields()->removeByName('EmptyBeforeImport');
-        $extraInfo = match ($this->modelClass) {
-            Member::class => _t(
-                __CLASS__ . '.ImportFormHelpMember',
-                '<p>Groups can be assigned by the <em>Groups</em> column. Groups are identified by their'
-                . ' <em>Code</em> property, multiple groups can be separated by comma. Existing group'
-                . ' memberships are not cleared.</p>'
-            ),
-            Group::class => _t(
-                __CLASS__ . '.ImportFormHelpGroup',
-                '<ul><li>Existing groups are matched by their unique <em>Code</em> value, and updated'
-                . ' with any new values from the imported file</li><li>Group hierarchies can be created'
-                . ' by using a <em>ParentCode</em> column.</li><li>Permission codes can be assigned by'
-                . ' the <em>PermissionCode</em> column. Existing permission codes are not cleared.</li></ul>'
-            ),
-            default => ''
-        };
-        if ($extraInfo) {
-            $form->Fields()->insertBefore('_CsvFile', LiteralField::create('ExtraInfo', $extraInfo));
-        }
-        return $form;
-    }
-
-    protected function getGridFieldConfig(): GridFieldConfig
-    {
-        $config = parent::getGridFieldConfig();
-        // Limit import to admin since the import logic can affect assigned permissions
-        if (!Permission::check('ADMIN') || $this->modelClass == PermissionRole::class) {
-            $config->removeComponentsByType(GridFieldImportButton::class);
-            return $config;
-        }
-        $importButton = $config->getComponentByType(GridFieldImportButton::class);
-        if ($importButton) {
-            $modalTitle = match ($this->modelClass) {
-                Member::class => _t(__CLASS__ . '.IMPORTUSERS', 'Import users'),
-                Group::class => _t(__CLASS__ . '.IMPORTGROUPS', 'Import groups'),
-                default => null,
-            };
-            if ($modalTitle !== null) {
-                $importButton->setModalTitle($modalTitle);
-            }
-        }
-        return $config;
     }
 
     public function providePermissions()

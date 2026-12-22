@@ -85,7 +85,7 @@ pl:
     NOIMPORT: 'Nic do zaimportowania'
     Title: 'Modele danych'
     UPDATEDRECORDS: 'Zmieniono {count} rekordów.'
-  SilverStripe\Admin\Navigator\SilverStripeNavigatorItem_Unversioned:
+  SilverStripe\Admin\Navigator\SilverStripeNavigatorItemUnversioned:
     PREVIEW: Podgląd
     "PREVIEW'": Podgląd
   SilverStripe\Admin\SecurityAdmin:

@@ -8,10 +8,9 @@ use SilverStripe\Control\HTTPResponse_Exception;
 use ReflectionObject;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
-use SilverStripe\Admin\CMSProfileController;
 use SilverStripe\Admin\SecurityAdmin;
 use SilverStripe\Admin\Tests\LeftAndMainTest\DualPermissionAdminController;
-use SilverStripe\Admin\Tests\LeftAndMainTest\MyTreeController;
+use SilverStripe\Admin\Tests\AdminControllerTest\ReactRouteAdminController;
 use SilverStripe\Admin\Tests\LeftAndMainTest\TestAdminController;
 
 class AdminControllerTest extends FunctionalTest
@@ -32,7 +31,6 @@ class AdminControllerTest extends FunctionalTest
             'restricted CMS user' => [
                 'fixtureName' => 'securityonlyuser',
                 'allowed' => [
-                    CMSProfileController::class,
                     SecurityAdmin::class,
                 ],
             ],
@@ -41,7 +39,6 @@ class AdminControllerTest extends FunctionalTest
                 'allowed' => [
                     TestAdminController::class,
                     DualPermissionAdminController::class,
-                    CMSProfileController::class,
                     SecurityAdmin::class,
                 ],
             ],
@@ -50,7 +47,6 @@ class AdminControllerTest extends FunctionalTest
                 'allowed' => [
                     TestAdminController::class,
                     DualPermissionAdminController::class,
-                    CMSProfileController::class,
                     SecurityAdmin::class,
                 ],
             ],
@@ -75,7 +71,6 @@ class AdminControllerTest extends FunctionalTest
     public function testCanView(?string $fixtureName, array $allowed): void
     {
         $allControllers = [
-            CMSProfileController::class,
             SecurityAdmin::class,
             TestAdminController::class,
             DualPermissionAdminController::class,
@@ -86,64 +81,62 @@ class AdminControllerTest extends FunctionalTest
             $user = $this->objFromFixture(Member::class, $fixtureName);
             $this->logInAs($user);
         }
-
         foreach ($allowed as $allowedClass) {
-            $this->assertTrue($allowedClass::singleton()->canView(), 'Tried to access ' . $allowedClass);
+            $this->assertTrue($allowedClass::singleton()->canView());
         }
         $disallowed = array_diff($allControllers, $allowed);
         foreach ($disallowed as $disallowedClass) {
-            $this->assertFalse($disallowedClass::singleton()->canView(), 'Tried to access ' . $disallowedClass);
+            $this->assertFalse($disallowedClass::singleton()->canView());
         }
     }
 
     public function testGetClientConfigNormalisesReactRoutePath()
     {
-        $controller = MyTreeController::singleton();
+        $controller = ReactRouteAdminController::singleton();
         $config = $controller->getClientConfig();
-
         $this->assertSame('mytree/edit', $config['reactRoutePath']);
     }
 
     public static function provideJsonSuccess(): array
     {
         return [
-            [
+            'created with no body' => [
                 'statusCode' => 201,
                 'data' => null,
                 'expectedBody' => '',
                 'expectedException' => '',
             ],
-            [
+            'empty array' => [
                 'statusCode' => 200,
                 'data' => [],
                 'expectedBody' => '[]',
                 'expectedException' => '',
             ],
-            [
+            'list with mixed values' => [
                 'statusCode' => 200,
                 'data' => [1, "two", 3.3],
                 'expectedBody' => '[1,"two",3.3]',
                 'expectedException' => '',
             ],
-            [
+            'map with nested values' => [
                 'statusCode' => 200,
                 'data' => ['foo' => 'bar', 'quotes' => '"something"', 'array' => [1, 2, 3]],
                 'expectedBody' => '{"foo":"bar","quotes":"\"something\"","array":[1,2,3]}',
                 'expectedException' => '',
             ],
-            [
+            'unicode values' => [
                 'statusCode' => 200,
                 'data' => ['unicode' => ['one' => 'ōōō', 'two' => '℅℅℅', 'three' => '👍👍👍']],
                 'expectedBody' => '{"unicode":{"one":"ōōō","two":"℅℅℅","three":"👍👍👍"}}',
                 'expectedException' => '',
             ],
-            [
+            'status below 200 is rejected' => [
                 'statusCode' => 199,
                 'data' => [],
                 'expectedBody' => '',
                 'expectedException' => InvalidArgumentException::class,
             ],
-            [
+            'redirect status is rejected' => [
                 'statusCode' => 302,
                 'data' => [],
                 'expectedBody' => '',
@@ -174,42 +167,42 @@ class AdminControllerTest extends FunctionalTest
     public static function provideJsonError(): array
     {
         return [
-            [
+            '400 default message' => [
                 'statusCode' => 400,
                 'errorMessage' => '',
                 'expectedValue' => 'Sorry, it seems there was something wrong with the request.',
             ],
-            [
+            '401 default message' => [
                 'statusCode' => 401,
                 'errorMessage' => '',
                 'expectedValue' => 'Sorry, it seems you are not authorised to access this section or object.',
             ],
-            [
+            '403 default message' => [
                 'statusCode' => 403,
                 'errorMessage' => '',
                 'expectedValue' => 'Sorry, it seems the action you were trying to perform is forbidden.',
             ],
-            [
+            '404 default message' => [
                 'statusCode' => 404,
                 'errorMessage' => '',
                 'expectedValue' => 'Sorry, it seems you were trying to access a section or object that doesn\'t exist.',
             ],
-            [
+            '500 default message' => [
                 'statusCode' => 500,
                 'errorMessage' => '',
                 'expectedValue' => 'Sorry, it seems there was an internal server error.',
             ],
-            [
+            '503 default message' => [
                 'statusCode' => 503,
                 'errorMessage' => '',
                 'expectedValue' => 'Sorry, it seems the service is temporarily unavailable.',
             ],
-            [
+            'unlisted code default message' => [
                 'statusCode' => 418,
                 'errorMessage' => '',
                 'expectedValue' => 'Sorry, it seems there was a 418 error.',
             ],
-            [
+            'custom message' => [
                 'statusCode' => 400,
                 'errorMessage' => 'Test custom error message',
                 'expectedValue' => 'Test custom error message',

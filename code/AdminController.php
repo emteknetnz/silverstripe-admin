@@ -73,10 +73,6 @@ abstract class AdminController extends Controller implements i18nEntityProvider
         if (static::class === AdminController::class) {
             throw new BadMethodCallException('getRequiredPermissions should be called on a subclass');
         }
-        // If the user is accessing LeftAndMain directly, only generic permissions are required.
-        if (static::class === LeftAndMain::class) {
-            return 'CMS_ACCESS';
-        }
         $codes = static::config()->get('required_permission_codes');
         // allow explicit FALSE to disable subclass check
         if ($codes === false) {
@@ -130,17 +126,11 @@ abstract class AdminController extends Controller implements i18nEntityProvider
 
     public function Link($action = null)
     {
-        // LeftAndMain methods have a top-level uri access
-        if (static::class === LeftAndMain::class) {
-            $segment = '';
-        } else {
-            // Get url_segment
-            $segment = static::config()->get('url_segment');
-            if (!$segment) {
-                throw new BadMethodCallException(
-                    sprintf('AdminController subclasses (%s) must have url_segment', static::class)
-                );
-            }
+        $segment = static::config()->get('url_segment');
+        if (!$segment) {
+            throw new BadMethodCallException(
+                sprintf('AdminController subclasses (%s) must have url_segment', static::class)
+            );
         }
 
         $link = Controller::join_links(
@@ -150,39 +140,6 @@ abstract class AdminController extends Controller implements i18nEntityProvider
         );
         $this->extend('updateLink', $link);
         return $link;
-    }
-
-    /**
-     * Overloaded redirection logic to trigger a fake redirect on ajax requests.
-     * While this violates HTTP principles, its the only way to work around the
-     * fact that browsers handle HTTP redirects opaquely, no intervention via JS is possible.
-     * In isolation, that's not a problem - but combined with history.pushState()
-     * it means we would request the same redirection URL twice if we want to update the URL as well.
-     * See LeftAndMain.js for the required jQuery ajaxComplete handlers.
-     */
-    public function redirect(string $url, int $code = 302): HTTPResponse
-    {
-        if ($this->getRequest()->isAjax()) {
-            $response = $this->getResponse();
-            $response->addHeader('X-ControllerURL', $url);
-            if ($this->getRequest()->getHeader('X-Pjax') && !$response->getHeader('X-Pjax')) {
-                $response->addHeader('X-Pjax', $this->getRequest()->getHeader('X-Pjax'));
-            }
-            $newResponse = new LeftAndMain_HTTPResponse(
-                $response->getBody(),
-                $response->getStatusCode(),
-                $response->getStatusDescription()
-            );
-            foreach ($response->getHeaders() as $k => $v) {
-                $newResponse->addHeader($k, $v);
-            }
-            $newResponse->setIsFinished(true);
-            $this->setResponse($newResponse);
-            // Actual response will be re-requested by client
-            return $newResponse;
-        } else {
-            return parent::redirect($url, $code);
-        }
     }
 
     /**
@@ -252,7 +209,6 @@ abstract class AdminController extends Controller implements i18nEntityProvider
                 ),
             ];
 
-            $this->suppressAdminErrorContext = true;
             Security::permissionFailure($this, $messageSet);
             return;
         }

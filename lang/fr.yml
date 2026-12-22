@@ -81,7 +81,7 @@ fr:
     NOCSVFILE: 'Explorez pour importer un fichier CSV'
     NOIMPORT: 'Rien à importer'
     UPDATEDRECORDS: '{count} entrées mis à jour.'
-  SilverStripe\Admin\Navigator\SilverStripeNavigatorItem_Unversioned:
+  SilverStripe\Admin\Navigator\SilverStripeNavigatorItemUnversioned:
     PREVIEW: Prévisualisation
     "PREVIEW'": Prévisualisation
   SilverStripe\Admin\SecurityAdmin:
