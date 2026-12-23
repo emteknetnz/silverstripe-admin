@@ -19,11 +19,13 @@
           "columns": [
             {
               "name": "Title",
-              "title": "Title"
+              "title": "Title",
+              "sortable": true
             },
             {
               "name": "LastEdited",
-              "title": "Last edited"
+              "title": "Last edited",
+              "sortable": true
             }
           ],
           "operations": [],
@@ -46,7 +48,8 @@
           "columns": [
             {
               "name": "Title",
-              "title": "Title"
+              "title": "Title",
+              "sortable": true
             }
           ],
           "operations": [],

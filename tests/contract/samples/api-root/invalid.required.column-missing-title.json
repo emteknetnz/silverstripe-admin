@@ -18,7 +18,8 @@
           },
           "columns": [
             {
-              "name": "Title"
+              "name": "Title",
+              "sortable": true
             }
           ],
           "operations": ["publish", "unpublish"],

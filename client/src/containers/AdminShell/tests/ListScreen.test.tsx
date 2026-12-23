@@ -122,12 +122,16 @@ test('the bare section requests the first resource list with paging parameters',
 test('the columns come from the API root in its order and nothing else shows', async () => {
   await boot(`${FIELDS.url}${RECORDS}/`);
   await waitForBodyRows();
-  expect(textsOf(screen.getAllByRole('columnheader'))).toEqual(
-    RECORDS_COLUMNS.map((column) => column.title),
-  );
+  expect(textsOf(screen.getAllByRole('columnheader'))).toEqual([
+    ...RECORDS_COLUMNS.map((column) => column.title),
+    '',
+  ]);
   const rows = bodyRows();
-  expect(textsOf(within(rows[0]).getAllByRole('cell'))).toEqual([FIRST.Title, FIRST.Description]);
-  expect(textsOf(within(rows[1]).getAllByRole('cell'))).toEqual([SECOND.Title, '']);
+  expect(textsOf(within(rows[0]).getAllByRole('cell').slice(0, -1))).toEqual([
+    FIRST.Title,
+    FIRST.Description,
+  ]);
+  expect(textsOf(within(rows[1]).getAllByRole('cell').slice(0, -1))).toEqual([SECOND.Title, '']);
   expect(screen.queryByText(String(FIRST.meta.className))).toBeNull();
 });
 
@@ -181,9 +185,10 @@ test('the second resource lists its own address and columns', async () => {
   await waitForBodyRows(1);
   expect(requests.length).toBeGreaterThan(0);
   expect(requests.every((url) => url.pathname === LAYOUTS_PATH)).toBe(true);
-  expect(textsOf(screen.getAllByRole('columnheader'))).toEqual(
-    ROOT.modules.admin.resources[LAYOUTS].columns.map((column) => column.title),
-  );
+  expect(textsOf(screen.getAllByRole('columnheader'))).toEqual([
+    ...ROOT.modules.admin.resources[LAYOUTS].columns.map((column) => column.title),
+    '',
+  ]);
   const row = bodyRows()[0];
   const link = within(row).getByRole('link', { name: String(FIRST.Title) });
   expect(within(row).getAllByRole('link')).toHaveLength(1);
@@ -276,9 +281,15 @@ test('Previous and Next page by 20 and show the total', async () => {
 });
 
 test.each([
-  { scenario: 'a full single page', items: LIST.items, total: 20, rows: 2 },
-  { scenario: 'an empty list', items: [], total: 0, rows: 0 },
-])('paging is disabled at both ends for $scenario', async ({ items, total, rows }) => {
+  {
+    scenario: 'a full single page',
+    items: LIST.items,
+    total: 20,
+    rows: 2,
+    line: 'Showing 1 to 2 of 20',
+  },
+  { scenario: 'an empty list', items: [], total: 0, rows: 1, line: null },
+])('paging is disabled at both ends for $scenario', async ({ items, total, rows, line }) => {
   const { requests } = await boot(`${FIELDS.url}${RECORDS}/`, {
     answer: () => ({ ...LIST, items, total }),
   });
@@ -288,11 +299,18 @@ test.each([
   expect(isDisabled('Previous')).toBe(true);
   expect(isDisabled('Next')).toBe(true);
   expect(requests).toHaveLength(1);
-  expect(
-    screen.getByText(`${total} records`, {
-      selector: '.list-screen__total',
-    }),
-  ).toBeTruthy();
+  if (total === 0) {
+    expect(
+      within(bodyRows()[0])
+        .getAllByRole('cell')
+        .map((cell) => cell.textContent),
+    ).toEqual(['No items']);
+  }
+  if (line) {
+    expect(screen.getByText(line)).toBeTruthy();
+  } else {
+    expect(screen.queryByText(/^Showing /)).toBeNull();
+  }
 });
 
 test('an error answer shows its message once with no retry', async () => {

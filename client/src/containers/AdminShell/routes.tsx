@@ -52,14 +52,20 @@ const createEntryRoutes = (
         ? [
             {
               path: section,
-              element: <ListScreen section={section} resource={resources[0].name} />,
+              element: (
+                <ListScreen
+                  section={section}
+                  resource={resources[0].name}
+                  title={resources[0].title}
+                />
+              ),
             },
           ]
         : []),
       ...resources.flatMap(({ name, title }) => [
         {
           path: `${section}/${name}`,
-          element: <ListScreen section={section} resource={name} />,
+          element: <ListScreen section={section} resource={name} title={title} />,
         },
         {
           path: `${section}/${name}/new`,

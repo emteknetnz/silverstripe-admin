@@ -55,9 +55,12 @@
                       },
                       "title": {
                         "type": "string"
+                      },
+                      "sortable": {
+                        "type": "boolean"
                       }
                     },
-                    "required": ["name", "title"],
+                    "required": ["name", "title", "sortable"],
                     "additionalProperties": false
                   }
                 },

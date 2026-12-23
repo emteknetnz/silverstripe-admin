@@ -271,11 +271,10 @@ class RecordLister
         if ($sort !== null) {
             $items = is_string($sort) ? explode(',', $sort) : [''];
         }
-        $fields = DataObject::getSchema()->databaseFields($className);
         $order = $sort === null ? $defaultOrder : [];
         foreach ($items as $item) {
             $name = ltrim($item, '-');
-            if (!isset($fields[$name]) || $this->isSecretField($className, $name)) {
+            if (!$this->isSortable($className, $name)) {
                 throw new ApiException(
                     400,
                     'invalid_sort',
@@ -287,6 +286,15 @@ class RecordLister
         // A last sort on ID keeps pages stable
         $order['ID'] ??= 'ASC';
         return $list->sort($order);
+    }
+
+    /**
+     * Whether sort=<name> is accepted: a database field of the class that is not secret.
+     */
+    public function isSortable(string $className, string $name): bool
+    {
+        return isset(DataObject::getSchema()->databaseFields($className)[$name])
+            && !$this->isSecretField($className, $name);
     }
 
     /**

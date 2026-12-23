@@ -19,23 +19,28 @@
           "columns": [
             {
               "name": "Title",
-              "title": "Title"
+              "title": "Title",
+              "sortable": true
             },
             {
               "name": "Name",
-              "title": "Name"
+              "title": "Name",
+              "sortable": true
             },
             {
               "name": "ParentID",
-              "title": "Parent ID"
+              "title": "Parent ID",
+              "sortable": true
             },
             {
               "name": "Created",
-              "title": "Created"
+              "title": "Created",
+              "sortable": true
             },
             {
               "name": "LastEdited",
-              "title": "Last edited"
+              "title": "Last edited",
+              "sortable": true
             }
           ],
           "operations": [],
@@ -53,27 +58,33 @@
           "columns": [
             {
               "name": "Title",
-              "title": "Page name"
+              "title": "Page name",
+              "sortable": true
             },
             {
               "name": "MenuTitle",
-              "title": "Navigation label"
+              "title": "Navigation label",
+              "sortable": true
             },
             {
               "name": "URLSegment",
-              "title": "URL segment"
+              "title": "URL segment",
+              "sortable": true
             },
             {
               "name": "ParentID",
-              "title": "Parent page"
+              "title": "Parent page",
+              "sortable": true
             },
             {
               "name": "Sort",
-              "title": "Sort"
+              "title": "Sort",
+              "sortable": true
             },
             {
               "name": "ShowInMenus",
-              "title": "Show in menus?"
+              "title": "Show in menus?",
+              "sortable": true
             }
           ],
           "operations": [],
@@ -91,15 +102,18 @@
           "columns": [
             {
               "name": "FirstName",
-              "title": "First Name"
+              "title": "First Name",
+              "sortable": true
             },
             {
               "name": "Surname",
-              "title": "Surname"
+              "title": "Surname",
+              "sortable": true
             },
             {
               "name": "Email",
-              "title": "Email"
+              "title": "Email",
+              "sortable": true
             }
           ],
           "operations": [],
@@ -113,11 +127,13 @@
           "columns": [
             {
               "name": "Title",
-              "title": "Group name"
+              "title": "Group name",
+              "sortable": true
             },
             {
               "name": "Description",
-              "title": "Description"
+              "title": "Description",
+              "sortable": true
             }
           ],
           "operations": [],
@@ -131,7 +147,8 @@
           "columns": [
             {
               "name": "Title",
-              "title": "Title"
+              "title": "Title",
+              "sortable": true
             }
           ],
           "operations": [],
@@ -149,11 +166,13 @@
           "columns": [
             {
               "name": "Title",
-              "title": "Title"
+              "title": "Title",
+              "sortable": true
             },
             {
               "name": "Description",
-              "title": "Description"
+              "title": "Description",
+              "sortable": true
             }
           ],
           "operations": [],
@@ -167,7 +186,8 @@
           "columns": [
             {
               "name": "Title",
-              "title": "Title"
+              "title": "Title",
+              "sortable": true
             }
           ],
           "operations": [],

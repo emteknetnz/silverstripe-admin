@@ -132,6 +132,10 @@ class SchemaSamplesTest extends SapphireTest
                 'file' => 'invalid.required.column-missing-title.json',
                 'expected' => [['required', '/modules/cms/resources/pages/columns/0']],
             ],
+            'column missing sortable' => [
+                'file' => 'invalid.required.column-missing-sortable.json',
+                'expected' => [['required', '/modules/cms/resources/pages/columns/0']],
+            ],
         ];
     }
 

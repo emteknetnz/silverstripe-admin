@@ -14,6 +14,9 @@ use SilverStripe\Admin\Tests\Api\ApiRootTest\RootSecuredRecord;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
+use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Admin\Api\Records\RecordLister;
+use SilverStripe\Security\Member;
 use stdClass;
 
 class ApiRootTest extends ApiTestCase
@@ -119,10 +122,13 @@ class ApiRootTest extends ApiTestCase
             $this->assertSame([], $resource['collectionOperations']);
         }
         $this->assertSame([
-            ['name' => 'Title', 'title' => 'Headline & teaser'],
-            ['name' => 'Code', 'title' => 'Reference code'],
+            ['name' => 'Title', 'title' => 'Headline & teaser', 'sortable' => true],
+            ['name' => 'Code', 'title' => 'Reference code', 'sortable' => true],
+            ['name' => 'CodeLabel', 'title' => 'Code label', 'sortable' => false],
         ], $open['columns']);
-        $this->assertSame([['name' => 'Code', 'title' => 'Reference code']], $secured['columns']);
+        $this->assertSame([
+            ['name' => 'Code', 'title' => 'Reference code', 'sortable' => true],
+        ], $secured['columns']);
     }
 
     public function testEditorModules(): void
@@ -160,5 +166,37 @@ class ApiRootTest extends ApiTestCase
         $modules = json_decode((string) $response->getBody())->modules;
         $this->assertInstanceOf(stdClass::class, $modules);
         $this->assertCount(0, get_object_vars($modules));
+    }
+
+    public static function provideIsSortable(): array
+    {
+        return [
+            'database field' => [
+                'name' => 'Email',
+                'expected' => true,
+            ],
+            'password' => [
+                'name' => 'Password',
+                'expected' => false,
+            ],
+            'hidden field' => [
+                'name' => 'Salt',
+                'expected' => false,
+            ],
+            'getter' => [
+                'name' => 'Title',
+                'expected' => false,
+            ],
+            'unknown name' => [
+                'name' => 'Nope',
+                'expected' => false,
+            ],
+        ];
+    }
+
+    #[DataProvider('provideIsSortable')]
+    public function testIsSortable(string $name, bool $expected): void
+    {
+        $this->assertSame($expected, RecordLister::singleton()->isSortable(Member::class, $name));
     }
 }

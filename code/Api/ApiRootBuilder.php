@@ -8,6 +8,7 @@ use Composer\InstalledVersions;
 use SilverStripe\Admin\AdminRootController;
 use SilverStripe\Admin\Api\Operations\OperationDefinition;
 use SilverStripe\Admin\Api\Operations\OperationRegistry;
+use SilverStripe\Admin\Api\Records\RecordLister;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Security\Member;
@@ -75,15 +76,20 @@ class ApiRootBuilder
     }
 
     /**
-     * @return array<int, array{name: string, title: string}>
+     * @return array<int, array{name: string, title: string, sortable: bool}>
      */
     private function createColumns(ServedClass $entry): array
     {
         $singleton = $entry->getClassName()::singleton();
         $labels = $singleton->summaryFields();
+        $lister = RecordLister::singleton();
         $columns = [];
         foreach ($entry->getListFields() as $name) {
-            $columns[] = ['name' => $name, 'title' => (string) ($labels[$name] ?? $singleton->fieldLabel($name))];
+            $columns[] = [
+                'name' => $name,
+                'title' => (string) ($labels[$name] ?? $singleton->fieldLabel($name)),
+                'sortable' => $lister->isSortable($entry->getClassName(), $name),
+            ];
         }
         return $columns;
     }

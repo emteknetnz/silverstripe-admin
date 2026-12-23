@@ -1,0 +1,39 @@
+.list-grid__table {
+  width: 100%;
+  border-collapse: collapse;
+  caption-side: top;
+}
+
+.list-grid__caption {
+  padding: var(--ss-space-2);
+  text-align: start;
+  font-weight: bold;
+}
+
+.list-grid__caption:focus {
+  outline: 2px solid var(--ss-focus-ring);
+}
+
+.list-grid__table th,
+.list-grid__table td {
+  padding: var(--ss-space-2);
+  border-bottom: 1px solid var(--ss-color-border);
+  text-align: start;
+}
+
+.list-grid__sort {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: bold;
+  color: inherit;
+}
+
+[aria-sort='ascending'] .list-grid__sort::after {
+  content: ' \25B2' / '';
+}
+
+[aria-sort='descending'] .list-grid__sort::after {
+  content: ' \25BC' / '';
+}

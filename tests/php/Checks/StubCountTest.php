@@ -15,10 +15,12 @@ class StubCountTest extends ApiTestCase
 
     private const SAMPLES_FILE = __DIR__ . '/../../../../../../jig/route-samples.json';
 
+    private const SUPPORT_FILE = __DIR__ . '/../../../client/src/containers/AdminShell/grid/record-editor-support.json';
+
     /**
-     * Set by the decision "The stub count falls to 26" in build/runs/e2-2-forms/run-report.md
+     * Set by the decision "The stub count rises to 30" in build/runs/e2-4-grid-spike/run-report.md
      */
-    private const MAX_STUBS = 26;
+    private const MAX_STUBS = 30;
 
     protected function setUp(): void
     {
@@ -68,6 +70,12 @@ class StubCountTest extends ApiTestCase
             $found = $this->collectStubs($address, $fields, $unsupported, $leaves);
             $this->assertGreaterThan(0, $leaves, "The schema of $address holds no field that is not a container");
             array_push($stubs, ...$found);
+        }
+        $support = json_decode(file_get_contents(StubCountTest::SUPPORT_FILE), true, flags: JSON_THROW_ON_ERROR);
+        $placeholders = array_keys($support, 'placeholder', true);
+        $this->assertNotEmpty($placeholders);
+        foreach ($placeholders as $name) {
+            $stubs[] = 'grid ' . $name;
         }
         sort($stubs);
         $message = sprintf(

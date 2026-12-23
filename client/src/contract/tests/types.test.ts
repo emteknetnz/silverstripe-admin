@@ -103,6 +103,9 @@ test('the API root resource entry and the batch result carry the operation names
   expectTypeOf<ResourceEntry['collectionOperations']>().toEqualTypeOf<
     { name: string; needsBody: boolean }[]
   >();
+  expectTypeOf<ResourceEntry['columns']>().toEqualTypeOf<
+    { name: string; title: string; sortable: boolean }[]
+  >();
   expectTypeOf<keyof ResourceEntry>().toEqualTypeOf<
     'can' | 'columns' | 'operations' | 'collectionOperations'
   >();

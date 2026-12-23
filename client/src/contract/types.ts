@@ -23,6 +23,7 @@ export interface ApiRoot {
           columns: {
             name: string;
             title: string;
+            sortable: boolean;
           }[];
           operations: string[];
           collectionOperations: {

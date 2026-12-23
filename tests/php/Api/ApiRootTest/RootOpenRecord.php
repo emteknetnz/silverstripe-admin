@@ -15,12 +15,18 @@ class RootOpenRecord extends DataObject implements TestOnly
         'Code' => 'Varchar',
     ];
 
-    private static array $summary_fields = ['Title', 'Code'];
+    private static array $summary_fields = ['Title', 'Code', 'CodeLabel'];
 
     private static array $field_labels = [
         'Title' => 'Headline & teaser',
         'Code' => 'Reference code',
+        'CodeLabel' => 'Code label',
     ];
+
+    public function getCodeLabel(): string
+    {
+        return 'Code: ' . $this->Code;
+    }
 
     public function canView($member = null)
     {
