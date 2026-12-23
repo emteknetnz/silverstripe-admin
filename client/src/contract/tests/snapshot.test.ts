@@ -1,8 +1,9 @@
 // @vitest-environment node
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { expect, test, vi } from 'vitest';
-import { buildSnapshot } from '../snapshot';
+import { buildSnapshot, readExports } from '../snapshot';
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -15,6 +16,20 @@ const sectionLines = (text: string, heading: string): string[] => {
   const rest = lines.slice(start + 1);
   const end = rest.indexOf('');
   return end === -1 ? rest : rest.slice(0, end);
+};
+
+const libraryPath = path.resolve(import.meta.dirname, '../../esm/library.ts');
+
+const exportsOf = (files: Record<string, string>): string[] => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snapshot-exports-'));
+  try {
+    for (const [name, source] of Object.entries(files)) {
+      fs.writeFileSync(path.join(dir, name), source);
+    }
+    return readExports(path.join(dir, 'lib.ts'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 };
 
 const isErrorCodes = (value: unknown): value is Record<string, string[]> =>
@@ -34,11 +49,8 @@ test('buildSnapshot() equals the committed snapshot file', () => {
 
 test('the snapshot has the exact section layout with the routes section last', () => {
   const text = buildSnapshot();
-  expect(
-    text.startsWith(
-      '# exports\nApiError\nBackButton\nButton\nFormEditScreen\nModalCloseButton\nSlot\n_t\napplyExtensions\nbootShell\ncallApi\ninject\nsprintf\nuseDirtyRegistry\nuseExtensions\nuseField\nuseFieldValue\nuseFormState\nuseFormValues\nuseQuery\nuseQueryClient\nuseReportDirty\n\n# error codes\n400 invalid_json\n400 invalid_stage\n',
-    ),
-  ).toBe(true);
+  expect(text.startsWith('# exports\n')).toBe(true);
+  expect(text).toContain('\n\n# error codes\n400 invalid_json\n400 invalid_stage\n');
   expect(text).toContain('\n500 server_error\n\n# routes\n');
   expect(text.split('\n').filter((line) => line.startsWith('# '))).toEqual([
     '# exports',
@@ -47,30 +59,117 @@ test('the snapshot has the exact section layout with the routes section last', (
   ]);
 });
 
-test('the exports section is exactly the twenty-one library names', () => {
-  expect(sectionLines(buildSnapshot(), '# exports')).toEqual([
-    'ApiError',
-    'BackButton',
-    'Button',
-    'FormEditScreen',
-    'ModalCloseButton',
-    'Slot',
-    '_t',
-    'applyExtensions',
-    'bootShell',
-    'callApi',
-    'inject',
-    'sprintf',
-    'useDirtyRegistry',
-    'useExtensions',
-    'useField',
-    'useFieldValue',
-    'useFormState',
-    'useFormValues',
-    'useQuery',
-    'useQueryClient',
-    'useReportDirty',
+const valueNames = [
+  'ApiError',
+  'BackButton',
+  'Button',
+  'FormEditScreen',
+  'ModalCloseButton',
+  'Slot',
+  '_t',
+  'applyExtensions',
+  'bootShell',
+  'callApi',
+  'inject',
+  'sprintf',
+  'useDirtyRegistry',
+  'useExtensions',
+  'useField',
+  'useFieldValue',
+  'useFormState',
+  'useFormValues',
+  'useQuery',
+  'useQueryClient',
+  'useReportDirty',
+];
+
+const typeNames = [
+  'Extension',
+  'FieldProps',
+  'FieldState',
+  'FormEditScreenProps',
+  'FormState',
+  'FormValues',
+  'RowAction',
+];
+
+test('every name of esm/library.ts has exactly one line in the exports section', () => {
+  const lines = sectionLines(buildSnapshot(), '# exports');
+  expect(lines).toHaveLength(28);
+  for (const name of valueNames) {
+    expect(lines.filter((line) => line.startsWith(`${name}: `))).toHaveLength(1);
+    expect(lines.filter((line) => line.startsWith(`type ${name}: `))).toHaveLength(0);
+  }
+  for (const name of typeNames) {
+    const typeLines = lines.filter((line) => line.startsWith(`type ${name}: `));
+    expect(typeLines).toHaveLength(1);
+    expect(typeLines[0]).not.toBe(`type ${name}: ${name}`);
+  }
+  const names = lines.map((line) => line.replace(/^type /, '').split(': ')[0]);
+  expect(names).toEqual([...valueNames, ...typeNames].sort());
+  expect(lines).toEqual(readExports(libraryPath));
+});
+
+test('the snapshot shows the signatures the run pinned', () => {
+  const lines = sectionLines(buildSnapshot(), '# exports');
+  const callApi = lines.filter((line) => line.startsWith('callApi: '));
+  expect(callApi).toEqual([
+    'callApi: <T>(method: string, url: string, options?: CallApiOptions) => Promise<T | null>',
   ]);
+  expect(lines.filter((line) => line.startsWith('useFormState: '))).toEqual([
+    'useFormState: () => FormState',
+  ]);
+  const rowAction = lines.find((line) => line.startsWith('type RowAction: '));
+  expect(rowAction).toMatch(/^type RowAction: \{/);
+  expect(rowAction).toContain('name: string');
+  expect(rowAction).toContain('onClick: () => void');
+  expect(rowAction).toContain('disabled?:');
+  const fieldProps = lines.find((line) => line.startsWith('type FieldProps: '));
+  expect(fieldProps).toContain('describedBy: string | undefined');
+  expect(fieldProps).toContain('onChange: (value: unknown) => void');
+});
+
+test('readExports() gives a value export as name and type', () => {
+  expect(exportsOf({ 'lib.ts': 'export const greet = (a: string): void => {};\n' })).toEqual([
+    'greet: (a: string) => void',
+  ]);
+});
+
+test('readExports() changes the line when a parameter changes', () => {
+  const first = exportsOf({ 'lib.ts': 'export const greet = (a: string): void => {};\n' });
+  const second = exportsOf({ 'lib.ts': 'export const greet = (a: number): void => {};\n' });
+  expect(first).toEqual(['greet: (a: string) => void']);
+  expect(second).toEqual(['greet: (a: number) => void']);
+  expect(first[0]).not.toBe(second[0]);
+});
+
+test('readExports() writes a type-only export out and sorts by name', () => {
+  expect(
+    exportsOf({
+      'lib.ts':
+        'export const greet = (a: string): void => {};\nexport type Shape = { a: string };\nexport const count: number = 1;\n',
+    }),
+  ).toEqual(['type Shape: { a: string; }', 'count: number', 'greet: (a: string) => void']);
+});
+
+test('readExports() resolves re-exports to their declarations', () => {
+  expect(
+    exportsOf({
+      'inner.ts':
+        'export type Props = { name: string };\nexport const make = (p: Props): string => p.name;\n',
+      'lib.ts': "export type { Props } from './inner';\nexport { make } from './inner';\n",
+    }),
+  ).toEqual(['type Props: { name: string; }', 'make: (p: Props) => string']);
+});
+
+test('readExports() throws naming a path with no source', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snapshot-exports-'));
+  try {
+    const missing = path.join(dir, 'missing.ts');
+    expect(() => readExports(missing)).toThrow(missing);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('every code in error-codes.json appears once, in file order', () => {

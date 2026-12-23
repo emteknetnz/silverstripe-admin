@@ -3,6 +3,8 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Admin\Api\ApiContext;
+use SilverStripe\Admin\Api\Forms\ServedSchemaFactory;
 use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\ComponentRegistry;
@@ -11,14 +13,24 @@ use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaRecord;
 use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaSingleton;
 use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaTag;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
+use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Core\Kernel;
+use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\CompositeField;
+use SilverStripe\Forms\FieldList;
+use SilverStripe\Forms\Form;
+use SilverStripe\Forms\FormAction;
+use SilverStripe\Forms\FormField;
+use SilverStripe\Forms\LiteralField;
+use SilverStripe\Forms\Tab;
+use SilverStripe\Forms\TabSet;
 use SilverStripe\Forms\TextField;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorConfig;
+use SilverStripe\Security\Security;
 use SilverStripe\TinyMCE\TinyMCEConfig;
 
 class SchemaTest extends ApiTestCase
@@ -605,5 +617,80 @@ class SchemaTest extends ApiTestCase
         $named = array_column($this->leafFields($answer), 'name');
         $named = array_values(array_intersect($named, array_keys($expected)));
         $this->assertEqualsCanonicalizing(array_keys($expected), $named);
+    }
+
+    public static function provideEachFieldHasItsFormFieldClass(): array
+    {
+        return [
+            'saved record' => ['isNew' => false],
+            'new record' => ['isNew' => true],
+        ];
+    }
+
+    #[DataProvider('provideEachFieldHasItsFormFieldClass')]
+    public function testEachFieldHasItsFormFieldClass(bool $isNew): void
+    {
+        $this->actAs('administrator');
+        $url = $isNew
+            ? 'admin/api/schema-test/records/new/schema'
+            : $this->recordUrl($this->createFullRecord()) . '/schema';
+        $answer = $this->readSchema($url);
+        $fields = $this->walkFields($answer['schema']['fields']);
+        $this->assertNotEmpty($fields);
+        foreach ($fields as $field) {
+            $this->assertArrayHasKey('fieldClass', $field);
+            $this->assertIsString($field['fieldClass']);
+            $this->assertTrue(class_exists($field['fieldClass']));
+            $this->assertTrue(is_a($field['fieldClass'], FormField::class, true));
+        }
+        $classes = [];
+        foreach ($this->leafFields($answer) as $field) {
+            $classes[$field['name']] = $field['fieldClass'] ?? null;
+        }
+        $this->assertSame(TextField::class, $classes['Title'] ?? null);
+        $this->assertSame(TextField::class, $classes['Unmapped'] ?? null);
+        $this->assertSame(TextField::class, $classes['Subtitle'] ?? null);
+        $this->assertSame(CheckboxField::class, $classes['IsFeatured'] ?? null);
+        $this->assertSame(LiteralField::class, $classes['Intro'] ?? null);
+        $groups = array_values(array_filter($fields, fn (array $field) => str_ends_with($field['id'], '_Group')));
+        $this->assertCount(1, $groups);
+        $this->assertSame(CompositeField::class, $groups[0]['fieldClass'] ?? null);
+        $byName = array_column($fields, null, 'name');
+        $this->assertSame(TabSet::class, $byName['Root']['fieldClass'] ?? null);
+        $this->assertSame(Tab::class, $byName['Main']['fieldClass'] ?? null);
+    }
+
+    public static function provideActionsCarryTheirFormFieldClass(): array
+    {
+        return [
+            'record form' => ['isRecordless' => false],
+            'record-less form' => ['isRecordless' => true],
+        ];
+    }
+
+    #[DataProvider('provideActionsCarryTheirFormFieldClass')]
+    public function testActionsCarryTheirFormFieldClass(bool $isRecordless): void
+    {
+        $this->actAs('administrator');
+        $form = Form::create(
+            Controller::create(),
+            'ApiForm_records_new',
+            FieldList::create(TextField::create('Title')),
+            FieldList::create(FormAction::create('doSave', 'Save'))
+        );
+        $form->disableSecurityToken();
+        $form->setFormAction('admin/api/schema-test/records');
+        $factory = ServedSchemaFactory::singleton();
+        if ($isRecordless) {
+            $answer = $factory->createFilterSchema($form);
+        } else {
+            $entry = ResourceRegistry::singleton()->findByAddress('schema-test', 'records');
+            $context = ApiContext::create(Security::getCurrentUser(), $entry, SchemaRecord::create(), false);
+            $answer = $factory->createSchema($form, $context);
+        }
+        $this->assertCount(1, $answer['schema']['actions']);
+        $this->assertSame(FormAction::class, $answer['schema']['actions'][0]['fieldClass'] ?? null);
+        $this->assertCount(1, $answer['schema']['fields']);
+        $this->assertSame(TextField::class, $answer['schema']['fields'][0]['fieldClass'] ?? null);
     }
 }

@@ -8,6 +8,7 @@ use Psr\Log\LoggerInterface;
 use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ResourceRegistry;
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Tests\Api\SchemaFieldKindsTest\KindsItem;
 use SilverStripe\Admin\Tests\Api\SchemaFieldKindsTest\KindsLegacyField;
 use SilverStripe\Admin\Tests\Api\SchemaFieldKindsTest\KindsLegacyRecord;
@@ -365,6 +366,7 @@ class SchemaFieldKindsTest extends ApiTestCase
                 'remove' => 'delete',
                 'readOnly' => false,
                 'bulk' => ['remove'],
+                'extensions' => [],
             ],
             'LinkedTags' => [
                 'name' => 'LinkedTags',
@@ -379,6 +381,7 @@ class SchemaFieldKindsTest extends ApiTestCase
                 'remove' => 'delete',
                 'readOnly' => false,
                 'bulk' => ['remove'],
+                'extensions' => [],
             ],
             'Favourites' => [
                 'name' => 'Favourites',
@@ -393,6 +396,7 @@ class SchemaFieldKindsTest extends ApiTestCase
                 'remove' => 'unlink',
                 'readOnly' => false,
                 'bulk' => ['remove'],
+                'extensions' => [],
             ],
         ];
         foreach ($expected as $name => $relation) {
@@ -403,6 +407,90 @@ class SchemaFieldKindsTest extends ApiTestCase
         foreach (['Notes', 'Secrets', 'Orphan'] as $name) {
             $this->assertNoFieldNamed($answer, $name);
         }
+    }
+
+    public function testRelationGridColumnsAreTheListFieldsOfTheChildEntry(): void
+    {
+        $served = Config::inst()->get(ResourceRegistry::class, 'served_classes');
+        foreach ($served as $index => $entry) {
+            if ($entry['name'] === 'items') {
+                $served[$index]['list_fields'] = ['Sort', 'Title', 'Summary'];
+            }
+        }
+        Config::modify()->set(ResourceRegistry::class, 'served_classes', $served);
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $answer = $this->readSchema('admin/api/kinds-test/records/' . $record->ID . '/schema');
+        $this->assertSame([
+            ['name' => 'Sort', 'sortable' => true, 'title' => 'Sort'],
+            ['name' => 'Title', 'sortable' => true, 'title' => 'Item title'],
+            ['name' => 'Summary', 'sortable' => false, 'title' => 'Summary text'],
+        ], $this->relationOf($answer, 'LineItems')['columns']);
+    }
+
+    public static function provideRelationGridColumnsHideTheSecretsFromSorting(): array
+    {
+        return [
+            'a Password column' => [
+                'summaryFields' => ['Title' => 'Item title', 'Password' => 'Secret code'],
+                'hiddenFields' => [],
+                'expected' => [
+                    ['name' => 'Title', 'sortable' => true, 'title' => 'Item title'],
+                    ['name' => 'Password', 'sortable' => false, 'title' => 'Secret code'],
+                ],
+            ],
+            'a hidden_fields column' => [
+                'summaryFields' => ['Title' => 'Item title', 'Sort' => 'Position'],
+                'hiddenFields' => ['Sort'],
+                'expected' => [
+                    ['name' => 'Title', 'sortable' => true, 'title' => 'Item title'],
+                    ['name' => 'Sort', 'sortable' => false, 'title' => 'Position'],
+                ],
+            ],
+        ];
+    }
+
+    #[DataProvider('provideRelationGridColumnsHideTheSecretsFromSorting')]
+    public function testRelationGridColumnsHideTheSecretsFromSorting(
+        array $summaryFields,
+        array $hiddenFields,
+        array $expected
+    ): void {
+        Config::modify()->set(KindsItem::class, 'summary_fields', $summaryFields);
+        Config::modify()->set(KindsItem::class, 'hidden_fields', $hiddenFields);
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $answer = $this->readSchema('admin/api/kinds-test/records/' . $record->ID . '/schema');
+        $this->assertSame($expected, $this->relationOf($answer, 'LineItems')['columns']);
+    }
+
+    public static function provideRelationGridExtensionsAreThoseOfTheChildEntry(): array
+    {
+        return [
+            'administrator' => [
+                'role' => 'administrator',
+            ],
+            'viewer' => [
+                'role' => 'viewer',
+            ],
+        ];
+    }
+
+    #[DataProvider('provideRelationGridExtensionsAreThoseOfTheChildEntry')]
+    public function testRelationGridExtensionsAreThoseOfTheChildEntry(string $role): void
+    {
+        $url = Director::baseURL() . '_resources/vendor/silverstripe/admin/tests/php/Api/SchemaFieldKindsTest/item-list.js';
+        Config::modify()->set(ComponentRegistry::class, KindsItem::class, [
+            'extensions' => ['item-list' => 'silverstripe/admin:tests/php/Api/SchemaFieldKindsTest/item-list.js'],
+        ]);
+        $this->actAs($role);
+        $record = $this->createFullRecord();
+        $answer = $this->readSchema('admin/api/kinds-test/records/' . $record->ID . '/schema');
+        $lineItems = $this->relationOf($answer, 'LineItems');
+        $this->assertSame([$url], $lineItems['extensions']);
+        $this->assertSame($role === 'viewer', $lineItems['readOnly']);
+        $this->assertSame([], $this->relationOf($answer, 'LinkedTags')['extensions']);
+        $this->assertSame([], $this->relationOf($answer, 'Favourites')['extensions']);
     }
 
     public static function provideRelationGridFlagsFollowTheUser(): array

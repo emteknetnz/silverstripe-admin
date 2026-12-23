@@ -60,8 +60,9 @@ class ServedSchemaFactory
         $keys = $this->readApiKeys($form, $record);
         $clashes = $this->findClashingGroupIDs($schema['fields']);
         $keysByID = [];
-        $schema['fields'] = $this->prepareFields($schema['fields'], $keys, $clashes, $keysByID, $this->indexFields($form));
-        $schema['actions'] = $this->prepareFields($schema['actions'], [], [], $keysByID);
+        $formFields = $this->indexFields($form);
+        $schema['fields'] = $this->prepareFields($schema['fields'], $keys, $clashes, $keysByID, $formFields);
+        $schema['actions'] = $this->prepareFields($schema['actions'], [], [], $keysByID, $formFields);
         $state['fields'] = $this->prepareStates($state['fields'], $keysByID, $clashes, $values, $form);
         $pickers = $this->readListPickers($form, $context, $keys);
         $schema['fields'] = $this->markListPickers($schema['fields'], $pickers);
@@ -96,8 +97,9 @@ class ServedSchemaFactory
         $schema = FormSchema::singleton()->getSchema($form);
         $state = FormSchema::singleton()->getState($form);
         $keysByID = [];
-        $schema['fields'] = $this->prepareFields($schema['fields'], [], [], $keysByID, $this->indexFields($form));
-        $schema['actions'] = $this->prepareFields($schema['actions'], [], [], $keysByID);
+        $formFields = $this->indexFields($form);
+        $schema['fields'] = $this->prepareFields($schema['fields'], [], [], $keysByID, $formFields);
+        $schema['actions'] = $this->prepareFields($schema['actions'], [], [], $keysByID, $formFields);
         $state['fields'] = $this->prepareStates($state['fields'], $keysByID, [], [], $form);
         $schema['fields'] = $this->markListPickers($schema['fields'], $this->readTreePickers($form));
         foreach ($state['fields'] as $index => $entry) {
@@ -198,14 +200,16 @@ class ServedSchemaFactory
 
     /**
      * @return array<string, array{group?: FormField, leaf?: FormField}> The form's fields by ID. A group and its
-     * child can share an ID, so a CompositeField is kept apart from the other fields.
+     * child can share an ID, so a CompositeField is kept apart from the other fields. The form's actions are indexed too.
      */
     private function indexFields(Form $form): array
     {
         $index = [];
-        $form->Fields()->recursiveWalk(function (FormField $field) use (&$index) {
+        $add = function (FormField $field) use (&$index) {
             $index[$field->ID()][$field instanceof CompositeField ? 'group' : 'leaf'] = $field;
-        });
+        };
+        $form->Fields()->recursiveWalk($add);
+        $form->Actions()->recursiveWalk($add);
         return $index;
     }
 
@@ -236,6 +240,7 @@ class ServedSchemaFactory
                 $keysByID[$field['id'] ?? ''] = $name;
             }
             $field['name'] = $name;
+            $field['fieldClass'] = $formField ? $formField::class : FormField::class;
             if ($componentFile !== null) {
                 $field['componentFile'] = $componentFile;
             }

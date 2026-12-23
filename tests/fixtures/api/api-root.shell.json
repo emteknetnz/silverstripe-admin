@@ -44,7 +44,8 @@
             }
           ],
           "operations": [],
-          "collectionOperations": []
+          "collectionOperations": [],
+          "extensions": []
         }
       }
     },
@@ -88,7 +89,8 @@
             }
           ],
           "operations": [],
-          "collectionOperations": []
+          "collectionOperations": [],
+          "extensions": []
         }
       }
     },
@@ -117,7 +119,8 @@
             }
           ],
           "operations": [],
-          "collectionOperations": []
+          "collectionOperations": [],
+          "extensions": []
         },
         "groups": {
           "can": {
@@ -137,7 +140,8 @@
             }
           ],
           "operations": [],
-          "collectionOperations": []
+          "collectionOperations": [],
+          "extensions": []
         },
         "permission-roles": {
           "can": {
@@ -152,7 +156,8 @@
             }
           ],
           "operations": [],
-          "collectionOperations": []
+          "collectionOperations": [],
+          "extensions": []
         }
       }
     },
@@ -176,7 +181,8 @@
             }
           ],
           "operations": [],
-          "collectionOperations": []
+          "collectionOperations": [],
+          "extensions": []
         },
         "fields-layout-records": {
           "can": {
@@ -191,7 +197,8 @@
             }
           ],
           "operations": [],
-          "collectionOperations": []
+          "collectionOperations": [],
+          "extensions": []
         }
       }
     }

@@ -24,6 +24,7 @@
             }
           ],
           "operations": ["publish", "unpublish"],
+          "extensions": [],
           "collectionOperations": [
             {
               "name": "export"

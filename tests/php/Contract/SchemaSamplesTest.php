@@ -136,6 +136,10 @@ class SchemaSamplesTest extends SapphireTest
                 'file' => 'invalid.required.column-missing-sortable.json',
                 'expected' => [['required', '/modules/cms/resources/pages/columns/0']],
             ],
+            'resource missing extensions' => [
+                'file' => 'invalid.required.resource-missing-extensions.json',
+                'expected' => [['required', '/modules/cms/resources/pages']],
+            ],
         ];
     }
 
@@ -145,6 +149,26 @@ class SchemaSamplesTest extends SapphireTest
         $json = file_get_contents(self::getSamplesDir() . "/api-root/$file");
         $result = (new ContractValidator())->validate($json, 'api-root');
         $this->assertSame($expected, array_map(fn (array $error) => [$error['keyword'], $error['path']], $result));
+    }
+
+    public function testMenuResourceMissingModuleSample(): void
+    {
+        $json = file_get_contents(self::getSamplesDir() . '/menu/invalid.required.resource-missing-module.json');
+        $result = (new ContractValidator())->validate($json, 'menu');
+        $this->assertSame(
+            [['required', '/items/0/resources/0']],
+            array_map(fn (array $error) => [$error['keyword'], $error['path']], $result)
+        );
+    }
+
+    public function testFormSchemaFieldMissingFieldClassSample(): void
+    {
+        $json = file_get_contents(self::getSamplesDir() . '/form-schema/invalid.required.field-missing-field-class.json');
+        $result = (new ContractValidator())->validate($json, 'form-schema');
+        $this->assertSame(
+            [['required', '/schema/fields/0']],
+            array_map(fn (array $error) => [$error['keyword'], $error['path']], $result)
+        );
     }
 
     public static function provideRemovedRecordSchemaTakesOnlyAnIntegerId(): array

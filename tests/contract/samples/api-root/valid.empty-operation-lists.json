@@ -29,6 +29,7 @@
             }
           ],
           "operations": [],
+          "extensions": [],
           "collectionOperations": [
             {
               "name": "import",
@@ -53,6 +54,7 @@
             }
           ],
           "operations": [],
+          "extensions": [],
           "collectionOperations": []
         }
       }

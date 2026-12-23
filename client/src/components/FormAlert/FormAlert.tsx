@@ -2,9 +2,11 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Alert } from 'reactstrap';
 import classnames from 'classnames';
+import type { CastHtml } from '../../contract/CastHtml';
+import { ServerHtml } from '../ServerHtml/ServerHtml';
 
 export type FormAlertValue =
-  string | { html: string | null } | { react: ReactNode } | { text: string };
+  string | { html: CastHtml | null } | { react: ReactNode } | { text: string };
 
 export type FormAlertProps = {
   extraClass?: string;
@@ -39,8 +41,6 @@ const getAlertColour = (type?: string) => {
   }
 };
 
-// lib/castStringToElement.js holds JSX in a .js file, which Vitest cannot parse.
-// Form.js and asset-admin's Gallery.js still use it, so it stays until E4.
 const renderBody = (value: FormAlertValue | null | undefined) => {
   if (value === undefined || value === null) {
     return null;
@@ -53,8 +53,9 @@ const renderBody = (value: FormAlertValue | null | undefined) => {
   }
   if ('html' in value) {
     return value.html === null ? null : (
-      // eslint-disable-next-line react/no-danger -- server-rendered HTML; admin has no ServerHtml component yet
-      <div dangerouslySetInnerHTML={{ __html: value.html }} />
+      <div>
+        <ServerHtml html={value.html} />
+      </div>
     );
   }
   return <div>{value.text}</div>;

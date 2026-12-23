@@ -31,7 +31,7 @@ const submit = async (password: string) => {
 
 beforeEach(() => {
   drain();
-  configureApi({ apiUrl: '/admin/api', csrfToken: 'tok-1' });
+  configureApi({ apiUrl: '/admin/api', csrfToken: 'tok-1', baseUrl: '/' });
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
 });

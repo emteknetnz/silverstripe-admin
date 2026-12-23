@@ -79,6 +79,7 @@ test('FormSchemaAnswer fields are the recursive FormField', () => {
     type: 'text',
     schemaType: 'String',
     component: 'TextField',
+    fieldClass: 'SilverStripe\\Forms\\TextField',
     holderId: 'ApiForm_pages_new_Title_Holder',
     title: 'Page name',
     description: null,
@@ -106,8 +107,9 @@ test('the API root resource entry and the batch result carry the operation names
   expectTypeOf<ResourceEntry['columns']>().toEqualTypeOf<
     { name: string; title: string; sortable: boolean }[]
   >();
+  expectTypeOf<ResourceEntry['extensions']>().toEqualTypeOf<string[]>();
   expectTypeOf<keyof ResourceEntry>().toEqualTypeOf<
-    'can' | 'columns' | 'operations' | 'collectionOperations'
+    'can' | 'columns' | 'operations' | 'collectionOperations' | 'extensions'
   >();
   expectTypeOf<keyof BatchOperationResult>().toEqualTypeOf<'items' | 'removed' | 'errors'>();
 });

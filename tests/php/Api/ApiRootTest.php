@@ -7,6 +7,7 @@ use SilverStripe\Admin\AdminRootController;
 use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ResourceRegistry;
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootContextRecord;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootHiddenRecord;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootOpenRecord;
@@ -117,7 +118,11 @@ class ApiRootTest extends ApiTestCase
             $can = $resource['can'];
             ksort($can);
             $this->assertSame(['create' => true, 'view' => true], $can);
-            $this->assertSame(['can', 'collectionOperations', 'columns', 'operations'], $this->sortedKeys($resource));
+            $this->assertSame(
+                ['can', 'collectionOperations', 'columns', 'extensions', 'operations'],
+                $this->sortedKeys($resource)
+            );
+            $this->assertSame([], $resource['extensions']);
             $this->assertSame([], $resource['operations']);
             $this->assertSame([], $resource['collectionOperations']);
         }
@@ -198,5 +203,20 @@ class ApiRootTest extends ApiTestCase
     public function testIsSortable(string $name, bool $expected): void
     {
         $this->assertSame($expected, RecordLister::singleton()->isSortable(Member::class, $name));
+    }
+
+    public function testResourceEntryListsTheExtensionsOfItsServedClassInConfigOrder(): void
+    {
+        $base = Director::baseURL() . '_resources/vendor/silverstripe/admin/tests/php/Api/ApiRootTest/';
+        Config::modify()->set(ComponentRegistry::class, RootOpenRecord::class, [
+            'extensions' => [
+                'list-b' => 'silverstripe/admin:tests/php/Api/ApiRootTest/list-b.js',
+                'list-a' => 'silverstripe/admin:tests/php/Api/ApiRootTest/list-a.js',
+            ],
+        ]);
+        $modules = $this->readRoot('administrator')['modules'];
+        $this->assertSame([$base . 'list-b.js', $base . 'list-a.js'], $modules['root-test']['resources']['open-records']['extensions']);
+        $this->assertSame([], $modules['root-test']['resources']['hidden-records']['extensions']);
+        $this->assertSame([], $modules['root-secured']['resources']['secured-records']['extensions']);
     }
 }

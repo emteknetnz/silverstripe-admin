@@ -85,9 +85,15 @@
                     "required": ["name", "needsBody"],
                     "additionalProperties": false
                   }
+                },
+                "extensions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
               },
-              "required": ["can", "columns", "operations", "collectionOperations"],
+              "required": ["can", "columns", "operations", "collectionOperations", "extensions"],
               "additionalProperties": false
             }
           }

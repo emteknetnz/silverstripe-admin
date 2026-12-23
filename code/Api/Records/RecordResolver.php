@@ -197,13 +197,10 @@ class RecordResolver
         if (!$record || !$entry->isServedClassName($record->ClassName)) {
             throw $this->createNotFound();
         }
-        $source = $record;
-        if ($entry->getOwnerRelation() !== '') {
-            $source = $record->getComponent($entry->getOwnerRelation());
-            // A record without an owner is not viewable
-            if (!$source->exists()) {
-                throw $this->createNotFound();
-            }
+        $source = $entry->getPermissionSource($record);
+        // A record without an owner is not viewable
+        if (!$source->exists()) {
+            throw $this->createNotFound();
         }
         // Jig sabotage switch, removed before the pull requests (see Sabotage)
         if (!Sabotage::isOn('resolver-skips-canview') && !$source->canView($member)) {

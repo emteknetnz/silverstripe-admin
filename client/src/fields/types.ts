@@ -7,4 +7,6 @@ export type FieldProps = Omit<FormField, 'source'> & {
   onBlur: () => void;
   message: string | null;
   readOnly: boolean;
+  /** The IDs of the elements that describe the control, set as its `aria-describedby`. */
+  describedBy: string | undefined;
 };

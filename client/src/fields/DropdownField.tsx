@@ -11,6 +11,7 @@ const DropdownField = ({
   onBlur,
   message,
   readOnly,
+  describedBy,
   source,
   data,
 }: DropdownFieldProps) => {
@@ -24,6 +25,7 @@ const DropdownField = ({
       value={typeof value === 'string' || typeof value === 'number' ? String(value) : ''}
       disabled={readOnly}
       aria-invalid={message !== null}
+      aria-describedby={describedBy}
       onChange={(event) => {
         const chosen = options.find((option) => String(option.value) === event.target.value);
         onChange(chosen ? chosen.value : event.target.value);

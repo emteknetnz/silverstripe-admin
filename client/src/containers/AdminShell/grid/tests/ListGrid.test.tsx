@@ -321,3 +321,24 @@ test('the grid CSS puts the caption on top with a focus ring outline and is impo
     }
   });
 });
+
+test('a list query that is replaced aborts its request', async () => {
+  const never = new Promise<PagedList>(() => {});
+  const { shell } = await boot(RECORDS_ROUTE, {
+    answer: (query) => (query.has('sort') ? never : LIST),
+  });
+  await waitForBodyRows();
+  const titleButton = () => within(headerOf('Title')).getByRole('button', { name: 'Title' });
+  await userEvent.click(titleButton());
+  const listCalls = () =>
+    shell.fetchMock.mock.calls.filter(
+      ([input]) => new URL(urlOf(input), 'http://x').pathname === RECORDS_PATH,
+    );
+  await waitFor(() => expect(listCalls()).toHaveLength(2));
+  await userEvent.click(titleButton());
+  await waitFor(() => expect(listCalls()).toHaveLength(3));
+  const signals = listCalls().map(([, init]) => init?.signal);
+  signals.forEach((signal) => expect(signal).toBeInstanceOf(AbortSignal));
+  expect(signals[0]?.aborted).toBe(false);
+  expect(signals[1]?.aborted).toBe(true);
+});

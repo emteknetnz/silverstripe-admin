@@ -1,7 +1,9 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test } from 'vitest';
+import { expectConsole } from '../../../../../../../../tests/setup/console-guard';
 import { readFixture } from '../../../contract/tests/readFixture';
-import type { FormSchemaAnswer } from '../../../contract/types';
+import type { ErrorEnvelope, FormSchemaAnswer, PagedList } from '../../../contract/types';
 import {
   API_URL,
   FIELDS,
@@ -226,4 +228,102 @@ test('a pending screen load, such as a slow dynamic import(), delays the ready s
     screenLoadFinished();
   });
   await shell.waitForReady();
+});
+
+const WIDGET_URL = `${API_URL}/app/widgets/1`;
+
+const bootRefusingDelete = async () => {
+  const shell = await boot(PAGES.url);
+  await shell.waitForReady();
+  const original = shell.fetchMock.getMockImplementation();
+  shell.fetchMock.mockImplementation((input, init) =>
+    init?.method === 'DELETE' && urlOf(input) === WIDGET_URL
+      ? Promise.resolve(json(403, readFixture<ErrorEnvelope>('error.sudo-required')))
+      : original!(input, init),
+  );
+  const { callApi, ApiError } = await import('../../../lib/api/api');
+  const pending = callApi('DELETE', WIDGET_URL).catch((caught: unknown) => caught);
+  return { shell, pending, ApiError };
+};
+
+const expectDeclined = async (
+  shell: Awaited<ReturnType<typeof boot>>,
+  pending: Promise<unknown>,
+  ApiError: new (...args: never[]) => Error,
+) => {
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  const error = await pending;
+  expect(error).toBeInstanceOf(ApiError);
+  expect(error).toMatchObject({ status: 403, code: 'sudo_required' });
+  const urls = shell.fetchMock.mock.calls.map(([input]) => urlOf(input));
+  expect(urls.filter((url) => url === WIDGET_URL)).toHaveLength(1);
+  expect(urls.filter((url) => url.endsWith('/framework/sudo-mode'))).toEqual([]);
+};
+
+test('the shell sudo dialog closes on Cancel, and the call throws', async () => {
+  const { shell, pending, ApiError } = await bootRefusingDelete();
+  const dialog = await screen.findByRole('dialog');
+  expect(dialog.getAttribute('aria-modal')).toBe('true');
+  expect(within(dialog).getByLabelText('Password')).toBeTruthy();
+  expect(within(dialog).getByRole('button', { name: 'Confirm' })).toBeTruthy();
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+  await expectDeclined(shell, pending, ApiError);
+});
+
+test('the shell sudo dialog closes on Escape, and the call throws', async () => {
+  const { shell, pending, ApiError } = await bootRefusingDelete();
+  const dialog = await screen.findByRole('dialog');
+  await userEvent.click(within(dialog).getByLabelText('Password'));
+  await userEvent.keyboard('{Escape}');
+  await expectDeclined(shell, pending, ApiError);
+});
+
+const SCREEN_ERROR = 'This screen could not be shown.';
+
+/** Boots a list screen whose first row has no meta, so the screen throws while it renders */
+const bootThrowingList = async () => {
+  expectConsole('error', /The above error occurred/);
+  expectConsole('error', 'React Router caught the following error during render');
+  const shell = installShell(`${FIELDS.url}${RECORDS}/`);
+  const original = shell.fetchMock.getMockImplementation();
+  const list = readFixture<PagedList>('paged-list.fields-records');
+  const [first, second] = list.items;
+  const withoutMeta: Partial<typeof first> = { ...first };
+  delete withoutMeta.meta;
+  shell.fetchMock.mockImplementation((input, init) =>
+    new URL(urlOf(input), 'http://x').pathname === addressOf(RECORDS)
+      ? Promise.resolve(json(200, { ...list, items: [withoutMeta, second] }))
+      : original!(input, init),
+  );
+  const { bootShell } = await import('../../../esm/bootShell');
+  act(() => {
+    bootShell();
+  });
+  return screen.findByText(SCREEN_ERROR);
+};
+
+test('a screen that throws shows the message in role alert beside the menu and sends a probe event', async () => {
+  const message = await bootThrowingList();
+  const { getProbeEvents } = await import('../../../lib/probe');
+  expect(message.closest('[role="alert"]')).not.toBeNull();
+  expect(
+    within(screen.getByRole('navigation'))
+      .getAllByRole('link')
+      .map((link) => link.textContent),
+  ).toEqual(MENU.items.map((item) => item.title));
+  const event = getProbeEvents().find((probeEvent) => probeEvent.type === 'error-boundary');
+  expect(event?.type === 'error-boundary' ? event.message : '').toContain(
+    'Cannot read properties of undefined',
+  );
+  expect(screen.queryByText(NOT_FOUND)).toBeNull();
+});
+
+test('after a screen error the menu still navigates to another section', async () => {
+  await bootThrowingList();
+  await userEvent.click(
+    within(screen.getByRole('navigation')).getByRole('link', { name: PAGES.title }),
+  );
+  expect(await within(await screen.findByRole('main')).findByText(SECTION_NOT_YET)).toBeTruthy();
+  expect(screen.queryByText(SCREEN_ERROR)).toBeNull();
+  expect(window.location.pathname).toBe(PAGES.url);
 });

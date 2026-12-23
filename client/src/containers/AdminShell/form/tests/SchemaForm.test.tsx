@@ -1,5 +1,7 @@
+/* eslint-disable @typescript-eslint/no-unsafe-type-assertion -- tests build a CastHtml value from a literal */
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
+import type { CastHtml } from '../../../../contract/CastHtml';
 import type { FormField, FormSchemaAnswer } from '../../../../contract/types';
 import { readFixture } from '../../../../contract/tests/readFixture';
 import { getFixtureField } from '../../../../fields/tests/fixtureField';
@@ -192,4 +194,87 @@ test('SchemaForm renders the read-only schema of a viewer with each value and no
   const spin = screen.getByRole<HTMLInputElement>('spinbutton', { name: stock.title });
   expect(spin.value).toBe(String(stock.state.value));
   expect(screen.queryByText(PLACEHOLDER)).toBeNull();
+});
+
+const findTitleField = (answer: FormSchemaAnswer): FormField => {
+  const field = findInTree(answer.schema.fields, 'Title');
+  if (!field) {
+    throw new Error('The fixture has no Title field');
+  }
+  return field;
+};
+
+test('SchemaForm passes an HTML description from the schema to the holder', async () => {
+  const answer = structuredClone(readFixture<FormSchemaAnswer>(EDIT));
+  findTitleField(answer).description = {
+    html: '<strong>Shown</strong> in the list' as CastHtml,
+  };
+  renderForm(answer);
+  await screen.findByRole('textbox', { name: getFixtureField('Title').title });
+  expect(screen.getByText('Shown').tagName).toBe('STRONG');
+});
+
+test('SchemaForm shows a form message above the fields', async () => {
+  const answer = structuredClone(readFixture<FormSchemaAnswer>(EDIT));
+  answer.state.messages = [{ value: 'Saved with warnings', type: 'warning' }];
+  renderForm(answer);
+  const titleBox = await screen.findByRole('textbox', { name: getFixtureField('Title').title });
+  const alert = screen.getByRole('alert');
+  expect(alert.textContent).toContain('Saved with warnings');
+  expect(alert.classList.contains('alert-warning')).toBe(true);
+  expect(alert.compareDocumentPosition(titleBox) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+});
+
+test('SchemaForm renders an HTML form message as markup', async () => {
+  const answer = structuredClone(readFixture<FormSchemaAnswer>(EDIT));
+  answer.state.messages = [
+    { value: { html: '<strong>Saved</strong> with notes' as CastHtml }, type: 'good' },
+  ];
+  renderForm(answer);
+  await screen.findByRole('textbox', { name: getFixtureField('Title').title });
+  const strong = screen.getByText('Saved');
+  expect(strong.tagName).toBe('STRONG');
+  expect(screen.getByRole('alert').contains(strong)).toBe(true);
+});
+
+test("SchemaForm shows a field state's message with its field", async () => {
+  const answer = structuredClone(readFixture<FormSchemaAnswer>(EDIT));
+  const title = getFixtureField('Title');
+  const fieldState = answer.state.fields.find((state) => state.id === title.field.id);
+  if (!fieldState) {
+    throw new Error('The fixture has no state for the Title field');
+  }
+  fieldState.message = { value: 'Title is taken', type: 'error' };
+  renderForm(answer);
+  await screen.findByRole('textbox', { name: title.title });
+  const descriptionBox = screen.getByRole('textbox', {
+    name: getFixtureField('Description').title,
+  });
+  const label = screen.getByText(title.title, { selector: 'label' });
+  const alerts = screen.getAllByRole('alert');
+  expect(alerts).toHaveLength(1);
+  const [alert] = alerts;
+  expect(alert.textContent).toContain('Title is taken');
+  expect(alert.classList.contains('alert-danger')).toBe(true);
+  expect(label.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+  expect(alert.compareDocumentPosition(descriptionBox) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
+    0,
+  );
+});
+
+test('SchemaForm with no messages shows no alert', async () => {
+  renderForm(readFixture<FormSchemaAnswer>(EDIT));
+  await screen.findByRole('textbox', { name: getFixtureField('Title').title });
+  expect(screen.queryByRole('alert')).toBeNull();
+});
+
+test("SchemaForm wires the holder's description ID to the loaded field component", async () => {
+  const answer = structuredClone(readFixture<FormSchemaAnswer>(EDIT));
+  findTitleField(answer).description = 'Shown in the list';
+  renderForm(answer);
+  const titleBox = await screen.findByRole('textbox', { name: getFixtureField('Title').title });
+  const descriptionEl = screen.getByText('Shown in the list');
+  expect(descriptionEl.id).not.toBe('');
+  expect(titleBox.getAttribute('aria-describedby')).toBe(descriptionEl.id);
+  expect(screen.queryByRole('group')).toBeNull();
 });

@@ -9,6 +9,7 @@ const field: FormField = {
   type: 'unsupported',
   schemaType: 'Custom',
   component: 'ApiUnsupportedField',
+  fieldClass: 'App\\Forms\\WidgetField',
   holderId: 'Form_Widgets_Holder',
   title: 'Widgets',
   description: null,

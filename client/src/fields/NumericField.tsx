@@ -9,7 +9,16 @@ const toNumber = (text: string): number | null => {
   return Number.isNaN(number) ? null : number;
 };
 
-const NumericField = ({ id, name, value, onChange, onBlur, message, readOnly }: FieldProps) => (
+const NumericField = ({
+  id,
+  name,
+  value,
+  onChange,
+  onBlur,
+  message,
+  readOnly,
+  describedBy,
+}: FieldProps) => (
   <input
     type="number"
     id={id}
@@ -18,6 +27,7 @@ const NumericField = ({ id, name, value, onChange, onBlur, message, readOnly }: 
     value={typeof value === 'number' ? String(value) : ''}
     readOnly={readOnly}
     aria-invalid={message !== null}
+    aria-describedby={describedBy}
     onChange={(event) => onChange(toNumber(event.target.value))}
     onBlur={() => onBlur()}
   />

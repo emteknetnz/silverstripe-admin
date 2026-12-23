@@ -70,7 +70,7 @@ export const ListGrid = ({ title, listUrl, columns, editPath }: ListGridProps) =
 
   const { data, error } = useQuery({
     queryKey: ['list', listUrl, offset, search, sortParam],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const params = new URLSearchParams({
         limit: String(PAGE_SIZE),
         offset: String(offset),
@@ -81,7 +81,9 @@ export const ListGrid = ({ title, listUrl, columns, editPath }: ListGridProps) =
       if (search !== '') {
         params.set('q', search);
       }
-      const body = await callApi<PagedList>('GET', `${listUrl}?${params.toString()}`);
+      const body = await callApi<PagedList>('GET', `${listUrl}?${params.toString()}`, {
+        signal,
+      });
       if (body === null) {
         throw new Error(`The API sent no body for ${listUrl}`);
       }

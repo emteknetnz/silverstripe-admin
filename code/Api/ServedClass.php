@@ -6,6 +6,7 @@ namespace SilverStripe\Admin\Api;
 
 use ReflectionClass;
 use SilverStripe\Admin\AdminRootController;
+use SilverStripe\Admin\Api\Records\RecordLister;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\ClassInfo;
@@ -100,7 +101,10 @@ class ServedClass
 
     public function canCreate(Member $member): bool
     {
-        return $this->hasPermission($member) && $this->getClassName()::singleton()->canCreate($member);
+        // A record with an owner source is created below its owner, through the owner's relation
+        return $this->getOwnerRelation() === ''
+            && $this->hasPermission($member)
+            && $this->getClassName()::singleton()->canCreate($member);
     }
 
     /**
@@ -128,6 +132,15 @@ class ServedClass
         return $this->config['owner'] ?? '';
     }
 
+    /**
+     * The record that answers the permission checks of a record: its owner when the entry has an owner source, else the record.
+     * A record that does not exist yet has no owner to ask.
+     */
+    public function getPermissionSource(DataObject $record): DataObject
+    {
+        return $this->getOwnerRelation() === '' || !$record->exists() ? $record : $record->getComponent($this->getOwnerRelation());
+    }
+
     public function isContextOnly(): bool
     {
         return (bool) ($this->config['context_only'] ?? false);
@@ -152,6 +165,27 @@ class ServedClass
     public function getListFields(): array
     {
         return $this->config['list_fields'] ?? array_keys($this->getClassName()::singleton()->summaryFields());
+    }
+
+    /**
+     * The columns of a list of the entry: its list keys, each with its label and whether the list can sort by it
+     *
+     * @return array<int, array{name: string, title: string, sortable: bool}>
+     */
+    public function createColumns(): array
+    {
+        $singleton = $this->getClassName()::singleton();
+        $labels = $singleton->summaryFields();
+        $lister = RecordLister::singleton();
+        $columns = [];
+        foreach ($this->getListFields() as $name) {
+            $columns[] = [
+                'name' => $name,
+                'title' => (string) ($labels[$name] ?? $singleton->fieldLabel($name)),
+                'sortable' => $lister->isSortable($this->getClassName(), $name),
+            ];
+        }
+        return $columns;
     }
 
     /**

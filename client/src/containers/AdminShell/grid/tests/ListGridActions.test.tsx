@@ -34,6 +34,10 @@ const RECORDS_ROUTE = `${FIELDS.url}${RECORDS}/`;
 const RECORDS_TITLE = FIELDS.resources?.[0].title;
 const LIST = readFixture<PagedList>('paged-list.fields-records');
 const SUDO = readFixture<ErrorEnvelope>('error.sudo-required');
+const FORBIDDEN = {
+  ...SUDO,
+  errors: SUDO.errors.map((item) => ({ ...item, code: 'forbidden' })),
+};
 const [FIRST, SECOND] = LIST.items;
 
 type Deletion = { method: string; pathname: string };
@@ -239,7 +243,6 @@ test.each([
   { scenario: 'null', title: null },
 ])('the row label is "Item <ID>" when the first column is $scenario', async ({ title }) => {
   let isDeleted = false;
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the null title is a deliberately malformed item
   const untitled = { ...SECOND, Title: title } as LightItem;
   const { deletions } = await boot({
     list: () => ({
@@ -262,7 +265,7 @@ test.each([
 });
 
 test('a failed delete shows an alert, keeps the status, moves no focus and keeps the rows', async () => {
-  const { deletions } = await boot({ deleteAnswer: () => json(403, SUDO) });
+  const { deletions } = await boot({ deleteAnswer: () => json(403, FORBIDDEN) });
   await waitForBodyRows();
   const [row] = bodyRows();
   await userEvent.click(within(row).getByRole('button', { name: 'Delete' }));
@@ -279,4 +282,40 @@ test('a failed delete shows an alert, keeps the status, moves no focus and keeps
   expect(screen.getByRole('link', { name: 'First record' })).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Second record' })).toBeTruthy();
   expect(screen.getByRole('table', { name: RECORDS_TITLE })).toBeTruthy();
+});
+
+test('a row delete answered sudo_required shows the shell prompt and, after the password, deletes', async () => {
+  let isDeleted = false;
+  let deleteCalls = 0;
+  const { shell, deletions } = await boot({
+    list: () => (isDeleted ? { ...LIST, items: [SECOND], total: 1 } : LIST),
+    deleteAnswer: () => {
+      if (deleteCalls++ === 0) {
+        return json(403, SUDO);
+      }
+      isDeleted = true;
+      return new Response(null, { status: 204 });
+    },
+  });
+  await waitForBodyRows();
+  await userEvent.click(within(bodyRows()[0]).getByRole('button', { name: 'Delete' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Confirm delete' }));
+  const dialog = await screen.findByRole('dialog');
+  expect(deletions).toHaveLength(1);
+  expect(dialog.getAttribute('aria-modal')).toBe('true');
+  await userEvent.type(within(dialog).getByLabelText('Password'), 'secret-pass');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Confirm' }));
+  await waitForBodyRows(1);
+  const deletion = { method: 'DELETE', pathname: `${RECORDS_PATH}/${FIRST.ID}` };
+  expect(deletions).toEqual([deletion, deletion]);
+  const sudoCalls = shell.fetchMock.mock.calls.filter(
+    ([input, init]) =>
+      init?.method === 'POST' &&
+      new URL(urlOf(input), 'http://x').pathname.endsWith('/framework/sudo-mode'),
+  );
+  expect(sudoCalls).toHaveLength(1);
+  expect(sudoCalls[0][1]?.body).toBe('{"password":"secret-pass"}');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.getByRole('status').textContent).toBe('Deleted First record');
+  expect(screen.queryByRole('alert')).toBeNull();
 });

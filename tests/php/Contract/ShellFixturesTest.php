@@ -178,6 +178,7 @@ class ShellFixturesTest extends ApiTestCase
         $this->assertSame('model', $fieldsItems[0]['type']);
         $this->assertSame(Director::baseURL() . 'admin/fields-test/', $fieldsItems[0]['url']);
         $this->assertSame(['fields-records', 'fields-layout-records'], array_column($fieldsItems[0]['resources'], 'name'));
+        $this->assertSame(['admin', 'admin'], array_column($fieldsItems[0]['resources'], 'module'));
         foreach ($fieldsItems[0]['resources'] as $resource) {
             $this->assertIsString($resource['title']);
             $this->assertNotSame('', $resource['title']);

@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "code": "Test-Admin-ItemAdmin",
+      "title": "Products",
+      "url": "/admin/products/",
+      "type": "model",
+      "resources": [{ "name": "products", "title": "Products" }]
+    }
+  ]
+}

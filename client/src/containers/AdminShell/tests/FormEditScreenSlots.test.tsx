@@ -5,8 +5,8 @@ import { flush } from '../../../esm/tests/shellHarness';
 import { getFixtureField } from '../../../fields/tests/fixtureField';
 import { loadModule } from '../../../lib/modules/moduleLoader';
 import {
-  ADDRESS,
   CLASS_NAME,
+  CREATE_URL,
   EDIT,
   NEW,
   NEW_SCHEMA_URL,
@@ -87,7 +87,7 @@ test('edit mode renders form-top, form-bottom and actions from the record meta.s
       },
     }),
   });
-  renderEdit({ address: ADDRESS, id: RECORD.ID });
+  renderEdit({ recordUrl: RECORD_URL });
   const titleBox = await screen.findByRole<HTMLInputElement>('textbox', { name: TITLE.title });
   const { top, bottom, actions } = await expectSlots(String(RECORD.ID), false, 'First record');
   expect(follows(top, titleBox)).toBe(true);
@@ -106,7 +106,7 @@ test('create mode renders the three slots from the new-record schema meta with a
     ...createAnswers(),
     [answerKey('GET', NEW_SCHEMA_URL)]: answer({ ...NEW, meta: { ...NEW.meta, slots: SLOTS } }),
   });
-  renderEdit({ address: ADDRESS, id: null, className: CLASS_NAME });
+  renderEdit({ recordUrl: null, createUrl: CREATE_URL, className: CLASS_NAME });
   const titleBox = await screen.findByRole<HTMLInputElement>('textbox', { name: TITLE.title });
   const { top, bottom, actions } = await expectSlots('null', false, '');
   expect(follows(top, titleBox)).toBe(true);

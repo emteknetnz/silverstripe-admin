@@ -29,9 +29,11 @@ const [FIRST, SECOND] = LIST.items;
 
 const PROBE_URL = '/_resources/app/client/dist/list-row-probe.js';
 const THROWS_URL = '/_resources/app/client/dist/list-row-throws.js';
+const DISABLED_URL = '/_resources/app/client/dist/list-row-disabled.js';
+const WRONG_URL = '/_resources/app/client/dist/list-row-wrong-shape.js';
 const NO_DELETE_URL = '/_resources/app/client/dist/list-row-no-delete.js';
 
-type Action = { name: string; label: string; onClick?: () => void };
+type Action = { name: string; label: string; onClick?: () => void; disabled?: boolean };
 type Extension = Record<string, unknown>;
 
 const withExtensions = (item: LightItem, extensions: string[]): LightItem => ({
@@ -195,3 +197,59 @@ test('the in-row delete confirm is not extended and Cancel brings back the exten
   expect(buttonTexts(row)).toEqual(['Edit', 'Delete', 'Probe 1']);
   expect(document.activeElement).toBe(within(row).getByRole('button', { name: 'Delete' }));
 });
+
+test('an extension action with disabled true renders a disabled button that a click does not fire', async () => {
+  const lockedClick = vi.fn();
+  const openClick = vi.fn();
+  await seed(DISABLED_URL, {
+    updateListRowActions: (actions: Action[]) => [
+      ...actions,
+      { name: 'locked', label: 'Locked', onClick: lockedClick, disabled: true },
+      { name: 'open', label: 'Open', onClick: openClick, disabled: false },
+    ],
+  });
+  await boot(listWith([DISABLED_URL]));
+  await waitForBodyRows();
+  const locked = await screen.findByRole('button', { name: 'Locked' });
+  const [first, second] = bodyRows();
+  expect(buttonTexts(first)).toEqual(['Edit', 'Delete', 'Locked', 'Open']);
+  expect(buttonTexts(second)).toEqual(['Edit', 'Delete']);
+  expect(locked.hasAttribute('disabled')).toBe(true);
+  const open = within(first).getByRole('button', { name: 'Open' });
+  const enabled = ['Open', 'Edit', 'Delete'].map((name) =>
+    within(first).getByRole('button', { name }).hasAttribute('disabled'),
+  );
+  expect(enabled).toEqual([false, false, false]);
+  await userEvent.click(locked);
+  await userEvent.click(open);
+  expect(lockedClick).toHaveBeenCalledTimes(0);
+  expect(openClick).toHaveBeenCalledTimes(1);
+  expect(window.location.pathname).toBe(RECORDS_ROUTE);
+});
+
+test.each([
+  { scenario: 'undefined', bad: (): unknown => undefined },
+  {
+    scenario: 'an object',
+    bad: (): unknown => ({ name: 'bad', label: 'Bad', onClick: () => {} }),
+  },
+  {
+    scenario: 'an item without onClick',
+    bad: (actions: Action[]): unknown => [...actions, { name: 'bad', label: 'Bad' }],
+  },
+])(
+  'a method returning $scenario leaves the core actions and the next extension still applies',
+  async ({ bad }) => {
+    const wrong = vi.fn((actions: Action[]) => bad(actions));
+    await seed(WRONG_URL, { updateListRowActions: wrong });
+    await seed(PROBE_URL, makeProbe());
+    await boot(listWith([WRONG_URL, PROBE_URL]));
+    await waitForBodyRows();
+    await screen.findByRole('button', { name: 'Probe 1' });
+    expect(buttonTexts(bodyRows()[0])).toEqual(['Edit', 'Delete', 'Probe 1']);
+    expect(buttonTexts(bodyRows()[1])).toEqual(['Edit', 'Delete']);
+    expect(screen.queryByRole('button', { name: 'Bad' })).toBeNull();
+    expect(wrong.mock.calls.length).toBeGreaterThanOrEqual(1);
+    wrong.mock.calls.forEach(() => expectConsole('error', 'updateListRowActions'));
+  },
+);

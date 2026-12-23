@@ -71,7 +71,7 @@ test('applyExtensions chains the calls and passes the same args to each', () => 
   const record = { ID: 1 };
   const a = { updateTitle: vi.fn((title: string) => `${title}-a`) };
   const b = { updateTitle: vi.fn((title: string) => `${title}-b`) };
-  expect(applyExtensions([a, b], 'updateTitle', 'Title', record)).toBe('Title-a-b');
+  expect(applyExtensions([a, b], 'updateTitle', 'Title', [record])).toBe('Title-a-b');
   expect(a.updateTitle).toHaveBeenCalledWith('Title', record);
   expect(b.updateTitle).toHaveBeenCalledWith('Title-a', record);
   expect(a.updateTitle.mock.invocationCallOrder[0]).toBeLessThan(
@@ -85,13 +85,13 @@ test('applyExtensions skips an extension without the method and returns the valu
   const adds = {
     updateFormActions: (list: Array<{ name: string }>) => [...list, { name: 'extra' }],
   };
-  expect(applyExtensions([noMethod, adds], 'updateFormActions', value)).toEqual([
+  expect(applyExtensions([noMethod, adds], 'updateFormActions', value, [])).toEqual([
     { name: 'save' },
     { name: 'extra' },
   ]);
   expect(noMethod.updatePageActions).not.toHaveBeenCalled();
-  expect(applyExtensions([noMethod], 'updateFormActions', value)).toBe(value);
-  expect(applyExtensions([], 'updateFormActions', value)).toBe(value);
+  expect(applyExtensions([noMethod], 'updateFormActions', value, [])).toBe(value);
+  expect(applyExtensions([], 'updateFormActions', value, [])).toBe(value);
 });
 
 test('applyExtensions skips and logs an extension that throws, keeping the previous value', () => {
@@ -103,5 +103,27 @@ test('applyExtensions skips and logs an extension that throws, keeping the previ
     },
   };
   const b = { updateTitle: (title: string) => `${title}-b` };
-  expect(applyExtensions([a, broken, b], 'updateTitle', 'Title')).toBe('Title-a-b');
+  expect(applyExtensions([a, broken, b], 'updateTitle', 'Title', [])).toBe('Title-a-b');
+});
+
+test('applyExtensions skips a result that fails the validator, logs the method and keeps the previous value', () => {
+  expectConsole('error', 'updateTitle');
+  expectConsole('error', 'updateTitle');
+  const isString = (value: unknown): value is string => typeof value === 'string';
+  const a = { updateTitle: vi.fn((title: string) => `${title}-a`) };
+  const bad = { updateTitle: vi.fn((title: string) => (title === '' ? 0 : 42)) };
+  const b = { updateTitle: vi.fn((title: string) => `${title}-b`) };
+  expect(applyExtensions([a, bad, b], 'updateTitle', 'Title', [], isString)).toBe('Title-a-b');
+  expect(b.updateTitle.mock.calls[0][0]).toBe('Title-a');
+  expect(bad.updateTitle.mock.calls[0][0]).toBe('Title-a');
+  expect(applyExtensions([bad], 'updateTitle', 'Title', [], isString)).toBe('Title');
+});
+
+test('applyExtensions passes the items of the args array as separate arguments', () => {
+  const record = { ID: 1 };
+  const ext = { updateTitle: vi.fn((title: string) => `${title}!`) };
+  expect(applyExtensions([ext], 'updateTitle', 'Title', [record, 'second'])).toBe('Title!');
+  applyExtensions([ext], 'updateTitle', 'Again', []);
+  expect(ext.updateTitle).toHaveBeenNthCalledWith(1, 'Title', record, 'second');
+  expect(ext.updateTitle).toHaveBeenNthCalledWith(2, 'Again');
 });

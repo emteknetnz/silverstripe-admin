@@ -15,7 +15,7 @@ const isErrorCodes = (value: unknown): value is Record<string, string[]> =>
     (codes) => Array.isArray(codes) && codes.every((code) => typeof code === 'string'),
   );
 
-const readExports = (): string[] => {
+export const readExports = (libraryPath: string): string[] => {
   const program = ts.createProgram([libraryPath], {
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -33,8 +33,24 @@ const readExports = (): string[] => {
   }
   return checker
     .getExportsOfModule(moduleSymbol)
-    .map((symbol) => symbol.getName())
-    .sort();
+    .map((symbol) => {
+      const target =
+        symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+      // A type-only export is written out one level: its plain declared type prints as its own name.
+      const isType = !(target.flags & ts.SymbolFlags.Value);
+      const type = isType
+        ? checker.getDeclaredTypeOfSymbol(target)
+        : checker.getTypeOfSymbol(target);
+      const flags = isType
+        ? ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias
+        : ts.TypeFormatFlags.NoTruncation;
+      return {
+        name: symbol.getName(),
+        line: `${isType ? 'type ' : ''}${symbol.getName()}: ${checker.typeToString(type, undefined, flags)}`,
+      };
+    })
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    .map(({ line }) => line);
 };
 
 const readErrorCodes = (): string[] => {
@@ -57,7 +73,7 @@ const readRoutes = (): string[] => {
 export const buildSnapshot = (): string =>
   [
     '# exports',
-    ...readExports(),
+    ...readExports(libraryPath),
     '',
     '# error codes',
     ...readErrorCodes(),

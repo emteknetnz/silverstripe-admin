@@ -79,6 +79,7 @@
   "Admin.SELECTONEPAGE": "Please select at least one page",
   "Admin.SHELL_LOAD_FAILED": "The admin could not be loaded.",
   "Admin.SHELL_NOT_FOUND": "This page could not be found.",
+  "Admin.SHELL_SCREEN_ERROR": "This screen could not be shown.",
   "Admin.SHELL_SCREEN_NOT_YET": "This screen is not available yet.",
   "Admin.SHELL_SECTION_NOT_YET": "This section is not available yet.",
   "Admin.SHOW_SEARCH": "Show search",

@@ -3,18 +3,20 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { ROOT } from '../../../esm/tests/shellHarness';
 import { getFixtureField } from '../../../fields/tests/fixtureField';
 import {
-  ADDRESS,
   CLASS_NAME,
   CREATED,
   CREATE_URL,
   NEW,
   NEW_SCHEMA_URL,
+  pathOf,
+  RECORD_URL,
   RegistryProbe,
   VALIDATION,
   answer,
   answerKey,
   createAnswers,
   defer,
+  makeListProbe,
   renderEdit,
   seedExtension,
   seedFieldFiles,
@@ -42,7 +44,7 @@ const open = async (overrides: Answers = {}, extra?: Parameters<typeof renderEdi
   await seedFieldFiles(NEW);
   const api = stubApi({ ...createAnswers(), ...overrides });
   const onSaved = vi.fn();
-  renderEdit({ address: ADDRESS, id: null, className: CLASS_NAME, onSaved }, extra);
+  renderEdit({ recordUrl: null, createUrl: CREATE_URL, className: CLASS_NAME, onSaved }, extra);
   const titleBox = await screen.findByRole<HTMLInputElement>('textbox', { name: TITLE.title });
   return { api, onSaved, titleBox };
 };
@@ -103,7 +105,9 @@ test('a 422 on create shows its message on the field, keeps the typed value and 
   fireEvent.click(saveButton());
   const message = VALIDATION.errors[0].value ?? '';
   await screen.findByText(message);
-  expect(titleBox.closest('[role="group"]')?.textContent).toContain(message);
+  expect(
+    document.getElementById(titleBox.getAttribute('aria-describedby') ?? '')?.textContent,
+  ).toContain(message);
   expect(titleBox.value).toBe('x');
   expect(screen.queryByText('This record changed since you opened it.')).toBeNull();
   expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
@@ -149,4 +153,70 @@ test('create mode applies the extensions of the new schema with a null record', 
   });
   expect(await screen.findByRole('button', { name: 'Record is null' })).toBeTruthy();
   expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(1);
+});
+
+const RELATION_LIST = `${RECORD_URL}/Children`;
+
+const openRelation = async (extra?: Parameters<typeof renderEdit>[1]) => {
+  await seedFieldFiles(NEW);
+  const api = stubApi({
+    [GET_NEW_SCHEMA]: answer(NEW),
+    [answerKey('POST', RELATION_LIST)]: answer(CREATED, 201),
+  });
+  const onSaved = vi.fn();
+  renderEdit(
+    {
+      recordUrl: null,
+      schemaUrl: NEW_SCHEMA_URL,
+      createUrl: RELATION_LIST,
+      className: CLASS_NAME,
+      onSaved,
+    },
+    extra,
+  );
+  const titleBox = await screen.findByRole<HTMLInputElement>('textbox', { name: TITLE.title });
+  return { api, onSaved, titleBox };
+};
+
+test('create mode reads the given schemaUrl with context[class] and posts to the given createUrl', async () => {
+  const { api, onSaved, titleBox } = await openRelation();
+  expect(api.calls).toHaveLength(1);
+  expect(api.calls[0].method).toBe('GET');
+  expect(api.calls[0].path).toBe(pathOf(NEW_SCHEMA_URL));
+  expect(new URL(api.calls[0].url, 'http://x').searchParams.get('context[class]')).toBe(CLASS_NAME);
+  fireEvent.change(titleBox, { target: { value: 'New title' } });
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(api.callsTo('POST', RELATION_LIST)).toHaveLength(1));
+  expect(api.callsTo('POST', RELATION_LIST)[0].body).toEqual({
+    ClassName: CLASS_NAME,
+    Title: 'New title',
+  });
+  expect(api.callsTo('POST', CREATE_URL)).toHaveLength(0);
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  expect(onSaved).toHaveBeenCalledWith(CREATED);
+});
+
+test('create mode with no schemaUrl reads the new schema under createUrl, and no className sends no context[class]', async () => {
+  await seedFieldFiles(NEW);
+  const api = stubApi({ ...createAnswers(), [POST_CREATE]: answer(CREATED, 201) });
+  const onSaved = vi.fn();
+  renderEdit({ recordUrl: null, createUrl: CREATE_URL, onSaved });
+  await screen.findByRole('textbox', { name: TITLE.title });
+  expect(api.calls[0].method).toBe('GET');
+  expect(api.calls[0].path).toBe(pathOf(NEW_SCHEMA_URL));
+  expect(new URL(api.calls[0].url, 'http://x').searchParams.has('context[class]')).toBe(false);
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(api.callsTo('POST', CREATE_URL)).toHaveLength(1));
+  expect(api.callsTo('POST', CREATE_URL)[0].body).toEqual({});
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  expect(onSaved).toHaveBeenCalledWith(CREATED);
+});
+
+test('a create invalidates the list queries of createUrl', async () => {
+  const ListProbe = makeListProbe(['list', RELATION_LIST, 0]);
+  const { onSaved } = await openRelation(<ListProbe />);
+  await screen.findByText('list reads 1');
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+  await screen.findByText('list reads 2');
 });

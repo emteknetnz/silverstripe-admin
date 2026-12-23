@@ -19,7 +19,7 @@ export const SudoPrompt = ({ onConfirmed }: SudoPromptProps) => {
     setMessage('');
     try {
       await callApi('POST', `${getApiUrl()}/framework/sudo-mode`, {
-        password,
+        body: { password },
       });
       onConfirmed();
     } catch (error) {

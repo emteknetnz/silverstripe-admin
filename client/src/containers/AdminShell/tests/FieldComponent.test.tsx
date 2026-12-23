@@ -1,7 +1,8 @@
 import { render, screen, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { expectConsole } from '../../../../../../../../tests/setup/console-guard';
-import type { FormField } from '../../../contract/types';
+import type { FormField, FormSchemaAnswer } from '../../../contract/types';
+import { readFixture } from '../../../contract/tests/readFixture';
 import { FieldComponent } from '../FieldComponent';
 
 afterEach(cleanup);
@@ -17,6 +18,7 @@ const makeField = (componentFile?: string): FormField => ({
   type: 'text',
   schemaType: 'String',
   component: 'TextField',
+  fieldClass: 'SilverStripe\\Forms\\TextField',
   ...(componentFile ? { componentFile } : {}),
   holderId: 'Form_Title_Holder',
   title: 'Product title',
@@ -114,4 +116,27 @@ test('FieldComponent names the field in the placeholder when the schema has no c
   render(<FieldComponent field={{ ...makeField(), component: null }} value="Lamp" />);
   expect(screen.getByText(/The component here \(Title\) failed to load/)).toBeTruthy();
   expect(screen.queryByText(/\{component\}/)).toBeNull();
+});
+
+const findField = (fields: FormField[], name: string): FormField | undefined => {
+  for (const field of fields) {
+    const found = field.name === name ? field : findField(field.children ?? [], name);
+    if (found) return found;
+  }
+  return undefined;
+};
+
+test('FieldComponent logs the fieldClass and the file URL of a recorded field that fails to load', async () => {
+  expectConsole(
+    'error',
+    /field-class-bad\.js[\s\S]*SilverStripe\\Forms\\TextField|SilverStripe\\Forms\\TextField[\s\S]*field-class-bad\.js/,
+  );
+  expectConsole('error', /The above error occurred/);
+  const answer = readFixture<FormSchemaAnswer>('form-schema.fields-record-edit');
+  const title = findField(answer.schema.fields, 'Title');
+  if (!title) throw new Error('The recorded schema has no Title field');
+  const field = { ...title, componentFile: '/_resources/app/client/dist/field-class-bad.js' };
+  const importer = () => Promise.reject(new Error('no such file'));
+  render(<FieldComponent field={field} importer={importer} />);
+  expect(await screen.findByText(/The component here \(Title\) failed to load/)).toBeTruthy();
 });

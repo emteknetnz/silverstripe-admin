@@ -5,6 +5,7 @@ import type { PagedList } from '../../../contract/types';
 import {
   API_URL,
   FIELDS,
+  MENU,
   MENU_URL,
   NOT_FOUND,
   RECORDS,
@@ -12,6 +13,7 @@ import {
   addressOf,
   flush,
   installShell,
+  json,
   resetShellDom,
   restoreShell,
   urlOf,
@@ -150,4 +152,46 @@ test('a create moves to the new record address without the unsaved-changes dialo
       name: String(CREATED.Title),
     }),
   ).toBeTruthy();
+});
+
+test('the record is read at the menu resource module', async () => {
+  const shell = installShell(RECORD_PATH);
+  const menu = {
+    ...MENU,
+    items: MENU.items.map((item) =>
+      item === FIELDS
+        ? {
+            ...item,
+            resources: item.resources?.map((resource, index) =>
+              index === 0 ? { ...resource, module: 'elsewhere' } : resource,
+            ),
+          }
+        : item,
+    ),
+  };
+  shell.answerWith(MENU_URL, () => json(200, menu));
+  const elsewhere = `${API_URL}/elsewhere/${RECORDS}/${RECORD.ID}`;
+  const answers: Answers = {
+    [answerKey('GET', elsewhere)]: answer(RECORD),
+    [answerKey('GET', `${elsewhere}/schema`)]: answer(EDIT),
+  };
+  const original = shell.fetchMock.getMockImplementation();
+  const paths: string[] = [];
+  shell.fetchMock.mockImplementation((input, init) => {
+    paths.push(pathOf(urlOf(input)));
+    const reply = answers[answerKey(init?.method ?? 'GET', urlOf(input))];
+    return reply ? Promise.resolve(reply()) : original!(input, init);
+  });
+  await seedFreshFieldFiles(EDIT);
+  const { bootShell } = await import('../../../esm/bootShell');
+  act(() => {
+    bootShell();
+  });
+  const main = await screen.findByRole('main');
+  expect(
+    await within(main).findByRole('heading', { level: 2, name: String(RECORD.Title) }),
+  ).toBeTruthy();
+  expect(paths).toContain(pathOf(elsewhere));
+  expect(paths.some((path) => path.startsWith(pathOf(addressOf(RECORDS))))).toBe(false);
+  expect(screen.queryByText(NOT_FOUND)).toBeNull();
 });

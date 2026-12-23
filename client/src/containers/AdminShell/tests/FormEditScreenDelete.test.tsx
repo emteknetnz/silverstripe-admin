@@ -4,8 +4,8 @@ import type { ApiRecord } from '../../../contract/types';
 import { ROOT, flush } from '../../../esm/tests/shellHarness';
 import { getFixtureField } from '../../../fields/tests/fixtureField';
 import {
-  ADDRESS,
   CLASS_NAME,
+  CREATE_URL,
   EDIT,
   NEW,
   RECORD,
@@ -39,7 +39,7 @@ const open = async (
   await seedFieldFiles(EDIT);
   const api = stubApi({ ...editAnswers(), ...overrides });
   const onSaved = vi.fn();
-  renderEdit({ address: ADDRESS, id: RECORD.ID, onSaved, onDeleted }, extra);
+  renderEdit({ recordUrl: RECORD_URL, onSaved, onDeleted }, extra);
   const titleBox = await screen.findByRole<HTMLInputElement>('textbox', { name: TITLE.title });
   return { api, onSaved, onDeleted, titleBox };
 };
@@ -74,7 +74,7 @@ test('there is no Delete when meta.can.delete is false', async () => {
 test('create mode has no Delete', async () => {
   await seedFieldFiles(NEW);
   stubApi(createAnswers());
-  renderEdit({ address: ADDRESS, id: null, className: CLASS_NAME });
+  renderEdit({ recordUrl: null, createUrl: CREATE_URL, className: CLASS_NAME });
   await screen.findByRole('textbox', { name: TITLE.title });
   await flush();
   expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();

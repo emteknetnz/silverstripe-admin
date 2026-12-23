@@ -95,7 +95,7 @@ class RelationRouteHandler
         $child = $this->resolveRelationChild($request, $childEntry, $childClass);
         $member = $parent->getMember();
         if ($kind === 'has_many') {
-            if (!$child->canEdit($member)) {
+            if (!$childEntry->getPermissionSource($child)->canEdit($member)) {
                 throw new ApiException(403, 'forbidden', _t(__CLASS__ . '.FORBIDDEN_EDIT', 'You cannot edit this record.'));
             }
             $this->controller->checkSudoMode($request, $child);

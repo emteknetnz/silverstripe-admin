@@ -95,6 +95,7 @@
                 "data": {
                   "maxlength": 255
                 },
+                "fieldClass": "SilverStripe\\Forms\\TextField",
                 "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
               },
               {
@@ -123,6 +124,7 @@
                   "columns": 20,
                   "maxlength": null
                 },
+                "fieldClass": "SilverStripe\\Forms\\TextareaField",
                 "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextareaField.js?h=000000000000"
               },
               {
@@ -145,6 +147,7 @@
                 },
                 "autoFocus": false,
                 "data": {},
+                "fieldClass": "SilverStripe\\Forms\\CheckboxField",
                 "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/CheckboxField.js?h=000000000000"
               },
               {
@@ -170,6 +173,7 @@
                   "hasEmptyDefault": false,
                   "emptyString": null
                 },
+                "fieldClass": "SilverStripe\\Forms\\DropdownField",
                 "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/DropdownField.js?h=000000000000"
               },
               {
@@ -194,11 +198,14 @@
                 "data": {
                   "maxlength": null
                 },
+                "fieldClass": "SilverStripe\\Forms\\NumericField",
                 "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/NumericField.js?h=000000000000"
               }
-            ]
+            ],
+            "fieldClass": "SilverStripe\\Forms\\Tab"
           }
-        ]
+        ],
+        "fieldClass": "SilverStripe\\Forms\\TabSet"
       }
     ],
     "actions": []

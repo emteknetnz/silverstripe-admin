@@ -183,26 +183,55 @@ class RecordLister
     {
         $singleton = $entry->getClassName()::singleton();
         $ownerRelation = $entry->getOwnerRelation();
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
+        $hasHook = !Sabotage::isOn('list-skips-filter') && $singleton->hasMethod('filterApiViewable');
+        $columns = (array) Config::inst()->get($entry->getClassName(), 'api_view_columns');
         $ids = [];
         for ($rawOffset = 0;; $rawOffset += RecordLister::BATCH_SIZE) {
-            $batch = $list->limit(RecordLister::BATCH_SIZE, $rawOffset)->toArray();
-            $served = array_values(array_filter($batch, fn (DataObject $record) => $entry->isServedClassName($record->ClassName)));
-            // Jig sabotage switch, removed before the pull requests (see Sabotage)
-            if (!Sabotage::isOn('list-skips-filter') && $singleton->hasMethod('filterApiViewable')) {
-                $viewable = $singleton->filterApiViewable($served, $member);
+            $batchList = $list->limit(RecordLister::BATCH_SIZE, $rawOffset);
+            if ($hasHook) {
+                $rows = $this->readRows($batchList, $columns);
+                $served = array_values(array_filter($rows, fn (array $row) => $entry->isServedClassName($row['ClassName'])));
+                // The hook decides which rows are visible, the list keeps its own order
+                $viewable = array_flip(array_map('intval', $singleton->filterApiViewable($served, $member)));
+                foreach ($served as $row) {
+                    if (isset($viewable[(int) $row['ID']])) {
+                        $ids[] = (int) $row['ID'];
+                    }
+                }
+                $batchCount = count($rows);
             } else {
+                $batch = $batchList->toArray();
+                $served = array_filter($batch, fn (DataObject $record) => $entry->isServedClassName($record->ClassName));
                 $viewable = array_filter($served, function (DataObject $record) use ($ownerRelation, $member) {
                     $source = $ownerRelation === '' ? $record : $record->getComponent($ownerRelation);
                     return $source->exists() && $source->canView($member);
                 });
+                foreach ($viewable as $record) {
+                    $ids[] = (int) $record->ID;
+                }
+                $batchCount = count($batch);
             }
-            foreach ($viewable as $record) {
-                $ids[] = (int) $record->ID;
-            }
-            if (count($batch) < RecordLister::BATCH_SIZE) {
+            if ($batchCount < RecordLister::BATCH_SIZE) {
                 return $ids;
             }
         }
+    }
+
+    /**
+     * The ID, ClassName and the given columns of each record of the list, read without building the records.
+     *
+     * @param string[] $columns
+     * @return array<int, array<string, mixed>>
+     */
+    private function readRows(DataList $list, array $columns): array
+    {
+        $rows = [];
+        $query = $list->setQueriedColumns(array_merge(['ID', 'ClassName'], $columns))->dataQuery()->execute();
+        foreach ($query as $row) {
+            $rows[] = array_intersect_key($row, array_flip(array_merge(['ID', 'ClassName'], $columns)));
+        }
+        return $rows;
     }
 
     /**

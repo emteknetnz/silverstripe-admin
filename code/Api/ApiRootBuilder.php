@@ -8,7 +8,7 @@ use Composer\InstalledVersions;
 use SilverStripe\Admin\AdminRootController;
 use SilverStripe\Admin\Api\Operations\OperationDefinition;
 use SilverStripe\Admin\Api\Operations\OperationRegistry;
-use SilverStripe\Admin\Api\Records\RecordLister;
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Security\Member;
@@ -28,15 +28,17 @@ class ApiRootBuilder
     public function build(Member $member): array
     {
         $modules = [];
+        $registry = ComponentRegistry::singleton();
         foreach (ResourceRegistry::singleton()->getServedClasses() as $entry) {
             if ($entry->isContextOnly() || $entry->isSingleton() || !$entry->canViewCollection($member)) {
                 continue;
             }
             $modules[$entry->getModule()]['resources'][$entry->getResourceName()] = [
                 'can' => ['view' => true, 'create' => $entry->canCreate($member)],
-                'columns' => $this->createColumns($entry),
+                'columns' => $entry->createColumns(),
                 'operations' => $this->createOperationNames($entry),
                 'collectionOperations' => $this->createCollectionOperations($entry),
+                'extensions' => $registry->resolveExtensions($entry->getClassName()),
             ];
         }
         return [
@@ -73,24 +75,5 @@ class ApiRootBuilder
             $operations[$definition->getName()] = ['name' => $definition->getName(), 'needsBody' => $definition->needsBody()];
         }
         return array_values($operations);
-    }
-
-    /**
-     * @return array<int, array{name: string, title: string, sortable: bool}>
-     */
-    private function createColumns(ServedClass $entry): array
-    {
-        $singleton = $entry->getClassName()::singleton();
-        $labels = $singleton->summaryFields();
-        $lister = RecordLister::singleton();
-        $columns = [];
-        foreach ($entry->getListFields() as $name) {
-            $columns[] = [
-                'name' => $name,
-                'title' => (string) ($labels[$name] ?? $singleton->fieldLabel($name)),
-                'sortable' => $lister->isSortable($entry->getClassName(), $name),
-            ];
-        }
-        return $columns;
     }
 }

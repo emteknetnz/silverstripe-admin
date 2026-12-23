@@ -75,7 +75,7 @@ class OperationRouteHandler
         $this->controller->checkSudoMode($request, DataObject::singleton($entry->getClassName()));
         return $this->controller->createJsonResponse(
             200,
-            OperationRunner::singleton()->runCollectionOperation($definition, $this->controller->parseJsonBody($request), $member)
+            OperationRunner::singleton()->runCollectionOperation($entry, $definition, $this->controller->parseJsonBody($request), $member)
         );
     }
 

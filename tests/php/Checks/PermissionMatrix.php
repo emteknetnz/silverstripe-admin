@@ -3,6 +3,7 @@
 namespace SilverStripe\Admin\Tests\Checks;
 
 use Exception;
+use SilverStripe\Admin\Api\Relations\RelationResolver;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\DB;
 use SilverStripe\Security\SecurityToken;
@@ -47,7 +48,9 @@ trait PermissionMatrix
 
     /**
      * Sends every route as every role and returns the sorted lines "<METHOD> <template> <role> <status>",
-     * with " rows=<count>" after the status on a list route. A route's own 'samples' override the shared ones.
+     * with " rows=<count>" after the status on a list route, and " errors=<codes>" on a 200 answer of a batch route:
+     * the sorted, unique codes of its failed items, nothing when none failed. A route's own 'samples' override the
+     * shared ones.
      */
     protected function permissionMatrix(array $routes, array $roles, array $samples): array
     {
@@ -65,6 +68,8 @@ trait PermissionMatrix
                 Injector::inst()->get(SudoModeServiceInterface::class)->activate($this->session());
                 if ($writes) {
                     DB::get_conn()->transactionStart();
+                    // Inside the cell's transaction, so the rollback unlinks it, and not as the cell's user
+                    $this->linkRelationChild($route, $url);
                 }
                 try {
                     $response = $this->apiRequest(
@@ -85,11 +90,40 @@ trait PermissionMatrix
                     $items = json_decode((string) $response->getBody(), true)['items'] ?? null;
                     $line .= ' rows=' . (is_array($items) ? count($items) : 0);
                 }
+                $isBatch = in_array($route['schema'], ['list-batch-result', 'batch-operation-result'], true);
+                if ($isBatch && $response->getStatusCode() === 200) {
+                    $errors = json_decode((string) $response->getBody(), true)['errors'] ?? [];
+                    $codes = array_values(array_unique(array_column($errors, 'code')));
+                    sort($codes);
+                    $line .= $codes ? ' errors=' . implode(',', $codes) : '';
+                }
                 $lines[] = $line;
             }
         }
         sort($lines);
         return $lines;
+    }
+
+    /**
+     * Links the child that a relation DELETE or batch PATCH names to the parent, so the cell of a user who may write
+     * the relation succeeds. The URL is already filled.
+     */
+    private function linkRelationChild(array $route, string $url): void
+    {
+        $isDelete = $route['method'] === 'DELETE' && str_contains($route['template'], '/{child}');
+        $isPatch = $route['method'] === 'PATCH' && ($route['schema'] ?? '') === 'plain-list';
+        $isRelationUrl = preg_match('#^admin/api/([^/]+/[^/]+)/(\d+)/([a-z-]+)(?:/(\d+))?#', $url, $matches);
+        if (!($isDelete || $isPatch) || !$isRelationUrl) {
+            return;
+        }
+        [, $address, $parentID, $segment] = $matches;
+        $childID = $isDelete ? ($matches[4] ?? '') : (string) ($route['body']['items'][0]['ID'] ?? '');
+        $class = ApiRoutes::config()->get('sample_records')[$address]['class'] ?? null;
+        $parent = $class ? $class::get()->byID($parentID) : null;
+        $relation = $parent ? RelationResolver::singleton()->findBySegment($parent, $segment) : null;
+        if ($relation && $childID !== '' && !$parent->{$relation[0]}()->byID($childID)) {
+            $parent->{$relation[0]}()->add($childID);
+        }
     }
 
     protected function writePermissionMatrix(array $lines): void

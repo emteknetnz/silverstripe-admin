@@ -19,6 +19,7 @@ const renderField = (readOnly = false) => {
         onBlur={onBlur}
         message={null}
         readOnly={readOnly}
+        describedBy={undefined}
       />
     </>,
   );
@@ -73,4 +74,30 @@ test('the recorded schemas name the TextareaField file', () => {
     const { field } = getFixtureField('Description', fixture);
     expect(field.componentFile).toMatch(pattern);
   }
+});
+
+test('TextareaField sets aria-describedby on its control from describedBy, and nothing when undefined', () => {
+  const { field, state, title } = getFixtureField('Description');
+  const renderWith = (describedBy: string | undefined) =>
+    render(
+      <>
+        <label htmlFor={field.id}>{title}</label>
+        <TextareaField
+          {...field}
+          value={state.value}
+          onChange={vi.fn()}
+          onBlur={vi.fn()}
+          message={null}
+          readOnly={false}
+          describedBy={describedBy}
+        />
+      </>,
+    );
+  renderWith('hint-a hint-b');
+  expect(screen.getByRole('textbox', { name: title }).getAttribute('aria-describedby')).toBe(
+    'hint-a hint-b',
+  );
+  cleanup();
+  renderWith(undefined);
+  expect(screen.getByRole('textbox', { name: title }).getAttribute('aria-describedby')).toBeNull();
 });

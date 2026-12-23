@@ -4,6 +4,7 @@ After:
   - '#assetslinktracking'
 ---
 SilverStripe\ORM\DataObject:
+  api_view_columns: []
   extensions:
     - SilverStripe\Admin\Api\Extensions\WritableFieldsExtension
     - SilverStripe\Admin\Api\Extensions\KeptFieldsExtension

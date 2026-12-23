@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SilverStripe\Admin\Api\Operations;
 
 use SilverStripe\Admin\Api\ApiException;
+use SilverStripe\Admin\Api\ServedClass;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Security\Member;
 use Symfony\Component\Validator\Constraints\PasswordStrength;
@@ -19,7 +20,7 @@ class PasswordStrengthHandler implements CollectionOperationHandler
 
     private const MAX_SCORE = PasswordStrength::STRENGTH_VERY_STRONG;
 
-    public function handle(OperationDefinition $definition, array $data, Member $member): array
+    public function handle(ServedClass $entry, OperationDefinition $definition, array $data, Member $member): array
     {
         $password = $data['password'] ?? null;
         if (!is_string($password)) {

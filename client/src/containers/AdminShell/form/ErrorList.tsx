@@ -9,8 +9,8 @@ export const ErrorList = ({ errors }: ErrorListProps) => {
   return (
     <div role="alert" className="alert alert-danger">
       <ul>
-        {errors.map((error) => (
-          <li key={error.id}>{error.value ?? ''}</li>
+        {errors.map((error, index) => (
+          <li key={error.id ?? index}>{error.value ?? ''}</li>
         ))}
       </ul>
     </div>

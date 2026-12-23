@@ -1,7 +1,21 @@
 import type { LightItem } from '../../../contract/types';
 import { applyExtensions, useExtensions } from '../../../lib/modules/extensions';
 
-export type RowAction = { name: string; label: string; onClick: () => void };
+export const isRowActions = (value: unknown): value is RowAction[] =>
+  Array.isArray(value) &&
+  value.every(
+    (action: unknown) =>
+      typeof action === 'object' &&
+      action !== null &&
+      'name' in action &&
+      typeof action.name === 'string' &&
+      'label' in action &&
+      typeof action.label === 'string' &&
+      'onClick' in action &&
+      typeof action.onClick === 'function',
+  );
+
+export type RowAction = { name: string; label: string; onClick: () => void; disabled?: boolean };
 
 export type ListGridRowActionsProps = {
   item: LightItem;
@@ -25,7 +39,7 @@ export const ListGridRowActions = ({
   const shown =
     isConfirming || extensions === null
       ? actions
-      : applyExtensions(extensions, 'updateListRowActions', actions, item);
+      : applyExtensions(extensions, 'updateListRowActions', actions, [item], isRowActions);
   return (
     <>
       {shown.map((action) => (
@@ -34,6 +48,7 @@ export const ListGridRowActions = ({
           type="button"
           ref={(element) => registerButton(`${item.ID}:${action.name}`, element)}
           onClick={action.onClick}
+          disabled={action.disabled}
         >
           {action.label}
         </button>

@@ -1,7 +1,9 @@
-import { createBrowserRouter, type RouteObject } from 'react-router-dom';
+import { useEffect } from 'react';
+import { createBrowserRouter, useRouteError, type RouteObject } from 'react-router-dom';
 import type { Menu, MenuEntry } from '../../contract/types';
 import { _t } from '../../lib/i18n';
 import type { Importer } from '../../lib/modules/moduleLoader';
+import { probe } from '../../lib/probe';
 import { Layout } from './Layout';
 import { ListScreen } from './ListScreen';
 import { RecordScreen } from './RecordScreen';
@@ -17,6 +19,22 @@ const SectionPlaceholder = () => (
 const NotFound = () => (
   <Message text={_t('Admin.SHELL_NOT_FOUND', 'This page could not be found.')} />
 );
+
+const ScreenError = () => {
+  const error = useRouteError();
+  useEffect(() => {
+    probe({
+      type: 'error-boundary',
+      boundary: 'screen',
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }, [error]);
+  return (
+    <div role="alert">
+      <Message text={_t('Admin.SHELL_SCREEN_ERROR', 'This screen could not be shown.')} />
+    </div>
+  );
+};
 
 const createEntryRoutes = (
   entry: MenuEntry,
@@ -56,24 +74,41 @@ const createEntryRoutes = (
                 <ListScreen
                   section={section}
                   resource={resources[0].name}
+                  module={resources[0].module}
                   title={resources[0].title}
                 />
               ),
             },
           ]
         : []),
-      ...resources.flatMap(({ name, title }) => [
+      ...resources.flatMap(({ name, title, module }) => [
         {
           path: `${section}/${name}`,
-          element: <ListScreen section={section} resource={name} title={title} />,
+          element: <ListScreen section={section} resource={name} module={module} title={title} />,
         },
         {
           path: `${section}/${name}/new`,
-          element: <RecordScreen section={section} resource={name} title={title} mode="create" />,
+          element: (
+            <RecordScreen
+              section={section}
+              resource={name}
+              module={module}
+              title={title}
+              mode="create"
+            />
+          ),
         },
         {
           path: `${section}/${name}/:id`,
-          element: <RecordScreen section={section} resource={name} title={title} mode="edit" />,
+          element: (
+            <RecordScreen
+              section={section}
+              resource={name}
+              module={module}
+              title={title}
+              mode="edit"
+            />
+          ),
         },
       ]),
     ];
@@ -92,9 +127,15 @@ export const createShellRouter = (
         path: '/',
         element: <Layout menu={menu} routerBase={routerBase} />,
         children: [
-          ...menu.items.flatMap((entry) => createEntryRoutes(entry, routerBase, importer)),
-          { index: true, element: <NotFound /> },
-          { path: '*', element: <NotFound /> },
+          {
+            // A pathless route, so the error shows in the layout's outlet and the menu stays
+            errorElement: <ScreenError />,
+            children: [
+              ...menu.items.flatMap((entry) => createEntryRoutes(entry, routerBase, importer)),
+              { index: true, element: <NotFound /> },
+              { path: '*', element: <NotFound /> },
+            ],
+          },
         ],
       },
     ],

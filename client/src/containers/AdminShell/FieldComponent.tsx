@@ -23,11 +23,7 @@ export const FieldComponent = ({ field, importer, ...rest }: FieldComponentProps
     return placeholder;
   }
   return (
-    <ComponentBoundary
-      url={field.componentFile}
-      phpClass={field.component ?? undefined}
-      fallback={placeholder}
-    >
+    <ComponentBoundary url={field.componentFile} phpClass={field.fieldClass} fallback={placeholder}>
       <Suspense fallback={<Loading />}>
         <LoadedFile
           url={field.componentFile}

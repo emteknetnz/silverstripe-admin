@@ -1,7 +1,16 @@
 /* eslint-disable jsx-a11y/control-has-associated-label -- the field holder labels this control through its id */
 import type { FieldProps } from './types';
 
-const TextareaField = ({ id, name, value, onChange, onBlur, message, readOnly }: FieldProps) => (
+const TextareaField = ({
+  id,
+  name,
+  value,
+  onChange,
+  onBlur,
+  message,
+  readOnly,
+  describedBy,
+}: FieldProps) => (
   <textarea
     id={id}
     name={name}
@@ -9,6 +18,7 @@ const TextareaField = ({ id, name, value, onChange, onBlur, message, readOnly }:
     value={typeof value === 'string' ? value : ''}
     readOnly={readOnly}
     aria-invalid={message !== null}
+    aria-describedby={describedBy}
     onChange={(event) => onChange(event.target.value)}
     onBlur={() => onBlur()}
   />

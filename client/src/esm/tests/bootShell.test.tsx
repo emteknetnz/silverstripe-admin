@@ -2,6 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { readFixture } from '../../contract/tests/readFixture';
+import type { ErrorEnvelope } from '../../contract/types';
 import {
   API_URL,
   FIELDS,
@@ -254,4 +255,45 @@ test('an API root that answers 401 sends the user to the login page', async () =
     expect(window.location.href).toBe(`/Security/login?BackURL=${encodeURIComponent(PAGES.url)}`),
   );
   expect(shell.menuCalls()).toBe(0);
+});
+
+test('the shell stores the API root baseUrl, so a 401 after boot goes to it', async () => {
+  const shell = installShell(PAGES.url);
+  shell.answerWith(API_URL, () =>
+    json(200, { ...ROOT, config: { ...ROOT.config, baseUrl: '/sub/' } }),
+  );
+  const recorded = readFixture<ErrorEnvelope>('error.validation');
+  const unauthenticated = {
+    ...recorded,
+    errors: [{ ...recorded.errors[0], code: 'unauthenticated' }],
+  };
+  shell.answerWith(PING_URL, () => json(401, unauthenticated));
+  const { bootShell } = await import('../bootShell');
+  act(() => {
+    bootShell();
+  });
+  await shell.waitForReady();
+  vi.stubGlobal('location', {
+    pathname: '/admin/pages/',
+    search: '',
+    href: 'http://localhost:3000/admin/pages/',
+  });
+  const { callApi } = await import('../library');
+  await callApi('GET', PING_URL).catch(() => {});
+  expect(window.location.href).toBe(
+    `/sub/Security/login?BackURL=${encodeURIComponent('/admin/pages/')}`,
+  );
+});
+
+test('the root and menu queries of the shell hand an AbortSignal to fetch', async () => {
+  const shell = installShell(PAGES.url);
+  const { bootShell } = await import('../bootShell');
+  act(() => {
+    bootShell();
+  });
+  await shell.waitForReady();
+  const signalOf = (url: string) =>
+    shell.fetchMock.mock.calls.find(([input]) => urlOf(input) === url)?.[1]?.signal;
+  expect(signalOf(API_URL)).toBeInstanceOf(AbortSignal);
+  expect(signalOf(MENU_URL)).toBeInstanceOf(AbortSignal);
 });

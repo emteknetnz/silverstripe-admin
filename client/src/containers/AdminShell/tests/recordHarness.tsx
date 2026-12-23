@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { ComponentProps, ReactNode } from 'react';
 import { vi } from 'vitest';
@@ -14,16 +14,17 @@ import { RECORD, answerKey, collectFiles, pathOf, type Answers } from './recordF
 
 export * from './recordFixtures';
 
-type RecordedCall = { method: string; path: string; headers: Headers; body: unknown };
+type RecordedCall = { method: string; path: string; url: string; headers: Headers; body: unknown };
 
 /** Stubs fetch with answers keyed by method and path, and records each call */
 export const stubApi = (answers: Answers) => {
   const calls: RecordedCall[] = [];
   const fetchMock = vi.fn<typeof fetch>((input, init) => {
     const method = init?.method ?? 'GET';
-    const path = pathOf(urlOf(input));
+    const url = urlOf(input);
+    const path = pathOf(url);
     const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
-    calls.push({ method, path, headers: new Headers(init?.headers), body });
+    calls.push({ method, path, url, headers: new Headers(init?.headers), body });
     const reply = answers[answerKey(method, path)];
     return Promise.resolve(reply ? reply() : json(404, { status: 'error', errors: [] }));
   });
@@ -64,8 +65,24 @@ export const RegistryProbe = () => {
   return <p>{text}</p>;
 };
 
+/** A host's list query under a key; it shows how many times the list was read */
+export const makeListProbe = (key: readonly unknown[]) => {
+  let count = 0;
+  const ListProbe = () => {
+    const { data } = useQuery({
+      queryKey: key,
+      queryFn: () => {
+        count += 1;
+        return Promise.resolve(count);
+      },
+    });
+    return <p>{['list reads', data ?? 0].join(' ')}</p>;
+  };
+  return ListProbe;
+};
+
 export const renderEdit = (props: ComponentProps<typeof FormEditScreen>, extra?: ReactNode) => {
-  configureApi({ apiUrl: API_URL, csrfToken: ROOT.csrfToken });
+  configureApi({ apiUrl: API_URL, csrfToken: ROOT.csrfToken, baseUrl: ROOT.config.baseUrl });
   return render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}

@@ -7,6 +7,7 @@ import {
   createRequestId,
   probe,
 } from '../probe';
+import { getSudoHandler } from './sudo';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -22,9 +23,9 @@ export class ApiError extends Error {
   }
 }
 
-type ApiConfig = { apiUrl: string; csrfToken: string };
+type ApiConfig = { apiUrl: string; csrfToken: string; baseUrl: string };
 
-let config: ApiConfig = { apiUrl: '', csrfToken: '' };
+let config: ApiConfig = { apiUrl: '', csrfToken: '', baseUrl: '/' };
 
 export const configureApi = (next: ApiConfig): void => {
   config = { ...next };
@@ -49,13 +50,19 @@ const readErrors = async (response: Response): Promise<ErrorItem[]> => {
   ];
 };
 
+export type CallApiOptions = {
+  body?: unknown;
+  headers?: Record<string, string>;
+  signal?: AbortSignal;
+};
+
 const send = (
   method: string,
   url: string,
-  body: unknown,
+  options: CallApiOptions,
   requestId: string,
-  extraHeaders: Record<string, string>,
 ): Promise<Response> => {
+  const { body, headers: extraHeaders = {}, signal } = options;
   const headers = new Headers({
     ...extraHeaders,
     Accept: 'application/json',
@@ -68,8 +75,11 @@ const send = (
     method,
     credentials: 'same-origin',
     headers,
+    signal,
   };
-  if (body !== undefined) {
+  if (body instanceof FormData) {
+    init.body = body;
+  } else if (body !== undefined) {
     headers.set('Content-Type', 'application/json');
     init.body = JSON.stringify(body);
   }
@@ -95,17 +105,23 @@ const refreshCsrfToken = async (): Promise<void> => {
 const request = async <T>(
   method: string,
   url: string,
-  body: unknown,
-  extraHeaders: Record<string, string>,
+  options: CallApiOptions,
 ): Promise<T | null> => {
   const startedAt = Date.now();
   const requestId = createRequestId();
-  let response = await send(method, url, body, requestId, extraHeaders);
+  let response = await send(method, url, options, requestId);
   let errors = response.ok ? [] : await readErrors(response);
   if (response.status === 403 && errors[0]?.code === 'invalid_csrf_token') {
     await refreshCsrfToken();
-    response = await send(method, url, body, requestId, extraHeaders);
+    response = await send(method, url, options, requestId);
     errors = response.ok ? [] : await readErrors(response);
+  }
+  if (response.status === 403 && errors[0]?.code === 'sudo_required') {
+    const confirmSudo = getSudoHandler();
+    if (confirmSudo !== null && (await confirmSudo())) {
+      response = await send(method, url, options, requestId);
+      errors = response.ok ? [] : await readErrors(response);
+    }
   }
   probe({
     type: 'api-call',
@@ -116,7 +132,7 @@ const request = async <T>(
     ms: Date.now() - startedAt,
   });
   if (response.status === 401) {
-    window.location.href = `/Security/login?BackURL=${encodeURIComponent(
+    window.location.href = `${config.baseUrl}Security/login?BackURL=${encodeURIComponent(
       window.location.pathname + window.location.search,
     )}`;
   }
@@ -134,12 +150,11 @@ const request = async <T>(
 export const callApi = async <T>(
   method: string,
   url: string,
-  body?: unknown,
-  headers: Record<string, string> = {},
+  options: CallApiOptions = {},
 ): Promise<T | null> => {
   apiCallStarted();
   try {
-    return await request<T>(method, url, body, headers);
+    return await request<T>(method, url, options);
   } finally {
     apiCallFinished();
   }

@@ -15,6 +15,7 @@
         "type": "text",
         "schemaType": "String",
         "component": "TextField",
+        "fieldClass": "SilverStripe\\Forms\\TextField",
         "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/js/fields/TextField.js",
         "holderId": "ApiForm_pages_new_Title_Holder",
         "title": "Page name",

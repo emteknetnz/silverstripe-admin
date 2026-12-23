@@ -20,6 +20,7 @@ const renderField = ({ readOnly = false, value }: { readOnly?: boolean; value?: 
         onBlur={onBlur}
         message={null}
         readOnly={readOnly}
+        describedBy={undefined}
       />
     </>,
   );
@@ -79,4 +80,30 @@ test('the recorded schemas name the CheckboxField file', () => {
     const { field } = getFixtureField('IsAvailable', fixture);
     expect(field.componentFile).toMatch(pattern);
   }
+});
+
+test('CheckboxField sets aria-describedby on its control from describedBy, and nothing when undefined', () => {
+  const { field, state, title } = getFixtureField('IsAvailable');
+  const renderWith = (describedBy: string | undefined) =>
+    render(
+      <>
+        <label htmlFor={field.id}>{title}</label>
+        <CheckboxField
+          {...field}
+          value={state.value}
+          onChange={vi.fn()}
+          onBlur={vi.fn()}
+          message={null}
+          readOnly={false}
+          describedBy={describedBy}
+        />
+      </>,
+    );
+  renderWith('hint-a hint-b');
+  expect(screen.getByRole('checkbox', { name: title }).getAttribute('aria-describedby')).toBe(
+    'hint-a hint-b',
+  );
+  cleanup();
+  renderWith(undefined);
+  expect(screen.getByRole('checkbox', { name: title }).getAttribute('aria-describedby')).toBeNull();
 });

@@ -30,6 +30,7 @@ export interface ApiRoot {
             name: string;
             needsBody: boolean;
           }[];
+          extensions: string[];
         };
       };
     };
@@ -233,6 +234,7 @@ export interface FormField {
     | null;
   component: string | null;
   componentFile?: string;
+  fieldClass: string;
   holderId: string;
   title: NullableText;
   description: NullableText;
@@ -355,6 +357,7 @@ export interface MenuEntry {
 export interface MenuResource {
   name: string;
   title: string;
+  module: string;
 }
 
 export interface PagedList {

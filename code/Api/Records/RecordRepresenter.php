@@ -166,7 +166,7 @@ class RecordRepresenter
         ];
         $runner = OperationRunner::singleton();
         foreach (OperationRegistry::singleton()->findRecordOperationsFor($record::class) as $definition) {
-            $meta['can'][$definition->getName()] = !$context->isLive() && $runner->isAllowed($definition, $record, $context->getMember());
+            $meta['can'][$definition->getName()] = !$context->isLive() && $runner->isAllowed($context->getEntry(), $definition, $record, $context->getMember());
         }
         if ($record->hasExtension(Versioned::class) && $record->hasStages()) {
             $meta['status'] = $record->isOnDraftOnly() ? 'draft' : ($record->isModifiedOnDraft() ? 'modified' : 'published');

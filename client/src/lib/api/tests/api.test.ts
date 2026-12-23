@@ -1,9 +1,11 @@
+/* eslint-disable max-lines -- one file covers the whole client, with its sudo tests beside the other error answers */
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { readFixture } from '../../../contract/tests/readFixture';
 import type { ApiRecord, ApiRoot, ErrorItem, PagedList } from '../../../contract/types';
 import { FIELDS, RECORDS, ROOT, addressOf } from '../../../esm/tests/shellHarness';
 import { apiCallFinished, inFlight } from '../../probe';
 import { ApiError, callApi, configureApi } from '../api';
+import { setSudoHandler } from '../sudo';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -53,12 +55,13 @@ const drain = () => {
 
 beforeEach(() => {
   drain();
-  configureApi({ apiUrl: '/admin/api', csrfToken: 'tok-1' });
+  configureApi({ apiUrl: '/admin/api', csrfToken: 'tok-1', baseUrl: '/' });
   fetchMock.mockReset();
   vi.stubGlobal('fetch', fetchMock);
 });
 
 afterEach(() => {
+  setSudoHandler(null);
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   drain();
@@ -146,7 +149,7 @@ test.each([
   '$method sends the stored token and the JSON body',
   async ({ method, url, body, response, expected }) => {
     fetchMock.mockResolvedValueOnce(response());
-    const result = await callApi(method, url, body);
+    const result = await callApi(method, url, body === undefined ? undefined : { body });
     expect(result).toEqual(expected);
     expect(initOf(0).method).toBe(method);
     expect(initOf(0).credentials).toBe('same-origin');
@@ -163,9 +166,9 @@ test.each([
 );
 
 test('configureApi replaces the token', async () => {
-  configureApi({ apiUrl: '/admin/api', csrfToken: 'tok-other' });
+  configureApi({ apiUrl: '/admin/api', csrfToken: 'tok-other', baseUrl: '/' });
   fetchMock.mockResolvedValueOnce(noContent());
-  await callApi('POST', '/admin/api/x', {});
+  await callApi('POST', '/admin/api/x', { body: {} });
   expect(headersOf(0).get('X-SecurityID')).toBe('tok-other');
 });
 
@@ -200,10 +203,8 @@ const queueCsrfRetry = () => {
 test('403 invalid_csrf_token refetches the root, stores the new token and resends once', async () => {
   queueCsrfRetry();
   fetchMock.mockResolvedValueOnce(noContent());
-  const result = await callApi('PATCH', RECORD_URL, {
-    Stock: 1,
-  });
-  await callApi('POST', RECORDS_URL, { Title: 'B' });
+  const result = await callApi('PATCH', RECORD_URL, { body: { Stock: 1 } });
+  await callApi('POST', RECORDS_URL, { body: { Title: 'B' } });
   expect(result).toEqual(PATCHED);
   expect(fetchMock).toHaveBeenCalledTimes(4);
   expect(urlOf(0)).toBe(RECORD_URL);
@@ -224,7 +225,7 @@ test('a second invalid_csrf_token throws, with no further retry', async () => {
     .mockResolvedValueOnce(json(403, envelope('invalid_csrf_token', 'Still bad')))
     .mockResolvedValue(json(500, envelope('server_error', 'should not be called')));
   const error: unknown = await callApi('POST', RECORDS_URL, {
-    Title: 'A',
+    body: { Title: 'A' },
   }).catch((caught: unknown) => caught);
   expect(error).toBeInstanceOf(ApiError);
   expect(error).toMatchObject({
@@ -236,6 +237,7 @@ test('a second invalid_csrf_token throws, with no further retry', async () => {
 });
 
 test('403 sudo_required throws without resending', async () => {
+  setSudoHandler(null);
   fetchMock.mockResolvedValue(json(403, envelope('sudo_required', 'Sudo mode is required')));
   const error: unknown = await callApi('DELETE', RECORD_URL).catch((caught: unknown) => caught);
   expect(error).toBeInstanceOf(ApiError);
@@ -274,7 +276,7 @@ test.each([
   const error: unknown = await callApi(
     method,
     RECORDS_URL,
-    method === 'GET' ? undefined : {},
+    method === 'GET' ? undefined : { body: {} },
   ).catch((caught: unknown) => caught);
   expect(error).toBeInstanceOf(ApiError);
   expect(error).toMatchObject({
@@ -321,6 +323,170 @@ test('a 401 leaves the probe counter at 0', async () => {
 
 test('a CSRF retry leaves the probe counter at 0', async () => {
   queueCsrfRetry();
-  await callApi('PATCH', RECORD_URL, { Stock: 1 });
+  await callApi('PATCH', RECORD_URL, { body: { Stock: 1 } });
+  expect(inFlight()).toBe(0);
+});
+
+test('a JSON body in the options is sent as JSON with a Content-Type', async () => {
+  fetchMock.mockResolvedValueOnce(json(201, CREATED));
+  const result = await callApi('POST', RECORDS_URL, { body: { Title: 'Kettle', Stock: 2 } });
+  expect(result).toEqual(CREATED);
+  expect(initOf(0).body).toBe('{"Title":"Kettle","Stock":2}');
+  expect(headersOf(0).get('Content-Type')).toBe('application/json');
+  expect(headersOf(0).get('X-SecurityID')).toBe('tok-1');
+});
+
+test('a FormData body is sent as it is, with no Content-Type', async () => {
+  const form = new FormData();
+  form.append('Title', 'Kettle');
+  fetchMock.mockResolvedValueOnce(json(201, CREATED));
+  const result = await callApi('POST', RECORDS_URL, { body: form });
+  expect(result).toEqual(CREATED);
+  expect(initOf(0).body).toBe(form);
+  expect(headersOf(0).get('Content-Type')).toBeNull();
+  expect(headersOf(0).get('X-SecurityID')).toBe('tok-1');
+  expect(headersOf(0).get('Accept')).toBe('application/json');
+});
+
+test('the CSRF resend carries the same FormData body and signal', async () => {
+  queueCsrfRetry();
+  const form = new FormData();
+  form.append('Stock', '1');
+  const controller = new AbortController();
+  const result = await callApi('PATCH', RECORD_URL, { body: form, signal: controller.signal });
+  expect(result).toEqual(PATCHED);
+  expect(fetchMock).toHaveBeenCalledTimes(3);
+  expect(initOf(2).body).toBe(form);
+  expect(headersOf(2).get('Content-Type')).toBeNull();
+  expect(headersOf(2).get('X-SecurityID')).toBe('tok-2');
+  expect(initOf(0).signal).toBe(controller.signal);
+  expect(initOf(2).signal).toBe(controller.signal);
+});
+
+test('the headers option is sent', async () => {
+  fetchMock.mockResolvedValueOnce(json(200, PATCHED));
+  await callApi('PATCH', RECORD_URL, { body: { Stock: 5 }, headers: { 'If-Match': '"etag-1"' } });
+  expect(headersOf(0).get('If-Match')).toBe('"etag-1"');
+  expect(initOf(0).body).toBe('{"Stock":5}');
+  expect(headersOf(0).get('X-SecurityID')).toBe('tok-1');
+});
+
+test('the signal goes to fetch, and an aborted signal rejects the call', async () => {
+  stubLocation();
+  const before = window.location.href;
+  const controller = new AbortController();
+  fetchMock.mockImplementation(
+    (_input, init) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => {
+          reject(new DOMException('The operation was aborted.', 'AbortError'));
+        });
+      }),
+  );
+  const pending = callApi('GET', RECORDS_URL, { signal: controller.signal });
+  expect(inFlight()).toBe(1);
+  expect(initOf(0).signal).toBe(controller.signal);
+  controller.abort();
+  const error: unknown = await pending.catch((caught: unknown) => caught);
+  expect(error).toBeInstanceOf(DOMException);
+  expect(error).toMatchObject({ name: 'AbortError' });
+  expect(error).not.toBeInstanceOf(ApiError);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(inFlight()).toBe(0);
+  expect(window.location.href).toBe(before);
+});
+
+test('a 401 goes to the login page under the configured base URL', async () => {
+  configureApi({ apiUrl: '/sub/admin/api', csrfToken: 'tok-1', baseUrl: '/sub/' });
+  stubLocation();
+  fetchMock.mockResolvedValueOnce(json(401, envelope('unauthenticated', 'Not logged in')));
+  const error: unknown = await callApi('GET', RECORDS_URL).catch((caught: unknown) => caught);
+  expect(window.location.href).toBe(
+    `/sub/Security/login?BackURL=${encodeURIComponent(`${LIST_PATH}?page=2&q=a b`)}`,
+  );
+  expect(error).toBeInstanceOf(ApiError);
+  expect(error).toMatchObject({ status: 401, code: 'unauthenticated' });
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test('403 sudo_required awaits the handler and, on true, resends the request once', async () => {
+  fetchMock
+    .mockResolvedValueOnce(json(403, envelope('sudo_required', 'Sudo mode is required')))
+    .mockResolvedValueOnce(json(200, PATCHED));
+  let confirm: (confirmed: boolean) => void = () => {};
+  const pending = new Promise<boolean>((done) => {
+    confirm = done;
+  });
+  const handler = vi.fn(() => pending);
+  setSudoHandler(handler);
+  const call = callApi('PATCH', RECORD_URL, {
+    body: { Stock: 5 },
+    headers: { 'If-Match': '"etag-1"' },
+  });
+  await vi.waitFor(() => expect(handler).toHaveBeenCalledTimes(1));
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(handler).toHaveBeenCalledWith();
+  confirm(true);
+  const result = await call;
+  expect(result).toEqual(PATCHED);
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(handler).toHaveBeenCalledTimes(1);
+  expect(urlOf(1)).toBe(RECORD_URL);
+  expect(initOf(1).method).toBe('PATCH');
+  expect(initOf(1).body).toBe('{"Stock":5}');
+  expect(headersOf(1).get('If-Match')).toBe('"etag-1"');
+  expect(headersOf(1).get('X-SecurityID')).toBe('tok-1');
+});
+
+test('403 sudo_required throws its ApiError when the handler resolves false', async () => {
+  fetchMock.mockResolvedValue(json(403, envelope('sudo_required', 'Sudo mode is required')));
+  const handler = vi.fn(() => Promise.resolve(false));
+  setSudoHandler(handler);
+  const error: unknown = await callApi('DELETE', RECORD_URL).catch((caught: unknown) => caught);
+  expect(error).toBeInstanceOf(ApiError);
+  expect(error).toMatchObject({
+    status: 403,
+    code: 'sudo_required',
+    message: 'Sudo mode is required',
+  });
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(handler).toHaveBeenCalledTimes(1);
+});
+
+test('a second sudo_required throws, with no further resend and one ask of the handler', async () => {
+  fetchMock
+    .mockResolvedValueOnce(json(403, envelope('sudo_required', 'First')))
+    .mockResolvedValueOnce(json(403, envelope('sudo_required', 'Second')))
+    .mockResolvedValue(json(500, envelope('server_error', 'should not be called')));
+  const handler = vi.fn(() => Promise.resolve(true));
+  setSudoHandler(handler);
+  const error: unknown = await callApi('POST', RECORDS_URL, {
+    body: { Title: 'A' },
+  }).catch((caught: unknown) => caught);
+  expect(error).toBeInstanceOf(ApiError);
+  expect(error).toMatchObject({ status: 403, code: 'sudo_required', message: 'Second' });
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(handler).toHaveBeenCalledTimes(1);
+});
+
+test('an error other than sudo_required never calls the handler', async () => {
+  fetchMock.mockResolvedValue(json(403, envelope('forbidden', 'Not allowed')));
+  const handler = vi.fn(() => Promise.resolve(true));
+  setSudoHandler(handler);
+  const error: unknown = await callApi('PATCH', RECORD_URL, { body: {} }).catch(
+    (caught: unknown) => caught,
+  );
+  expect(error).toBeInstanceOf(ApiError);
+  expect(error).toMatchObject({ status: 403, code: 'forbidden' });
+  expect(handler).not.toHaveBeenCalled();
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test('a sudo resend leaves the probe counter at 0', async () => {
+  fetchMock
+    .mockResolvedValueOnce(json(403, envelope('sudo_required', 'x')))
+    .mockResolvedValueOnce(json(200, PATCHED));
+  setSudoHandler(() => Promise.resolve(true));
+  await callApi('PATCH', RECORD_URL, { body: { Stock: 1 } });
   expect(inFlight()).toBe(0);
 });

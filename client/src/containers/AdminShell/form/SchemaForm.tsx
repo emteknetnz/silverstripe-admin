@@ -3,6 +3,7 @@ import type { FieldState, FormField, FormSchemaAnswer } from '../../../contract/
 import { FieldSchemaContext, type FieldSchema } from '../../../lib/form/context';
 import { useField, useFormState } from '../../../lib/form/hooks';
 import type { Importer } from '../../../lib/modules/moduleLoader';
+import FormAlert from '../../../components/FormAlert/FormAlert';
 import { FieldComponent } from '../FieldComponent';
 import { FormFieldHolder } from './FormFieldHolder';
 import './SchemaForm.css';
@@ -23,20 +24,29 @@ const LeafField = ({ field, states, importer }: RenderProps & { field: FormField
   return (
     <FormFieldHolder
       id={field.id}
-      title={toText(field.title)}
-      description={toText(field.description)}
+      title={field.title}
+      description={field.description}
+      rightTitle={field.rightTitle}
       message={error}
     >
-      <FieldComponent
-        field={field}
-        importer={importer}
-        source={entry?.source}
-        value={value}
-        onChange={onChange}
-        onBlur={onBlur}
-        message={error}
-        readOnly={field.readOnly}
-      />
+      {(describedBy) => (
+        <>
+          <FieldComponent
+            field={field}
+            importer={importer}
+            source={entry?.source}
+            value={value}
+            onChange={onChange}
+            onBlur={onBlur}
+            message={error}
+            readOnly={field.readOnly}
+            describedBy={describedBy}
+          />
+          {entry?.message ? (
+            <FormAlert type={entry.message.type} value={entry.message.value} />
+          ) : null}
+        </>
+      )}
     </FormFieldHolder>
   );
 };
@@ -101,6 +111,9 @@ export const SchemaForm = ({ schema, importer }: SchemaFormProps) => {
   );
   return (
     <FieldSchemaContext.Provider value={fieldSchemas}>
+      {schema.state.messages.map((message, index) => (
+        <FormAlert key={index} type={message.type} value={message.value} />
+      ))}
       <Fields fields={schema.schema.fields} states={states} importer={importer} />
       {schema.schema.actions.map((action) => (
         <button

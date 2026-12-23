@@ -5,7 +5,6 @@ import type { ApiRecord, ErrorEnvelope } from '../../../contract/types';
 import { flush } from '../../../esm/tests/shellHarness';
 import { getFixtureField } from '../../../fields/tests/fixtureField';
 import {
-  ADDRESS,
   EDIT,
   PATCHED,
   RECORD,
@@ -60,7 +59,7 @@ const open = async (overrides: Answers = {}, extra?: Parameters<typeof renderEdi
   await seedFieldFiles(EDIT);
   const api = stubApi({ ...editAnswers(), ...overrides });
   const onSaved = vi.fn();
-  renderEdit({ address: ADDRESS, id: RECORD.ID, onSaved }, extra);
+  renderEdit({ recordUrl: RECORD_URL, onSaved }, extra);
   const titleBox = await screen.findByRole<HTMLInputElement>('textbox', { name: TITLE.title });
   return { api, onSaved, titleBox };
 };

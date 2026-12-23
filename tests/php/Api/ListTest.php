@@ -287,7 +287,7 @@ class ListTest extends ApiTestCase
 
     public function testFilterApiViewableDecidesVisibleRows(): void
     {
-        $this->createRecords(ListHookedRecord::class, [
+        $records = $this->createRecords(ListHookedRecord::class, [
             ['Title' => 'One'],
             ['Title' => 'Hidden two'],
             ['Title' => 'Three'],
@@ -299,12 +299,18 @@ class ListTest extends ApiTestCase
         $this->assertSame(['One', 'Three'], $this->listTitles($body));
         $this->assertSame(2, $body['total']);
         $this->assertNotEmpty(ListHookedRecord::$calls);
+        $rows = [];
         foreach (ListHookedRecord::$calls as $call) {
             $this->assertSame((string) $memberID, (string) $call['memberID']);
-            foreach ($call['classes'] as $class) {
-                $this->assertSame(ListHookedRecord::class, $class);
+            foreach ($call['rows'] as $row) {
+                $this->assertIsArray($row);
+                $this->assertSame(['ClassName', 'ID', 'Title'], $this->sortedKeys($row));
+                $this->assertSame(ListHookedRecord::class, $row['ClassName']);
+                $rows[] = $row;
             }
         }
+        $this->assertSame(array_map(fn ($record) => (int) $record->ID, $records), array_map(fn ($row) => (int) $row['ID'], $rows));
+        $this->assertSame(['One', 'Hidden two', 'Three'], array_column($rows, 'Title'));
     }
 
     public function testPageIsFilledPastHiddenRows(): void

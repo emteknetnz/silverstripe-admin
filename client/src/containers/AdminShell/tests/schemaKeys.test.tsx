@@ -2,10 +2,8 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { getFixtureField } from '../../../fields/tests/fixtureField';
 import {
-  ADDRESS,
   EDIT,
   PATCHED,
-  RECORD,
   RECORD_URL,
   SCHEMA_URL,
   answer,
@@ -32,7 +30,7 @@ const saveChangedTitle = async (overrides: Answers) => {
   await seedFieldFiles(EDIT);
   const api = stubApi({ ...editAnswers(), ...overrides });
   const onSaved = vi.fn();
-  renderEdit({ address: ADDRESS, id: RECORD.ID, onSaved });
+  renderEdit({ recordUrl: RECORD_URL, onSaved });
   const titleBox = await screen.findByRole<HTMLInputElement>('textbox', { name: TITLE.title });
   fireEvent.change(titleBox, { target: { value: 'Typed title' } });
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));

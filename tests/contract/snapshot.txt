@@ -1,25 +1,32 @@
 # exports
-ApiError
-BackButton
-Button
-FormEditScreen
-ModalCloseButton
-Slot
-_t
-applyExtensions
-bootShell
-callApi
-inject
-sprintf
-useDirtyRegistry
-useExtensions
-useField
-useFieldValue
-useFormState
-useFormValues
-useQuery
-useQueryClient
-useReportDirty
+ApiError: typeof ApiError
+BackButton: ({ className, noText, icon, children, ...props }: ButtonProps) => Element
+Button: ({ icon, className, noText, children, ...props }: ButtonProps) => Element
+type Extension: { [x: string]: unknown; }
+type FieldProps: Omit<FormField, "source"> & { value: unknown; onChange: (value: unknown) => void; onBlur: () => void; message: string | null; readOnly: boolean; describedBy: string | undefined; }
+type FieldState: { value: unknown; onChange: (value: unknown) => void; onBlur: () => void; error: string | null; isDirty: boolean; }
+FormEditScreen: ({ recordUrl, schemaUrl, createUrl, className, onSaved, onDeleted, }: FormEditScreenProps) => Element
+type FormEditScreenProps: { recordUrl: string | null; schemaUrl?: string | undefined; createUrl?: string | undefined; className?: string | undefined; onSaved?: ((record: ApiRecord) => void) | undefined; onDeleted?: (() => void) | undefined; }
+type FormState: { isDirty: boolean; dirtyNames: string[]; isSubmitting: boolean; errors: ErrorItem[]; submit: () => Promise<void>; reset: (values: FormValues) => void; setErrors: (items: ErrorItem[]) => void; setValues: (values: FormValues) => void; }
+type FormValues: { [x: string]: unknown; }
+ModalCloseButton: ({ onClosed, classNames }: ModalCloseButtonProps) => Element
+type RowAction: { name: string; label: string; onClick: () => void; disabled?: boolean | undefined; }
+Slot: ({ urls, slotProps, importer }: SlotProps) => Element
+_t: (key: string, fallback: string) => string
+applyExtensions: <T>(extensions: readonly Extension[], method: string, value: T, args: unknown[], isValid?: ((value: unknown) => value is T) | undefined) => T
+bootShell: () => void
+callApi: <T>(method: string, url: string, options?: CallApiOptions) => Promise<T | null>
+inject: (s: string, map: Record<string, string | number>) => string
+sprintf: (s: string, ...params: (string | number)[]) => string
+useDirtyRegistry: () => DirtyRegistry
+useExtensions: (urls: string[], importer?: Importer) => Extension[] | null
+useField: (name: string) => FieldState & { schema: FieldSchema | undefined; }
+useFieldValue: (name: string) => unknown
+useFormState: () => FormState
+useFormValues: () => FormValues
+useQuery: { <TQueryFnData = unknown, TError = Error, TData = TQueryFnData, TQueryKey extends QueryKey = readonly unknown[]>(options: DefinedInitialDataOptions<TQueryFnData, TError, TData, TQueryKey>, queryClient?: QueryClient | undefined): DefinedUseQueryResult<TData, TError>; <TQueryFnData = unknown, TError = Error, TData = TQueryFnData, TQueryKey extends QueryKey = readonly unknown[]>(options: UndefinedInitialDataOptions<TQueryFnData, TError, TData, TQueryKey>, queryClient?: QueryClient | undefined): UseQueryResult<TData, TError>; <TQueryFnData = unknown, TError = Error, TData = TQueryFnData, TQueryKey extends QueryKey = readonly unknown[]>(options: UseQueryOptions<TQueryFnData, TError, TData, TQueryKey>, queryClient?: QueryClient | undefined): UseQueryResult<TData, TError>; }
+useQueryClient: (queryClient?: QueryClient | undefined) => QueryClient
+useReportDirty: (id: string, isDirty: boolean) => void
 
 # error codes
 400 invalid_json

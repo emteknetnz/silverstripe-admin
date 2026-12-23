@@ -1,11 +1,12 @@
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
+import { expectConsole } from '../../../../../../../../tests/setup/console-guard';
 import type { ApiRecord, FormSchemaAnswer } from '../../../contract/types';
 import { getFixtureField } from '../../../fields/tests/fixtureField';
 import { ROOT, flush } from '../../../esm/tests/shellHarness';
 import {
-  ADDRESS,
   CLASS_NAME,
+  CREATE_URL,
   EDIT,
   PATCHED,
   RECORD,
@@ -18,6 +19,7 @@ import {
   defer,
   editAnswers,
   findField,
+  makeListProbe,
   renderEdit,
   seedExtension,
   seedFieldFiles,
@@ -53,7 +55,7 @@ const open = async (overrides: Answers = {}, extra?: Parameters<typeof renderEdi
   await seedFieldFiles(EDIT);
   const api = stubApi({ ...editAnswers(), ...overrides });
   const onSaved = vi.fn();
-  renderEdit({ address: ADDRESS, id: RECORD.ID, onSaved }, extra);
+  renderEdit({ recordUrl: RECORD_URL, onSaved }, extra);
   const titleBox = await screen.findByRole<HTMLInputElement>('textbox', { name: TITLE.title });
   return { api, onSaved, titleBox };
 };
@@ -192,7 +194,9 @@ test('a 422 puts the field message on its field and the rest above the form, kee
   fireEvent.click(saveButton());
   await screen.findByText('The record could not be saved.');
   expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1);
-  expect(titleBox.closest('[role="group"]')?.textContent).toContain(fieldItem.value);
+  expect(
+    document.getElementById(titleBox.getAttribute('aria-describedby') ?? '')?.textContent,
+  ).toContain(fieldItem.value);
   const alert = screen.getByRole('alert');
   expect(alert.textContent).toContain('The record could not be saved.');
   expect(alert.contains(titleBox)).toBe(false);
@@ -230,6 +234,27 @@ test('Save comes from updateFormActions with the record, and an added action fol
   ).toBeTruthy();
   fireEvent.click(probe);
   expect(probeClick).toHaveBeenCalledTimes(1);
+});
+
+test('a form extension that returns the wrong shape leaves Save and the next extension still applies', async () => {
+  const wrong = vi.fn(() => undefined);
+  await seedExtension('/wrong-shape-ext.js', { updateFormActions: wrong });
+  await seedExtension('/after-wrong-ext.js', {
+    updateFormActions: (actions: Action[]): Action[] => [
+      ...actions,
+      { name: 'probe', label: 'After wrong', onClick: () => {} },
+    ],
+  });
+  await open({
+    [GET_RECORD]: answer(withMeta({ extensions: ['/wrong-shape-ext.js', '/after-wrong-ext.js'] })),
+  });
+  const afterWrong = await screen.findByRole('button', { name: 'After wrong' });
+  expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(1);
+  expect(
+    saveButton().compareDocumentPosition(afterWrong) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(wrong.mock.calls.length).toBeGreaterThanOrEqual(1);
+  wrong.mock.calls.forEach(() => expectConsole('error', 'updateFormActions'));
 });
 
 test('edit mode takes extensions from the record meta, not the schema meta', async () => {
@@ -309,4 +334,14 @@ test('a read-only field is never sent', async () => {
   await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
   expect(api.callsTo('PATCH', RECORD_URL)[0].body).toEqual({ Title: 'Typed title' });
   await screen.findByText('Saved');
+});
+
+test('an edit save invalidates the list queries of the record list', async () => {
+  const ListProbe = makeListProbe(['list', CREATE_URL, 0]);
+  const { titleBox } = await open({ [PATCH_RECORD]: answer(PATCHED) }, <ListProbe />);
+  await screen.findByText('list reads 1');
+  fireEvent.change(titleBox, { target: { value: 'Changed title' } });
+  fireEvent.click(saveButton());
+  await screen.findByText('Saved');
+  await screen.findByText('list reads 2');
 });

@@ -17,9 +17,10 @@
       "type": "object",
       "properties": {
         "name": { "type": "string" },
-        "title": { "type": "string" }
+        "title": { "type": "string" },
+        "module": { "type": "string" }
       },
-      "required": ["name", "title"],
+      "required": ["name", "title", "module"],
       "additionalProperties": false
     },
     "menuEntry": {

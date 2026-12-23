@@ -2,7 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ApiRecord, FormField, FormSchemaAnswer } from '../../contract/types';
-import { ApiError, callApi, getApiUrl } from '../../lib/api/api';
+import { ApiError, callApi } from '../../lib/api/api';
 import { useDirtyRegistry, useReportDirty } from '../../lib/form/dirty';
 import { FormStateProvider } from '../../lib/form/FormStateProvider';
 import { useFormState, useFormValues } from '../../lib/form/hooks';
@@ -11,7 +11,7 @@ import { _t } from '../../lib/i18n';
 import { logError } from '../../lib/probe';
 import { applyExtensions, useExtensions, type Extension } from '../../lib/modules/extensions';
 import { useToasts } from '../ToastsContainer/ToastsContainer';
-import { SudoPrompt } from '../SudoPrompt/SudoPrompt';
+import { isRowActions, type RowAction } from './grid/ListGridRowActions';
 import { DeleteDialog } from './form/DeleteDialog';
 import { ErrorList } from './form/ErrorList';
 import { LayoutEntries } from './form/LayoutEntries';
@@ -20,11 +20,13 @@ import { recordQueryOptions, schemaQueryOptions } from './recordQueries';
 import { Slot } from './Slot';
 
 export type FormEditScreenProps = {
-  /** The resource's API address without the API root, such as `app/products` */
-  address: string;
-  /** The record to edit, or null to create one */
-  id: number | null;
-  /** The class a create makes, when the new-record schema does not name one */
+  /** The absolute address of the record to edit, or null to create one */
+  recordUrl: string | null;
+  /** Create mode: the new-record schema's address, `<createUrl>/new/schema` when not given */
+  schemaUrl?: string;
+  /** Create mode: the address a create posts to */
+  createUrl?: string;
+  /** Create mode: the class a create makes, sent as `context[class]` and as `ClassName` */
   className?: string;
   onSaved?: (record: ApiRecord) => void;
   onDeleted?: () => void;
@@ -101,9 +103,13 @@ const SaveBar = ({
     onClick: () => void submit(),
     disabled: isSubmitting || (!isCreate && !isDirty),
   };
-  const actions = applyExtensions<
-    { name: string; label: string; onClick: () => void; disabled?: boolean }[]
-  >(extensions, 'updateFormActions', canEdit ? [saveAction] : [], record);
+  const actions = applyExtensions<RowAction[]>(
+    extensions,
+    'updateFormActions',
+    canEdit ? [saveAction] : [],
+    [record],
+    isRowActions,
+  );
   // A failed Overwrite or Delete shows as the form's own error
   const reportFailure = async (work: () => Promise<void>) => {
     try {
@@ -182,21 +188,10 @@ const SaveBar = ({
   );
 };
 
-/** Sends the refused save again once the password is confirmed */
-const SudoGate = ({ onDone }: { onDone: () => void }) => {
-  const { submit } = useFormState();
-  return (
-    <SudoPrompt
-      onConfirmed={() => {
-        onDone();
-        void submit();
-      }}
-    />
-  );
-};
-
 type RecordFormProps = {
-  address: string;
+  recordUrl: string | null;
+  schemaUrl: string;
+  createUrl: string;
   schema: FormSchemaAnswer;
   record: ApiRecord | null;
   extensions: readonly Extension[];
@@ -206,7 +201,9 @@ type RecordFormProps = {
 };
 
 const RecordForm = ({
-  address,
+  recordUrl,
+  schemaUrl,
+  createUrl,
   schema,
   record,
   extensions,
@@ -219,12 +216,10 @@ const RecordForm = ({
   const { toast } = useToasts();
   const { clear } = useDirtyRegistry();
   const dirtyId = useId();
-  const baseUrl = `${getApiUrl()}/${address}`;
-  const recordUrl = isCreate ? null : `${baseUrl}/${record.ID}`;
-  const schemaUrl = isCreate ? `${baseUrl}/new/schema` : `${recordUrl}/schema`;
+  // The list a save or a delete changes: the record's resource
+  const listUrl = recordUrl === null ? createUrl : recordUrl.slice(0, recordUrl.lastIndexOf('/'));
   const token = useRef({ schema, etag: schema.etag ?? null });
   const [conflict, setConflict] = useState(false);
-  const [needsSudo, setNeedsSudo] = useState(false);
   const [saved, setSaved] = useState<SavedValues | null>(null);
   const baseValues = useMemo(() => buildDefaultValues(schema), [schema]);
   const defaultValues = saved?.schema === schema ? saved.values : baseValues;
@@ -248,38 +243,42 @@ const RecordForm = ({
     );
 
   const submitCreate = async (body: FormValues): Promise<SubmitResult> => {
-    const created = await callApi<ApiRecord>('POST', baseUrl, {
-      ...(className === undefined ? {} : { ClassName: className }),
-      ...body,
+    const created = await callApi<ApiRecord>('POST', createUrl, {
+      body: {
+        ...(className === undefined ? {} : { ClassName: className }),
+        ...body,
+      },
     });
     if (created === null) {
       return undefined;
     }
-    void queryClient.invalidateQueries({ queryKey: ['list', baseUrl] });
+    void queryClient.invalidateQueries({ queryKey: ['list', listUrl] });
     // The form never resets after a create, and the host moves away from it at once
     flushSync(() => clear(dirtyId));
     onSaved?.(created);
     return undefined;
   };
 
-  const submitEdit = async (body: FormValues, current: ApiRecord): Promise<SubmitResult> => {
+  const submitEdit = async (
+    body: FormValues,
+    current: ApiRecord,
+    editUrl: string,
+  ): Promise<SubmitResult> => {
     if (Object.keys(body).length === 0) {
       return undefined;
     }
     const etag = currentEtag();
-    const patched = await callApi<ApiRecord>(
-      'PATCH',
-      `${baseUrl}/${current.ID}`,
+    const patched = await callApi<ApiRecord>('PATCH', editUrl, {
       body,
-      etag === null ? {} : { 'If-Match': etag },
-    );
+      headers: etag === null ? {} : { 'If-Match': etag },
+    });
     if (patched === null) {
       return undefined;
     }
     token.current = { schema, etag: patched.meta.etag ?? null };
     setConflict(false);
-    queryClient.setQueryData(recordQueryOptions(`${baseUrl}/${current.ID}`).queryKey, patched);
-    void queryClient.invalidateQueries({ queryKey: ['list', baseUrl] });
+    queryClient.setQueryData(recordQueryOptions(editUrl).queryKey, patched);
+    void queryClient.invalidateQueries({ queryKey: ['list', listUrl] });
     toast({ text: _t('Admin.SAVED', 'Saved') });
     if (patched.meta.className === current.meta.className) {
       setSaved({
@@ -302,16 +301,14 @@ const RecordForm = ({
   const onSubmit = async (submission: Submission): Promise<SubmitResult> => {
     try {
       const body = pickBody(submission);
-      return record === null ? await submitCreate(body) : await submitEdit(body, record);
+      return record === null || recordUrl === null
+        ? await submitCreate(body)
+        : await submitEdit(body, record, recordUrl);
     } catch (error) {
       if (error instanceof ApiError) {
-        // The conflict alert and the sudo prompt take the place of the error list for these
+        // The conflict alert takes the place of the error list for this
         if (error.status === 412 && error.code === 'edit_conflict') {
           setConflict(true);
-          return { errors: [] };
-        }
-        if (error.code === 'sudo_required') {
-          setNeedsSudo(true);
           return { errors: [] };
         }
         return { errors: error.errors };
@@ -335,7 +332,7 @@ const RecordForm = ({
 
   const remove = async () => {
     await callApi('DELETE', recordUrl ?? '');
-    void queryClient.invalidateQueries({ queryKey: ['list', baseUrl] });
+    void queryClient.invalidateQueries({ queryKey: ['list', listUrl] });
     flushSync(() => clear(dirtyId));
     onDeleted?.();
   };
@@ -343,7 +340,6 @@ const RecordForm = ({
   return (
     <FormStateProvider defaultValues={defaultValues} onSubmit={onSubmit}>
       <DirtyReporter id={dirtyId} />
-      {needsSudo && <SudoGate onDone={() => setNeedsSudo(false)} />}
       <FormSlot name="form-top" urls={slots['form-top']} record={record} />
       <SchemaForm schema={{ ...schema, schema: { ...schema.schema, actions: [] } }} />
       <FormSlot name="form-bottom" urls={slots['form-bottom']} record={record} />
@@ -365,35 +361,42 @@ const RecordForm = ({
 };
 
 /**
- * One record form in two modes: edit (`id` set) reads the record and its schema and saves with PATCH,
- * create (`id` null) reads the new-record schema and saves with POST.
+ * One record form in two modes: edit (`recordUrl` set) reads the record and its schema and saves with PATCH,
+ * create (`recordUrl` null) reads the new-record schema and saves with POST.
  */
 export const FormEditScreen = ({
-  address,
-  id,
+  recordUrl,
+  schemaUrl,
+  createUrl,
   className,
   onSaved,
   onDeleted,
 }: FormEditScreenProps) => {
-  const baseUrl = `${getApiUrl()}/${address}`;
-  const recordUrl = id === null ? '' : `${baseUrl}/${id}`;
-  const schemaUrl = id === null ? `${baseUrl}/new/schema` : `${recordUrl}/schema`;
-  const recordQuery = useQuery({ ...recordQueryOptions(recordUrl), enabled: id !== null });
-  const schemaQuery = useQuery(schemaQueryOptions(schemaUrl));
-  const record = id === null ? null : (recordQuery.data ?? null);
-  const meta = id === null ? schemaQuery.data?.meta : recordQuery.data?.meta;
+  const isEdit = recordUrl !== null;
+  const newSchemaUrl = schemaUrl ?? `${createUrl ?? ''}/new/schema`;
+  const classQuery =
+    className === undefined
+      ? ''
+      : `${newSchemaUrl.includes('?') ? '&' : '?'}${new URLSearchParams({ 'context[class]': className })}`;
+  const readUrl = isEdit ? `${recordUrl}/schema` : `${newSchemaUrl}${classQuery}`;
+  const recordQuery = useQuery({ ...recordQueryOptions(recordUrl ?? ''), enabled: isEdit });
+  const schemaQuery = useQuery(schemaQueryOptions(readUrl));
+  const record = isEdit ? (recordQuery.data ?? null) : null;
+  const meta = isEdit ? recordQuery.data?.meta : schemaQuery.data?.meta;
   const extensions = useExtensions(meta?.extensions ?? []);
   const error = recordQuery.error ?? schemaQuery.error;
 
   if (error) {
     return <p role="alert">{error.message}</p>;
   }
-  if (!schemaQuery.data || (id !== null && record === null) || extensions === null) {
+  if (!schemaQuery.data || (isEdit && record === null) || extensions === null) {
     return <p>{_t('Admin.LOADING', 'Loading...')}</p>;
   }
   return (
     <RecordForm
-      address={address}
+      recordUrl={recordUrl}
+      schemaUrl={readUrl}
+      createUrl={createUrl ?? ''}
       schema={schemaQuery.data}
       record={record}
       extensions={extensions}

@@ -1,6 +1,8 @@
+/* eslint-disable @typescript-eslint/no-unsafe-type-assertion -- tests build a CastHtml value from a literal */
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
+import type { CastHtml } from '../../../contract/CastHtml';
 import FormAlert from '../FormAlert';
 
 const message = 'Message';
@@ -8,7 +10,7 @@ const testText = 'Test';
 const dismiss = 'Dismiss';
 const customMessage = 'Custom message';
 const textFromObject = 'Text from object';
-const htmlValue = '<p><strong>Bold text</strong></p><ul><li>Item 1</li></ul>';
+const htmlValue = '<p><strong>Bold text</strong></p><ul><li>Item 1</li></ul>' as CastHtml;
 const boldText = 'Bold text';
 const itemText = 'Item 1';
 const reactText = 'React content';

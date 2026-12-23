@@ -20,16 +20,16 @@ class ListHookedRecord extends DataObject implements TestOnly
         'Title',
     ];
 
-    public function filterApiViewable(array $records, Member $member): array
+    private static array $api_view_columns = ['Title'];
+
+    public function filterApiViewable(array $rows, Member $member): array
     {
         ListHookedRecord::$calls[] = [
             'memberID' => $member->ID,
-            'classes' => array_map(fn (DataObject $record) => $record::class, $records),
+            'rows' => $rows,
         ];
-        return array_values(array_filter(
-            $records,
-            fn (DataObject $record) => !str_starts_with((string) $record->Title, 'Hidden')
-        ));
+        $visible = array_filter($rows, fn (array $row) => !str_starts_with((string) $row['Title'], 'Hidden'));
+        return array_reverse(array_map(fn (array $row) => (int) $row['ID'], array_values($visible)));
     }
 
     public function canView($member = null)

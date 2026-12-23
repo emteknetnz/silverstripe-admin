@@ -1,8 +1,8 @@
 import type { ApiRecord, FormSchemaAnswer } from '../../contract/types';
 import { callApi } from '../../lib/api/api';
 
-const fetchBody = async <T>(url: string): Promise<T> => {
-  const body = await callApi<T>('GET', url);
+const fetchBody = async <T>(url: string, signal: AbortSignal): Promise<T> => {
+  const body = await callApi<T>('GET', url, { signal });
   if (body === null) {
     throw new Error(`The API sent no body for ${url}`);
   }
@@ -20,11 +20,11 @@ const keepFormState = {
 export const recordQueryOptions = (recordUrl: string) => ({
   ...keepFormState,
   queryKey: ['record', recordUrl],
-  queryFn: () => fetchBody<ApiRecord>(recordUrl),
+  queryFn: ({ signal }: { signal: AbortSignal }) => fetchBody<ApiRecord>(recordUrl, signal),
 });
 
 export const schemaQueryOptions = (schemaUrl: string) => ({
   ...keepFormState,
   queryKey: ['schema', schemaUrl],
-  queryFn: () => fetchBody<FormSchemaAnswer>(schemaUrl),
+  queryFn: ({ signal }: { signal: AbortSignal }) => fetchBody<FormSchemaAnswer>(schemaUrl, signal),
 });

@@ -67,9 +67,9 @@ class MenuTest extends ApiTestCase
             'url' => Director::baseURL() . 'admin/security/',
             'type' => 'model',
             'resources' => [
-                ['name' => 'members', 'title' => 'Users'],
-                ['name' => 'groups', 'title' => 'Groups'],
-                ['name' => 'permission-roles', 'title' => 'Roles'],
+                ['name' => 'members', 'title' => 'Users', 'module' => 'framework'],
+                ['name' => 'groups', 'title' => 'Groups', 'module' => 'framework'],
+                ['name' => 'permission-roles', 'title' => 'Roles', 'module' => 'framework'],
             ],
         ], $item);
     }
@@ -91,18 +91,20 @@ class MenuTest extends ApiTestCase
             $this->assertNotSame('', $item['title']);
             if ($item['code'] === 'SilverStripe-CMS-Controllers-CMSMain') {
                 $this->assertSame('placeholder', $item['type']);
-                $this->assertSame([['name' => 'pages', 'title' => 'Page']], $item['resources']);
+                $this->assertSame([['name' => 'pages', 'title' => 'Page', 'module' => 'cms']], $item['resources']);
             } elseif ($item['code'] === 'SilverStripe-AssetAdmin-Controller-AssetAdmin') {
                 $this->assertSame('placeholder', $item['type']);
-                $this->assertSame([['name' => 'files', 'title' => 'File']], $item['resources']);
+                $this->assertSame([['name' => 'files', 'title' => 'File', 'module' => 'assets']], $item['resources']);
             } elseif ($item['code'] === 'SilverStripe-VersionedAdmin-ArchiveAdmin') {
                 $this->assertSame('placeholder', $item['type']);
-                $this->assertSame([['name' => 'pages', 'title' => 'Page']], $item['resources']);
+                $this->assertSame([['name' => 'pages', 'title' => 'Page', 'module' => 'cms']], $item['resources']);
             } elseif ($item['code'] === 'SilverStripe-Reports-ReportAdmin') {
                 $this->assertSame('placeholder', $item['type']);
                 $this->assertArrayHasKey('resources', $item);
                 $this->assertCount(1, $item['resources']);
                 $this->assertSame('reports', $item['resources'][0]['name']);
+                $this->assertSame('reports', $item['resources'][0]['module']);
+                $this->assertSame(['name', 'title', 'module'], array_keys($item['resources'][0]));
             } elseif (in_array($item['code'], [MenuTest::SECURITY, MenuTest::SETTINGS], true)) {
                 continue;
             } elseif (in_array($this->adminClassOf($item['code']), MenuBuilder::config()->get('served_model_admins'), true)) {
@@ -145,7 +147,7 @@ class MenuTest extends ApiTestCase
         ksort($item);
         $this->assertSame([
             'code' => 'SilverStripe-SiteConfig-SiteConfigLeftAndMain',
-            'resources' => [['name' => 'site-config', 'title' => 'Site Config']],
+            'resources' => [['name' => 'site-config', 'title' => 'Site Config', 'module' => 'siteconfig']],
             'title' => 'Settings',
             'type' => 'placeholder',
             'url' => Director::baseURL() . 'admin/settings/',
@@ -170,9 +172,24 @@ class MenuTest extends ApiTestCase
         $item = $this->findItem($this->getMenu('administrator'), MenuTest::SECURITY);
         $this->assertNotNull($item);
         $this->assertSame([
-            ['name' => 'members', 'title' => 'Users'],
-            ['name' => 'groups', 'title' => 'Groups'],
-            ['name' => 'permission-roles', 'title' => 'Roles'],
+            ['name' => 'members', 'title' => 'Users', 'module' => 'framework'],
+            ['name' => 'groups', 'title' => 'Groups', 'module' => 'framework'],
+            ['name' => 'permission-roles', 'title' => 'Roles', 'module' => 'framework'],
+        ], $item['resources']);
+    }
+
+    public function testModelResourceTakesTheServedEntrySegmentFromConfig(): void
+    {
+        Config::modify()->set(ResourceRegistry::class, 'served_classes', [
+            ['class' => Member::class, 'module' => 'people'],
+            ['class' => Group::class],
+        ]);
+        $item = $this->findItem($this->getMenu('administrator'), MenuTest::SECURITY);
+        $this->assertNotNull($item);
+        $this->assertSame([
+            ['name' => 'members', 'title' => 'Users', 'module' => 'people'],
+            ['name' => 'groups', 'title' => 'Groups', 'module' => 'framework'],
+            ['name' => 'permission-roles', 'title' => 'Roles', 'module' => 'framework'],
         ], $item['resources']);
     }
 
@@ -212,9 +229,9 @@ class MenuTest extends ApiTestCase
         );
         $this->assertSame('model', $item['type']);
         $this->assertSame([
-            ['name' => 'members', 'title' => 'Users'],
-            ['name' => 'groups', 'title' => 'Groups'],
-            ['name' => 'permission-roles', 'title' => 'Roles'],
+            ['name' => 'members', 'title' => 'Users', 'module' => 'framework'],
+            ['name' => 'groups', 'title' => 'Groups', 'module' => 'framework'],
+            ['name' => 'permission-roles', 'title' => 'Roles', 'module' => 'framework'],
         ], $item['resources']);
         $this->assertArrayNotHasKey('componentFile', $this->findItem($body, MenuTest::SETTINGS));
     }

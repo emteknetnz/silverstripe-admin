@@ -7,6 +7,8 @@ import {
   API_URL,
   FIELDS,
   LAYOUTS,
+  MENU,
+  MENU_URL,
   RECORDS,
   ROOT,
   SCREEN_NOT_YET,
@@ -324,4 +326,77 @@ test('an error answer shows its message once with no retry', async () => {
   expect(requests).toHaveLength(1);
   expect(screen.queryByRole('table')).toBeNull();
   expect(screen.queryByText(NOT_FOUND)).toBeNull();
+});
+
+test('the list takes its module from the menu resource, not the first root module with the name', async () => {
+  const shell = installShell(`${FIELDS.url}${RECORDS}/`);
+  const decoyRoot: ApiRoot = {
+    ...ROOT,
+    modules: {
+      decoy: {
+        resources: {
+          [RECORDS]: {
+            ...ROOT.modules.admin.resources[RECORDS],
+            columns: [{ ...RECORDS_COLUMNS[0], title: 'Decoy column' }],
+          },
+        },
+      },
+      ...ROOT.modules,
+    },
+  };
+  shell.answerWith(API_URL, () => json(200, decoyRoot));
+  const paths: string[] = [];
+  const original = shell.fetchMock.getMockImplementation();
+  shell.fetchMock.mockImplementation((input, init) => {
+    const url = new URL(urlOf(input), 'http://x');
+    if (url.pathname.startsWith(`${API_URL}/decoy/`) || url.pathname === RECORDS_PATH) {
+      paths.push(url.pathname);
+      return Promise.resolve(json(200, { ...LIST, offset: 0 }));
+    }
+    return original!(input, init);
+  });
+  const { bootShell } = await import('../../../esm/bootShell');
+  act(() => {
+    bootShell();
+  });
+  await waitForBodyRows();
+  expect(paths.length).toBeGreaterThan(0);
+  expect(paths.every((path) => path === RECORDS_PATH)).toBe(true);
+  expect(textsOf(screen.getAllByRole('columnheader'))).toEqual([
+    ...RECORDS_COLUMNS.map((column) => column.title),
+    '',
+  ]);
+  expect(screen.queryByText('Decoy column')).toBeNull();
+});
+
+test('a list resource whose menu module the API root does not list shows not found', async () => {
+  const shell = installShell(`${FIELDS.url}${RECORDS}/`);
+  const menu = {
+    ...MENU,
+    items: MENU.items.map((item) =>
+      item === FIELDS
+        ? {
+            ...item,
+            resources: item.resources?.map((resource, index) =>
+              index === 0 ? { ...resource, module: 'elsewhere' } : resource,
+            ),
+          }
+        : item,
+    ),
+  };
+  shell.answerWith(MENU_URL, () => json(200, menu));
+  const { bootShell } = await import('../../../esm/bootShell');
+  act(() => {
+    bootShell();
+  });
+  await shell.waitForReady();
+  const main = screen.getByRole('main');
+  expect(await within(main).findByText(NOT_FOUND)).toBeTruthy();
+  expect(screen.queryByRole('table')).toBeNull();
+  const paths = shell.fetchMock.mock.calls.map(
+    ([input]) => new URL(urlOf(input), 'http://x').pathname,
+  );
+  expect(
+    paths.some((path) => path === RECORDS_PATH || path.startsWith(`${API_URL}/elsewhere/`)),
+  ).toBe(false);
 });

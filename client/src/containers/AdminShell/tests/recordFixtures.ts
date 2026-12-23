@@ -6,9 +6,8 @@ import type {
   FormSchemaAnswer,
 } from '../../../contract/types';
 import { readFixture } from '../../../contract/tests/readFixture';
-import { API_URL, FIELDS, RECORDS, addressOf, json } from '../../../esm/tests/shellHarness';
+import { FIELDS, RECORDS, addressOf, json } from '../../../esm/tests/shellHarness';
 
-export const ADDRESS = addressOf(RECORDS).slice(API_URL.length + 1);
 export const RECORD = readFixture<ApiRecord>('record.fields-record');
 export const PATCHED = readFixture<ApiRecord>('record.fields-record-patched');
 export const CREATED = readFixture<ApiRecord>('record.fields-record-created');

@@ -16,6 +16,7 @@ class KindsItem extends DataObject implements TestOnly
     private static array $db = [
         'Title' => 'Varchar',
         'Sort' => 'Int',
+        'Password' => 'Varchar',
     ];
 
     private static array $has_one = [

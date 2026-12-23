@@ -92,7 +92,11 @@ class MenuBuilder
         foreach (singleton($adminClass)->getManagedModels() as $spec) {
             $entry = ResourceRegistry::singleton()->findForClass((string) $spec['dataClass']);
             if ($entry) {
-                $resources[] = ['name' => $entry->getResourceName(), 'title' => (string) $spec['title']];
+                $resources[] = [
+                    'name' => $entry->getResourceName(),
+                    'title' => (string) $spec['title'],
+                    'module' => $entry->getModule(),
+                ];
             }
         }
         return $resources;
@@ -108,13 +112,14 @@ class MenuBuilder
                 $resources[] = [
                     'name' => $entry->getResourceName(),
                     'title' => (string) singleton($entry->getClassName())->i18n_singular_name(),
+                    'module' => $entry->getModule(),
                 ];
                 continue;
             }
             $handlerClass = ModuleRouteRegistry::singleton()->findResourceHandler($module, $name);
             $handler = $handlerClass ? Injector::inst()->get($handlerClass) : null;
             if ($handler instanceof TitledResourceHandler) {
-                $resources[] = ['name' => $name, 'title' => $handler->getResourceTitle()];
+                $resources[] = ['name' => $name, 'title' => $handler->getResourceTitle(), 'module' => $module];
             }
         }
         return $resources;

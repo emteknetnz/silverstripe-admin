@@ -10,6 +10,7 @@ use SilverStripe\Admin\Api\Forms\ServedFormFactory;
 use SilverStripe\Admin\Api\Records\RecordRepresenter;
 use SilverStripe\Admin\Api\Records\RecordResolver;
 use SilverStripe\Admin\Api\ServedClass;
+use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\FormField;
@@ -44,7 +45,9 @@ class RelationWriter
                 $field ??= $candidate;
             }
         });
-        if (!$field || ($isWrite && (!$parent->canEdit() || $field->isReadonly() || $field->isDisabled()))) {
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
+        $skipsWriteCheck = Sabotage::isOn('relation-write-skips-check');
+        if (!$field || ($isWrite && !$skipsWriteCheck && (!$parent->canEdit() || $field->isReadonly() || $field->isDisabled()))) {
             throw new ApiException(
                 403,
                 'forbidden',

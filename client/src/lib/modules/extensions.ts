@@ -56,7 +56,8 @@ export const applyExtensions = <T>(
   extensions: readonly Extension[],
   method: string,
   value: T,
-  ...args: unknown[]
+  args: unknown[],
+  isValid?: (value: unknown) => value is T,
 ): T => {
   let result = value;
   for (const extension of extensions) {
@@ -67,7 +68,12 @@ export const applyExtensions = <T>(
     try {
       // An extension method takes and returns the same type as the value it is given
       // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- Reflect.apply returns any
-      result = Reflect.apply(handler, extension, [result, ...args]) as T;
+      const next = Reflect.apply(handler, extension, [result, ...args]) as T;
+      if (isValid && !isValid(next)) {
+        logError(`The extension method ${method} returned a result of the wrong shape`, next);
+        continue;
+      }
+      result = next;
     } catch (error) {
       logError(`The extension method ${method} threw`, error);
     }

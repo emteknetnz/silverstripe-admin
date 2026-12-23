@@ -9,6 +9,7 @@ use SilverStripe\Admin\Api\ApiException;
 use SilverStripe\Admin\Api\LiveTableGuard;
 use SilverStripe\Admin\Api\Records\RecordWriter;
 use SilverStripe\Admin\Api\ServedClass;
+use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\DataObject;
@@ -28,7 +29,7 @@ class OperationRunner
      */
     public function checkRecordAllowed(OperationDefinition $definition, ApiContext $context): void
     {
-        if (!$this->isAllowed($definition, $context->getRecord(), $context->getMember())) {
+        if (!$this->isAllowed($context->getEntry(), $definition, $context->getRecord(), $context->getMember())) {
             throw $this->createForbidden();
         }
         $declared = $definition->getFields();
@@ -50,17 +51,23 @@ class OperationRunner
      */
     public function checkCollectionAllowed(OperationDefinition $definition, ServedClass $entry, Member $member): void
     {
-        if (!$this->isAllowed($definition, DataObject::singleton($entry->getClassName()), $member)) {
+        if (!$this->isAllowed($entry, $definition, DataObject::singleton($entry->getClassName()), $member)) {
             throw $this->createForbidden();
         }
     }
 
     /**
      * Whether the member passes the can*() method of the operation on the record. It is also the flag in meta.can.
+     * A record with an owner source asks the canEdit() of its owner whatever method the operation declares.
      */
-    public function isAllowed(OperationDefinition $definition, DataObject $record, Member $member): bool
+    public function isAllowed(ServedClass $entry, OperationDefinition $definition, DataObject $record, Member $member): bool
     {
-        return (bool) $record->{$definition->getCan()}($member);
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
+        if (Sabotage::isOn('operation-skips-can')) {
+            return true;
+        }
+        $source = $entry->getPermissionSource($record);
+        return (bool) ($source === $record ? $record->{$definition->getCan()}($member) : $source->canEdit($member));
     }
 
     /**
@@ -85,10 +92,10 @@ class OperationRunner
      * @param array<string, mixed> $data The decoded JSON object
      * @return array<string, mixed> What the handler returned
      */
-    public function runCollectionOperation(OperationDefinition $definition, array $data, Member $member): array
+    public function runCollectionOperation(ServedClass $entry, OperationDefinition $definition, array $data, Member $member): array
     {
         return RecordWriter::create()->inTransaction(
-            fn () => Injector::inst()->get($definition->getHandler())->handle($definition, $data, $member)
+            fn () => Injector::inst()->get($definition->getHandler())->handle($entry, $definition, $data, $member)
         );
     }
 

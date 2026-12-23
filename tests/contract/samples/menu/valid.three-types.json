@@ -6,8 +6,8 @@
       "url": "/admin/products/",
       "type": "model",
       "resources": [
-        { "name": "products", "title": "Products" },
-        { "name": "categories", "title": "Categories" }
+        { "name": "products", "title": "Products", "module": "app" },
+        { "name": "categories", "title": "Categories", "module": "app" }
       ]
     },
     {

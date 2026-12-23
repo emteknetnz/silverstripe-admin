@@ -19,7 +19,7 @@ export const LayoutEntries = ({ schema, importer }: LayoutEntriesProps) => (
       <ComponentBoundary
         key={entry.id}
         url={entry.componentFile ?? ''}
-        phpClass={entry.component ?? undefined}
+        phpClass={entry.fieldClass}
         fallback={null}
       >
         <Suspense fallback={null}>

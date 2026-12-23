@@ -2,6 +2,7 @@
 
 namespace SilverStripe\Admin\Tests\Checks;
 
+use App\Models\Product;
 use Exception;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
@@ -129,6 +130,7 @@ class PermissionMatrixTest extends ApiTestCase
     private function createChildSampleRecords(array $routes, array $samples): void
     {
         $classes = [
+            'members' => Member::class,
             'roles' => PermissionRole::class,
             'viewer-groups' => Group::class,
             'editor-groups' => Group::class,
@@ -136,10 +138,10 @@ class PermissionMatrixTest extends ApiTestCase
             'editor-members' => Member::class,
         ];
         foreach ($routes as $route) {
-            if (!preg_match('#/(roles|viewer-groups|editor-groups|viewer-members|editor-members)/\{child\}#', $route['template'], $matches)) {
+            if (!preg_match('#/(members|roles|viewer-groups|editor-groups|viewer-members|editor-members)/\{child\}#', $route['template'], $matches)) {
                 continue;
             }
-            $id = (int) array_merge($samples, $route['samples'] ?? [])['{child}'];
+            $id = (int) preg_replace('#^.*/(\d+)(\?.*)?$#', '$1', $this->routeUrl($route, $samples));
             $class = $classes[$matches[1]];
             if (!$class::get()->byID($id)) {
                 $record = $class::create();
@@ -187,12 +189,27 @@ class PermissionMatrixTest extends ApiTestCase
                 $listKeys[$route['method'] . ' ' . $route['template']] = true;
             }
         }
+        $batchKeys = [];
+        foreach ($routes as $route) {
+            if (in_array($route['schema'], ['list-batch-result', 'batch-operation-result'], true)) {
+                $batchKeys[$route['method'] . ' ' . $route['template']] = true;
+            }
+        }
         foreach ($lines as $line) {
             $this->assertMatchesRegularExpression(
-                '/^[A-Z]+ \S+ (administrator|editor|viewer|no-permissions|anonymous) \d{3}( rows=\d+)?$/',
+                '/^[A-Z]+ \S+ (administrator|editor|viewer|no-permissions|anonymous) \d{3}'
+                    . '( rows=\d+| errors=[a-z_]+(,[a-z_]+)*)?$/',
                 $line
             );
             preg_match('/^([A-Z]+ \S+) (\S+) (\d{3})/', $line, $parts);
+            if (str_contains($line, ' errors=')) {
+                $this->assertArrayHasKey($parts[1], $batchKeys);
+                $this->assertSame('200', $parts[3]);
+                $codes = explode(',', substr($line, strpos($line, ' errors=') + strlen(' errors=')));
+                $distinct = array_unique($codes);
+                sort($distinct);
+                $this->assertSame($distinct, $codes);
+            }
             $this->assertSame(isset($listKeys[$parts[1]]), str_contains($line, ' rows='));
             $this->assertDoesNotMatchRegularExpression('/ 5\d\d( |$)/', $line);
             if (str_starts_with(explode(' ', $line)[1], '/admin/api') && $parts[2] === 'anonymous') {
@@ -208,6 +225,15 @@ class PermissionMatrixTest extends ApiTestCase
             'GET /admin/api/framework/permission-roles administrator 200 rows=' . PermissionRole::get()->count(),
             'GET /admin/api/cms/pages administrator 200 rows=' . SiteTree::get()->count(),
             'GET /admin/api/assets/files administrator 200 rows=' . File::get()->count(),
+            'PATCH /admin/api/app/products viewer 200 errors=forbidden',
+            'PATCH /admin/api/app/products editor 200',
+            'PATCH /admin/api/assets/files editor 200 errors=forbidden',
+            'PATCH /admin/api/assets/files viewer 200 errors=forbidden',
+            'POST /admin/api/framework/members:change-password administrator 200 errors=forbidden',
+            'DELETE /admin/api/framework/groups/{id}/members/{child} administrator 204',
+            'DELETE /admin/api/framework/groups/{id}/roles/{child} administrator 204',
+            'PATCH /admin/api/framework/groups/{id}/members administrator 200',
+            'PATCH /admin/api/framework/groups/{id}/roles administrator 200',
         ]);
         foreach ($expected as $line) {
             $this->assertContains($line, $lines);
@@ -227,6 +253,8 @@ class PermissionMatrixTest extends ApiTestCase
                 $prefixes[] = "GET $base/$segment$suffix administrator 200 rows=";
                 $exact[] = "GET $base/$segment/types$suffix administrator 200";
                 $exact[] = "PUT $base/$segment/{child}$suffix administrator 204";
+                $exact[] = "DELETE $base/$segment/{child}$suffix administrator 204";
+                $exact[] = "PATCH $base/$segment$suffix administrator 200";
             }
             array_push(
                 $exact,
@@ -239,6 +267,23 @@ class PermissionMatrixTest extends ApiTestCase
             $this->assertCount(1, array_filter($lines, fn (string $line) => str_starts_with($line, $prefix)));
         }
         foreach ($exact as $line) {
+            $this->assertContains($line, $lines);
+        }
+        $unlinked = [];
+        foreach (['editor', 'viewer', 'no-permissions'] as $role) {
+            foreach (['members', 'roles'] as $segment) {
+                $unlinked[] = "DELETE $groups/$segment/{child} $role 404";
+                $unlinked[] = "PATCH $groups/$segment $role 404";
+            }
+            foreach ($variantRoutes as [$base, $suffix]) {
+                foreach ($segments as $segment) {
+                    $status = $role === 'no-permissions' ? 404 : 403;
+                    $unlinked[] = "DELETE $base/$segment/{child}$suffix $role $status";
+                    $unlinked[] = "PATCH $base/$segment$suffix $role $status";
+                }
+            }
+        }
+        foreach ($unlinked as $line) {
             $this->assertContains($line, $lines);
         }
         $this->assertSame($countsBefore, $this->recordCounts());
@@ -260,6 +305,38 @@ class PermissionMatrixTest extends ApiTestCase
         $this->assertSame('Sample', $group->Title);
         $this->assertSame(1, Group::get()->filter('Title', 'Sample')->count());
         $this->assertNull(Group::get()->filter('Title', 'Conformance')->first());
+    }
+
+    public function testRelationCellsWithTheLinkDoNotDependOnTheirOrderAndLeaveNoJoinRowBehind(): void
+    {
+        $this->excludeTestOnlySubclasses();
+        $samples = json_decode(file_get_contents(PermissionMatrixTest::SAMPLES_FILE), true, flags: JSON_THROW_ON_ERROR);
+        $this->createSampleRecords($samples);
+        foreach (PermissionMatrixTest::ROLES as $role) {
+            $this->actAs($role);
+        }
+        $routes = array_values(array_filter(
+            RouteSources::all(),
+            fn (array $route) => in_array($route['method'], ['DELETE', 'PATCH'], true)
+                && str_starts_with($route['template'], '/admin/api/framework/groups/{id}/')
+        ));
+        $this->assertCount(4, $routes);
+        $this->createChildSampleRecords($routes, $samples);
+        $group = Group::get()->byID((int) $samples['{id}@framework/groups']);
+        $readLinks = function () use ($group): array {
+            $members = $group->Members()->column('ID');
+            $roles = $group->Roles()->column('ID');
+            sort($members);
+            sort($roles);
+            return [$members, $roles];
+        };
+        $before = $readLinks();
+        $reversed = $this->permissionMatrix(array_reverse($routes), array_reverse(PermissionMatrixTest::ROLES), $samples);
+        $forward = $this->permissionMatrix($routes, PermissionMatrixTest::ROLES, $samples);
+        $this->assertSame($forward, $reversed);
+        $this->assertContains('DELETE /admin/api/framework/groups/{id}/members/{child} administrator 204', $forward);
+        $this->assertContains('PATCH /admin/api/framework/groups/{id}/roles administrator 200', $forward);
+        $this->assertSame($before, $readLinks());
     }
 
     public function testWritePermissionMatrixWritesToTheEnvironmentPathOnlyWhenItIsSet(): void
@@ -302,6 +379,67 @@ class PermissionMatrixTest extends ApiTestCase
         $lines = $this->permissionMatrix($write, ['administrator'], $samples);
         $this->assertSame(['PATCH /admin/api/assets/files/{id} administrator 200'], $lines);
         $this->assertNotSame('Conformance', Versioned::get_by_stage(File::class, Versioned::LIVE)->byID($id)->Title);
+    }
+
+    public static function provideABatchCellNamesTheErrorCodesOfItsItems(): array
+    {
+        return [
+            'list batch with a repeated and an unsorted code' => [
+                'method' => 'PATCH',
+                'template' => '/admin/api/app/products',
+                'schema' => 'list-batch-result',
+                'items' => ['missing', 'self', 'missing'],
+                'roles' => ['viewer'],
+                'expected' => ['PATCH /admin/api/app/products viewer 200 errors=forbidden,not_found'],
+            ],
+            'list batch with no failed item and refused batches' => [
+                'method' => 'PATCH',
+                'template' => '/admin/api/app/products',
+                'schema' => 'list-batch-result',
+                'items' => ['self'],
+                'roles' => ['administrator', 'anonymous', 'no-permissions'],
+                'expected' => [
+                    'PATCH /admin/api/app/products administrator 200',
+                    'PATCH /admin/api/app/products anonymous 401',
+                    'PATCH /admin/api/app/products no-permissions 403',
+                ],
+            ],
+            'batch operation with an ID that does not exist' => [
+                'method' => 'POST',
+                'template' => '/admin/api/framework/members:unlock',
+                'schema' => 'batch-operation-result',
+                'items' => ['missing'],
+                'roles' => ['administrator'],
+                'expected' => ['POST /admin/api/framework/members:unlock administrator 200 errors=not_found'],
+            ],
+        ];
+    }
+
+    #[DataProvider('provideABatchCellNamesTheErrorCodesOfItsItems')]
+    public function testABatchCellNamesTheErrorCodesOfItsItems(
+        string $method,
+        string $template,
+        string $schema,
+        array $items,
+        array $roles,
+        array $expected
+    ): void {
+        $this->excludeTestOnlySubclasses();
+        $product = Product::create(['Title' => 'Matrix sample']);
+        $product->write();
+        $ids = array_map(fn (string $item, int $index) => $item === 'self' ? $product->ID : 999999 - $index, $items, array_keys($items));
+        $body = $schema === 'batch-operation-result'
+            ? ['ids' => $ids]
+            : ['items' => array_map(fn (int $id) => ['ID' => $id], $ids)];
+        $route = [
+            'method' => $method,
+            'template' => $template,
+            'list' => false,
+            'writesLive' => false,
+            'schema' => $schema,
+            'body' => $body,
+        ];
+        $this->assertSame($expected, $this->permissionMatrix([$route], $roles, []));
     }
 
     public function testFillTemplateFillsEveryPlaceholder(): void

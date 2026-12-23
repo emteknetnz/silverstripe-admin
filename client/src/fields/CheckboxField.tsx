@@ -2,7 +2,16 @@
 import type { FieldProps } from './types';
 
 // HTML ignores `readonly` on a checkbox, so a read-only checkbox is disabled
-const CheckboxField = ({ id, name, value, onChange, onBlur, message, readOnly }: FieldProps) => (
+const CheckboxField = ({
+  id,
+  name,
+  value,
+  onChange,
+  onBlur,
+  message,
+  readOnly,
+  describedBy,
+}: FieldProps) => (
   <input
     type="checkbox"
     id={id}
@@ -11,6 +20,7 @@ const CheckboxField = ({ id, name, value, onChange, onBlur, message, readOnly }:
     checked={value === true}
     disabled={readOnly}
     aria-invalid={message !== null}
+    aria-describedby={describedBy}
     onChange={(event) => onChange(event.target.checked)}
     onBlur={() => onBlur()}
   />

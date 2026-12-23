@@ -11,6 +11,7 @@ use SilverStripe\Admin\Api\Operations\BatchItemError;
 use SilverStripe\Admin\Api\Relations\RelationBatch;
 use SilverStripe\Admin\Api\ServedClass;
 use SilverStripe\Admin\Dev\Probe\Probe;
+use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Security\Member;
 use Throwable;
@@ -76,7 +77,8 @@ class ListBatch
         $record = RecordResolver::singleton()->findRecord($entry, $member, (string) $item['ID']);
         Probe::addToSummary('class', $record::class);
         $context = ApiContext::create($member, $entry, $record, false);
-        if (!$context->canEdit()) {
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
+        if (!Sabotage::isOn('list-batch-skips-edit-check') && !$context->canEdit()) {
             throw new ApiException(403, 'forbidden', _t(__CLASS__ . '.FORBIDDEN_EDIT', 'You cannot edit this record.'));
         }
         if (array_key_exists('ifMatch', $item)) {

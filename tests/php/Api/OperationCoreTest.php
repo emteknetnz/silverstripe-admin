@@ -12,6 +12,7 @@ use SilverStripe\Admin\Tests\Api\OperationCoreTest\OperationChild;
 use SilverStripe\Admin\Tests\Api\OperationCoreTest\OperationOther;
 use SilverStripe\Admin\Tests\Api\OperationCoreTest\OperationRecord;
 use SilverStripe\Admin\Tests\Api\OperationCoreTest\CopyHandler;
+use SilverStripe\Admin\Tests\Api\OperationCoreTest\EntryHandler;
 use SilverStripe\Admin\Tests\Api\OperationCoreTest\FailHandler;
 use SilverStripe\Admin\Tests\Api\OperationCoreTest\InvalidHandler;
 use SilverStripe\Admin\Tests\Api\OperationCoreTest\LinkHandler;
@@ -522,6 +523,25 @@ class OperationCoreTest extends ApiTestCase
         $this->assertStringStartsWith('application/json', $response->getHeader('Content-Type'));
         $this->assertSame(1, OperationOther::get()->filter('Title', 'tally:jig-editor@example.com:hello')->count());
         $this->assertSame(2, OperationOther::get()->count());
+    }
+
+    public function testCollectionHandlerGetsTheEntryOfTheResourceItWasCalledOn(): void
+    {
+        Config::modify()->merge(OperationRegistry::class, 'operations', [
+            ['name' => 'whoami', 'classes' => [OperationRecord::class, OperationOther::class], 'can' => 'canEdit', 'handler' => EntryHandler::class, 'collection' => true, 'needs_body' => false],
+        ]);
+        $this->actAs('editor');
+        $response = $this->send('POST', OperationCoreTest::BASE . 'records:whoami', new stdClass(), 'sudo-mode');
+        $this->assertStatus(200, $response);
+        $this->assertSame(['active' => true], $this->decode($response));
+        $this->assertSame(1, OperationOther::get()->filter('Title', 'operation-test/records')->count());
+        $this->assertSame(0, OperationOther::get()->filter('Title', 'operation-test/others')->count());
+        $response = $this->send('POST', OperationCoreTest::BASE . 'others:whoami', new stdClass(), 'sudo-mode');
+        $this->assertStatus(200, $response);
+        $this->assertSame(['active' => true], $this->decode($response));
+        $this->assertSame(1, OperationOther::get()->filter('Title', 'operation-test/others')->count());
+        $this->assertSame(1, OperationOther::get()->filter('Title', 'operation-test/records')->count());
+        $this->assertSame(3, OperationOther::get()->count());
     }
 
     public static function provideCollectionOperationRefused(): array

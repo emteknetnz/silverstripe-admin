@@ -7,9 +7,9 @@ namespace SilverStripe\Admin\Api\Fields;
 use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\Relations\RelationResolver;
 use SilverStripe\Admin\Api\ServedClass;
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\GridField\GridField;
-use SilverStripe\ORM\DataObject;
 
 /**
  * Stands in for a GridField over a has_many or many_many of the record. It holds no value and carries the relation
@@ -29,16 +29,7 @@ class RelationGridField extends FormField
         $parentEntry = $context->getEntry();
         $name = $grid->getName();
         $resolver = RelationResolver::singleton();
-        $childClass = $childEntry->getClassName();
         $canEdit = $context->canEdit();
-        $columns = [];
-        foreach ($childClass::singleton()->summaryFields() as $column => $title) {
-            $columns[] = [
-                'name' => $column,
-                'title' => $title,
-                'sortable' => (bool) DataObject::getSchema()->fieldSpec($childClass, $column),
-            ];
-        }
         $isManyMany = $kind === 'many_many';
         $sort = $isManyMany ? ($parentEntry->getRelationSort($name) ?: null) : $childEntry->getExplicitSort();
         $title = $grid->Title() ?: $record->fieldLabel($name);
@@ -49,7 +40,7 @@ class RelationGridField extends FormField
             'kind' => $kind,
             'list' => $parentEntry->getRecordLink($record) . '/' . $resolver->createSegment($name),
             'resource' => $childEntry->getAddress(),
-            'columns' => $columns,
+            'columns' => $childEntry->createColumns(),
             'sort' => $sort,
             'canCreate' => $canEdit && $resolver->listChildTypes($context, $name, $childEntry) !== [],
             'canLink' => $canEdit && $parentEntry->canRelationLinkExisting($name, $isManyMany),
@@ -57,6 +48,7 @@ class RelationGridField extends FormField
             'remove' => $isManyMany ? $parentEntry->getRelationRemove($name, 'unlink') : 'delete',
             'readOnly' => !$canEdit,
             'bulk' => ['remove'],
+            'extensions' => ComponentRegistry::singleton()->resolveExtensions($childEntry->getClassName()),
         ];
         return $field;
     }

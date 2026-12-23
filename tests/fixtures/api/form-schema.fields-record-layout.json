@@ -93,6 +93,7 @@
                 "data": {
                   "maxlength": null
                 },
+                "fieldClass": "SilverStripe\\Forms\\TextField",
                 "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
               },
               {
@@ -118,11 +119,14 @@
                   "layout": {
                     "area": 5
                   }
-                }
+                },
+                "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\LayoutEntryField"
               }
-            ]
+            ],
+            "fieldClass": "SilverStripe\\Forms\\Tab"
           }
-        ]
+        ],
+        "fieldClass": "SilverStripe\\Forms\\TabSet"
       }
     ],
     "actions": []
