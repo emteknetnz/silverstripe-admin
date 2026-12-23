@@ -11,6 +11,7 @@
       "edit": true,
       "delete": true
     },
+    "title": "Created record",
     "extensions": [],
     "slots": {
       "form-top": [

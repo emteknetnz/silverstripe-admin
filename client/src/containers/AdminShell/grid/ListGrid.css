@@ -11,7 +11,7 @@
 }
 
 .list-grid__caption:focus {
-  outline: 2px solid var(--ss-focus-ring);
+  outline: var(--ss-focus-ring);
 }
 
 .list-grid__table th,

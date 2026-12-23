@@ -50,6 +50,7 @@ const open = async (overrides: Answers = {}, extra?: Parameters<typeof renderEdi
 };
 
 const saveButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
+const cannotSave = (button: HTMLElement) => button.getAttribute('aria-disabled') === 'true';
 
 test('create mode reads only the new-record schema and shows its defaults, null as empty', async () => {
   const { api, titleBox } = await open();
@@ -82,7 +83,7 @@ test('create mode posts ClassName and only the changed fields, with no If-Match'
 test('create mode has Save enabled on a clean form, and a clean create sends ClassName alone', async () => {
   const { api, onSaved } = await open({ [POST_CREATE]: answer(CREATED, 201) });
   expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(1);
-  expect(saveButton().disabled).toBe(false);
+  expect(cannotSave(saveButton())).toBe(false);
   fireEvent.click(saveButton());
   await waitFor(() => expect(api.callsTo('POST', CREATE_URL)).toHaveLength(1));
   expect(api.callsTo('POST', CREATE_URL)[0].body).toEqual({ ClassName: CLASS_NAME });
@@ -94,7 +95,7 @@ test('create mode disables Save while the POST is in flight', async () => {
   const { api, onSaved } = await open({ [POST_CREATE]: () => pending });
   fireEvent.click(saveButton());
   await waitFor(() => expect(api.callsTo('POST', CREATE_URL)).toHaveLength(1));
-  expect(saveButton().disabled).toBe(true);
+  expect(cannotSave(saveButton())).toBe(true);
   release(new Response(JSON.stringify(CREATED), { status: 201 }));
   await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
 });
@@ -113,7 +114,7 @@ test('a 422 on create shows its message on the field, keeps the typed value and 
   expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Overwrite' })).toBeNull();
   expect(onSaved).not.toHaveBeenCalled();
-  expect(saveButton().disabled).toBe(false);
+  expect(cannotSave(saveButton())).toBe(false);
 });
 
 test('a successful create clears the dirty flag and calls onSaved with the 201 answer', async () => {

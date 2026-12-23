@@ -1,0 +1,42 @@
+{
+  "csrfToken": "<token>",
+  "version": "<admin version>",
+  "config": {
+    "baseUrl": "/",
+    "absoluteBaseUrl": "https://example.com/",
+    "adminUrl": "admin/",
+    "environment": "dev",
+    "debugging": false,
+    "member": {
+      "id": 3,
+      "name": "Jig Editor"
+    }
+  },
+  "modules": {
+    "cms": {
+      "resources": {
+        "pages": {
+          "can": {
+            "view": true,
+            "create": true
+          },
+          "columns": [
+            {
+              "name": "Title",
+              "title": "Title",
+              "sortable": true
+            }
+          ],
+          "operations": ["publish", "unpublish"],
+          "extensions": ["/_resources/vendor/acme/cms/client/dist/pages-list.js"],
+          "collectionOperations": [
+            {
+              "name": "export",
+              "needsBody": false
+            }
+          ]
+        }
+      }
+    }
+  }
+}

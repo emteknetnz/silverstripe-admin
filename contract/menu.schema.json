@@ -18,9 +18,10 @@
       "properties": {
         "name": { "type": "string" },
         "title": { "type": "string" },
+        "singular": { "type": "string" },
         "module": { "type": "string" }
       },
-      "required": ["name", "title", "module"],
+      "required": ["name", "title", "singular", "module"],
       "additionalProperties": false
     },
     "menuEntry": {

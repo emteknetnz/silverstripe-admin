@@ -5,6 +5,7 @@ import type { PagedList } from '../../../contract/types';
 import {
   API_URL,
   FIELDS,
+  LAYOUTS,
   MENU,
   MENU_URL,
   NOT_FOUND,
@@ -49,12 +50,20 @@ const NEW_PATH = `${FIELDS.url}${RECORDS}/new`;
 const NEW_TITLE = getFixtureField('Title', 'form-schema.fields-record-new');
 const SHELL_PATHS = [API_URL, MENU_URL, NEW_SCHEMA_URL].map(pathOf);
 
-const boot = async (path: string, answers: Answers, ...schemas: (typeof EDIT)[]) => {
+const bootSeeded = async (
+  path: string,
+  answers: Answers,
+  schemas: (typeof EDIT)[],
+  seed?: () => void,
+) => {
   const shell = installShell(path);
+  seed?.();
   const original = shell.fetchMock.getMockImplementation();
   const calls: { method: string; path: string; body: unknown }[] = [];
+  const urls: string[] = [];
   shell.fetchMock.mockImplementation((input, init) => {
     const method = init?.method ?? 'GET';
+    urls.push(urlOf(input));
     calls.push({
       method,
       path: pathOf(urlOf(input)),
@@ -68,8 +77,11 @@ const boot = async (path: string, answers: Answers, ...schemas: (typeof EDIT)[])
   act(() => {
     bootShell();
   });
-  return { shell, calls };
+  return { shell, calls, urls };
 };
+
+const boot = (path: string, answers: Answers, ...schemas: (typeof EDIT)[]) =>
+  bootSeeded(path, answers, schemas);
 
 const openEdit = async (answers: Answers = {}) => {
   const booted = await boot(RECORD_PATH, { ...editAnswers(), ...answers }, EDIT);
@@ -86,10 +98,21 @@ const openCreate = async (answers: Answers = {}, ...schemas: (typeof EDIT)[]) =>
   return { ...booted, main };
 };
 
+const crumbOf = (main: HTMLElement) => {
+  const tabs = within(main).queryByRole('navigation', { name: 'Resources' });
+  const crumb = within(main)
+    .getAllByRole('link', { name: RESOURCE_TITLE })
+    .find((link) => !tabs?.contains(link));
+  if (!crumb) {
+    throw new Error(`The main region has no list crumb named ${RESOURCE_TITLE}`);
+  }
+  return crumb;
+};
+
 test('the edit route shows the record screen with its breadcrumbs and form', async () => {
   const { main } = await openEdit();
   expect(within(main).getByRole('heading', { level: 2, name: String(RECORD.Title) })).toBeTruthy();
-  expect(within(main).getByRole('link', { name: RESOURCE_TITLE })).toBeTruthy();
+  expect(crumbOf(main)).toBeTruthy();
   const back =
     within(main).queryByRole('link', { name: 'Back' }) ??
     within(main).queryByRole('button', { name: 'Back' });
@@ -101,7 +124,7 @@ test('the edit route shows the record screen with its breadcrumbs and form', asy
 
 test('the list crumb goes back to the list without the unsaved-changes dialog', async () => {
   const { main } = await openEdit({ [answerKey('GET', addressOf(RECORDS))]: answer(LIST) });
-  fireEvent.click(within(main).getByRole('link', { name: RESOURCE_TITLE }));
+  fireEvent.click(crumbOf(main));
   await waitFor(() =>
     expect(window.location.pathname).toMatch(new RegExp(`^${FIELDS.url}${RECORDS}/?$`)),
   );
@@ -113,12 +136,18 @@ test('the create route shows the create form with the New heading and reads no r
   const { main, calls } = await openCreate();
   await flush();
   expect(
-    within(main).getByRole('heading', { level: 2, name: `New ${RESOURCE_TITLE}` }),
+    within(main).getByRole('heading', {
+      level: 2,
+      name: `New ${FIELDS.resources?.[0].singular}`,
+    }),
   ).toBeTruthy();
-  expect(within(main).getByRole('link', { name: RESOURCE_TITLE })).toBeTruthy();
-  expect(within(main).getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(
-    false,
-  );
+  expect(
+    within(main).queryByRole('heading', { level: 2, name: `New ${RESOURCE_TITLE}` }),
+  ).toBeNull();
+  expect(crumbOf(main)).toBeTruthy();
+  expect(
+    within(main).getByRole('button', { name: 'Save' }).getAttribute('aria-disabled') === 'true',
+  ).toBe(false);
   const reads = calls.filter((call) => call.method === 'GET').map((call) => call.path);
   expect(reads.filter((path) => !SHELL_PATHS.includes(path))).toEqual([]);
 });
@@ -194,4 +223,81 @@ test('the record is read at the menu resource module', async () => {
   expect(paths).toContain(pathOf(elsewhere));
   expect(paths.some((path) => path.startsWith(pathOf(addressOf(RECORDS))))).toBe(false);
   expect(screen.queryByText(NOT_FOUND)).toBeNull();
+});
+
+test('the edit heading is the record meta title, not its Title', async () => {
+  const titled = { ...RECORD, meta: { ...RECORD.meta, title: 'Heading from getTitle' } };
+  const { main } = await openEdit({ [answerKey('GET', RECORD_URL)]: answer(titled) });
+  expect(
+    await within(main).findByRole('heading', { level: 2, name: 'Heading from getTitle' }),
+  ).toBeTruthy();
+  expect(within(main).queryByRole('heading', { level: 2, name: String(RECORD.Title) })).toBeNull();
+});
+
+test.each([
+  { opener: 'the edit route', open: () => openEdit() },
+  { opener: 'the create route', open: () => openCreate() },
+])('$opener shows the resource tabs with its own resource current', async ({ open }) => {
+  const { main } = await open();
+  const links = within(within(main).getByRole('navigation', { name: 'Resources' })).getAllByRole(
+    'link',
+  );
+  expect(links.map((link) => link.textContent)).toEqual(
+    FIELDS.resources?.map((entry) => entry.title),
+  );
+  expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    `${FIELDS.url}${RECORDS}`,
+    `${FIELDS.url}${LAYOUTS}`,
+  ]);
+  expect(links.map((link) => link.getAttribute('aria-current'))).toEqual(['page', null]);
+});
+
+const backLinkOf = (main: HTMLElement) => within(main).getByRole('link', { name: 'Back' });
+
+test('the back link carries the listSearch it was given', async () => {
+  await bootSeeded(RECORD_PATH, editAnswers(), [EDIT], () => {
+    window.history.replaceState(
+      { usr: { listSearch: '?offset=20&q=widget' }, key: 'seeded', idx: 0 },
+      '',
+      RECORD_PATH,
+    );
+  });
+  const main = await screen.findByRole('main');
+  await within(main).findByRole('textbox', { name: TITLE.title });
+  expect(backLinkOf(main).getAttribute('href')).toBe(`${FIELDS.url}${RECORDS}?offset=20&q=widget`);
+});
+
+test('with no listSearch the back link goes to the bare list route', async () => {
+  const { main } = await openEdit();
+  expect(backLinkOf(main).getAttribute('href')).toBe(`${FIELDS.url}${RECORDS}`);
+});
+
+test('Back from a record opened from page 2 of a sorted search returns to that page', async () => {
+  const query = '?offset=20&sort=-Title&q=widget';
+  const { urls } = await boot(
+    `${FIELDS.url}${RECORDS}${query}`,
+    {
+      ...editAnswers(),
+      [answerKey('GET', addressOf(RECORDS))]: answer({ ...LIST, total: 45 }),
+    },
+    EDIT,
+  );
+  fireEvent.click(await screen.findByRole('link', { name: String(LIST.items[0].Title) }));
+  const main = await screen.findByRole('main');
+  await within(main).findByRole('textbox', { name: TITLE.title });
+  expect(backLinkOf(main).getAttribute('href')).toBe(`${FIELDS.url}${RECORDS}${query}`);
+  fireEvent.click(backLinkOf(main));
+  await waitFor(() =>
+    expect(window.location.pathname).toMatch(new RegExp(`^${FIELDS.url}${RECORDS}/?$`)),
+  );
+  expect(window.location.search).toBe(query);
+  await screen.findByText('Showing 21 to 22 of 45');
+  const lists = urls
+    .map((url) => new URL(url, 'http://x'))
+    .filter((url) => url.pathname === pathOf(addressOf(RECORDS)));
+  const last = lists[lists.length - 1].searchParams;
+  expect(last.get('offset')).toBe('20');
+  expect(last.get('sort')).toBe('-Title');
+  expect(last.get('q')).toBe('widget');
+  expect(screen.queryByRole('dialog')).toBeNull();
 });

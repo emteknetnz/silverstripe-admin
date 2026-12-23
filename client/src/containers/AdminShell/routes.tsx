@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { createBrowserRouter, useRouteError, type RouteObject } from 'react-router-dom';
+import { Navigate, createBrowserRouter, useRouteError, type RouteObject } from 'react-router-dom';
 import type { Menu, MenuEntry } from '../../contract/types';
 import { _t } from '../../lib/i18n';
 import type { Importer } from '../../lib/modules/moduleLoader';
@@ -76,15 +76,26 @@ const createEntryRoutes = (
                   resource={resources[0].name}
                   module={resources[0].module}
                   title={resources[0].title}
+                  singular={resources[0].singular}
+                  resources={resources}
                 />
               ),
             },
           ]
         : []),
-      ...resources.flatMap(({ name, title, module }) => [
+      ...resources.flatMap(({ name, title, singular, module }) => [
         {
           path: `${section}/${name}`,
-          element: <ListScreen section={section} resource={name} module={module} title={title} />,
+          element: (
+            <ListScreen
+              section={section}
+              resource={name}
+              module={module}
+              title={title}
+              singular={singular}
+              resources={resources}
+            />
+          ),
         },
         {
           path: `${section}/${name}/new`,
@@ -94,6 +105,8 @@ const createEntryRoutes = (
               resource={name}
               module={module}
               title={title}
+              singular={singular}
+              resources={resources}
               mode="create"
             />
           ),
@@ -106,6 +119,8 @@ const createEntryRoutes = (
               resource={name}
               module={module}
               title={title}
+              singular={singular}
+              resources={resources}
               mode="edit"
             />
           ),
@@ -120,8 +135,9 @@ export const createShellRouter = (
   menu: Menu,
   routerBase: string,
   importer?: Importer,
-): ReturnType<typeof createBrowserRouter> =>
-  createBrowserRouter(
+): ReturnType<typeof createBrowserRouter> => {
+  const first = menu.items.find((entry) => entry.type !== 'link');
+  return createBrowserRouter(
     [
       {
         path: '/',
@@ -132,7 +148,15 @@ export const createShellRouter = (
             errorElement: <ScreenError />,
             children: [
               ...menu.items.flatMap((entry) => createEntryRoutes(entry, routerBase, importer)),
-              { index: true, element: <NotFound /> },
+              {
+                index: true,
+                element:
+                  first === undefined ? (
+                    <NotFound />
+                  ) : (
+                    <Navigate replace to={toRoutePath(first.url, routerBase)} />
+                  ),
+              },
               { path: '*', element: <NotFound /> },
             ],
           },
@@ -150,3 +174,4 @@ export const createShellRouter = (
       },
     },
   );
+};

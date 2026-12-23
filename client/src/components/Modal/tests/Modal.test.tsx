@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import Modal from '../Modal';
 
@@ -156,4 +156,115 @@ test('the plain close button asks _t for Admin.CLOSE', () => {
   );
   expect(screen.getByRole('button', { name: '[Admin.CLOSE]' })).toBeTruthy();
   expect(stub).toHaveBeenCalledWith('Admin.CLOSE', 'Close');
+});
+
+const OPEN = 'Open';
+
+const OpenHarness = () => {
+  const [isOpen, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        {OPEN}
+      </button>
+      <Modal isOpen={isOpen} fade={false} title={titleText} onClosed={() => setOpen(false)}>
+        {contentText}
+      </Modal>
+    </>
+  );
+};
+
+// user-event sends keyCode 0 and reactstrap closes on keyCode 27, so the key press is fired by hand
+const pressEscape = () =>
+  fireEvent.keyUp(document.activeElement!, { key: 'Escape', code: 'Escape', keyCode: 27 });
+
+const isFocusInsideDialog = () => screen.getByRole('dialog').contains(document.activeElement);
+
+test('fade false renders the dialog without the fade class, and the default keeps it', () => {
+  render(
+    <Modal {...baseProps()} fade={false}>
+      {contentText}
+    </Modal>,
+  );
+  const withoutFade = screen.getByRole('dialog');
+  expect(withoutFade.classList.contains('modal')).toBe(true);
+  expect(withoutFade.classList.contains('fade')).toBe(false);
+  cleanup();
+  render(<Modal {...baseProps()}>{contentText}</Modal>);
+  expect(screen.getByRole('dialog').classList.contains('fade')).toBe(true);
+});
+
+test('focus moved outside the open dialog is pulled back inside it', () => {
+  const outsideLabel = 'Outside';
+  const insideLabel = 'Inside';
+  render(
+    <>
+      <button type="button">{outsideLabel}</button>
+      <Modal {...baseProps()} fade={false}>
+        <button type="button">{insideLabel}</button>
+      </Modal>
+    </>,
+  );
+  const outside = screen.getByRole('button', { name: 'Outside' });
+  act(() => outside.focus());
+  expect(document.activeElement).not.toBe(outside);
+  expect(isFocusInsideDialog()).toBe(true);
+});
+
+test.each([
+  { name: 'no fade prop', props: {}, fade: 'true' },
+  { name: 'fade false', props: { fade: false }, fade: 'false' },
+])(
+  'a custom ModalComponent receives fade, trapFocus and returnFocusAfterClose with $name',
+  ({ props, fade }) => {
+    render(
+      <Modal {...baseProps()} {...props} ModalComponent={printProps('Custom Modal Component')}>
+        {contentText}
+      </Modal>,
+    );
+    for (const text of [`fade: ${fade}`, 'trapFocus: true', 'returnFocusAfterClose: true']) {
+      expect(screen.getByText(text)).toBeTruthy();
+    }
+  },
+);
+
+test('focus is inside the dialog once it opens', async () => {
+  render(<OpenHarness />);
+  const open = screen.getByRole('button', { name: OPEN });
+  await userEvent.setup().click(open);
+  expect(isFocusInsideDialog()).toBe(true);
+  expect(document.activeElement).not.toBe(open);
+});
+
+test('Escape calls onClosed', () => {
+  const props = baseProps();
+  render(
+    <Modal {...props} fade={false}>
+      {contentText}
+    </Modal>,
+  );
+  expect(isFocusInsideDialog()).toBe(true);
+  pressEscape();
+  expect(props.onClosed).toHaveBeenCalledTimes(1);
+});
+
+test('focus returns to the trigger after the dialog closes', async () => {
+  const user = userEvent.setup();
+  render(<OpenHarness />);
+  const open = screen.getByRole('button', { name: OPEN });
+  await user.click(open);
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }));
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(open);
+  });
+});
+
+test('the dialog is named by its title', () => {
+  render(
+    <Modal {...baseProps()} fade={false}>
+      {contentText}
+    </Modal>,
+  );
+  expect(screen.getByRole('dialog', { name: titleText })).toBeTruthy();
 });

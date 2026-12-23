@@ -114,6 +114,9 @@ trait ContractAssertions
         if ($key === 'csrfToken' || $key === 'etag') {
             return "<$key>";
         }
+        if ($key === 'logoutUrl') {
+            return preg_replace('/SecurityID=[^&#]*/', 'SecurityID=<SecurityID>', $value);
+        }
         if (preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/', $value)) {
             return '2000-01-01 00:00:00';
         }

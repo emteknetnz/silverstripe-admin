@@ -1,9 +1,30 @@
+#shell-root {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .admin-shell {
   display: flex;
   min-height: 100vh;
 }
 
+/* The user area above the menu */
+.admin-shell__side {
+  flex: 0 0 12rem;
+  background: var(--ss-color-surface);
+  border-right: 1px solid var(--ss-color-border);
+}
+
+.admin-shell__user {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ss-space-2);
+  padding: var(--ss-space-3);
+  border-bottom: 1px solid var(--ss-color-border);
+}
+
 .admin-shell__screen {
   flex: 1 1 auto;
+  min-width: 0;
   padding: var(--ss-space-3);
 }

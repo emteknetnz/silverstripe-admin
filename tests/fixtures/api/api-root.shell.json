@@ -6,7 +6,12 @@
     "absoluteBaseUrl": "http://localhost",
     "adminUrl": "admin",
     "environment": "dev",
-    "debugging": true
+    "debugging": true,
+    "member": {
+      "id": 1,
+      "name": ""
+    },
+    "logoutUrl": "/Security/logout?SecurityID=<SecurityID>"
   },
   "modules": {
     "assets": {

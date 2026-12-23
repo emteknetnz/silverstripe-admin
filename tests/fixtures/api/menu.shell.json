@@ -8,7 +8,8 @@
       "resources": [
         {
           "name": "pages",
-          "title": "Page",
+          "title": "Pages",
+          "singular": "Page",
           "module": "cms"
         }
       ]
@@ -21,7 +22,8 @@
       "resources": [
         {
           "name": "files",
-          "title": "File",
+          "title": "Files",
+          "singular": "File",
           "module": "assets"
         }
       ]
@@ -35,6 +37,7 @@
         {
           "name": "reports",
           "title": "Reports",
+          "singular": "Reports",
           "module": "reports"
         }
       ]
@@ -48,16 +51,19 @@
         {
           "name": "members",
           "title": "Users",
+          "singular": "Member",
           "module": "framework"
         },
         {
           "name": "groups",
           "title": "Groups",
+          "singular": "Group",
           "module": "framework"
         },
         {
           "name": "permission-roles",
           "title": "Roles",
+          "singular": "Role",
           "module": "framework"
         }
       ]
@@ -70,7 +76,8 @@
       "resources": [
         {
           "name": "pages",
-          "title": "Page",
+          "title": "Pages",
+          "singular": "Page",
           "module": "cms"
         }
       ]
@@ -84,11 +91,13 @@
         {
           "name": "fields-records",
           "title": "Fields Records",
+          "singular": "Fields Record",
           "module": "admin"
         },
         {
           "name": "fields-layout-records",
           "title": "Fields Layout Records",
+          "singular": "Fields Layout Record",
           "module": "admin"
         }
       ]
@@ -101,7 +110,8 @@
       "resources": [
         {
           "name": "site-config",
-          "title": "Site Config",
+          "title": "Site Configs",
+          "singular": "Site Config",
           "module": "siteconfig"
         }
       ]

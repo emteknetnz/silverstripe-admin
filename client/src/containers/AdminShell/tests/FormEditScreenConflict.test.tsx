@@ -65,6 +65,7 @@ const open = async (overrides: Answers = {}, extra?: Parameters<typeof renderEdi
 };
 
 const saveButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
+const cannotSave = (button: HTMLElement) => button.getAttribute('aria-disabled') === 'true';
 
 const type = (box: HTMLElement, value: string) => fireEvent.change(box, { target: { value } });
 
@@ -93,7 +94,7 @@ test('a 412 shows the conflict alert with Reload and Overwrite and keeps the edi
   expect(within(alert).getByRole('button', { name: 'Reload' })).toBeTruthy();
   expect(within(alert).getByRole('button', { name: 'Overwrite' })).toBeTruthy();
   expect(titleBox.value).toBe('Typed title');
-  expect(saveButton().disabled).toBe(false);
+  expect(cannotSave(saveButton())).toBe(false);
   expect(screen.getByText('registry dirty')).toBeTruthy();
   expect(screen.queryByText('Saved')).toBeNull();
   expect(onSaved).not.toHaveBeenCalled();
@@ -171,7 +172,7 @@ test('Overwrite reads the record for its current token and sends the edits again
   expect(reads).toHaveLength(1);
   expect(conflictAlert()).toBeNull();
   await waitFor(() => expect(titleBox.value).toBe(PATCHED.Title));
-  expect(saveButton().disabled).toBe(true);
+  expect(cannotSave(saveButton())).toBe(true);
   expect(onSaved).toHaveBeenCalledTimes(1);
   expect(onSaved).toHaveBeenCalledWith(saved);
 });
@@ -207,7 +208,7 @@ test('Reload refetches the schema and the record, resets the form and takes the 
     ),
   );
   expect(conflictAlert()).toBeNull();
-  expect(saveButton().disabled).toBe(true);
+  expect(cannotSave(saveButton())).toBe(true);
   expect(screen.getByText('registry clean')).toBeTruthy();
   expect(api.callsTo('GET', SCHEMA_URL)).toHaveLength(2);
   expect(api.callsTo('GET', RECORD_URL)).toHaveLength(2);

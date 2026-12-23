@@ -5,8 +5,10 @@ import { readFixture } from '../../../../contract/tests/readFixture';
 import type { PagedList } from '../../../../contract/types';
 import {
   FIELDS,
+  LAYOUTS,
   RECORDS,
   addressOf,
+  flush,
   installShell,
   json,
   resetShellDom,
@@ -20,20 +22,33 @@ afterEach(restoreShell);
 
 const RECORDS_PATH = addressOf(RECORDS);
 const RECORDS_ROUTE = `${FIELDS.url}${RECORDS}/`;
+const LAYOUTS_PATH = addressOf(LAYOUTS);
 const RECORDS_TITLE = FIELDS.resources?.[0].title;
+const LAYOUTS_TITLE = FIELDS.resources![1].title;
 const LIST = readFixture<PagedList>('paged-list.fields-records');
 const PAGED = { ...LIST, total: 45 };
+const [FIRST] = LIST.items;
 
 type Options = {
   answer?: (query: URLSearchParams) => PagedList;
+  onDelete?: () => void;
 };
 
 const boot = async (path: string, options: Options = {}) => {
   const shell = installShell(path);
   const requests: URL[] = [];
+  const layoutRequests: URL[] = [];
   const original = shell.fetchMock.getMockImplementation();
   shell.fetchMock.mockImplementation(async (input, init) => {
     const url = new URL(urlOf(input), 'http://x');
+    if (init?.method === 'DELETE' && url.pathname.startsWith(`${RECORDS_PATH}/`)) {
+      options.onDelete?.();
+      return new Response(null, { status: 204 });
+    }
+    if (url.pathname === LAYOUTS_PATH) {
+      layoutRequests.push(url);
+      return json(200, { ...LIST, offset: Number(url.searchParams.get('offset') ?? 0) });
+    }
     if (url.pathname !== RECORDS_PATH) {
       return original!(input, init);
     }
@@ -45,7 +60,7 @@ const boot = async (path: string, options: Options = {}) => {
   act(() => {
     bootShell();
   });
-  return { shell, requests };
+  return { shell, requests, layoutRequests };
 };
 
 const bodyRows = () =>
@@ -206,4 +221,198 @@ test('a full single page shows Showing 1 to 2 of 2 with both buttons disabled', 
   expect(isDisabled('Previous')).toBe(true);
   expect(isDisabled('Next')).toBe(true);
   expect(requests).toHaveLength(1);
+});
+
+test('a list opened at a URL with offset, sort and q requests that page, sort and search', async () => {
+  const { requests } = await boot(`${RECORDS_ROUTE}?offset=20&sort=-Title&q=widget`, {
+    answer: () => PAGED,
+  });
+  await waitForBodyRows();
+  const query = requests[0].searchParams;
+  expect(query.get('offset')).toBe('20');
+  expect(query.get('sort')).toBe('-Title');
+  expect(query.get('q')).toBe('widget');
+  expect(query.get('limit')).toBe('20');
+  for (const request of requests) {
+    expect(request.searchParams.get('offset')).not.toBe('0');
+  }
+  expect(screen.getByText('Showing 21 to 22 of 45')).toBeTruthy();
+  expect(headerOf('Title').getAttribute('aria-sort')).toBe('descending');
+  expect(screen.getByRole<HTMLInputElement>('searchbox', { name: 'Search' }).value).toBe('widget');
+  expect(isDisabled('Previous')).toBe(false);
+});
+
+test('Next and Previous write offset to the URL, and offset 0 is left out', async () => {
+  await boot(RECORDS_ROUTE, { answer: () => PAGED });
+  await waitForBodyRows();
+  expect(window.location.search).toBe('');
+  await click('Next');
+  await waitForLine('Showing 21 to 22 of 45');
+  expect(window.location.search).toBe('?offset=20');
+  expect(window.location.pathname).toBe(RECORDS_ROUTE);
+  await click('Previous');
+  await waitForLine('Showing 1 to 2 of 45');
+  expect(window.location.search).toBe('');
+});
+
+test('sorting and searching write sort and q to the URL and drop offset', async () => {
+  const { requests } = await boot(`${RECORDS_ROUTE}?offset=20`, { answer: () => PAGED });
+  await waitForBodyRows();
+  const params = () => new URLSearchParams(window.location.search);
+  await userEvent.click(within(headerOf('Title')).getByRole('button', { name: 'Title' }));
+  await waitFor(() => expect(lastOf(requests).searchParams.get('sort')).toBe('Title'));
+  expect(params().get('sort')).toBe('Title');
+  expect(params().get('offset')).toBeNull();
+  expect(params().get('q')).toBeNull();
+  expect(lastOf(requests).searchParams.get('offset')).toBe('0');
+  await search('lamp');
+  await waitFor(() => expect(lastOf(requests).searchParams.get('q')).toBe('lamp'));
+  expect(params().get('q')).toBe('lamp');
+  expect(params().get('sort')).toBe('Title');
+  expect(params().get('offset')).toBeNull();
+  expect(lastOf(requests).searchParams.get('offset')).toBe('0');
+  await userEvent.clear(screen.getByRole('searchbox', { name: 'Search' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Search' }));
+  await waitFor(() => expect(lastOf(requests).searchParams.has('q')).toBe(false));
+  expect(params().get('q')).toBeNull();
+  expect(params().get('sort')).toBe('Title');
+  expect(lastOf(requests).searchParams.get('offset')).toBe('0');
+});
+
+test('a page change replaces the history entry instead of adding one', async () => {
+  await boot(RECORDS_ROUTE, { answer: () => PAGED });
+  await waitForBodyRows();
+  const { length } = window.history;
+  await click('Next');
+  await waitFor(() => expect(window.location.search).toBe('?offset=20'));
+  await userEvent.click(within(headerOf('Title')).getByRole('button', { name: 'Title' }));
+  await waitFor(() => expect(window.location.search).toContain('sort=Title'));
+  expect(window.history.length).toBe(length);
+});
+
+test('deleting the only row on the last page requests the page before', async () => {
+  let isDeleted = false;
+  const offsetsAfterDelete: string[] = [];
+  const { requests } = await boot(`${RECORDS_ROUTE}?offset=20`, {
+    onDelete: () => {
+      isDeleted = true;
+    },
+    answer: (query) => {
+      const offset = query.get('offset');
+      if (isDeleted) {
+        offsetsAfterDelete.push(String(offset));
+      }
+      if (offset === '0') {
+        return { ...LIST, total: 20 };
+      }
+      return isDeleted ? { ...LIST, items: [], total: 20 } : { ...LIST, items: [FIRST], total: 21 };
+    },
+  });
+  await waitForBodyRows(1);
+  await waitForLine('Showing 21 to 21 of 21');
+  const [row] = bodyRows();
+  await userEvent.click(within(row).getByRole('button', { name: 'Delete' }));
+  await userEvent.click(within(row).getByRole('button', { name: 'Confirm delete' }));
+  await waitForLine('Showing 1 to 2 of 20');
+  expect(offsetsAfterDelete).toEqual(['20', '0']);
+  expect(lastOf(requests).searchParams.get('offset')).toBe('0');
+  expect(window.location.search).toBe('');
+  expect(screen.queryByText('No items')).toBeNull();
+  expect(bodyRows()).toHaveLength(2);
+  expect(isDisabled('Previous')).toBe(true);
+});
+
+test('an offset past the end of the list steps back to the last page with items', async () => {
+  const { requests } = await boot(`${RECORDS_ROUTE}?offset=100`, {
+    answer: (query) => (query.get('offset') === '100' ? { ...LIST, items: [], total: 45 } : PAGED),
+  });
+  await waitForLine('Showing 41 to 42 of 45');
+  expect(requests.map((request) => request.searchParams.get('offset'))).toEqual(['100', '40']);
+  expect(window.location.search).toBe('?offset=40');
+  expect(isDisabled('Next')).toBe(true);
+  expect(isDisabled('Previous')).toBe(false);
+});
+
+test('another resource list starts clean after a paged, sorted search', async () => {
+  const { layoutRequests } = await boot(RECORDS_ROUTE, { answer: () => PAGED });
+  await waitForBodyRows();
+  await userEvent.click(within(headerOf('Title')).getByRole('button', { name: 'Title' }));
+  await search('lamp');
+  await click('Next');
+  await waitForLine('Showing 21 to 22 of 45');
+  const tabs = screen.getByRole('navigation', { name: 'Resources' });
+  await userEvent.click(within(tabs).getByRole('link', { name: LAYOUTS_TITLE }));
+  await screen.findByRole('table', { name: LAYOUTS_TITLE });
+  const query = layoutRequests[0].searchParams;
+  expect(query.get('offset')).toBe('0');
+  expect(query.has('sort')).toBe(false);
+  expect(query.has('q')).toBe(false);
+  expect(screen.getByRole<HTMLInputElement>('searchbox', { name: 'Search' }).value).toBe('');
+  expect(window.location.search).toBe('');
+  for (const header of screen.getAllByRole('columnheader')) {
+    if (header.hasAttribute('aria-sort')) {
+      expect(header.getAttribute('aria-sort')).toBe('none');
+    }
+  }
+});
+
+test('an empty list past the first page with total 0 stays where it is', async () => {
+  const { requests } = await boot(`${RECORDS_ROUTE}?offset=20`, {
+    answer: () => ({ ...LIST, items: [], total: 0 }),
+  });
+  await waitForBodyRows(1);
+  await flush();
+  await flush();
+  expect(requests).toHaveLength(1);
+  expect(requests[0].searchParams.get('offset')).toBe('20');
+  expect(
+    within(bodyRows()[0])
+      .getAllByRole('cell')
+      .map((cell) => cell.textContent),
+  ).toEqual(['No items']);
+  expect(window.location.search).toBe('?offset=20');
+});
+
+test('an empty answer whose total is not past the offset stays where it is', async () => {
+  const { requests } = await boot(`${RECORDS_ROUTE}?offset=20`, {
+    answer: () => ({ ...LIST, items: [], total: 21 }),
+  });
+  await waitForBodyRows(1);
+  await flush();
+  await flush();
+  expect(requests).toHaveLength(1);
+  expect(screen.getByText('No items')).toBeTruthy();
+  expect(window.location.search).toBe('?offset=20');
+});
+
+const buttonNamed = (name: string) => screen.getByRole('button', { name });
+
+test('clicking Next to the last page leaves focus on Previous', async () => {
+  await boot(RECORDS_ROUTE, { answer: () => PAGED });
+  await waitForBodyRows();
+  await click('Next');
+  await waitForLine('Showing 21 to 22 of 45');
+  await click('Next');
+  await waitForLine('Showing 41 to 42 of 45');
+  expect(isDisabled('Next')).toBe(true);
+  await waitFor(() => expect(document.activeElement).toBe(buttonNamed('Previous')));
+});
+
+test('clicking Previous to the first page leaves focus on Next', async () => {
+  await boot(`${RECORDS_ROUTE}?offset=20`, { answer: () => PAGED });
+  await waitForLine('Showing 21 to 22 of 45');
+  await click('Previous');
+  await waitForLine('Showing 1 to 2 of 45');
+  expect(isDisabled('Previous')).toBe(true);
+  await waitFor(() => expect(document.activeElement).toBe(buttonNamed('Next')));
+});
+
+test('a page change that leaves the clicked button enabled keeps focus on it', async () => {
+  await boot(RECORDS_ROUTE, { answer: () => PAGED });
+  await waitForBodyRows();
+  await click('Next');
+  await waitForLine('Showing 21 to 22 of 45');
+  await flush();
+  expect(isDisabled('Next')).toBe(false);
+  expect(document.activeElement).toBe(buttonNamed('Next'));
 });

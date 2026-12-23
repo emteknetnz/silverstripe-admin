@@ -124,6 +124,9 @@
         "className": {
           "type": "string"
         },
+        "title": {
+          "type": "string"
+        },
         "can": {
           "type": "object",
           "additionalProperties": {

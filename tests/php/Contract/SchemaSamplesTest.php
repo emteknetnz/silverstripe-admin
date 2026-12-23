@@ -136,6 +136,22 @@ class SchemaSamplesTest extends SapphireTest
                 'file' => 'invalid.required.column-missing-sortable.json',
                 'expected' => [['required', '/modules/cms/resources/pages/columns/0']],
             ],
+            'config missing member' => [
+                'file' => 'invalid.required.config-missing-member.json',
+                'expected' => [['required', '/config']],
+            ],
+            'config missing logout url' => [
+                'file' => 'invalid.required.config-missing-logout-url.json',
+                'expected' => [['required', '/config']],
+            ],
+            'member missing id' => [
+                'file' => 'invalid.required.member-missing-id.json',
+                'expected' => [['required', '/config/member']],
+            ],
+            'member missing name' => [
+                'file' => 'invalid.required.member-missing-name.json',
+                'expected' => [['required', '/config/member']],
+            ],
             'resource missing extensions' => [
                 'file' => 'invalid.required.resource-missing-extensions.json',
                 'expected' => [['required', '/modules/cms/resources/pages']],
@@ -157,6 +173,26 @@ class SchemaSamplesTest extends SapphireTest
         $result = (new ContractValidator())->validate($json, 'menu');
         $this->assertSame(
             [['required', '/items/0/resources/0']],
+            array_map(fn (array $error) => [$error['keyword'], $error['path']], $result)
+        );
+    }
+
+    public function testMenuResourceMissingSingularSample(): void
+    {
+        $json = file_get_contents(self::getSamplesDir() . '/menu/invalid.required.resource-missing-singular.json');
+        $result = (new ContractValidator())->validate($json, 'menu');
+        $this->assertSame(
+            [['required', '/items/0/resources/0']],
+            array_map(fn (array $error) => [$error['keyword'], $error['path']], $result)
+        );
+    }
+
+    public function testRecordMissingTitleSample(): void
+    {
+        $json = file_get_contents(self::getSamplesDir() . '/record/invalid.required.missing-title.json');
+        $result = (new ContractValidator())->validate($json, 'record');
+        $this->assertSame(
+            [['required', '/meta']],
             array_map(fn (array $error) => [$error['keyword'], $error['path']], $result)
         );
     }

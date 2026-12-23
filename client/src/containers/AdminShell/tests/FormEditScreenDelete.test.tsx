@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
 import type { ApiRecord } from '../../../contract/types';
 import { ROOT, flush } from '../../../esm/tests/shellHarness';
@@ -105,4 +106,60 @@ test('a confirmed Delete sends DELETE, clears the dirty flag, then calls onDelet
   expect(deletes[0].headers.get('X-SecurityID')).toBe(ROOT.csrfToken);
   expect(api.callsTo('PATCH', RECORD_URL)).toEqual([]);
   expect(onSaved).not.toHaveBeenCalled();
+});
+
+// user-event sends keyCode 0 and reactstrap closes on keyCode 27, so the key press is fired by hand
+const pressEscape = () =>
+  fireEvent.keyUp(document.activeElement!, { key: 'Escape', code: 'Escape', keyCode: 27 });
+
+const waitForFocusInDialog = (dialog: HTMLElement) =>
+  waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+
+test('the delete dialog takes focus, and Cancel returns focus to the Delete button', async () => {
+  const { api } = await open();
+  const user = userEvent.setup();
+  const deleteButton = screen.getByRole('button', { name: 'Delete' });
+  await user.click(deleteButton);
+  const dialog = await screen.findByRole('dialog');
+  await waitForFocusInDialog(dialog);
+  await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(deleteButton);
+  });
+  expect(api.calls.filter((call) => call.method === 'DELETE')).toEqual([]);
+});
+
+test('Escape cancels the delete dialog and sends nothing', async () => {
+  const onDeleted = vi.fn();
+  const { api } = await open({}, undefined, onDeleted);
+  const user = userEvent.setup();
+  const deleteButton = screen.getByRole('button', { name: 'Delete' });
+  await user.click(deleteButton);
+  await waitForFocusInDialog(await screen.findByRole('dialog'));
+  pressEscape();
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(deleteButton);
+  });
+  expect(api.calls.filter((call) => call.method === 'DELETE')).toEqual([]);
+  expect(onDeleted).not.toHaveBeenCalled();
+});
+
+test('the delete dialog close button cancels and sends nothing', async () => {
+  const onDeleted = vi.fn();
+  const { api } = await open({}, undefined, onDeleted);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('button', { name: 'Delete' }));
+  const dialog = await screen.findByRole('dialog');
+  await user.click(within(dialog).getByRole('button', { name: 'Close' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(api.calls.filter((call) => call.method === 'DELETE')).toEqual([]);
+  expect(onDeleted).not.toHaveBeenCalled();
+});
+
+test('the delete dialog is named by its title', async () => {
+  await open();
+  fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+  expect(await screen.findByRole('dialog', { name: 'Delete record' })).toBeTruthy();
 });

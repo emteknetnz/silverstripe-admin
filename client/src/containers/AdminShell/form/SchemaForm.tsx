@@ -6,7 +6,6 @@ import type { Importer } from '../../../lib/modules/moduleLoader';
 import FormAlert from '../../../components/FormAlert/FormAlert';
 import { FieldComponent } from '../FieldComponent';
 import { FormFieldHolder } from './FormFieldHolder';
-import './SchemaForm.css';
 
 export type SchemaFormProps = { schema: FormSchemaAnswer; importer?: Importer };
 

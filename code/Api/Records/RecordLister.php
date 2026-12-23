@@ -186,6 +186,8 @@ class RecordLister
         // Jig sabotage switch, removed before the pull requests (see Sabotage)
         $hasHook = !Sabotage::isOn('list-skips-filter') && $singleton->hasMethod('filterApiViewable');
         $columns = (array) Config::inst()->get($entry->getClassName(), 'api_view_columns');
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
+        $showsHidden = Sabotage::isOn('list-shows-hidden-row');
         $ids = [];
         for ($rawOffset = 0;; $rawOffset += RecordLister::BATCH_SIZE) {
             $batchList = $list->limit(RecordLister::BATCH_SIZE, $rawOffset);
@@ -195,7 +197,7 @@ class RecordLister
                 // The hook decides which rows are visible, the list keeps its own order
                 $viewable = array_flip(array_map('intval', $singleton->filterApiViewable($served, $member)));
                 foreach ($served as $row) {
-                    if (isset($viewable[(int) $row['ID']])) {
+                    if ($showsHidden || isset($viewable[(int) $row['ID']])) {
                         $ids[] = (int) $row['ID'];
                     }
                 }
@@ -203,9 +205,9 @@ class RecordLister
             } else {
                 $batch = $batchList->toArray();
                 $served = array_filter($batch, fn (DataObject $record) => $entry->isServedClassName($record->ClassName));
-                $viewable = array_filter($served, function (DataObject $record) use ($ownerRelation, $member) {
+                $viewable = array_filter($served, function (DataObject $record) use ($ownerRelation, $member, $showsHidden) {
                     $source = $ownerRelation === '' ? $record : $record->getComponent($ownerRelation);
-                    return $source->exists() && $source->canView($member);
+                    return $source->exists() && ($showsHidden || $source->canView($member));
                 });
                 foreach ($viewable as $record) {
                     $ids[] = (int) $record->ID;

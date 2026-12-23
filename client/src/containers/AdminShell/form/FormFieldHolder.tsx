@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { NullableText } from '../../../contract/types';
 import { PlainOrHtml } from '../../../components/ServerHtml/ServerHtml';
-import './FormFieldHolder.css';
 
 export type FormFieldHolderProps = {
   id: string;

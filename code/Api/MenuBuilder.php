@@ -95,6 +95,7 @@ class MenuBuilder
                 $resources[] = [
                     'name' => $entry->getResourceName(),
                     'title' => (string) $spec['title'],
+                    'singular' => (string) singleton($entry->getClassName())->i18n_singular_name(),
                     'module' => $entry->getModule(),
                 ];
             }
@@ -111,7 +112,8 @@ class MenuBuilder
             if ($entry) {
                 $resources[] = [
                     'name' => $entry->getResourceName(),
-                    'title' => (string) singleton($entry->getClassName())->i18n_singular_name(),
+                    'title' => (string) singleton($entry->getClassName())->i18n_plural_name(),
+                    'singular' => (string) singleton($entry->getClassName())->i18n_singular_name(),
                     'module' => $entry->getModule(),
                 ];
                 continue;
@@ -119,7 +121,8 @@ class MenuBuilder
             $handlerClass = ModuleRouteRegistry::singleton()->findResourceHandler($module, $name);
             $handler = $handlerClass ? Injector::inst()->get($handlerClass) : null;
             if ($handler instanceof TitledResourceHandler) {
-                $resources[] = ['name' => $name, 'title' => $handler->getResourceTitle(), 'module' => $module];
+                $title = $handler->getResourceTitle();
+                $resources[] = ['name' => $name, 'title' => $title, 'singular' => $title, 'module' => $module];
             }
         }
         return $resources;

@@ -1,0 +1,32 @@
+.resource-tabs {
+  margin-bottom: var(--ss-space-3);
+}
+
+.resource-tabs__list {
+  display: flex;
+  gap: var(--ss-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resource-tabs__link {
+  display: block;
+  padding: var(--ss-space-2) var(--ss-space-3);
+  border-radius: var(--ss-radius);
+  color: var(--ss-color-text);
+  text-decoration: none;
+
+  &:hover {
+    background: var(--ss-color-bg);
+  }
+
+  &:focus-visible {
+    outline: var(--ss-focus-ring);
+  }
+
+  &[aria-current='page'] {
+    background: var(--ss-color-primary);
+    color: var(--ss-color-primary-contrast);
+  }
+}

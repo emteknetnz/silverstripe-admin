@@ -14,6 +14,11 @@ export interface ApiRoot {
     adminUrl: string;
     environment: string;
     debugging: boolean;
+    member: {
+      id: number;
+      name: string;
+    };
+    logoutUrl: string;
   };
   modules: {
     [k: string]: {
@@ -106,6 +111,7 @@ export interface LightItem {
 
 export interface Meta {
   className?: string;
+  title?: string;
   can?: {
     [k: string]: boolean;
   };
@@ -357,6 +363,7 @@ export interface MenuEntry {
 export interface MenuResource {
   name: string;
   title: string;
+  singular: string;
   module: string;
 }
 

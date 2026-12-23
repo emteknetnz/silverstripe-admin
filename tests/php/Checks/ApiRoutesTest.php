@@ -381,7 +381,12 @@ class ApiRoutesTest extends SapphireTest
         $this->assertSame($writesLive, $found['writesLive']);
         $this->assertFalse($found['list']);
         if ($isBatch) {
-            $this->assertSame(['ids' => [6]], $found['body']);
+            $this->assertSame([6], $found['body']['ids']);
+            if (str_ends_with($label, ':move')) {
+                $this->assertArrayHasKey('ParentID', $found['body']);
+            } else {
+                $this->assertSame(['ids' => [6]], $found['body']);
+            }
         } elseif (str_ends_with($label, ':move')) {
             $this->assertIsArray($found['body']);
             $this->assertArrayHasKey('ParentID', $found['body']);
@@ -409,7 +414,10 @@ class ApiRoutesTest extends SapphireTest
             } else {
                 continue;
             }
-            if ($expected !== null) {
+            if ($expected !== null && $matches[2] === 'set-password') {
+                $this->assertSame($expected['ids'], $route['body']['ids']);
+                $this->assertIsString($route['body']['new']);
+            } elseif ($expected !== null) {
                 $this->assertSame($expected, $route['body']);
             }
             $this->assertFalse($route['list']);

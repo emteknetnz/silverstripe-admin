@@ -27,9 +27,33 @@
         },
         "debugging": {
           "type": "boolean"
+        },
+        "member": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": ["id", "name"],
+          "additionalProperties": false
+        },
+        "logoutUrl": {
+          "type": "string"
         }
       },
-      "required": ["baseUrl", "absoluteBaseUrl", "adminUrl", "environment", "debugging"],
+      "required": [
+        "baseUrl",
+        "absoluteBaseUrl",
+        "adminUrl",
+        "environment",
+        "debugging",
+        "member",
+        "logoutUrl"
+      ],
       "additionalProperties": false
     },
     "modules": {

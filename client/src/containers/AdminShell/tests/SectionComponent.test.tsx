@@ -5,12 +5,14 @@ import { expectConsole } from '../../../../../../../../tests/setup/console-guard
 import {
   FIELDS,
   PAGES,
+  ROOT,
   ROUTER_BASE,
   installShell,
   resetShellDom,
   restoreShell,
 } from '../../../esm/tests/shellHarness';
 import type { Menu, MenuEntry } from '../../../contract/types';
+import { ApiRootContext } from '../ApiRootContext';
 import { ToastsProvider } from '../../ToastsContainer/ToastsContainer';
 import { createShellRouter } from '../routes';
 
@@ -44,12 +46,14 @@ const renderAt = (
 ) => {
   installShell(path);
   render(
-    <ToastsProvider>
-      <RouterProvider
-        router={createShellRouter(makeMenu(reportsFile), ROUTER_BASE, importer)}
-        future={{ v7_startTransition: true }}
-      />
-    </ToastsProvider>,
+    <ApiRootContext.Provider value={ROOT}>
+      <ToastsProvider>
+        <RouterProvider
+          router={createShellRouter(makeMenu(reportsFile), ROUTER_BASE, importer)}
+          future={{ v7_startTransition: true }}
+        />
+      </ToastsProvider>
+    </ApiRootContext.Provider>,
   );
 };
 

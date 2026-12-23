@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- the edit form's save, error and focus behaviour is one screen, tested in one file */
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { expectConsole } from '../../../../../../../../tests/setup/console-guard';
@@ -61,6 +62,7 @@ const open = async (overrides: Answers = {}, extra?: Parameters<typeof renderEdi
 };
 
 const saveButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
+const cannotSave = (button: HTMLElement) => button.getAttribute('aria-disabled') === 'true';
 
 const type = (box: HTMLElement, value: string) => fireEvent.change(box, { target: { value } });
 
@@ -92,13 +94,13 @@ test('the first values come from the schema state, not the record', async () => 
   expect(screen.queryByDisplayValue('Title from the record')).toBeNull();
 });
 
-test('Save is disabled while the form is clean and enabled once a field changes', async () => {
+test('Save cannot save while the form is clean and can once a field changes', async () => {
   const { titleBox } = await open();
   expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(1);
-  expect(saveButton().disabled).toBe(true);
+  expect(cannotSave(saveButton())).toBe(true);
   type(titleBox, 'Typed title');
   expect(screen.getAllByRole('button', { name: 'Save' })).toHaveLength(1);
-  expect(saveButton().disabled).toBe(false);
+  expect(cannotSave(saveButton())).toBe(false);
 });
 
 test('a save sends PATCH with only the dirty fields and the schema etag in If-Match', async () => {
@@ -127,7 +129,7 @@ test('the next save sends the etag of the last PATCH response', async () => {
   type(titleBox, 'One');
   fireEvent.click(saveButton());
   await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
-  await waitFor(() => expect(saveButton().disabled).toBe(true));
+  await waitFor(() => expect(cannotSave(saveButton())).toBe(true));
   type(titleBox, 'Two');
   fireEvent.click(saveButton());
   await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(2));
@@ -135,16 +137,19 @@ test('the next save sends the etag of the last PATCH response', async () => {
   expect(first.headers.get('If-Match')).toBe('"schema-etag"');
   expect(second.headers.get('If-Match')).toBe('"patched-etag"');
   expect(second.body).toEqual({ Title: 'Two' });
-  await waitFor(() => expect(saveButton().disabled).toBe(true));
+  await waitFor(() => expect(cannotSave(saveButton())).toBe(true));
 });
 
-test('Save is disabled while a save is in flight', async () => {
+test('Save cannot save while a save is in flight', async () => {
   const { pending, release } = defer();
   const { api, titleBox } = await open({ [PATCH_RECORD]: () => pending });
   type(titleBox, 'Typed title');
   fireEvent.click(saveButton());
   await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
-  expect(saveButton().disabled).toBe(true);
+  expect(cannotSave(saveButton())).toBe(true);
+  fireEvent.click(saveButton());
+  await flush();
+  expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1);
   expect(titleBox.value).toBe('Typed title');
   await act(async () => {
     release(new Response(JSON.stringify(PATCHED), { status: 200 }));
@@ -201,7 +206,7 @@ test('a 422 puts the field message on its field and the rest above the form, kee
   expect(alert.textContent).toContain('The record could not be saved.');
   expect(alert.contains(titleBox)).toBe(false);
   expect(titleBox.value).toBe('Typed title');
-  expect(saveButton().disabled).toBe(false);
+  expect(cannotSave(saveButton())).toBe(false);
   expect(screen.queryByText('Saved')).toBeNull();
   expect(onSaved).not.toHaveBeenCalled();
 });
@@ -314,7 +319,7 @@ test('window focus and reconnect do not refetch or reset the edit form', async (
   await flush();
   expect(api.calls).toHaveLength(before);
   expect(titleBox.value).toBe('Typed title');
-  expect(saveButton().disabled).toBe(false);
+  expect(cannotSave(saveButton())).toBe(false);
 });
 
 test('a read-only field is never sent', async () => {
@@ -344,4 +349,112 @@ test('an edit save invalidates the list queries of the record list', async () =>
   fireEvent.click(saveButton());
   await screen.findByText('Saved');
   await screen.findByText('list reads 2');
+});
+
+const NEEDS_ATTENTION = 'Some fields need attention.';
+
+const fieldItem = (field: string, value: string) =>
+  withIds([{ ...VALIDATION.errors[0], field, value }])[0];
+
+const formItem = () => {
+  const { field: omitted, ...item } = {
+    ...withIds(VALIDATION.errors)[0],
+    id: 2,
+    value: 'The record could not be saved.',
+  };
+  expect(omitted).toBe('Title');
+  return item;
+};
+
+test('a 422 with only a Title field error leaves focus on Title and announces it', async () => {
+  const { api, titleBox } = await open({ [PATCH_RECORD]: answer(VALIDATION, 422) });
+  type(titleBox, 'Typed title');
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(document.activeElement).toBe(titleBox));
+  expect(titleBox.getAttribute('aria-invalid')).toBe('true');
+  expect(screen.getByText(NEEDS_ATTENTION).closest('[role="status"]')).not.toBeNull();
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1);
+});
+
+test('a 422 with only a form-level error focuses the error list', async () => {
+  const { titleBox } = await open({
+    [PATCH_RECORD]: answer({ ...VALIDATION, errors: [formItem()] }, 422),
+  });
+  type(titleBox, 'Typed title');
+  fireEvent.click(saveButton());
+  await screen.findByText('The record could not be saved.');
+  const alert = screen.getByRole('alert');
+  await waitFor(() => expect(document.activeElement).toBe(alert));
+  expect(alert.getAttribute('tabindex')).toBe('-1');
+  expect(alert.textContent).toContain('The record could not be saved.');
+  expect(screen.queryByText(NEEDS_ATTENTION)).toBeNull();
+  expect(titleBox.getAttribute('aria-invalid')).toBe('false');
+});
+
+test('after a successful save focus stays on Save, which cannot save', async () => {
+  const { titleBox } = await open({ [PATCH_RECORD]: answer(PATCHED) });
+  type(titleBox, 'Typed title');
+  saveButton().focus();
+  fireEvent.click(saveButton());
+  await screen.findByText('Saved');
+  await waitFor(() => expect(saveButton().getAttribute('aria-disabled')).toBe('true'));
+  expect(document.activeElement).toBe(saveButton());
+  expect(saveButton().hasAttribute('disabled')).toBe(false);
+});
+
+test('a click on Save while it cannot save sends nothing', async () => {
+  const { api } = await open();
+  expect(saveButton().getAttribute('aria-disabled')).toBe('true');
+  expect(saveButton().hasAttribute('disabled')).toBe(false);
+  fireEvent.click(saveButton());
+  await flush();
+  expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(0);
+  expect(screen.queryByText('Saved')).toBeNull();
+});
+
+test('a 422 with a field error and a form-level error focuses the field and leaves the live region empty', async () => {
+  const { titleBox } = await open({
+    [PATCH_RECORD]: answer(
+      { ...VALIDATION, errors: [withIds(VALIDATION.errors)[0], formItem()] },
+      422,
+    ),
+  });
+  type(titleBox, 'Typed title');
+  fireEvent.click(saveButton());
+  await screen.findByText('The record could not be saved.');
+  await waitFor(() => expect(document.activeElement).toBe(titleBox));
+  expect(screen.queryByText(NEEDS_ATTENTION)).toBeNull();
+});
+
+test('with field errors on Description and Title, focus goes to the first invalid control in document order', async () => {
+  const items = [fieldItem('Description', 'Description is wrong'), VALIDATION.errors[0]];
+  const { titleBox } = await open({
+    [PATCH_RECORD]: answer({ ...VALIDATION, errors: withIds(items) }, 422),
+  });
+  type(titleBox, 'Typed title');
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(document.activeElement).toBe(titleBox));
+  expect(
+    screen.getByRole('textbox', { name: DESCRIPTION.title }).getAttribute('aria-invalid'),
+  ).toBe('true');
+  expect(screen.getByText(NEEDS_ATTENTION).closest('[role="status"]')).not.toBeNull();
+});
+
+test('the live region is in the save bar and empty before any save, and the next submit empties it', async () => {
+  let patches = 0;
+  const { titleBox } = await open({
+    [PATCH_RECORD]: () => (++patches === 1 ? answer(VALIDATION, 422)() : answer(PATCHED)()),
+  });
+  const region = saveButton().parentElement!.querySelector('[role="status"]');
+  expect(region).not.toBeNull();
+  expect(region!.textContent).toBe('');
+  type(titleBox, 'Typed title');
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(region!.textContent).toBe(NEEDS_ATTENTION));
+  type(titleBox, 'Fixed title');
+  fireEvent.click(saveButton());
+  await screen.findByText('Saved');
+  expect(region!.textContent).toBe('');
+  expect(region!.isConnected).toBe(true);
 });

@@ -17,10 +17,7 @@ class StubCountTest extends ApiTestCase
 
     private const SUPPORT_FILE = __DIR__ . '/../../../client/src/containers/AdminShell/grid/record-editor-support.json';
 
-    /**
-     * Set by the decision "The stub count rises to 30" in build/runs/e2-4-grid-spike/run-report.md
-     */
-    private const MAX_STUBS = 30;
+    private const CAP_FILE = __DIR__ . '/../../../../../../jig/stub-cap.json';
 
     protected function setUp(): void
     {
@@ -34,9 +31,10 @@ class StubCountTest extends ApiTestCase
         parent::tearDown();
     }
 
-    public function testTheStubCountIsAtMostTheDecidedMaximum(): void
+    public function testTheStubCountEqualsTheCap(): void
     {
         $samples = json_decode(file_get_contents(StubCountTest::SAMPLES_FILE), true, flags: JSON_THROW_ON_ERROR);
+        $cap = json_decode(file_get_contents(StubCountTest::CAP_FILE), true, flags: JSON_THROW_ON_ERROR)['cap'];
         $this->excludeTestOnlySubclasses();
         $this->actAs('administrator');
         foreach (ApiRoutes::createSampleRecords() as $key => $record) {
@@ -78,13 +76,7 @@ class StubCountTest extends ApiTestCase
             $stubs[] = 'grid ' . $name;
         }
         sort($stubs);
-        $message = sprintf(
-            "%d stubs, at most %d allowed:\n%s",
-            count($stubs),
-            StubCountTest::MAX_STUBS,
-            implode("\n", $stubs)
-        );
-        $this->assertLessThanOrEqual(StubCountTest::MAX_STUBS, count($stubs), $message);
+        $this->assertSame($cap, count($stubs));
     }
 
     /**

@@ -9,9 +9,11 @@ use SilverStripe\Admin\AdminRootController;
 use SilverStripe\Admin\Api\Operations\OperationDefinition;
 use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\ComponentRegistry;
+use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Security\Member;
+use SilverStripe\Security\Security;
 use SilverStripe\Security\SecurityToken;
 use stdClass;
 
@@ -51,6 +53,10 @@ class ApiRootBuilder
                 'adminUrl' => AdminRootController::admin_url(),
                 'environment' => Director::get_environment_type(),
                 'debugging' => Director::isDev(),
+                'member' => ['id' => (int) $member->ID, 'name' => (string) $member->getName()],
+                'logoutUrl' => SecurityToken::create()->addToUrl(
+                    Controller::join_links(Director::baseURL(), (string) Security::config()->get('logout_url'))
+                ),
             ],
             'modules' => $modules ?: new stdClass(),
         ];

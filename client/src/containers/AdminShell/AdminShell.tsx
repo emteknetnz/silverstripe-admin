@@ -10,7 +10,6 @@ import { ToastsProvider } from '../ToastsContainer/ToastsContainer';
 import { ApiRootContext } from './ApiRootContext';
 import { createShellRouter } from './routes';
 import { SudoDialog } from './SudoDialog';
-import './AdminShell.css';
 
 export type AdminShellProps = {
   apiUrl: string;

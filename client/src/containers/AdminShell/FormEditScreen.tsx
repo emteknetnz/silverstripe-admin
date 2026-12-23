@@ -1,4 +1,4 @@
-import { useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ApiRecord, FormField, FormSchemaAnswer } from '../../contract/types';
@@ -97,10 +97,37 @@ const SaveBar = ({
 }: SaveBarProps) => {
   const { errors, isDirty, isSubmitting, submit, setErrors } = useFormState();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [announcement, setAnnouncement] = useState('');
+  const statusRef = useRef<HTMLDivElement>(null);
+  const errorListRef = useRef<HTMLDivElement>(null);
+  const submitAndReport = async () => {
+    setAnnouncement('');
+    await submit();
+    setAttempt((count) => count + 1);
+  };
+  // After a submit has rendered its errors, focus the first problem and announce field errors
+  useEffect(() => {
+    if (attempt === 0) {
+      return;
+    }
+    const firstInvalid =
+      statusRef.current?.parentElement?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    if (firstInvalid) {
+      firstInvalid.focus();
+      setAnnouncement(
+        errors.length === 0 ? _t('Admin.FIELD_ERRORS', 'Some fields need attention.') : '',
+      );
+    } else {
+      errorListRef.current?.focus();
+    }
+    // Only a finished submit moves focus, not each later change of the errors
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attempt]);
   const saveAction = {
     name: 'save',
     label: _t('Admin.SAVE', 'Save'),
-    onClick: () => void submit(),
+    onClick: () => void submitAndReport(),
     disabled: isSubmitting || (!isCreate && !isDirty),
   };
   const actions = applyExtensions<RowAction[]>(
@@ -124,7 +151,7 @@ const SaveBar = ({
   };
   return (
     <>
-      <ErrorList errors={errors} />
+      <ErrorList ref={errorListRef} errors={errors} />
       {conflict && (
         <div role="alert" className="alert alert-warning">
           <p>{_t('Admin.EDIT_CONFLICT', 'This record changed since you opened it.')}</p>
@@ -141,7 +168,7 @@ const SaveBar = ({
             onClick={() =>
               void reportFailure(async () => {
                 await onTakeToken();
-                await submit();
+                await submitAndReport();
               })
             }
           >
@@ -154,12 +181,15 @@ const SaveBar = ({
           key={name}
           type="button"
           className="btn btn-primary"
-          disabled={disabled}
-          onClick={onClick}
+          aria-disabled={disabled ? true : undefined}
+          onClick={disabled ? undefined : onClick}
         >
           {label}
         </button>
       ))}
+      <div ref={statusRef} role="status">
+        {announcement}
+      </div>
       {canDelete && (
         <button
           type="button"

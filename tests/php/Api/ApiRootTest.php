@@ -15,9 +15,11 @@ use SilverStripe\Admin\Tests\Api\ApiRootTest\RootSecuredRecord;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
+use SilverStripe\Core\Environment;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Api\Records\RecordLister;
 use SilverStripe\Security\Member;
+use SilverStripe\Security\Security;
 use stdClass;
 
 class ApiRootTest extends ApiTestCase
@@ -86,7 +88,12 @@ class ApiRootTest extends ApiTestCase
         $this->assertNotSame('', $body['csrfToken']);
         $this->assertSame(InstalledVersions::getPrettyVersion('silverstripe/admin'), $body['version']);
         $config = $body['config'];
+        $this->assertSame(
+            ['absoluteBaseUrl', 'adminUrl', 'baseUrl', 'debugging', 'environment', 'logoutUrl', 'member'],
+            $this->sortedKeys($config)
+        );
         $this->assertIsBool($config['debugging']);
+        unset($config['logoutUrl'], $config['member']);
         unset($config['debugging']);
         ksort($config);
         $this->assertSame([
@@ -95,6 +102,79 @@ class ApiRootTest extends ApiTestCase
             'baseUrl' => Director::baseURL(),
             'environment' => Director::get_environment_type(),
         ], $config);
+    }
+
+    public function testConfigNamesTheLoggedInMember(): void
+    {
+        $this->actAs('administrator');
+        $member = Security::getCurrentUser();
+        $member->FirstName = 'Jig';
+        $member->Surname = 'Admin';
+        $member->write();
+        $this->assertSame(
+            ['id' => (int) $member->ID, 'name' => 'Jig Admin'],
+            $this->readRoot('administrator')['config']['member']
+        );
+    }
+
+    public function testLogoutUrlIsTheBaseUrlWithSecurityLogoutAndTheSessionToken(): void
+    {
+        $body = $this->readRoot('administrator');
+        $this->assertNotSame('', $body['csrfToken']);
+        $this->assertSame(
+            Director::baseURL() . 'Security/logout?SecurityID=' . $body['csrfToken'],
+            $body['config']['logoutUrl']
+        );
+    }
+
+    public function testLogoutUrlFollowsTheLogoutUrlConfigOfSecurity(): void
+    {
+        Config::modify()->set(Security::class, 'logout_url', 'custom/sign-out');
+        $body = $this->readRoot('administrator');
+        $this->assertSame(
+            Director::baseURL() . 'custom/sign-out?SecurityID=' . $body['csrfToken'],
+            $body['config']['logoutUrl']
+        );
+    }
+
+    public function testMemberWithNoFirstNameOrSurnameHasAnEmptyName(): void
+    {
+        $body = $this->readRoot('editor');
+        $this->assertSame('', $body['config']['member']['name']);
+        $this->assertSame((int) Security::getCurrentUser()->ID, $body['config']['member']['id']);
+    }
+
+    public function testRecordedRootMasksTheTokenInsideLogoutUrl(): void
+    {
+        $originalRecord = Environment::getEnv('SS_CONTRACT_RECORD');
+        $originalDir = Environment::getEnv('SS_CONTRACT_FIXTURE_DIR');
+        $dir = sys_get_temp_dir() . '/api-root-mask-' . uniqid();
+        $file = $dir . '/api-root.masked.json';
+        try {
+            Environment::setEnv('SS_CONTRACT_RECORD', '1');
+            Environment::setEnv('SS_CONTRACT_FIXTURE_DIR', $dir);
+            $this->actAs('administrator');
+            $response = $this->apiRequest('GET', 'admin/api', 'api-root', fixture: 'masked');
+            $token = json_decode((string) $response->getBody(), true)['csrfToken'];
+            $this->assertFileExists($file);
+            $text = file_get_contents($file);
+            $recorded = json_decode($text, true);
+            $this->assertSame(
+                Director::baseURL() . 'Security/logout?SecurityID=<SecurityID>',
+                $recorded['config']['logoutUrl']
+            );
+            $this->assertSame('<csrfToken>', $recorded['csrfToken']);
+            $this->assertStringNotContainsString($token, $text);
+        } finally {
+            Environment::setEnv('SS_CONTRACT_RECORD', $originalRecord === false ? '' : $originalRecord);
+            Environment::setEnv('SS_CONTRACT_FIXTURE_DIR', $originalDir === false ? '' : $originalDir);
+            if (file_exists($file)) {
+                unlink($file);
+            }
+            if (is_dir($dir)) {
+                rmdir($dir);
+            }
+        }
     }
 
     public function testRootTokenPassesCsrfCheckOfWrite(): void

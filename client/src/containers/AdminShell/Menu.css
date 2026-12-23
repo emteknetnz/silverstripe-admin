@@ -1,8 +1,5 @@
 .admin-menu {
-  flex: 0 0 12rem;
   padding: var(--ss-space-3);
-  background: var(--ss-color-surface);
-  border-right: 1px solid var(--ss-color-border);
 }
 
 .admin-menu__list {

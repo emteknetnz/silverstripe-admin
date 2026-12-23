@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   Link,
@@ -9,10 +9,11 @@ import {
   type RouteObject,
 } from 'react-router-dom';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import type { Menu } from '../../../contract/types';
+import type { ApiRoot, Menu } from '../../../contract/types';
 import { readFixture } from '../../../contract/tests/readFixture';
 import { DirtyRegistryProvider, useReportDirty } from '../../../lib/form/dirty';
 import { ToastsProvider } from '../../ToastsContainer/ToastsContainer';
+import { ApiRootContext } from '../ApiRootContext';
 import { Layout } from '../Layout';
 import { UnsavedGuard } from '../UnsavedGuard';
 
@@ -199,6 +200,7 @@ test('the back button is blocked too', async () => {
 test('the shell layout holds the registry and the guard', async () => {
   const user = userEvent.setup();
   const menu = readFixture<Menu>('menu.shell');
+  const apiRoot = readFixture<ApiRoot>('api-root.shell');
   const router = createRouter([
     {
       path: '/',
@@ -207,12 +209,76 @@ test('the shell layout holds the registry and the guard', async () => {
     },
   ]);
   render(
-    <ToastsProvider>
-      <RouterProvider router={router} future={{ v7_startTransition: true }} />
-    </ToastsProvider>,
+    <ApiRootContext.Provider value={apiRoot}>
+      <ToastsProvider>
+        <RouterProvider router={router} future={{ v7_startTransition: true }} />
+      </ToastsProvider>
+    </ApiRootContext.Provider>,
   );
   expect(fireBeforeUnload().defaultPrevented).toBe(true);
   await user.click(screen.getByRole('link', { name: 'to B' }));
   expect(within(screen.getByRole('dialog')).getByText(DIALOG_TEXT)).toBeTruthy();
   expect(screen.getByText('screen A')).toBeTruthy();
+});
+
+// user-event sends keyCode 0 and reactstrap closes on keyCode 27, so the key press is fired by hand
+const pressEscape = () =>
+  fireEvent.keyUp(document.activeElement!, { key: 'Escape', code: 'Escape', keyCode: 27 });
+
+const waitForFocusInDialog = () =>
+  waitFor(() => expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true));
+
+test('the dialog takes focus when it opens and has a heading', async () => {
+  const user = userEvent.setup();
+  mount(createRouter(guardTree(true)));
+  await user.click(screen.getByRole('link', { name: 'to B' }));
+  const dialog = screen.getByRole('dialog');
+  await waitForFocusInDialog();
+  expect(within(dialog).getAllByRole('heading').length).toBeGreaterThanOrEqual(1);
+  expect(within(dialog).getByText(DIALOG_TEXT)).toBeTruthy();
+});
+
+test('Stay returns focus to the link that started the navigation', async () => {
+  const user = userEvent.setup();
+  const router = createRouter(guardTree(true));
+  mount(router);
+  const link = screen.getByRole('link', { name: 'to B' });
+  await user.click(link);
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Stay' }));
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(link);
+  });
+  expect(router.state.location.pathname).toBe('/a');
+});
+
+test('Escape means Stay', async () => {
+  const user = userEvent.setup();
+  const router = createRouter(guardTree(true));
+  mount(router);
+  const link = screen.getByRole('link', { name: 'to B' });
+  await user.click(link);
+  await waitForFocusInDialog();
+  pressEscape();
+  await waitFor(() => {
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(document.activeElement).toBe(link);
+  });
+  expect(screen.getByText('screen A')).toBeTruthy();
+  expect(screen.queryByText('screen B')).toBeNull();
+  expect(router.state.location.pathname).toBe('/a');
+  await user.click(link);
+  expect(screen.getByRole('dialog')).toBeTruthy();
+});
+
+test('the dialog close button means Stay', async () => {
+  const user = userEvent.setup();
+  const router = createRouter(guardTree(true));
+  mount(router);
+  await user.click(screen.getByRole('link', { name: 'to B' }));
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  expect(router.state.location.pathname).toBe('/a');
+  expect(screen.getByText('screen A')).toBeTruthy();
+  expect(screen.queryByText('screen B')).toBeNull();
 });

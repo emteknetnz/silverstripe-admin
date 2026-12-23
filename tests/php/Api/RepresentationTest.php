@@ -189,7 +189,7 @@ class RepresentationTest extends ApiTestCase
         $body = $this->decode($response);
         $metaKeys = array_keys($body['meta']);
         sort($metaKeys);
-        $this->assertSame(['can', 'className', 'etag', 'extensions', 'slots'], $metaKeys);
+        $this->assertSame(['can', 'className', 'etag', 'extensions', 'slots', 'title'], $metaKeys);
         $this->assertSame([], $body['meta']['extensions']);
         $this->assertIsArray(json_decode((string) $response->getBody())->meta->extensions);
         $this->assertShippedSlots($body['meta']['slots']);

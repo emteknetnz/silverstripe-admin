@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { forgetComponent } from '../../lib/modules/moduleLoader';
 import { logError, probe } from '../../lib/probe';
+import { isSabotaged } from '../../lib/sabotage';
 
 export type ComponentBoundaryProps = {
   fallback: ReactNode;
@@ -32,6 +33,10 @@ export class ComponentBoundary extends Component<ComponentBoundaryProps, State> 
   }
 
   render() {
+    // Jig sabotage switch, removed before the pull requests (see Sabotage)
+    if (isSabotaged('boundary-renders-children')) {
+      return this.props.children;
+    }
     return this.state.hasError ? this.props.fallback : this.props.children;
   }
 }

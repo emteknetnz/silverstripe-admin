@@ -6,7 +6,9 @@
     "absoluteBaseUrl": "http://localhost/",
     "adminUrl": "admin/",
     "environment": "live",
-    "debugging": true
+    "debugging": true,
+    "member": { "id": 3, "name": "Jig Editor" },
+    "logoutUrl": "/Security/logout?SecurityID=0123abcd"
   },
   "modules": {
     "cms": {

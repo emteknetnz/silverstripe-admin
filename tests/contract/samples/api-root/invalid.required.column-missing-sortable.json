@@ -6,7 +6,9 @@
     "absoluteBaseUrl": "https://example.com/",
     "adminUrl": "admin/",
     "environment": "dev",
-    "debugging": false
+    "debugging": false,
+    "member": { "id": 3, "name": "Jig Editor" },
+    "logoutUrl": "/Security/logout?SecurityID=0123abcd"
   },
   "modules": {
     "cms": {

@@ -1,10 +1,11 @@
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import type { MenuResource } from '../../contract/types';
 import { getApiUrl } from '../../lib/api/api';
 import { _t, inject } from '../../lib/i18n';
 import { FormEditScreen } from './FormEditScreen';
+import { ResourceTabs } from './ResourceTabs';
 import { recordQueryOptions } from './recordQueries';
-import './RecordScreen.css';
 
 export type RecordScreenProps = {
   /** The router path of the section, without slashes */
@@ -14,12 +15,25 @@ export type RecordScreenProps = {
   module: string;
   /** The resource's title from the menu */
   title: string;
+  /** The resource's singular name from the menu */
+  singular: string;
+  /** Every resource of the menu entry */
+  resources: MenuResource[];
   mode: 'edit' | 'create';
 };
 
-export const RecordScreen = ({ section, resource, module, title, mode }: RecordScreenProps) => {
+export const RecordScreen = ({
+  section,
+  resource,
+  module,
+  title,
+  singular,
+  resources,
+  mode,
+}: RecordScreenProps) => {
   const navigate = useNavigate();
   const { id: idParam } = useParams();
+  const { state } = useLocation() as { state: { listSearch?: string } | null };
   const id = mode === 'create' ? null : Number(idParam);
   const createUrl = `${getApiUrl()}/${module}/${resource}`;
   const { data: record } = useQuery({
@@ -30,13 +44,15 @@ export const RecordScreen = ({ section, resource, module, title, mode }: RecordS
     return <p>{_t('Admin.SHELL_NOT_FOUND', 'This page could not be found.')}</p>;
   }
   const listPath = `/${section}/${resource}`;
-  const recordTitle = typeof record?.Title === 'string' ? record.Title : null;
   const heading =
-    id === null ? inject(_t('Admin.NEW_RECORD', 'New {type}'), { type: title }) : recordTitle;
+    id === null
+      ? inject(_t('Admin.NEW_RECORD', 'New {type}'), { type: singular })
+      : (record?.meta.title ?? null);
   return (
     <div className="record-screen">
+      <ResourceTabs section={section} resources={resources} current={resource} />
       <header className="record-screen__header">
-        <Link className="record-screen__back" to={listPath}>
+        <Link className="record-screen__back" to={`${listPath}${state?.listSearch ?? ''}`}>
           {_t('Admin.BACK', 'Back')}
         </Link>
         <Link to={listPath}>{title}</Link>

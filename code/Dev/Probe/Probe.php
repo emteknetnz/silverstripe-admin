@@ -112,11 +112,15 @@ class Probe
         if (!Director::isDev() || Probe::$requestId === null) {
             return;
         }
-        if ($response->getStatusCode() < 400) {
+        $status = $response->getStatusCode();
+        $body = json_decode((string) $response->getBody(), true);
+        if (!is_array($body) || !is_array($body['errors'] ?? null)) {
             return;
         }
-        $body = json_decode((string) $response->getBody(), true);
-        if (!is_array($body) || ($body['status'] ?? null) !== 'error' || !is_array($body['errors'] ?? null)) {
+        // A 200 batch answer has no status key; an answer of 400 or more is an error envelope.
+        $isBatch = $status === 200 && !array_key_exists('status', $body);
+        $isError = $status >= 400 && ($body['status'] ?? null) === 'error';
+        if (!$isBatch && !$isError) {
             return;
         }
         $codes = [];

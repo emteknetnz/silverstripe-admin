@@ -97,6 +97,16 @@ class ApiRoutes
     ];
 
     /**
+     * The keys that a batch route sends beside "ids", by operation name, so the administrator's cell passes the
+     * operation's validation. A rollback names version 1, which the sample page has in the matrix data.
+     */
+    private const BATCH_BODIES = [
+        'set-password' => ['new' => 'Conformance2!'],
+        'move' => ['ParentID' => 0],
+        'rollback' => ['version' => 1],
+    ];
+
+    /**
      * The schema of the answer of each sub-resource list, by sub-resource name
      */
     private const SUB_RESOURCE_SCHEMAS = [
@@ -309,7 +319,7 @@ class ApiRoutes
         $id = (int) (ApiRoutes::readSamples()["{id}@$address"] ?? throw new LogicException("Served resource $address has no sample ID"));
         $routes = [];
         foreach (OperationRegistry::singleton()->findForResource($entry->getClassName(), false) as $definition) {
-            $routes[] = ApiRoutes::createRoute('POST', "$base:" . $definition->getName(), 'batch-operation-result', ['ids' => [$id]], false, $definition->isWritingLive());
+            $routes[] = ApiRoutes::createRoute('POST', "$base:" . $definition->getName(), 'batch-operation-result', ['ids' => [$id]] + (ApiRoutes::BATCH_BODIES[$definition->getName()] ?? []), false, $definition->isWritingLive());
         }
         $routes[] = ApiRoutes::createRoute('PATCH', $base, 'list-batch-result', ['items' => [['ID' => $id]]], false, $isLive);
         return $routes;

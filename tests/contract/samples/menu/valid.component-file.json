@@ -12,7 +12,9 @@
       "title": "Products",
       "url": "/admin/products/",
       "type": "model",
-      "resources": [{ "name": "products", "title": "Products", "module": "app" }],
+      "resources": [
+        { "name": "products", "title": "Products", "singular": "Product", "module": "app" }
+      ],
       "componentFile": "/_resources/app/client/dist/ProductSection.js?h=ba9876543210"
     }
   ]

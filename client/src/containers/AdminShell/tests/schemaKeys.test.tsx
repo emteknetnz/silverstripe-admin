@@ -41,7 +41,7 @@ const saveChangedTitle = async (overrides: Answers) => {
 test('after a save the form shows the PATCH response, is clean and does not refetch the schema', async () => {
   const { api, onSaved, titleBox } = await saveChangedTitle({ [PATCH_RECORD]: answer(PATCHED) });
   expect(titleBox.value).toBe(PATCHED.Title);
-  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
+  expect(screen.getByRole('button', { name: 'Save' }).getAttribute('aria-disabled')).toBe('true');
   expect(api.callsTo('GET', SCHEMA_URL)).toHaveLength(1);
   expect(onSaved).toHaveBeenCalledTimes(1);
   expect(onSaved).toHaveBeenCalledWith(PATCHED);
@@ -59,5 +59,5 @@ test('the reset takes each default key from the response, null as empty, and kee
   );
   expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: STOCK.title }).value).toBe('5');
   expect(titleBox.value).toBe(PATCHED.Title);
-  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
+  expect(screen.getByRole('button', { name: 'Save' }).getAttribute('aria-disabled')).toBe('true');
 });

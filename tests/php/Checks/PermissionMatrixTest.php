@@ -61,7 +61,7 @@ class PermissionMatrixTest extends ApiTestCase
 
     /**
      * The cells of the group routes, which take the permission model of the real entry; the list of an administrator
-     * counts the groups of the test run, so the test checks it by its count
+     * names the groups of the test run, so the test checks it by their IDs
      */
     private const EXPECTED_GROUP_LINES = [
         'DELETE /admin/api/framework/groups/{id} administrator 204',
@@ -69,10 +69,10 @@ class PermissionMatrixTest extends ApiTestCase
         'DELETE /admin/api/framework/groups/{id} editor 404',
         'DELETE /admin/api/framework/groups/{id} no-permissions 404',
         'DELETE /admin/api/framework/groups/{id} viewer 404',
-        'GET /admin/api/framework/groups anonymous 401 rows=0',
-        'GET /admin/api/framework/groups editor 403 rows=0',
-        'GET /admin/api/framework/groups no-permissions 403 rows=0',
-        'GET /admin/api/framework/groups viewer 403 rows=0',
+        'GET /admin/api/framework/groups anonymous 401 ids=',
+        'GET /admin/api/framework/groups editor 403 ids=',
+        'GET /admin/api/framework/groups no-permissions 403 ids=',
+        'GET /admin/api/framework/groups viewer 403 ids=',
         'GET /admin/api/framework/groups/{id} administrator 200',
         'GET /admin/api/framework/groups/{id} anonymous 401',
         'GET /admin/api/framework/groups/{id} editor 404',
@@ -125,6 +125,26 @@ class PermissionMatrixTest extends ApiTestCase
                 $record->publishSingle();
             }
         }
+        $hidden = [
+            '{hidden}@cms/pages' => SiteTree::create(),
+            '{hidden}@assets/files' => Folder::create(),
+        ];
+        foreach ($hidden as $key => $record) {
+            $record->CanViewType = 'OnlyTheseUsers';
+            $record->ParentID = 0;
+            $record->ID = (int) $samples[$key];
+            $record->write(false, true);
+            if ($record instanceof Folder) {
+                $record->publishSingle();
+            }
+        }
+    }
+
+    private function sortedIDs(string $class): string
+    {
+        $ids = array_map('strval', $class::get()->column('ID'));
+        sort($ids);
+        return implode(',', $ids);
     }
 
     private function createChildSampleRecords(array $routes, array $samples): void
@@ -198,7 +218,7 @@ class PermissionMatrixTest extends ApiTestCase
         foreach ($lines as $line) {
             $this->assertMatchesRegularExpression(
                 '/^[A-Z]+ \S+ (administrator|editor|viewer|no-permissions|anonymous) \d{3}'
-                    . '( rows=\d+| errors=[a-z_]+(,[a-z_]+)*)?$/',
+                    . '( ids=([A-Za-z0-9-]+(,[A-Za-z0-9-]+)*)?| errors=[a-z_]+(,[a-z_]+)*)?$/',
                 $line
             );
             preg_match('/^([A-Z]+ \S+) (\S+) (\d{3})/', $line, $parts);
@@ -210,21 +230,28 @@ class PermissionMatrixTest extends ApiTestCase
                 sort($distinct);
                 $this->assertSame($distinct, $codes);
             }
-            $this->assertSame(isset($listKeys[$parts[1]]), str_contains($line, ' rows='));
+            $this->assertSame(isset($listKeys[$parts[1]]), str_contains($line, ' ids='));
+            if (str_contains($line, ' ids=')) {
+                $ids = explode(',', substr($line, strpos($line, ' ids=') + strlen(' ids=')));
+                $sortedIDs = $ids;
+                sort($sortedIDs);
+                $this->assertSame($sortedIDs, $ids);
+            }
             $this->assertDoesNotMatchRegularExpression('/ 5\d\d( |$)/', $line);
             if (str_starts_with(explode(' ', $line)[1], '/admin/api') && $parts[2] === 'anonymous') {
                 $this->assertSame('401', $parts[3]);
                 if (isset($listKeys[$parts[1]])) {
-                    $this->assertStringEndsWith(' rows=0', $line);
+                    $this->assertStringEndsWith(' ids=', $line);
                 }
             }
         }
         $expected = array_merge(PermissionMatrixTest::EXPECTED_API_LINES, [
-            'GET /admin/api/framework/members administrator 200 rows=' . Member::get()->count(),
-            'GET /admin/api/framework/groups administrator 200 rows=' . Group::get()->count(),
-            'GET /admin/api/framework/permission-roles administrator 200 rows=' . PermissionRole::get()->count(),
-            'GET /admin/api/cms/pages administrator 200 rows=' . SiteTree::get()->count(),
-            'GET /admin/api/assets/files administrator 200 rows=' . File::get()->count(),
+            'GET /admin/api/framework/members administrator 200 ids=' . $this->sortedIDs(Member::class),
+            'GET /admin/api/framework/groups administrator 200 ids=' . $this->sortedIDs(Group::class),
+            'GET /admin/api/framework/permission-roles administrator 200 ids=' . $this->sortedIDs(PermissionRole::class),
+            'POST /admin/api/cms/pages:move administrator 200',
+            'POST /admin/api/cms/pages:rollback administrator 200',
+            'POST /admin/api/framework/members:set-password administrator 200',
             'PATCH /admin/api/app/products viewer 200 errors=forbidden',
             'PATCH /admin/api/app/products editor 200',
             'PATCH /admin/api/assets/files editor 200 errors=forbidden',
@@ -238,19 +265,51 @@ class PermissionMatrixTest extends ApiTestCase
         foreach ($expected as $line) {
             $this->assertContains($line, $lines);
         }
+        $visible = $samples['{id}@cms/pages'];
+        $hiddenPage = $samples['{hidden}@cms/pages'];
+        $visibleFile = $samples['{id}@assets/files'];
+        $hiddenFolder = $samples['{hidden}@assets/files'];
+        $this->assertSame(['20', '3'], [$hiddenPage, $hiddenFolder]);
+        $hiddenLines = [
+            "GET /admin/api/cms/pages administrator 200 ids=$visible,$hiddenPage",
+            "GET /admin/api/cms/pages editor 200 ids=$visible",
+            "GET /admin/api/cms/pages viewer 200 ids=$visible",
+            "GET /admin/api/assets/files administrator 200 ids=$visibleFile,$hiddenFolder",
+            "GET /admin/api/assets/files editor 200 ids=$visibleFile",
+            "GET /admin/api/assets/files viewer 200 ids=$visibleFile",
+            'GET /admin/api/app/products administrator 200 ids=1',
+            'GET /admin/api/app/products editor 200 ids=1',
+            'GET /admin/api/app/products viewer 200 ids=1',
+            'GET /admin/api/cms/pages/{id}/children administrator 200 ids=',
+            'GET /admin/api/assets/files/{id}/children administrator 200 ids=',
+        ];
+        foreach ($hiddenLines as $line) {
+            $this->assertContains($line, $lines);
+        }
+        $batchTemplates = [
+            '/admin/api/cms/pages:move',
+            '/admin/api/cms/pages:rollback',
+            '/admin/api/framework/members:set-password',
+        ];
+        foreach ($lines as $line) {
+            $fields = explode(' ', $line);
+            if ($fields[0] === 'POST' && in_array($fields[1], $batchTemplates, true)) {
+                $this->assertStringNotContainsString('validation_failed', $line);
+            }
+        }
         $groups = '/admin/api/framework/groups/{id}';
         $pages = '/admin/api/cms/pages/{id}';
         $files = '/admin/api/assets/files/{id}';
         $segments = ['viewer-groups', 'editor-groups', 'viewer-members', 'editor-members'];
         $variantRoutes = [[$pages, '?variant=settings'], [$files, '?variant=file-editor']];
-        $prefixes = ["GET $groups/roles administrator 200 rows="];
+        $prefixes = ["GET $groups/roles administrator 200 ids="];
         $exact = [
             "GET $groups/roles/types administrator 200",
             "PUT $groups/roles/{child} administrator 204",
         ];
         foreach ($variantRoutes as [$base, $suffix]) {
             foreach ($segments as $segment) {
-                $prefixes[] = "GET $base/$segment$suffix administrator 200 rows=";
+                $prefixes[] = "GET $base/$segment$suffix administrator 200 ids=";
                 $exact[] = "GET $base/$segment/types$suffix administrator 200";
                 $exact[] = "PUT $base/$segment/{child}$suffix administrator 204";
                 $exact[] = "DELETE $base/$segment/{child}$suffix administrator 204";
@@ -290,6 +349,49 @@ class PermissionMatrixTest extends ApiTestCase
         $member = Member::get()->byID(4);
         $this->assertSame('sample@example.com', $member->Email);
         $this->assertSame('Sample', $member->FirstName);
+    }
+
+    public function testAListCellNamesTheSortedRawIDsOfItsItems(): void
+    {
+        $this->excludeTestOnlySubclasses();
+        foreach ([20, 6] as $id) {
+            $product = Product::create(['Title' => 'Matrix sample ' . $id]);
+            $product->ID = $id;
+            $product->write(false, true);
+        }
+        $route = [
+            'method' => 'GET',
+            'template' => '/admin/api/app/products',
+            'list' => true,
+            'writesLive' => false,
+            'schema' => 'paged-list',
+            'body' => null,
+        ];
+        $lines = $this->permissionMatrix([$route], ['administrator', 'anonymous'], []);
+        $this->assertSame(['GET /admin/api/app/products administrator 200 ids=6,20', 'GET /admin/api/app/products anonymous 401 ids='], $lines);
+    }
+
+    public function testAListCellWritesAStringIDAsItIs(): void
+    {
+        $this->excludeTestOnlySubclasses();
+        $route = [
+            'method' => 'GET',
+            'template' => '/admin/api/reports/reports',
+            'list' => true,
+            'writesLive' => false,
+            'schema' => 'plain-list',
+            'body' => null,
+        ];
+        $lines = $this->permissionMatrix([$route], ['administrator'], []);
+        $this->assertCount(1, $lines);
+        $prefix = 'GET /admin/api/reports/reports administrator 200 ids=';
+        $this->assertStringStartsWith($prefix, $lines[0]);
+        $ids = explode(',', substr($lines[0], strlen($prefix)));
+        $this->assertContains('SilverStripe-CMS-Reports-BrokenLinksReport', $ids);
+        $sorted = $ids;
+        sort($sorted);
+        $this->assertSame($sorted, $ids);
+        $this->assertStringNotContainsString('{id}', $lines[0]);
     }
 
     public function testCellsDoNotDependOnTheirOrderAndWriteCellsLeaveNothingBehind(): void

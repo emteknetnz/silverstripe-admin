@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { ComponentType, KeyboardEventHandler, MouseEventHandler, ReactNode } from 'react';
 import { Modal as ReactStrapModal, ModalHeader as ReactStrapModalHeader } from 'reactstrap';
 import { _t } from '../../lib/i18n';
@@ -11,6 +12,10 @@ export type ModalComponentProps = {
   className?: string;
   modalClassName?: string;
   size?: string;
+  fade?: boolean;
+  labelledBy?: string;
+  trapFocus?: boolean;
+  returnFocusAfterClose?: boolean;
   children?: ReactNode;
 };
 
@@ -28,6 +33,7 @@ export type ModalCloseButtonComponentProps = {
 export type ModalProps = {
   children?: ReactNode;
   className?: string;
+  fade?: boolean;
   isOpen?: boolean;
   modalClassName?: string;
   ModalComponent?: ComponentType<ModalComponentProps>;
@@ -61,6 +67,7 @@ const parseTitle = (title: ModalTitle): string => {
 const Modal = ({
   children,
   className,
+  fade = true,
   isOpen = false,
   modalClassName,
   ModalComponent = ReactStrapModal,
@@ -70,35 +77,44 @@ const Modal = ({
   showCloseButton,
   size,
   title = null,
-}: ModalProps) => (
-  <ModalComponent
-    isOpen={isOpen}
-    toggle={onClosed}
-    className={className}
-    modalClassName={modalClassName}
-    size={size}
-  >
-    {title !== false && (
-      <ModalHeaderComponent
-        toggle={onClosed}
-        title={parseTitle(title)}
-        close={<ModalCloseButtonComponent onClosed={onClosed} />}
-      >
-        {parseTitle(title)}
-      </ModalHeaderComponent>
-    )}
+}: ModalProps) => {
+  const titleId = useId();
+  const titleText = parseTitle(title);
+  const hasTitle = title !== false;
+  return (
+    <ModalComponent
+      isOpen={isOpen}
+      toggle={onClosed}
+      className={className}
+      modalClassName={modalClassName}
+      size={size}
+      fade={fade}
+      labelledBy={hasTitle && titleText ? titleId : undefined}
+      trapFocus
+      returnFocusAfterClose
+    >
+      {hasTitle && (
+        <ModalHeaderComponent
+          toggle={onClosed}
+          title={titleText}
+          close={<ModalCloseButtonComponent onClosed={onClosed} />}
+        >
+          <span id={titleId}>{titleText}</span>
+        </ModalHeaderComponent>
+      )}
 
-    {title === false && showCloseButton === true && typeof onClosed === 'function' && (
-      <button
-        type="button"
-        className="btn-close modal__close-button"
-        onClick={onClosed}
-        aria-label={_t('Admin.CLOSE', 'Close')}
-      />
-    )}
+      {title === false && showCloseButton === true && typeof onClosed === 'function' && (
+        <button
+          type="button"
+          className="btn-close modal__close-button"
+          onClick={onClosed}
+          aria-label={_t('Admin.CLOSE', 'Close')}
+        />
+      )}
 
-    {children}
-  </ModalComponent>
-);
+      {children}
+    </ModalComponent>
+  );
+};
 
 export default Modal;

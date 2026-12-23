@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { logError } from '../probe';
+import { isSabotaged } from '../sabotage';
 import { defaultImporter, loadModule, type Importer } from './moduleLoader';
 
 export type Extension = Record<string, unknown>;
@@ -75,6 +76,10 @@ export const applyExtensions = <T>(
       }
       result = next;
     } catch (error) {
+      // Jig sabotage switch, removed before the pull requests (see Sabotage)
+      if (isSabotaged('apply-extensions-rethrows')) {
+        throw error;
+      }
       logError(`The extension method ${method} threw`, error);
     }
   }

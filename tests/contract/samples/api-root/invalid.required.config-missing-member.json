@@ -1,0 +1,39 @@
+{
+  "csrfToken": "<token>",
+  "version": "<admin version>",
+  "config": {
+    "baseUrl": "/",
+    "absoluteBaseUrl": "https://example.com/",
+    "adminUrl": "admin/",
+    "environment": "dev",
+    "debugging": false,
+    "logoutUrl": "/Security/logout?SecurityID=0123abcd"
+  },
+  "modules": {
+    "cms": {
+      "resources": {
+        "pages": {
+          "can": {
+            "view": true,
+            "create": true
+          },
+          "columns": [
+            {
+              "name": "Title",
+              "title": "Title",
+              "sortable": true
+            }
+          ],
+          "operations": ["publish", "unpublish"],
+          "extensions": ["/_resources/vendor/acme/cms/client/dist/pages-list.js"],
+          "collectionOperations": [
+            {
+              "name": "export",
+              "needsBody": false
+            }
+          ]
+        }
+      }
+    }
+  }
+}

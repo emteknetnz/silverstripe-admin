@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { expectConsole } from '../../../../../../../../tests/setup/console-guard';
@@ -68,7 +68,14 @@ test.each([
   { path: `${FIELDS.url}${RECORDS}/`, active: FIELDS.title },
 ])('the menu link for $active carries aria-current at $path', async ({ path, active }) => {
   await boot(path);
-  const navigation = await screen.findByRole('navigation');
+  const main = await screen.findByRole('main');
+  const navigation = await waitFor(() => {
+    const menu = screen.getAllByRole('navigation').find((element) => !main.contains(element));
+    if (!menu) {
+      throw new Error('The menu navigation is not shown yet');
+    }
+    return menu;
+  });
   await waitFor(() =>
     expect(
       within(navigation).getByRole('link', { name: active }).getAttribute('aria-current'),
@@ -138,7 +145,13 @@ test.each([
   });
   const main = await screen.findByRole('main');
   const title = FIELDS.resources?.find((entry) => entry.name === resource)?.title ?? '';
-  expect(await within(main).findByRole('link', { name: title })).toBeTruthy();
+  await waitFor(() => {
+    const tabs = within(main).queryByRole('navigation', { name: 'Resources' });
+    const crumbs = within(main)
+      .queryAllByRole('link', { name: title })
+      .filter((link) => !tabs?.contains(link));
+    expect(crumbs).toHaveLength(1);
+  });
   expect(screen.queryByText(NOT_FOUND)).toBeNull();
   expect(screen.queryByText(SCREEN_NOT_YET)).toBeNull();
   await shell.waitForReady();
@@ -148,8 +161,6 @@ test.each([
   `${FIELDS.url}widgets/`,
   `${FIELDS.url}widgets/5`,
   `${FIELDS.url}${RECORDS}/5/extra`,
-  ROUTER_BASE,
-  `${ROUTER_BASE}/`,
   `${ROUTER_BASE}/nonsense/`,
   `${ROUTER_BASE}/nonsense/1/2`,
 ])('any other URL shows the not-found message beside the menu at %s', async (path) => {
@@ -273,8 +284,11 @@ test('the shell sudo dialog closes on Cancel, and the call throws', async () => 
 test('the shell sudo dialog closes on Escape, and the call throws', async () => {
   const { shell, pending, ApiError } = await bootRefusingDelete();
   const dialog = await screen.findByRole('dialog');
-  await userEvent.click(within(dialog).getByLabelText('Password'));
-  await userEvent.keyboard('{Escape}');
+  const password = within(dialog).getByLabelText('Password');
+  await userEvent.click(password);
+  // A browser sends both events. user-event sends keyCode 0 on keyup, and reactstrap closes on keyCode 27
+  fireEvent.keyDown(password, { key: 'Escape', code: 'Escape', keyCode: 27 });
+  fireEvent.keyUp(password, { key: 'Escape', code: 'Escape', keyCode: 27 });
   await expectDeclined(shell, pending, ApiError);
 });
 
@@ -326,4 +340,87 @@ test('after a screen error the menu still navigates to another section', async (
   expect(await within(await screen.findByRole('main')).findByText(SECTION_NOT_YET)).toBeTruthy();
   expect(screen.queryByText(SCREEN_ERROR)).toBeNull();
   expect(window.location.pathname).toBe(PAGES.url);
+});
+
+test.each([ROUTER_BASE, `${ROUTER_BASE}/`])(
+  'the router base at %s opens the first section with the location replaced',
+  async (path) => {
+    const shell = installShell(path);
+    const { length } = window.history;
+    const { bootShell } = await import('../../../esm/bootShell');
+    act(() => {
+      bootShell();
+    });
+    const main = await screen.findByRole('main');
+    await waitFor(() => expect(window.location.pathname).toBe(PAGES.url));
+    expect(await within(main).findByText(SECTION_NOT_YET)).toBeTruthy();
+    expect(screen.queryByText(NOT_FOUND)).toBeNull();
+    expect(window.history.length).toBe(length);
+    expect(
+      within(screen.getByRole('navigation'))
+        .getByRole('link', { name: PAGES.title })
+        .getAttribute('aria-current'),
+    ).toBe('page');
+    await shell.waitForReady();
+  },
+);
+
+test('a link entry first in the menu is skipped when the router base opens a section', async () => {
+  const shell = installShell(ROUTER_BASE);
+  shell.answerWith(MENU_URL, () =>
+    json(200, {
+      ...MENU,
+      items: [{ ...MENU.items[0], type: 'link' as const }, ...MENU.items.slice(1)],
+    }),
+  );
+  const { length } = window.history;
+  const { bootShell } = await import('../../../esm/bootShell');
+  act(() => {
+    bootShell();
+  });
+  const main = await screen.findByRole('main');
+  await waitFor(() => expect(window.location.pathname).toBe(MENU.items[1].url));
+  expect(await within(main).findByText(SECTION_NOT_YET)).toBeTruthy();
+  expect(screen.queryByText(NOT_FOUND)).toBeNull();
+  expect(window.history.length).toBe(length);
+});
+
+test('the router base shows the not-found message when every menu entry is a link', async () => {
+  const shell = installShell(ROUTER_BASE);
+  shell.answerWith(MENU_URL, () =>
+    json(200, { ...MENU, items: MENU.items.map((item) => ({ ...item, type: 'link' as const })) }),
+  );
+  const { bootShell } = await import('../../../esm/bootShell');
+  act(() => {
+    bootShell();
+  });
+  const main = await screen.findByRole('main');
+  expect(await within(main).findByText(NOT_FOUND)).toBeTruthy();
+  expect(window.location.pathname).toBe(ROUTER_BASE);
+  expect(screen.queryByText(SECTION_NOT_YET)).toBeNull();
+  await shell.waitForReady();
+});
+
+test('the user area shows the member name and a plain log out link above the menu', async () => {
+  const root = {
+    ...ROOT,
+    config: { ...ROOT.config, member: { ...ROOT.config.member, name: 'Jig Editor' } },
+  };
+  const shell = installShell(PAGES.url);
+  shell.answerWith(API_URL, () => json(200, root));
+  const { bootShell } = await import('../../../esm/bootShell');
+  act(() => {
+    bootShell();
+  });
+  await shell.waitForReady();
+  const name = screen.getByText('Jig Editor');
+  const logout = screen.getByRole('link', { name: 'Log out' });
+  expect(logout.getAttribute('href')).toBe(ROOT.config.logoutUrl);
+  const navigation = screen.getByRole('navigation');
+  const main = screen.getByRole('main');
+  for (const element of [name, logout]) {
+    expect(navigation.contains(element)).toBe(false);
+    expect(main.contains(element)).toBe(false);
+  }
+  expect(name.compareDocumentPosition(navigation) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
 });

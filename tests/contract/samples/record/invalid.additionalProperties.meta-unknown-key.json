@@ -8,6 +8,7 @@
     "Currency": "NZD"
   },
   "meta": {
+    "title": "Home",
     "className": "App\\Model\\Thing",
     "can": {
       "edit": true,

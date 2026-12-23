@@ -22,6 +22,10 @@ trait PermissionMatrix
         $filled = $template;
         foreach ([true, false] as $isPerResource) {
             foreach ($samples as $key => $value) {
+                // The "queries" object of the file is for the curl pass; a route here carries its own 'query'
+                if (is_array($value)) {
+                    continue;
+                }
                 [$placeholder, $owner] = array_pad(explode('@', (string) $key, 2), 2, null);
                 if (($owner !== null) === $isPerResource && (!$isPerResource || $owner === $resource)) {
                     $filled = str_replace($placeholder, (string) $value, $filled);
@@ -48,7 +52,8 @@ trait PermissionMatrix
 
     /**
      * Sends every route as every role and returns the sorted lines "<METHOD> <template> <role> <status>",
-     * with " rows=<count>" after the status on a list route, and " errors=<codes>" on a 200 answer of a batch route:
+     * with " ids=<IDs>" after the status on a list route: the raw ID of each item as a string, sorted, joined with commas (the key is ID, or id, name or version
+     * where the list has no ID), and " errors=<codes>" on a 200 answer of a batch route:
      * the sorted, unique codes of its failed items, nothing when none failed. A route's own 'samples' override the
      * shared ones.
      */
@@ -88,7 +93,9 @@ trait PermissionMatrix
                 $line = $route['method'] . ' ' . $route['template'] . ' ' . $role . ' ' . $response->getStatusCode();
                 if ($route['list'] ?? false) {
                     $items = json_decode((string) $response->getBody(), true)['items'] ?? null;
-                    $line .= ' rows=' . (is_array($items) ? count($items) : 0);
+                    $ids = array_map(fn (array $item) => (string) ($item['ID'] ?? $item['id'] ?? $item['name'] ?? $item['version'] ?? throw new Exception('A list item has no ID')), is_array($items) ? $items : []);
+                    sort($ids);
+                    $line .= ' ids=' . implode(',', $ids);
                 }
                 $isBatch = in_array($route['schema'], ['list-batch-result', 'batch-operation-result'], true);
                 if ($isBatch && $response->getStatusCode() === 200) {

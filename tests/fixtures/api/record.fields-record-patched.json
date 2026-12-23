@@ -11,6 +11,7 @@
       "edit": true,
       "delete": true
     },
+    "title": "First record changed",
     "extensions": [],
     "slots": {
       "form-top": [

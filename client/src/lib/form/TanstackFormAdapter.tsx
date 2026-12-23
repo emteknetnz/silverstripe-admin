@@ -9,6 +9,7 @@ import {
   type FormValues,
 } from './context';
 import { decodeName, encodeName } from './names';
+import { isSabotaged } from '../sabotage';
 
 type Form = FormApi<
   FormValues,
@@ -42,7 +43,13 @@ const mapKeys = (values: FormValues, mapName: (name: string) => string): FormVal
 // A field is dirty while its value differs from the values of the last reset, so a change that is reverted is clean
 const selectDirtyNames = (form: Form): string[] =>
   Object.entries(form.state.fieldMeta)
-    .filter(([, meta]) => meta?.isDefaultValue === false)
+    .filter(([, meta]) => {
+      // Jig sabotage switch, removed before the pull requests (see Sabotage)
+      if (isSabotaged('dirty-keeps-reverted')) {
+        return meta?.isDirty === true;
+      }
+      return meta?.isDefaultValue === false;
+    })
     .map(([name]) => decodeName(name));
 
 // An error left in errorMap.onServer stops handleSubmit from submitting, so clear every one before a submit

@@ -6,11 +6,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use SilverStripe\Admin\Dev\Probe\Probe;
 use SilverStripe\Control\HTTPRequest;
+use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Environment;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Core\Kernel;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\ORM\FieldType\DBDatetime;
+use SilverStripe\Security\Member;
+use SilverStripe\Security\Security;
 
 class ProbeTest extends SapphireTest
 {
@@ -47,13 +50,119 @@ class ProbeTest extends SapphireTest
         return BASE_PATH . '/jig/.state/probe/' . $this->logName . '.jsonl';
     }
 
+    /**
+     * Opens a request with no member logged in, as an earlier test may have left one.
+     */
+    private function beginRequest(HTTPRequest $request): string
+    {
+        Security::setCurrentUser(null);
+        return Probe::beginRequest($request);
+    }
+
     private function requestLine(string $path, array $getVars = []): array
     {
-        Probe::beginRequest(new HTTPRequest('GET', $path, $getVars));
+        $this->beginRequest(new HTTPRequest('GET', $path, $getVars));
         Probe::endRequest(200);
         $lines = Probe::collected();
         $this->assertCount(1, $lines);
         return $lines[0];
+    }
+
+    public function testRequestLineHasNoRoleAfterAMemberLoggedIn(): void
+    {
+        Security::setCurrentUser(Member::create(['Email' => 'jig-editor@example.com']));
+        $this->assertNotNull(Security::getCurrentUser());
+        $line = $this->requestLine('admin');
+        $this->assertSame('none', $line['role'] ?? 'none');
+    }
+
+    public static function provideBatchAnswerRecordsItsErrorCodes(): array
+    {
+        return [
+            'batch operation' => [
+                'body' => [
+                    'items' => [],
+                    'removed' => [],
+                    'errors' => [
+                        ['type' => 'error', 'code' => 'operation_failed', 'value' => 'The action failed.', 'id' => 4],
+                        ['type' => 'error', 'code' => 'not_found', 'value' => 'Not found.', 'id' => 5],
+                    ],
+                ],
+                'expected' => ['operation_failed', 'not_found'],
+            ],
+            'list batch' => [
+                'body' => [
+                    'items' => [['ID' => 12]],
+                    'errors' => [
+                        ['type' => 'error', 'code' => 'edit_conflict', 'value' => 'Changed elsewhere.', 'index' => 1, 'id' => 14],
+                    ],
+                ],
+                'expected' => ['edit_conflict'],
+            ],
+            'item without a string code is skipped' => [
+                'body' => [
+                    'items' => [],
+                    'removed' => [],
+                    'errors' => [
+                        ['type' => 'error', 'code' => 5, 'value' => 'x', 'id' => 1],
+                        'not an item',
+                        ['type' => 'error', 'code' => 'forbidden', 'value' => 'No.', 'id' => 2],
+                    ],
+                ],
+                'expected' => ['forbidden'],
+            ],
+        ];
+    }
+
+    #[DataProvider('provideBatchAnswerRecordsItsErrorCodes')]
+    public function testBatchAnswerRecordsItsErrorCodes(array $body, array $expected): void
+    {
+        $request = new HTTPRequest('POST', 'admin/api/jig/records:publish');
+        $this->beginRequest($request);
+        Probe::recordResponse($request, HTTPResponse::create(json_encode($body), 200));
+        Probe::endRequest(200);
+        $lines = Probe::collected();
+        $this->assertCount(1, $lines);
+        $this->assertSame($expected, $lines[0]['errorCodes'] ?? null);
+        $this->assertSame(200, $lines[0]['status']);
+    }
+
+    public static function provideAnswerWithoutBatchErrorsRecordsNoCodes(): array
+    {
+        return [
+            'batch with no errors' => [
+                'status' => 200,
+                'body' => '{"items":[{"ID":1}],"removed":[],"errors":[]}',
+            ],
+            'record body' => [
+                'status' => 200,
+                'body' => '{"ID":1,"Title":"Home"}',
+            ],
+            'not JSON' => [
+                'status' => 200,
+                'body' => 'ok',
+            ],
+            'errors key that is not a list' => [
+                'status' => 200,
+                'body' => '{"items":[],"errors":"none"}',
+            ],
+            'created answer with errors' => [
+                'status' => 201,
+                'body' => '{"items":[],"errors":[{"type":"error","code":"not_found","value":"x"}]}',
+            ],
+        ];
+    }
+
+    #[DataProvider('provideAnswerWithoutBatchErrorsRecordsNoCodes')]
+    public function testAnswerWithoutBatchErrorsRecordsNoCodes(int $status, string $body): void
+    {
+        $request = new HTTPRequest('POST', 'admin/api/jig/records:publish');
+        $this->beginRequest($request);
+        Probe::recordResponse($request, HTTPResponse::create($body, $status));
+        Probe::endRequest($status);
+        $lines = Probe::collected();
+        $this->assertCount(1, $lines);
+        $this->assertArrayNotHasKey('errorCodes', $lines[0]);
     }
 
     public function testWriteAddsCommonFields(): void
@@ -116,7 +225,7 @@ class ProbeTest extends SapphireTest
     public function testRequestContextCarriesIdOnEveryLine(): void
     {
         $this->assertNull(Probe::requestId());
-        $id = Probe::beginRequest(new HTTPRequest('GET', 'admin', []));
+        $id = $this->beginRequest(new HTTPRequest('GET', 'admin', []));
         Probe::write('custom', 'info', []);
         Probe::event('e');
         Probe::exception(new RuntimeException('x'));
@@ -133,7 +242,7 @@ class ProbeTest extends SapphireTest
 
     public function testEndRequestWritesRequestLine(): void
     {
-        $id = Probe::beginRequest(new HTTPRequest('POST', 'admin/pages/edit/12', ['x' => '1']));
+        $id = $this->beginRequest(new HTTPRequest('POST', 'admin/pages/edit/12', ['x' => '1']));
         usleep(20000);
         Probe::endRequest(201);
         $lines = Probe::collected();
@@ -196,7 +305,7 @@ class ProbeTest extends SapphireTest
 
     public function testQueryIsStoredOnOpenRequest(): void
     {
-        Probe::beginRequest(new HTTPRequest('GET', 'admin', []));
+        $this->beginRequest(new HTTPRequest('GET', 'admin', []));
         Probe::query('SELECT 1', 1.25, 'app/src/Page.php:10');
         Probe::query('SELECT 2', 0.5, 'app/src/Page.php:11');
         Probe::endRequest(200);
@@ -214,7 +323,7 @@ class ProbeTest extends SapphireTest
 
     public function testSummaryFillsNotesAndOverridesRoute(): void
     {
-        Probe::beginRequest(new HTTPRequest('GET', 'admin/pages/edit/12', []));
+        $this->beginRequest(new HTTPRequest('GET', 'admin/pages/edit/12', []));
         Probe::setSummary('resolver', 'PageResolver');
         Probe::addToSummary('forms', 'EditForm');
         Probe::addToSummary('forms', 'SettingsForm');
@@ -312,7 +421,7 @@ class ProbeTest extends SapphireTest
         $this->useUniqueLogName();
         Probe::event('first');
         $this->assertFileExists($this->logPath());
-        Probe::beginRequest(new HTTPRequest('GET', 'admin', []));
+        $this->beginRequest(new HTTPRequest('GET', 'admin', []));
         Probe::endRequest(200);
         $content = file_get_contents($this->logPath());
         $this->assertStringEndsWith("\n", $content);
@@ -361,7 +470,7 @@ class ProbeTest extends SapphireTest
             Probe::write('custom', 'error', []);
             Probe::event('e');
             Probe::exception(new RuntimeException('x'));
-            Probe::beginRequest(new HTTPRequest('GET', 'admin', []));
+            $this->beginRequest(new HTTPRequest('GET', 'admin', []));
             Probe::setSummary('a', 1);
             Probe::query('SELECT 1', 1.0, 'app/x.php:1');
             Probe::endRequest(200);

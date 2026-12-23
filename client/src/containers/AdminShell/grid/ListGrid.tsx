@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   flexRender,
@@ -13,7 +13,6 @@ import { ApiError, callApi } from '../../../lib/api/api';
 import { _t, inject } from '../../../lib/i18n';
 import { ListGridRowActions, type RowAction } from './ListGridRowActions';
 import recordEditorSupport from './record-editor-support.json';
-import './ListGrid.css';
 
 const PAGE_SIZE = 20;
 
@@ -54,21 +53,53 @@ const toErrorMessages = (error: Error): string[] =>
     : [error.message];
 
 export const ListGrid = ({ title, listUrl, columns, editPath }: ListGridProps) => {
-  const [offset, setOffset] = useState(0);
-  const [text, setText] = useState('');
-  const [search, setSearch] = useState('');
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { search: listSearch } = useLocation();
+  const parsedOffset = Number.parseInt(searchParams.get('offset') ?? '', 10);
+  const offset = parsedOffset > 0 ? parsedOffset : 0;
+  const search = searchParams.get('q') ?? '';
+  const sortParam = searchParams.get('sort') ?? '';
+  const sorting = useMemo<SortingState>(
+    () =>
+      sortParam === ''
+        ? []
+        : [{ id: sortParam.replace(/^-/, ''), desc: sortParam.startsWith('-') }],
+    [sortParam],
+  );
+  const [text, setText] = useState(search);
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
   const [status, setStatus] = useState('');
   const [deleteErrors, setDeleteErrors] = useState<string[]>([]);
   const captionRef = useRef<HTMLTableCaptionElement>(null);
   const buttonRefs = useRef(new Map<string, HTMLButtonElement>());
   const pendingFocus = useRef<string | null>(null);
+  const pagingFocus = useRef<'previous' | 'next' | null>(null);
+  const previousRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const sortParam = sorting.length === 0 ? '' : `${sorting[0].desc ? '-' : ''}${sorting[0].id}`;
 
-  const { data, error } = useQuery({
+  // A parameter at its default is left out of the URL
+  const updateParams = useCallback(
+    (changes: { offset?: number; sort?: string; q?: string }) =>
+      setSearchParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          Object.entries(changes).forEach(([key, value]) => {
+            if (value === '' || value === 0) {
+              next.delete(key);
+            } else {
+              next.set(key, String(value));
+            }
+          });
+          return next;
+        },
+        { replace: true },
+      ),
+    [setSearchParams],
+  );
+
+  const { data, error, isPlaceholderData } = useQuery({
     queryKey: ['list', listUrl, offset, search, sortParam],
     queryFn: async ({ signal }) => {
       const params = new URLSearchParams({
@@ -93,10 +124,28 @@ export const ListGrid = ({ title, listUrl, columns, editPath }: ListGridProps) =
     placeholderData: (previous) => previous,
   });
 
+  const total = data?.total ?? 0;
+  const itemCount = data?.items.length ?? 0;
+  const lastPageOffset = Math.floor((total - 1) / PAGE_SIZE) * PAGE_SIZE;
+  useEffect(() => {
+    // Equal offsets would navigate to the same URL again, forever
+    if (data && !isPlaceholderData && itemCount === 0 && total > 0 && lastPageOffset < offset) {
+      updateParams({ offset: lastPageOffset });
+    }
+  }, [data, isPlaceholderData, itemCount, offset, total, lastPageOffset, updateParams]);
+
   useEffect(() => {
     if (pendingFocus.current !== null) {
       buttonRefs.current.get(pendingFocus.current)?.focus();
       pendingFocus.current = null;
+    }
+  });
+
+  // A clicked paging button that becomes disabled drops focus to the page body: hand it to the other one
+  useEffect(() => {
+    if (pagingFocus.current !== null) {
+      (pagingFocus.current === 'next' ? nextRef : previousRef).current?.focus();
+      pagingFocus.current = null;
     }
   });
 
@@ -176,12 +225,14 @@ export const ListGrid = ({ title, listUrl, columns, editPath }: ListGridProps) =
         enableSorting: sortable,
         cell: ({ row, getValue }) =>
           index === 0 ? (
-            <Link to={`${editPath}/${row.original.ID}`}>{String(getValue())}</Link>
+            <Link to={`${editPath}/${row.original.ID}`} state={{ listSearch }}>
+              {String(getValue())}
+            </Link>
           ) : (
             String(getValue())
           ),
       })),
-    [columns, editPath],
+    [columns, editPath, listSearch],
   );
 
   // eslint-disable-next-line react-hooks/incompatible-library -- the table is not passed to memoised children
@@ -198,14 +249,12 @@ export const ListGrid = ({ title, listUrl, columns, editPath }: ListGridProps) =
 
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
-    setOffset(0);
-    setSearch(text);
+    updateParams({ offset: 0, q: text });
   };
 
   // There is no unsorted step: a click on the sorted column flips its direction
   const sortBy = (id: string, isDescending: boolean | undefined) => {
-    setOffset(0);
-    setSorting([{ id, desc: isDescending === false }]);
+    updateParams({ offset: 0, sort: `${isDescending === false ? '-' : ''}${id}` });
   };
 
   const statusElement = (
@@ -331,16 +380,28 @@ export const ListGrid = ({ title, listUrl, columns, editPath }: ListGridProps) =
       </table>
       <div className="list-screen__paging">
         <button
+          ref={previousRef}
           type="button"
           disabled={offset === 0}
-          onClick={() => setOffset(Math.max(0, offset - PAGE_SIZE))}
+          onClick={() => {
+            if (offset - PAGE_SIZE <= 0) {
+              pagingFocus.current = 'next';
+            }
+            updateParams({ offset: Math.max(0, offset - PAGE_SIZE) });
+          }}
         >
           {_t('Admin.LIST_PREVIOUS', 'Previous')}
         </button>
         <button
+          ref={nextRef}
           type="button"
           disabled={offset + PAGE_SIZE >= data.total}
-          onClick={() => setOffset(offset + PAGE_SIZE)}
+          onClick={() => {
+            if (offset + 2 * PAGE_SIZE >= data.total) {
+              pagingFocus.current = 'previous';
+            }
+            updateParams({ offset: offset + PAGE_SIZE });
+          }}
         >
           {_t('Admin.LIST_NEXT', 'Next')}
         </button>
