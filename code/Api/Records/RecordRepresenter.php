@@ -247,7 +247,7 @@ class RecordRepresenter
     /**
      * A list key value is a string, number, boolean or null, and plain text.
      */
-    private function readListValue(DataObject $record, string $name): mixed
+    public function readListValue(DataObject $record, string $name): mixed
     {
         if (DataObject::getSchema()->fieldSpec($record, $name)) {
             $field = $record->dbObject($name);

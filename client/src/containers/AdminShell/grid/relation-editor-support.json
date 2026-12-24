@@ -1,0 +1,18 @@
+{
+  "GridFieldAddExistingAutocompleter": "supported",
+  "GridFieldAddNewButton": "supported",
+  "GridFieldArchiveAction": "placeholder",
+  "GridFieldButtonRow": "supported",
+  "GridFieldDataColumns": "supported",
+  "GridFieldDetailForm": "supported",
+  "GridFieldEditButton": "supported",
+  "GridFieldExportButton": "dropped",
+  "GridFieldFilterHeader": "supported",
+  "GridFieldGroupDeleteAction": "supported",
+  "GridFieldPageCount": "supported",
+  "GridFieldPaginator": "supported",
+  "GridFieldPrintButton": "dropped",
+  "GridFieldSortableHeader": "supported",
+  "GridFieldToolbarHeader": "supported",
+  "GridField_ActionMenu": "supported"
+}

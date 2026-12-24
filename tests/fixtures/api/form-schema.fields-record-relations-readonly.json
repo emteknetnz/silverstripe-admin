@@ -1,0 +1,403 @@
+{
+  "schema": {
+    "name": "ApiForm_fields-records_1",
+    "id": "Form_ApiForm_fields-records_1",
+    "action": "/admin/api/admin/fields-records/1",
+    "method": "POST",
+    "attributes": {
+      "id": "Form_ApiForm_fields-records_1",
+      "action": "/admin/api/admin/fields-records/1",
+      "method": "POST",
+      "enctype": "application/x-www-form-urlencoded",
+      "class": ""
+    },
+    "data": {},
+    "fields": [
+      {
+        "name": "Root",
+        "id": "Root",
+        "type": "text",
+        "schemaType": "Structural",
+        "component": "Tabs",
+        "holderId": "Form_ApiForm_fields-records_1_Root_Holder",
+        "title": "Root",
+        "source": null,
+        "extraClass": "field CompositeField tabset field CompositeField tabset",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": true,
+        "disabled": false,
+        "attributes": {
+          "class": "field CompositeField tabset field CompositeField tabset"
+        },
+        "autoFocus": false,
+        "data": {
+          "tag": "div",
+          "legend": null,
+          "inherited": {
+            "data": {
+              "fieldholder": "small"
+            }
+          }
+        },
+        "children": [
+          {
+            "name": "Main",
+            "id": "Root_Main",
+            "type": "text",
+            "schemaType": "Structural",
+            "component": "TabItem",
+            "holderId": "Form_ApiForm_fields-records_1_Main_Holder",
+            "title": "Main",
+            "source": null,
+            "extraClass": "",
+            "description": null,
+            "rightTitle": null,
+            "leftTitle": null,
+            "readOnly": true,
+            "disabled": false,
+            "attributes": {
+              "class": "tab "
+            },
+            "autoFocus": false,
+            "data": {
+              "tag": "div",
+              "legend": null,
+              "inherited": {
+                "data": {
+                  "fieldholder": "small"
+                }
+              }
+            },
+            "children": [
+              {
+                "name": "Title",
+                "id": "Form_ApiForm_fields-records_1_Title",
+                "type": "text",
+                "schemaType": "Text",
+                "component": null,
+                "holderId": "Form_ApiForm_fields-records_1_Title_Holder",
+                "title": "Title",
+                "source": null,
+                "extraClass": "readonly ",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": true,
+                "disabled": false,
+                "attributes": {
+                  "class": "readonly "
+                },
+                "autoFocus": false,
+                "data": {},
+                "fieldClass": "SilverStripe\\Forms\\ReadonlyField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+              },
+              {
+                "name": "Description",
+                "id": "Form_ApiForm_fields-records_1_Description",
+                "type": "text",
+                "schemaType": "Text",
+                "component": null,
+                "holderId": "Form_ApiForm_fields-records_1_Description_Holder",
+                "title": "Description",
+                "source": null,
+                "extraClass": "readonly ",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": true,
+                "disabled": false,
+                "attributes": {
+                  "class": "readonly "
+                },
+                "autoFocus": false,
+                "data": {},
+                "fieldClass": "SilverStripe\\Forms\\ReadonlyField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+              },
+              {
+                "name": "IsAvailable",
+                "id": "Form_ApiForm_fields-records_1_IsAvailable",
+                "type": "text",
+                "schemaType": "Text",
+                "component": null,
+                "holderId": "Form_ApiForm_fields-records_1_IsAvailable_Holder",
+                "title": "Is available",
+                "source": null,
+                "extraClass": "readonly",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": true,
+                "disabled": false,
+                "attributes": {
+                  "class": "readonly"
+                },
+                "autoFocus": false,
+                "data": {},
+                "fieldClass": "SilverStripe\\Forms\\CheckboxField_Readonly",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/CheckboxField.js?h=000000000000"
+              },
+              {
+                "name": "Category",
+                "id": "Form_ApiForm_fields-records_1_Category",
+                "type": "text",
+                "schemaType": "SingleSelect",
+                "component": null,
+                "holderId": "Form_ApiForm_fields-records_1_Category_Holder",
+                "title": "Category",
+                "source": null,
+                "extraClass": "single-lookup readonly ",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": true,
+                "disabled": false,
+                "attributes": {
+                  "class": "single-lookup readonly "
+                },
+                "autoFocus": false,
+                "data": {
+                  "hasEmptyDefault": false,
+                  "emptyString": null
+                },
+                "fieldClass": "SilverStripe\\Forms\\SingleLookupField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+              },
+              {
+                "name": "Stock",
+                "id": "Form_ApiForm_fields-records_1_Stock",
+                "type": "number",
+                "schemaType": "Decimal",
+                "component": null,
+                "holderId": "Form_ApiForm_fields-records_1_Stock_Holder",
+                "title": "Stock",
+                "source": null,
+                "extraClass": "numeric text",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": true,
+                "disabled": false,
+                "attributes": {
+                  "class": "numeric text"
+                },
+                "autoFocus": false,
+                "data": {
+                  "maxlength": null
+                },
+                "fieldClass": "SilverStripe\\Forms\\NumericField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/NumericField.js?h=000000000000"
+              },
+              {
+                "name": "Rows",
+                "id": "Form_ApiForm_fields-records_1_Rows",
+                "type": "text",
+                "schemaType": "Structural",
+                "component": "RelationGrid",
+                "holderId": "Form_ApiForm_fields-records_1_Rows_Holder",
+                "title": "Rows",
+                "source": null,
+                "extraClass": "relationgrid",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": true,
+                "disabled": false,
+                "attributes": {
+                  "class": "relationgrid"
+                },
+                "autoFocus": false,
+                "data": {
+                  "relation": {
+                    "name": "Rows",
+                    "title": "Rows",
+                    "kind": "has_many",
+                    "list": "/admin/api/admin/fields-records/1/rows",
+                    "resource": "admin/fields-rows",
+                    "columns": [
+                      {
+                        "name": "Title",
+                        "title": "Title",
+                        "sortable": true
+                      },
+                      {
+                        "name": "Price",
+                        "title": "Price",
+                        "sortable": true
+                      }
+                    ],
+                    "sort": "Sort",
+                    "canCreate": false,
+                    "canLink": false,
+                    "remove": "delete",
+                    "readOnly": true,
+                    "bulk": [
+                      "remove"
+                    ],
+                    "extensions": [],
+                    "editable": []
+                  }
+                },
+                "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\RelationGridField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/RelationGrid.js?h=000000000000"
+              },
+              {
+                "name": "Tags",
+                "id": "Form_ApiForm_fields-records_1_Tags",
+                "type": "text",
+                "schemaType": "Structural",
+                "component": "RelationGrid",
+                "holderId": "Form_ApiForm_fields-records_1_Tags_Holder",
+                "title": "Tags",
+                "source": null,
+                "extraClass": "relationgrid",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": true,
+                "disabled": false,
+                "attributes": {
+                  "class": "relationgrid"
+                },
+                "autoFocus": false,
+                "data": {
+                  "relation": {
+                    "name": "Tags",
+                    "title": "Tags",
+                    "kind": "many_many",
+                    "list": "/admin/api/admin/fields-records/1/tags",
+                    "resource": "admin/fields-tags",
+                    "columns": [
+                      {
+                        "name": "Title",
+                        "title": "Title",
+                        "sortable": true
+                      }
+                    ],
+                    "sort": null,
+                    "canCreate": false,
+                    "canLink": false,
+                    "remove": "unlink",
+                    "readOnly": true,
+                    "bulk": [
+                      "remove"
+                    ],
+                    "extensions": [],
+                    "editable": []
+                  }
+                },
+                "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\RelationGridField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/RelationGrid.js?h=000000000000"
+              }
+            ],
+            "fieldClass": "SilverStripe\\Forms\\Tab"
+          }
+        ],
+        "fieldClass": "SilverStripe\\Forms\\TabSet"
+      }
+    ],
+    "actions": []
+  },
+  "state": {
+    "id": "Form_ApiForm_fields-records_1",
+    "fields": [
+      {
+        "name": "Root",
+        "id": "Root",
+        "value": null,
+        "message": null,
+        "data": {},
+        "hideNav": false
+      },
+      {
+        "name": "Main",
+        "id": "Root_Main",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Title",
+        "id": "Form_ApiForm_fields-records_1_Title",
+        "value": "First record",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Description",
+        "id": "Form_ApiForm_fields-records_1_Description",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "IsAvailable",
+        "id": "Form_ApiForm_fields-records_1_IsAvailable",
+        "value": false,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Category",
+        "id": "Form_ApiForm_fields-records_1_Category",
+        "value": "Alpha",
+        "message": null,
+        "data": {},
+        "source": [
+          {
+            "value": "Alpha",
+            "title": "Alpha",
+            "disabled": false
+          },
+          {
+            "value": "Beta",
+            "title": "Beta",
+            "disabled": false
+          },
+          {
+            "value": "Gamma",
+            "title": "Gamma",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "name": "Stock",
+        "id": "Form_ApiForm_fields-records_1_Stock",
+        "value": 0,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Rows",
+        "id": "Form_ApiForm_fields-records_1_Rows",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Tags",
+        "id": "Form_ApiForm_fields-records_1_Tags",
+        "value": null,
+        "message": null,
+        "data": {}
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  },
+  "etag": "<etag>",
+  "meta": {
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    }
+  }
+}

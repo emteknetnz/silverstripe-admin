@@ -15,6 +15,8 @@ export const isRowActions = (value: unknown): value is RowAction[] =>
       typeof action.onClick === 'function',
   );
 
+const isDangerous = (name: string) => name === 'delete' || name === 'confirm';
+
 export type RowAction = { name: string; label: string; onClick: () => void; disabled?: boolean };
 
 export type ListGridRowActionsProps = {
@@ -46,6 +48,7 @@ export const ListGridRowActions = ({
         <button
           key={action.name}
           type="button"
+          className={`btn btn-sm ${isDangerous(action.name) ? 'btn-outline-danger' : 'btn-secondary'}`}
           ref={(element) => registerButton(`${item.ID}:${action.name}`, element)}
           onClick={action.onClick}
           disabled={action.disabled}

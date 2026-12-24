@@ -1,0 +1,21 @@
+{
+  "status": "error",
+  "errors": [
+    {
+      "type": "error",
+      "code": "validation_failed",
+      "value": "Title is required",
+      "index": 0,
+      "id": 1,
+      "field": "Title"
+    },
+    {
+      "type": "error",
+      "code": "validation_failed",
+      "value": "Title is required",
+      "index": 1,
+      "id": 2,
+      "field": "Title"
+    }
+  ]
+}

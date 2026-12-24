@@ -4,7 +4,10 @@ namespace SilverStripe\Admin\Tests\Contract\ShellFixturesTest;
 
 use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\Dev\TestOnly;
+use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\ORM\DataObject;
+use SilverStripe\ORM\HasManyList;
+use SilverStripe\ORM\ManyManyList;
 use SilverStripe\Security\Permission;
 
 /**
@@ -13,6 +16,8 @@ use SilverStripe\Security\Permission;
  * @property bool $IsAvailable
  * @property string $Category
  * @property int $Stock
+ * @method HasManyList<FieldsRow> Rows()
+ * @method ManyManyList<FieldsTag> Tags()
  */
 class FieldsRecord extends DataObject implements TestOnly
 {
@@ -25,6 +30,25 @@ class FieldsRecord extends DataObject implements TestOnly
         'Category' => 'Enum("Alpha,Beta,Gamma","Alpha")',
         'Stock' => 'Int',
     ];
+
+    private static array $has_many = [
+        'Rows' => FieldsRow::class,
+    ];
+
+    private static array $many_many = [
+        'Tags' => FieldsTag::class,
+    ];
+
+    public function getCMSFields()
+    {
+        $fields = parent::getCMSFields();
+        $fields->removeByName(['Rows', 'Tags']);
+        $fields->addFieldsToTab('Root.Main', [
+            GridField::create('Rows', 'Rows', $this->Rows()),
+            GridField::create('Tags', 'Tags', $this->Tags()),
+        ]);
+        return $fields;
+    }
 
     public function validate(): ValidationResult
     {

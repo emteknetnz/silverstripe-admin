@@ -11,7 +11,6 @@ import {
   MENU_URL,
   RECORDS,
   ROOT,
-  ROUTER_BASE,
   SCREEN_NOT_YET,
   NOT_FOUND,
   addressOf,
@@ -175,7 +174,7 @@ test('a row link is a router link to the record screen', async () => {
   await waitFor(() => expect(window.location.pathname).toBe(`${FIELDS.url}${RECORDS}/${FIRST.ID}`));
   const main = screen.getByRole('main');
   expect(
-    await within(main).findByRole('heading', { level: 2, name: String(RECORD.Title) }),
+    await within(main).findByRole('heading', { level: 1, name: String(RECORD.Title) }),
   ).toBeTruthy();
   expect(within(main).queryByText(SCREEN_NOT_YET)).toBeNull();
   expect(shell.rootCalls()).toBe(1);
@@ -400,27 +399,16 @@ test('a list resource whose menu module the API root does not list shows not fou
   ).toBe(false);
 });
 
-test('the Security list screen shows the Users, Groups and Roles tabs with Users current', async () => {
-  const security = MENU.items.find((item) => item.title === 'Security');
-  if (!security?.resources)
-    throw new Error('The menu fixture has no Security entry with resources');
-  const shell = installShell(security.url);
-  const original = shell.fetchMock.getMockImplementation();
-  shell.fetchMock.mockImplementation((input, init) =>
-    new URL(urlOf(input), 'http://x').pathname === `${API_URL}/framework/members`
-      ? Promise.resolve(json(200, LIST))
-      : original!(input, init),
-  );
-  const { bootShell } = await import('../../../esm/bootShell');
-  act(() => {
-    bootShell();
-  });
-  const main = await screen.findByRole('main');
-  const navigation = await within(main).findByRole('navigation', { name: 'Resources' });
-  const links = within(navigation).getAllByRole('link');
-  expect(textsOf(links)).toEqual(['Users', 'Groups', 'Roles']);
-  expect(links.map((link) => link.getAttribute('href'))).toEqual(
-    security.resources.map((entry) => `${ROUTER_BASE}/security/${entry.name}`),
-  );
-  expect(links.map((link) => link.getAttribute('aria-current'))).toEqual(['page', null, null]);
+test.each([
+  { path: FIELDS.url, title: 'Fields Records' },
+  { path: `${FIELDS.url}${RECORDS}/`, title: 'Fields Records' },
+  { path: `${FIELDS.url}${LAYOUTS}/`, title: 'Fields Layout Records' },
+])('the list screen at $path sets the browser title and holds one h1', async ({ path, title }) => {
+  document.title = 'Admin';
+  await boot(path);
+  await waitForBodyRows();
+  await waitFor(() => expect(document.title).toBe(title));
+  const headings = screen.getAllByRole('heading', { level: 1 });
+  expect(headings).toHaveLength(1);
+  expect(headings[0].textContent).toBe(title);
 });

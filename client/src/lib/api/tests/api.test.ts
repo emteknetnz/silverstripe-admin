@@ -490,3 +490,38 @@ test('a sudo resend leaves the probe counter at 0', async () => {
   await callApi('PATCH', RECORD_URL, { body: { Stock: 1 } });
   expect(inFlight()).toBe(0);
 });
+
+const callRaw = async (body?: unknown): Promise<Response> => {
+  const result = await callApi<Response>('POST', RECORDS_URL, { raw: true, body });
+  if (result === null) {
+    throw new Error('A raw call resolved null');
+  }
+  return result;
+};
+
+test('raw true resolves the Response unread', async () => {
+  fetchMock.mockResolvedValueOnce(
+    new Response('a,b\r\n', { status: 200, headers: { 'Content-Type': 'text/csv' } }),
+  );
+  const result = await callRaw({});
+  expect(result).toBeInstanceOf(Response);
+  expect(result.bodyUsed).toBe(false);
+  expect(await result.text()).toBe('a,b\r\n');
+  expect(headersOf(0).get('X-SecurityID')).not.toBeNull();
+});
+
+test('raw true resolves a 204 answer as a Response', async () => {
+  fetchMock.mockResolvedValueOnce(noContent());
+  const result = await callRaw();
+  expect(result).toBeInstanceOf(Response);
+  expect(result.status).toBe(204);
+});
+
+test('raw true still throws the error envelope', async () => {
+  fetchMock.mockResolvedValueOnce(json(400, envelope('invalid_sort', 'Bad sort')));
+  const error: unknown = await callApi('POST', RECORDS_URL, { raw: true }).catch(
+    (caught: unknown) => caught,
+  );
+  expect(error).toBeInstanceOf(ApiError);
+  expect(error).toMatchObject({ status: 400, code: 'invalid_sort', message: 'Bad sort' });
+});

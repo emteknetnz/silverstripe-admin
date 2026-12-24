@@ -1,0 +1,25 @@
+.list-print {
+  display: none;
+}
+
+@media print {
+  body > :not(.list-print) {
+    display: none !important;
+  }
+
+  .list-print {
+    display: block;
+  }
+
+  .list-print table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .list-print th,
+  .list-print td {
+    padding: var(--ss-space-1) var(--ss-space-2);
+    border: 1px solid currentcolor;
+    text-align: start;
+  }
+}

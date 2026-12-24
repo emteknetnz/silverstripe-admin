@@ -4,6 +4,7 @@ import { _t } from '../../lib/i18n';
 import { useApiRoot } from './ApiRootContext';
 import { ResourceTabs } from './ResourceTabs';
 import { ListGrid } from './grid/ListGrid';
+import { useDocumentTitle } from './useDocumentTitle';
 
 export type ListScreenProps = {
   /** The router path of the section, without slashes */
@@ -19,6 +20,7 @@ export type ListScreenProps = {
 
 export const ListScreen = ({ section, resource, module, title, resources }: ListScreenProps) => {
   const root = useApiRoot();
+  useDocumentTitle(title);
   const listed = root.modules[module]?.resources[resource];
   if (listed === undefined) {
     return <p>{_t('Admin.SHELL_NOT_FOUND', 'This page could not be found.')}</p>;
@@ -26,6 +28,7 @@ export const ListScreen = ({ section, resource, module, title, resources }: List
   return (
     <>
       <ResourceTabs section={section} resources={resources} current={resource} />
+      <h1 className="list-screen__title">{title}</h1>
       <ListGrid
         // A new resource starts on its first page, with no search or sort
         key={`${section}/${resource}`}
@@ -33,6 +36,7 @@ export const ListScreen = ({ section, resource, module, title, resources }: List
         listUrl={`${getApiUrl()}/${module}/${resource}`}
         columns={listed.columns}
         editPath={`/${section}/${resource}`}
+        list={listed}
       />
     </>
   );

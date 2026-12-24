@@ -1,0 +1,14 @@
+.relation-grid {
+  margin-block: var(--ss-space-2);
+}
+
+.relation-grid__error {
+  display: block;
+  color: var(--ss-color-danger);
+}
+
+.relation-grid__editor-actions {
+  display: flex;
+  gap: var(--ss-space-2);
+  margin-block: var(--ss-space-2);
+}

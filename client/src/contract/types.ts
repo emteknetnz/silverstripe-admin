@@ -306,6 +306,34 @@ export interface FormSchemaMeta {
   warnings?: string[];
 }
 
+export interface RelationColumn {
+  name: string;
+  title: string;
+  sortable: boolean;
+}
+
+export interface RelationEditable {
+  name: string;
+  input: 'text' | 'number' | 'checkbox';
+}
+
+export interface Relation {
+  name: string;
+  title: string;
+  kind: 'has_many' | 'many_many';
+  list: string;
+  resource: string;
+  columns: RelationColumn[];
+  sort: string | null;
+  canCreate: boolean;
+  canLink: boolean;
+  remove: 'unlink' | 'delete';
+  readOnly: boolean;
+  bulk: string[];
+  extensions: string[];
+  editable: RelationEditable[];
+}
+
 export interface FormValues {
   values: {
     [k: string]: unknown;

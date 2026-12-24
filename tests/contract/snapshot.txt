@@ -7,11 +7,17 @@ type FieldProps: Omit<FormField, "source"> & { value: unknown; onChange: (value:
 type FieldState: { value: unknown; onChange: (value: unknown) => void; onBlur: () => void; error: string | null; isDirty: boolean; }
 FormEditScreen: ({ recordUrl, schemaUrl, createUrl, className, onSaved, onDeleted, }: FormEditScreenProps) => Element
 type FormEditScreenProps: { recordUrl: string | null; schemaUrl?: string | undefined; createUrl?: string | undefined; className?: string | undefined; onSaved?: ((record: ApiRecord) => void) | undefined; onDeleted?: (() => void) | undefined; }
-type FormState: { isDirty: boolean; dirtyNames: string[]; isSubmitting: boolean; errors: ErrorItem[]; submit: () => Promise<void>; reset: (values: FormValues) => void; setErrors: (items: ErrorItem[]) => void; setValues: (values: FormValues) => void; }
+type FormState: { isDirty: boolean; dirtyNames: string[]; isSubmitting: boolean; errors: ErrorItem[]; submit: () => Promise<void>; reset: (values: FormValues) => void; mergeDefaults: (values: FormValues) => void; setErrors: (items: ErrorItem[]) => void; setValues: (values: FormValues) => void; }
 type FormValues: { [x: string]: unknown; }
+ListGrid: ({ title, listUrl, columns, editPath, list }: ListGridProps) => Element
+type ListGridProps: { title: string; listUrl: string; columns: { name: string; title: string; sortable: boolean; }[]; editPath: string; list: { can: CollectionCan; columns: { name: string; title: string; sortable: boolean; }[]; operations: string[]; collectionOperations: { name: string; needsBody: boolean; }[]; extensions: string[]; }; }
+ListTable: ({ title, columns, items, offset, sort, total, pageSize, onPage, onSort, renderCell, renderActions, selection, captionRef, }: ListTableProps) => Element
+type ListTableProps: { title: string; columns: { name: string; title: string; sortable: boolean; }[]; items: LightItem[]; offset: number; sort: string; total: number; pageSize: number; onPage: (offset: number) => void; onSort: (sort: string) => void; renderCell?: ((item: LightItem, column: { name: string; title: string; sortable: boolean; }, index: number) => ReactNode) | undefined; renderActions: (item: LightItem, index: number) => ReactNode; selection?: ListSelection | undefined; captionRef?: RefObject<HTMLElement> | undefined; }
 ModalCloseButton: ({ onClosed, classNames }: ModalCloseButtonProps) => Element
+RelationGrid: ({ data }: FieldProps) => Element
 type RowAction: { name: string; label: string; onClick: () => void; disabled?: boolean | undefined; }
 Slot: ({ urls, slotProps, importer }: SlotProps) => Element
+type UseListOptions: { listUrl: string; state: ListState; pageSize: number; }
 _t: (key: string, fallback: string) => string
 applyExtensions: <T>(extensions: readonly Extension[], method: string, value: T, args: unknown[], isValid?: ((value: unknown) => value is T) | undefined) => T
 bootShell: () => void
@@ -24,6 +30,7 @@ useField: (name: string) => FieldState & { schema: FieldSchema | undefined; }
 useFieldValue: (name: string) => unknown
 useFormState: () => FormState
 useFormValues: () => FormValues
+useList: ({ listUrl, state, pageSize }: UseListOptions) => { data: PagedList | undefined; error: Error | null; isPlaceholderData: boolean; isFetching: boolean; total: number; }
 useQuery: { <TQueryFnData = unknown, TError = Error, TData = TQueryFnData, TQueryKey extends QueryKey = readonly unknown[]>(options: DefinedInitialDataOptions<TQueryFnData, TError, TData, TQueryKey>, queryClient?: QueryClient | undefined): DefinedUseQueryResult<TData, TError>; <TQueryFnData = unknown, TError = Error, TData = TQueryFnData, TQueryKey extends QueryKey = readonly unknown[]>(options: UndefinedInitialDataOptions<TQueryFnData, TError, TData, TQueryKey>, queryClient?: QueryClient | undefined): UseQueryResult<TData, TError>; <TQueryFnData = unknown, TError = Error, TData = TQueryFnData, TQueryKey extends QueryKey = readonly unknown[]>(options: UseQueryOptions<TQueryFnData, TError, TData, TQueryKey>, queryClient?: QueryClient | undefined): UseQueryResult<TData, TError>; }
 useQueryClient: (queryClient?: QueryClient | undefined) => QueryClient
 useReportDirty: (id: string, isDirty: boolean) => void
@@ -188,6 +195,7 @@ POST /admin/api/assets/files/{id}/editor-groups?variant=file-editor
 POST /admin/api/assets/files/{id}/editor-members?variant=file-editor
 POST /admin/api/assets/files/{id}/viewer-groups?variant=file-editor
 POST /admin/api/assets/files/{id}/viewer-members?variant=file-editor
+POST /admin/api/assets/files:export
 POST /admin/api/cms/pages
 POST /admin/api/cms/pages/{id}/children
 POST /admin/api/cms/pages/{id}/editor-groups?variant=settings
@@ -202,6 +210,7 @@ POST /admin/api/cms/pages/{id}:rollback
 POST /admin/api/cms/pages/{id}:unpublish
 POST /admin/api/cms/pages:archive
 POST /admin/api/cms/pages:duplicate
+POST /admin/api/cms/pages:export
 POST /admin/api/cms/pages:move
 POST /admin/api/cms/pages:publish
 POST /admin/api/cms/pages:rollback
@@ -210,15 +219,18 @@ POST /admin/api/cms/pages:unpublish
 POST /admin/api/framework/groups
 POST /admin/api/framework/groups/{id}/members
 POST /admin/api/framework/groups/{id}/roles
+POST /admin/api/framework/groups:export
 POST /admin/api/framework/members
 POST /admin/api/framework/members/{id}:change-password
 POST /admin/api/framework/members/{id}:set-password
 POST /admin/api/framework/members/{id}:unlock
 POST /admin/api/framework/members:change-password
+POST /admin/api/framework/members:export
 POST /admin/api/framework/members:password-strength
 POST /admin/api/framework/members:set-password
 POST /admin/api/framework/members:unlock
 POST /admin/api/framework/permission-roles
+POST /admin/api/framework/permission-roles:export
 POST /admin/api/framework/sudo-mode
 POST /admin/api/framework/tokens
 POST /admin/api/reports/reports/{id}:export

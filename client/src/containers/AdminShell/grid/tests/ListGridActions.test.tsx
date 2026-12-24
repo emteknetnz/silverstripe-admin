@@ -43,12 +43,13 @@ const [FIRST, SECOND] = LIST.items;
 type Deletion = { method: string; pathname: string };
 
 type Options = {
+  path?: string;
   list?: () => PagedList | Promise<PagedList>;
   deleteAnswer?: () => Response;
 };
 
 const boot = async (options: Options = {}) => {
-  const shell = installShell(RECORDS_ROUTE);
+  const shell = installShell(options.path ?? RECORDS_ROUTE);
   const listRequests: URL[] = [];
   const deletions: Deletion[] = [];
   const original = shell.fetchMock.getMockImplementation();
@@ -128,7 +129,7 @@ test('each row actions cell holds Edit then Delete as type=button buttons', asyn
 });
 
 test.each([
-  { flag: 'edit', first: ['Delete'] },
+  { flag: 'edit', first: ['View', 'Delete'] },
   { flag: 'delete', first: ['Edit'] },
 ])('"$flag" is hidden by meta.can.$flag false', async ({ flag, first }) => {
   await boot({
@@ -140,7 +141,7 @@ test.each([
   expect(buttonTexts(rows[1])).toEqual(['Edit', 'Delete']);
 });
 
-test('a row with neither flag has an empty actions cell', async () => {
+test('a row with neither flag shows only View', async () => {
   await boot({
     list: () => ({
       ...LIST,
@@ -149,8 +150,8 @@ test('a row with neither flag has an empty actions cell', async () => {
   });
   await waitForBodyRows();
   const rows = bodyRows();
-  expect(buttonTexts(rows[0])).toEqual([]);
-  expect(actionsCell(rows[0]).textContent).toBe('');
+  expect(buttonTexts(rows[0])).toEqual(['View']);
+  expect(actionsCell(rows[0]).textContent).toBe('View');
   expect(buttonTexts(rows[1])).toEqual(['Edit', 'Delete']);
 });
 
@@ -169,6 +170,60 @@ test('Edit navigates to the edit page without reloading', async () => {
   await seedFreshFieldFiles(EDIT);
   await userEvent.click(within(actionsCell(bodyRows()[0])).getByRole('button', { name: 'Edit' }));
   await waitFor(() => expect(window.location.pathname).toBe(`${RECORDS_ROUTE}${FIRST.ID}`));
+  expect(shell.rootCalls()).toBe(1);
+  expect(deletions).toEqual([]);
+});
+
+test('Edit carries the list query string in the route state', async () => {
+  const query = '?offset=20&sort=-Title&q=widget';
+  const { shell } = await boot({
+    path: `${RECORDS_ROUTE}${query}`,
+    list: () => ({ ...LIST, total: 45 }),
+  });
+  await waitForBodyRows();
+  const answers: Answers = {
+    [answerKey('GET', `${RECORDS_PATH}/${FIRST.ID}`)]: answer(RECORD),
+    [answerKey('GET', `${RECORDS_PATH}/${FIRST.ID}/schema`)]: answer(EDIT),
+  };
+  const listing = shell.fetchMock.getMockImplementation();
+  shell.fetchMock.mockImplementation((input, init) => {
+    const reply = answers[answerKey(init?.method ?? 'GET', urlOf(input))];
+    return reply ? Promise.resolve(reply()) : listing!(input, init);
+  });
+  await seedFreshFieldFiles(EDIT);
+  await userEvent.click(within(actionsCell(bodyRows()[0])).getByRole('button', { name: 'Edit' }));
+  await waitFor(() => expect(window.location.pathname).toBe(`${RECORDS_ROUTE}${FIRST.ID}`));
+  expect(window.history.state).toMatchObject({ usr: { listSearch: query } });
+  const main = await screen.findByRole('main');
+  const back = await within(main).findByRole('link', { name: 'Back' });
+  expect(back.getAttribute('href')).toBe(`${FIELDS.url}${RECORDS}${query}`);
+  expect(shell.rootCalls()).toBe(1);
+});
+
+test('View on a read-only row opens the record page with the list place', async () => {
+  const query = '?offset=20&sort=-Title&q=widget';
+  const { shell, deletions } = await boot({
+    path: `${RECORDS_ROUTE}${query}`,
+    list: () => ({ ...LIST, total: 45, items: [withCan(FIRST, { edit: false }), SECOND] }),
+  });
+  await waitForBodyRows();
+  const answers: Answers = {
+    [answerKey('GET', `${RECORDS_PATH}/${FIRST.ID}`)]: answer(RECORD),
+    [answerKey('GET', `${RECORDS_PATH}/${FIRST.ID}/schema`)]: answer(EDIT),
+  };
+  const listing = shell.fetchMock.getMockImplementation();
+  shell.fetchMock.mockImplementation((input, init) => {
+    const reply = answers[answerKey(init?.method ?? 'GET', urlOf(input))];
+    return reply ? Promise.resolve(reply()) : listing!(input, init);
+  });
+  await seedFreshFieldFiles(EDIT);
+  const cell = actionsCell(bodyRows()[0]);
+  const view = within(cell).getByRole('button', { name: 'View' });
+  expect(view.getAttribute('type')).toBe('button');
+  expect(within(cell).queryByRole('button', { name: 'Edit' })).toBeNull();
+  await userEvent.click(view);
+  await waitFor(() => expect(window.location.pathname).toBe(`${RECORDS_ROUTE}${FIRST.ID}`));
+  expect(window.history.state).toMatchObject({ usr: { listSearch: query } });
   expect(shell.rootCalls()).toBe(1);
   expect(deletions).toEqual([]);
 });

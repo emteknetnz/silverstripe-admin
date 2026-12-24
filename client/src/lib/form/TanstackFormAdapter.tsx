@@ -106,13 +106,15 @@ export const TanstackFormAdapter = ({
   const [formErrors, setFormErrors] = useState<ErrorItem[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const previousDefaults = useRef(defaultValues);
+  // The names the form holds: those of the last reset and those merged since
+  const held = useRef(new Set(Object.keys(defaultValues)));
   // useForm applies its defaultValues option on every render, so it must hold the values of the last reset
   const [baseline, setBaseline] = useState(() => mapKeys(defaultValues, encodeName));
 
   const setErrors = (items: ErrorItem[], target: Form) => {
     clearServerErrors(target);
     const unmatched = items.filter((item) => {
-      const isFieldError = item.field !== undefined && item.field in defaultValues;
+      const isFieldError = item.field !== undefined && held.current.has(item.field);
       if (isFieldError) {
         target.setFieldMeta(encodeName(item.field ?? ''), (meta) => ({
           ...meta,
@@ -141,6 +143,7 @@ export const TanstackFormAdapter = ({
       return;
     }
     previousDefaults.current = defaultValues;
+    held.current = new Set(Object.keys(defaultValues));
     const next = mapKeys(defaultValues, encodeName);
     setBaseline(next);
     form.reset(next);
@@ -162,10 +165,28 @@ export const TanstackFormAdapter = ({
       }
     },
     reset: (values) => {
+      held.current = new Set(Object.keys(values));
       const next = mapKeys(values, encodeName);
       setBaseline(next);
       form.reset(next);
       setFormErrors([]);
+    },
+    mergeDefaults: (values) => {
+      const fresh = mapKeys(
+        Object.fromEntries(Object.entries(values).filter(([name]) => !held.current.has(name))),
+        encodeName,
+      );
+      if (Object.keys(fresh).length === 0) {
+        return;
+      }
+      Object.keys(values).forEach((name) => held.current.add(name));
+      setBaseline((current) => ({ ...current, ...fresh }));
+      // The new saved values go in first, so the added fields are never dirty for a render
+      form.update({ ...form.options, defaultValues: { ...form.options.defaultValues, ...fresh } });
+      form.baseStore.setState((current) => ({
+        ...current,
+        values: { ...current.values, ...fresh },
+      }));
     },
     setErrors: (items) => setErrors(items, form),
     setValues: (values) => {

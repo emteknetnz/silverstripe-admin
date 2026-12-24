@@ -17,6 +17,8 @@ class StubCountTest extends ApiTestCase
 
     private const SUPPORT_FILE = __DIR__ . '/../../../client/src/containers/AdminShell/grid/record-editor-support.json';
 
+    private const RELATION_SUPPORT_FILE = __DIR__ . '/../../../client/src/containers/AdminShell/grid/relation-editor-support.json';
+
     private const CAP_FILE = __DIR__ . '/../../../../../../jig/stub-cap.json';
 
     protected function setUp(): void
@@ -74,6 +76,16 @@ class StubCountTest extends ApiTestCase
         $this->assertNotEmpty($placeholders);
         foreach ($placeholders as $name) {
             $stubs[] = 'grid ' . $name;
+        }
+        $relationSupport = json_decode(
+            file_get_contents(StubCountTest::RELATION_SUPPORT_FILE),
+            true,
+            flags: JSON_THROW_ON_ERROR
+        );
+        $relationPlaceholders = array_keys($relationSupport, 'placeholder', true);
+        $this->assertNotEmpty($relationPlaceholders);
+        foreach ($relationPlaceholders as $name) {
+            $stubs[] = 'relation-grid ' . $name;
         }
         sort($stubs);
         $this->assertSame($cap, count($stubs));

@@ -45,8 +45,6 @@
   "Admin.LINK_EMAIL": "Insert email link",
   "Admin.LINK_EXTERNAL": "Insert external link",
   "Admin.LIST_ADD": "Add",
-  "Admin.LIST_NEXT": "Next",
-  "Admin.LIST_PREVIOUS": "Previous",
   "Admin.LIST_TOTAL": "{total} records",
   "Admin.LOADING": "Loading...",
   "Admin.LOADING_ERROR": "As error occurred when loading the data: {message}",

@@ -207,6 +207,16 @@ class SchemaSamplesTest extends SapphireTest
         );
     }
 
+    public function testFormSchemaRelationMissingEditableSample(): void
+    {
+        $json = file_get_contents(self::getSamplesDir() . '/form-schema/invalid.required.editable-missing.json');
+        $result = (new ContractValidator())->validate($json, 'form-schema');
+        $this->assertSame(
+            [['required', '/schema/fields/0/data/relation']],
+            array_map(fn (array $error) => [$error['keyword'], $error['path']], $result)
+        );
+    }
+
     public static function provideRemovedRecordSchemaTakesOnlyAnIntegerId(): array
     {
         return [

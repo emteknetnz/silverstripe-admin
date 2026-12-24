@@ -1,0 +1,10 @@
+{
+  "status": "error",
+  "errors": [
+    {
+      "type": "error",
+      "code": "invalid_sort",
+      "value": "The sort must name database fields."
+    }
+  ]
+}

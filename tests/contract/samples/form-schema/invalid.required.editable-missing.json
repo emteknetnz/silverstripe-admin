@@ -1,0 +1,84 @@
+{
+  "schema": {
+    "name": "ApiForm_fields-records_1",
+    "id": "ApiForm_fields-records_1",
+    "action": "/admin/api/admin/fields-records/1",
+    "method": "POST",
+    "attributes": {
+      "id": "ApiForm_fields-records_1",
+      "method": "POST"
+    },
+    "fields": [
+      {
+        "name": "Rows",
+        "id": "ApiForm_fields-records_1_Rows",
+        "type": "text",
+        "schemaType": "Structural",
+        "component": "RelationGrid",
+        "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\RelationGridField",
+        "holderId": "ApiForm_fields-records_1_Rows_Holder",
+        "title": "Rows",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "source": null,
+        "extraClass": "",
+        "readOnly": false,
+        "disabled": false,
+        "autoFocus": false,
+        "attributes": {},
+        "data": {
+          "relation": {
+            "name": "Rows",
+            "title": "Rows",
+            "kind": "has_many",
+            "list": "/admin/api/admin/fields-records/1/rows",
+            "resource": "admin/fields-rows",
+            "columns": [
+              {
+                "name": "Title",
+                "title": "Title",
+                "sortable": true
+              },
+              {
+                "name": "Price",
+                "title": "Price",
+                "sortable": true
+              }
+            ],
+            "sort": "Sort",
+            "canCreate": true,
+            "canLink": false,
+            "remove": "delete",
+            "readOnly": false,
+            "bulk": ["remove"],
+            "extensions": []
+          }
+        }
+      }
+    ],
+    "actions": [],
+    "data": {
+      "recordId": 1
+    }
+  },
+  "state": {
+    "id": "ApiForm_fields-records_1",
+    "fields": [
+      {
+        "id": "ApiForm_fields-records_1_Rows",
+        "name": "Rows",
+        "value": null,
+        "message": null,
+        "data": {}
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  },
+  "etag": "\"5f2c9a\"",
+  "meta": {
+    "extensions": [],
+    "slots": {}
+  }
+}

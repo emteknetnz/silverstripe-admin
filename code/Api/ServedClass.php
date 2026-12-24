@@ -36,7 +36,7 @@ class ServedClass
      *     sort?: string,
      *     group?: string,
      *     hierarchy?: bool,
-     *     relations?: array<string, array{sort?: string, link_existing?: bool, remove?: string}>,
+     *     relations?: array<string, array{sort?: string, link_existing?: bool, remove?: string, editable_columns?: string[]}>,
      *     variants?: array<string, array{method?: string, factory?: class-string, read_only?: string[]}>,
      *     uploader?: class-string<UploadHandler>
      * } $config
@@ -234,6 +234,16 @@ class ServedClass
     public function getRelationRemove(string $relation, string $default): string
     {
         return $this->config['relations'][$relation]['remove'] ?? $default;
+    }
+
+    /**
+     * The keys of the columns a user edits in the rows of a relation grid, from the relation config of the entry
+     *
+     * @return string[]
+     */
+    public function getEditableColumns(string $relation): array
+    {
+        return $this->config['relations'][$relation]['editable_columns'] ?? [];
     }
 
     /**

@@ -24,7 +24,7 @@
   }
 
   &[aria-current='page'] {
-    background: var(--ss-color-primary);
+    background: var(--ss-color-brand);
     color: var(--ss-color-primary-contrast);
   }
 }

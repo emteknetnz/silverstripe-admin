@@ -30,3 +30,23 @@ test("admin's build config has the two registered file entries", async () => {
     expect(lib.fileName('es', 'slots/RecordStatus')).toBe('slots/RecordStatus.js');
   }
 });
+
+test("admin's build config has the RelationGrid field entry", async () => {
+  const result = await loadConfigFromFile(
+    { command: 'build', mode: 'production' },
+    resolve(adminDir, 'vite.config.ts'),
+    undefined,
+    'silent',
+    undefined,
+    'runner',
+  );
+  const lib = result?.config.build?.lib;
+  if (!lib || typeof lib.entry !== 'object' || Array.isArray(lib.entry)) {
+    throw new Error('The build has no named lib entries');
+  }
+  expect(lib.entry['fields/RelationGrid']).toMatch(/client\/src\/fields\/RelationGrid\.tsx$/);
+  expect(typeof lib.fileName).toBe('function');
+  if (typeof lib.fileName === 'function') {
+    expect(lib.fileName('es', 'fields/RelationGrid')).toBe('fields/RelationGrid.js');
+  }
+});

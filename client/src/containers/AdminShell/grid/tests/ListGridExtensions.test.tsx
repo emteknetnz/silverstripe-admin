@@ -119,6 +119,22 @@ test('a row extension adds an action that renders as a button and fires its onCl
   expect(window.location.pathname).toBe(RECORDS_ROUTE);
 });
 
+test('a row extension sees the view action for a read-only row', async () => {
+  const calls: unknown[] = [];
+  await seed(PROBE_URL, makeProbe(calls));
+  const readOnly = listWith([PROBE_URL]);
+  const [first] = readOnly.items;
+  first.meta = { ...first.meta, can: { ...first.meta.can, edit: false } };
+  await boot(readOnly);
+  await waitForBodyRows();
+  await screen.findByRole('button', { name: 'Probe 1' });
+  expect(buttonTexts(bodyRows()[0])).toEqual(['View', 'Delete', 'Probe 1']);
+  expect(calls.length).toBeGreaterThanOrEqual(1);
+  calls.forEach((call) =>
+    expect(call).toEqual({ names: ['view', 'delete'], id: 1, title: 'First record' }),
+  );
+});
+
 test.each([
   { scenario: 'meta.extensions is empty', strip: false },
   { scenario: 'meta.extensions is absent', strip: true },

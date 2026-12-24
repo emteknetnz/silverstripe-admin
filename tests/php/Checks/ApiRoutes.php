@@ -183,6 +183,7 @@ class ApiRoutes
     private const NEW_SCHEMA_QUERIES = [
         'cms/pages' => 'context[class]=Page',
         'assets/files' => 'context[class]=SilverStripe%5CAssets%5CFolder',
+        'app/product-variants' => 'context[class]=App%5CModels%5CProductVariant',
     ];
 
     /**
@@ -237,7 +238,9 @@ class ApiRoutes
                 ApiRoutes::createRoute('PATCH', "$base/{id}", 'record', $body, false, $isLive),
                 ApiRoutes::createRoute('DELETE', "$base/{id}", 'record', null, false, $isLive),
                 ApiRoutes::createRoute('GET', "$base/{id}/schema", 'form-schema'),
-                ApiRoutes::createRoute('GET', "$base/new/schema", 'form-schema', query: ApiRoutes::NEW_SCHEMA_QUERIES[$address] ?? null)
+                ApiRoutes::createRoute('GET', "$base/new/schema", 'form-schema', query: ApiRoutes::NEW_SCHEMA_QUERIES[$address] ?? null),
+                // The export answers a file, so its schema is the one of its errors
+                ApiRoutes::createRoute('POST', "$base:export", 'error')
             );
             if ($entry->isHierarchy()) {
                 array_push(

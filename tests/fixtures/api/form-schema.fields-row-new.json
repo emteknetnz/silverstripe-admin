@@ -1,0 +1,286 @@
+{
+  "schema": {
+    "name": "ApiForm_fields-rows_new",
+    "id": "Form_ApiForm_fields-rows_new",
+    "action": "/admin/api/admin/fields-rows",
+    "method": "POST",
+    "attributes": {
+      "id": "Form_ApiForm_fields-rows_new",
+      "action": "/admin/api/admin/fields-rows",
+      "method": "POST",
+      "enctype": "application/x-www-form-urlencoded",
+      "class": ""
+    },
+    "data": {},
+    "fields": [
+      {
+        "name": "Root",
+        "id": "Root",
+        "type": "text",
+        "schemaType": "Structural",
+        "component": "Tabs",
+        "holderId": "Form_ApiForm_fields-rows_new_Root_Holder",
+        "title": "Root",
+        "source": null,
+        "extraClass": "field CompositeField tabset",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "field CompositeField tabset"
+        },
+        "autoFocus": false,
+        "data": {
+          "tag": "div",
+          "legend": null,
+          "inherited": {
+            "data": {
+              "fieldholder": "small"
+            }
+          }
+        },
+        "children": [
+          {
+            "name": "Main",
+            "id": "Root_Main",
+            "type": "text",
+            "schemaType": "Structural",
+            "component": "TabItem",
+            "holderId": "Form_ApiForm_fields-rows_new_Main_Holder",
+            "title": "Main",
+            "source": null,
+            "extraClass": "",
+            "description": null,
+            "rightTitle": null,
+            "leftTitle": null,
+            "readOnly": false,
+            "disabled": false,
+            "attributes": {
+              "class": "tab "
+            },
+            "autoFocus": false,
+            "data": {
+              "tag": "div",
+              "legend": null,
+              "inherited": {
+                "data": {
+                  "fieldholder": "small"
+                }
+              }
+            },
+            "children": [
+              {
+                "name": "Title",
+                "id": "Form_ApiForm_fields-rows_new_Title",
+                "type": "text",
+                "schemaType": "Text",
+                "component": null,
+                "holderId": "Form_ApiForm_fields-rows_new_Title_Holder",
+                "title": "Title",
+                "source": null,
+                "extraClass": "text",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "text",
+                  "maxLength": "255",
+                  "size": "30"
+                },
+                "autoFocus": false,
+                "data": {
+                  "maxlength": 255
+                },
+                "fieldClass": "SilverStripe\\Forms\\TextField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+              },
+              {
+                "name": "Price",
+                "id": "Form_ApiForm_fields-rows_new_Price",
+                "type": "number",
+                "schemaType": "Decimal",
+                "component": null,
+                "holderId": "Form_ApiForm_fields-rows_new_Price_Holder",
+                "title": "Price",
+                "source": null,
+                "extraClass": "numeric text",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "numeric text"
+                },
+                "autoFocus": false,
+                "data": {
+                  "maxlength": null
+                },
+                "fieldClass": "SilverStripe\\Forms\\NumericField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/NumericField.js?h=000000000000"
+              },
+              {
+                "name": "Sort",
+                "id": "Form_ApiForm_fields-rows_new_Sort",
+                "type": "number",
+                "schemaType": "Decimal",
+                "component": null,
+                "holderId": "Form_ApiForm_fields-rows_new_Sort_Holder",
+                "title": "Sort",
+                "source": null,
+                "extraClass": "numeric text",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "numeric text"
+                },
+                "autoFocus": false,
+                "data": {
+                  "maxlength": null
+                },
+                "fieldClass": "SilverStripe\\Forms\\NumericField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/NumericField.js?h=000000000000"
+              },
+              {
+                "name": "ParentID",
+                "id": "Form_ApiForm_fields-rows_new_ParentID",
+                "type": "text",
+                "schemaType": "SingleSelect",
+                "component": "ApiSinglePicker",
+                "holderId": "Form_ApiForm_fields-rows_new_ParentID_Holder",
+                "title": "Parent",
+                "source": null,
+                "extraClass": "searchabledropdown ss-searchable-dropdown-field",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "searchabledropdown ss-searchable-dropdown-field"
+                },
+                "autoFocus": false,
+                "data": {
+                  "lazyLoad": false,
+                  "clearable": true,
+                  "multi": false,
+                  "placeholder": "Select or type to search...",
+                  "searchable": true,
+                  "value": null,
+                  "options": [
+                    {
+                      "value": 0,
+                      "label": "Select or type to search...",
+                      "selected": true
+                    },
+                    {
+                      "value": 9,
+                      "label": "First record",
+                      "selected": false
+                    },
+                    {
+                      "value": 10,
+                      "label": "Second record",
+                      "selected": false
+                    }
+                  ],
+                  "hasEmptyDefault": true,
+                  "emptyString": "",
+                  "picker": {
+                    "kind": "list",
+                    "multiple": false,
+                    "list": "/admin/api/admin/fields-records",
+                    "context": {
+                      "record": "admin/fields-rows/new",
+                      "relation": "Parent",
+                      "class": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+                      "parent": 0
+                    },
+                    "selected": []
+                  }
+                },
+                "fieldClass": "SilverStripe\\Forms\\SearchableDropdownField"
+              }
+            ],
+            "fieldClass": "SilverStripe\\Forms\\Tab"
+          }
+        ],
+        "fieldClass": "SilverStripe\\Forms\\TabSet"
+      }
+    ],
+    "actions": []
+  },
+  "state": {
+    "id": "Form_ApiForm_fields-rows_new",
+    "fields": [
+      {
+        "name": "Root",
+        "id": "Root",
+        "value": null,
+        "message": null,
+        "data": {},
+        "hideNav": false
+      },
+      {
+        "name": "Main",
+        "id": "Root_Main",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Title",
+        "id": "Form_ApiForm_fields-rows_new_Title",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Price",
+        "id": "Form_ApiForm_fields-rows_new_Price",
+        "value": 0,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Sort",
+        "id": "Form_ApiForm_fields-rows_new_Sort",
+        "value": 0,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "ParentID",
+        "id": "Form_ApiForm_fields-rows_new_ParentID",
+        "value": 0,
+        "message": null,
+        "data": {
+          "lazyLoad": false,
+          "clearable": true,
+          "multi": false,
+          "placeholder": "Select or type to search...",
+          "searchable": true
+        }
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  },
+  "meta": {
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    }
+  }
+}

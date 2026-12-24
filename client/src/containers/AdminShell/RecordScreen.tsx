@@ -6,6 +6,8 @@ import { _t, inject } from '../../lib/i18n';
 import { FormEditScreen } from './FormEditScreen';
 import { ResourceTabs } from './ResourceTabs';
 import { recordQueryOptions } from './recordQueries';
+import { useDocumentTitle } from './useDocumentTitle';
+import { useToasts } from '../ToastsContainer/ToastsContainer';
 
 export type RecordScreenProps = {
   /** The router path of the section, without slashes */
@@ -32,6 +34,7 @@ export const RecordScreen = ({
   mode,
 }: RecordScreenProps) => {
   const navigate = useNavigate();
+  const { toast } = useToasts();
   const { id: idParam } = useParams();
   const { state } = useLocation() as { state: { listSearch?: string } | null };
   const id = mode === 'create' ? null : Number(idParam);
@@ -40,14 +43,19 @@ export const RecordScreen = ({
     ...recordQueryOptions(`${createUrl}/${id}`),
     enabled: id !== null && Number.isInteger(id),
   });
-  if (id !== null && !Number.isInteger(id)) {
-    return <p>{_t('Admin.SHELL_NOT_FOUND', 'This page could not be found.')}</p>;
-  }
-  const listPath = `/${section}/${resource}`;
   const heading =
     id === null
       ? inject(_t('Admin.NEW_RECORD', 'New {type}'), { type: singular })
       : (record?.meta.title ?? null);
+  useDocumentTitle(
+    heading === null
+      ? title
+      : inject(_t('Admin.RECORD_TITLE', '{heading} - {resource}'), { heading, resource: title }),
+  );
+  if (id !== null && !Number.isInteger(id)) {
+    return <p>{_t('Admin.SHELL_NOT_FOUND', 'This page could not be found.')}</p>;
+  }
+  const listPath = `/${section}/${resource}`;
   return (
     <div className="record-screen">
       <ResourceTabs section={section} resources={resources} current={resource} />
@@ -55,8 +63,8 @@ export const RecordScreen = ({
         <Link className="record-screen__back" to={`${listPath}${state?.listSearch ?? ''}`}>
           {_t('Admin.BACK', 'Back')}
         </Link>
-        <Link to={listPath}>{title}</Link>
-        {heading === null ? null : <h2 className="record-screen__title">{heading}</h2>}
+        <Link to={`${listPath}${state?.listSearch ?? ''}`}>{title}</Link>
+        {heading === null ? null : <h1 className="record-screen__title">{heading}</h1>}
       </header>
       <FormEditScreen
         // Another record starts a form of its own
@@ -64,7 +72,18 @@ export const RecordScreen = ({
         recordUrl={id === null ? null : `${createUrl}/${id}`}
         createUrl={createUrl}
         onSaved={(saved) => void navigate(`${listPath}/${saved.ID}`)}
-        onDeleted={() => void navigate(listPath)}
+        onDeleted={() => {
+          toast({
+            text: inject(
+              _t(
+                'SilverStripe\\Forms\\GridField\\GridFieldDetailForm.Deleted',
+                'Deleted {type} "{name}"',
+              ),
+              { type: singular, name: record?.meta.title ?? '' },
+            ),
+          });
+          void navigate(listPath);
+        }}
       />
     </div>
   );

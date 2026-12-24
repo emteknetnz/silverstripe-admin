@@ -537,4 +537,18 @@ class ApiRoutesTest extends SapphireTest
         $this->expectExceptionMessage('Served resource framework/groups has no write body');
         ApiRoutes::routes();
     }
+
+    public function testEachListResourceHasItsExportRouteWithTheErrorSchema(): void
+    {
+        foreach (ApiRoutesTest::RESOURCES as $resource) {
+            $label = "POST /admin/api/$resource:export";
+            $routes = array_values(array_filter(ApiRoutes::routes(), fn (array $route) => $route['method'] . ' ' . $route['template'] === $label));
+            $this->assertCount(1, $routes);
+            $this->assertSame('error', $routes[0]['schema']);
+            $this->assertFalse($routes[0]['list']);
+            $this->assertFalse($routes[0]['writesLive']);
+            $this->assertNull($routes[0]['body']);
+        }
+        $this->assertNotContains('POST /admin/api/siteconfig/site-config:export', $this->labels());
+    }
 }

@@ -88,17 +88,12 @@ test('every support map value is "supported" or "placeholder"', () => {
   ).toEqual([]);
 });
 
-test('the map marks exactly export, import, print and archive as placeholders', () => {
+test('the map marks exactly import and archive as placeholders', () => {
   const map = readSupportMap();
   const placeholders = Object.keys(map)
     .filter((key) => map[key] === 'placeholder')
     .sort();
-  expect(placeholders).toEqual([
-    'GridFieldArchiveAction',
-    'GridFieldExportButton',
-    'GridFieldImportButton',
-    'GridFieldPrintButton',
-  ]);
+  expect(placeholders).toEqual(['GridFieldArchiveAction', 'GridFieldImportButton']);
   expect(
     Object.entries(map).filter(
       ([key, value]) => !placeholders.includes(key) && value !== 'supported',
@@ -125,6 +120,9 @@ test('the markers show for a list with no rows and no create permission', async 
   await boot({ ...LIST, items: [], total: 0, can: { view: true, create: false } });
   await waitFor(() => expect(screen.getByText('No items')).toBeTruthy());
   expect(markerTexts().sort()).toEqual(placeholderTexts());
-  expect(markerTexts()).toHaveLength(4);
+  expect(markerTexts().sort()).toEqual([
+    'GridFieldArchiveAction is not supported yet',
+    'GridFieldImportButton is not supported yet',
+  ]);
   expect(screen.queryByRole('link', { name: 'Add' })).toBeNull();
 });

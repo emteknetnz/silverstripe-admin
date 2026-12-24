@@ -6,6 +6,8 @@
 @import url('../../containers/AdminShell/ResourceTabs.css');
 @import url('../../containers/AdminShell/ListScreen.css');
 @import url('../../containers/AdminShell/grid/ListGrid.css');
+@import url('../../containers/AdminShell/grid/ListPrint.css');
+@import url('../../containers/AdminShell/grid/RelationGrid.css');
 @import url('../../containers/AdminShell/RecordScreen.css');
 @import url('../../containers/AdminShell/form/FormFieldHolder.css');
 @import url('../../containers/AdminShell/form/SchemaForm.css');

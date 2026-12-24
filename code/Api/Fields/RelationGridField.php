@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace SilverStripe\Admin\Api\Fields;
 
+use LogicException;
 use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\Relations\RelationResolver;
 use SilverStripe\Admin\Api\ServedClass;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\GridField\GridField;
+use SilverStripe\ORM\DataObject;
+use SilverStripe\ORM\DataObjectSchema;
 
 /**
  * Stands in for a GridField over a has_many or many_many of the record. It holds no value and carries the relation
@@ -49,8 +52,38 @@ class RelationGridField extends FormField
             'readOnly' => !$canEdit,
             'bulk' => ['remove'],
             'extensions' => ComponentRegistry::singleton()->resolveExtensions($childEntry->getClassName()),
+            'editable' => $canEdit ? RelationGridField::createEditable($parentEntry, $childEntry, $name) : [],
         ];
         return $field;
+    }
+
+    /**
+     * The columns a user edits in the rows, each with the input its db type gives
+     *
+     * @return array<int, array{name: string, input: string}>
+     */
+    private static function createEditable(ServedClass $parentEntry, ServedClass $childEntry, string $relation): array
+    {
+        $class = $childEntry->getClassName();
+        $schema = DataObject::getSchema();
+        $listFields = $childEntry->getListFields();
+        $editable = [];
+        foreach ($parentEntry->getEditableColumns($relation) as $key) {
+            $spec = $schema->fieldSpec($class, $key, DataObjectSchema::DB_ONLY);
+            if ($spec === null || !in_array($key, $listFields, true)) {
+                throw new LogicException(
+                    "editable_columns of the relation $relation holds $key, which is not a list key and a db field of $class"
+                );
+            }
+            $type = strtolower(basename(str_replace('\\', '/', strstr($spec . '(', '(', true))));
+            $input = match (true) {
+                $type === 'boolean' => 'checkbox',
+                in_array($type, ['int', 'float', 'double', 'decimal', 'currency', 'percentage'], true) => 'number',
+                default => 'text',
+            };
+            $editable[] = ['name' => $key, 'input' => $input];
+        }
+        return $editable;
     }
 
     public function hasData()
@@ -73,6 +106,7 @@ class RelationGridField extends FormField
         $field = clone $this;
         $field->readonly = true;
         $field->relation['readOnly'] = true;
+        $field->relation['editable'] = [];
         $field->relation['canCreate'] = false;
         $field->relation['canLink'] = false;
         return $field;

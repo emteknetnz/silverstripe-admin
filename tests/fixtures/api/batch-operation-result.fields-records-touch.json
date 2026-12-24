@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "ID": 1,
+      "Title": "First record",
+      "Description": null,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRecord",
+        "can": {
+          "edit": true,
+          "delete": true,
+          "touch": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-records/1"
+      }
+    },
+    {
+      "ID": 2,
+      "Title": "Second record",
+      "Description": null,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRecord",
+        "can": {
+          "edit": true,
+          "delete": true,
+          "touch": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-records/2"
+      }
+    }
+  ],
+  "removed": [],
+  "errors": []
+}

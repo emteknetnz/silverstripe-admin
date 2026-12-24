@@ -5,7 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { expect, expectTypeOf, test } from 'vitest';
 import { generateTypes } from '../generateTypes';
 import type { CastHtml } from '../CastHtml';
-import type { ApiRoot, BatchOperationResult, FormField, FormSchemaAnswer, Html } from '../types';
+import type {
+  ApiRoot,
+  BatchOperationResult,
+  FormField,
+  FormSchemaAnswer,
+  Html,
+  Relation,
+} from '../types';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const typesPath = path.resolve(here, '../types.ts');
@@ -112,4 +119,17 @@ test('the API root resource entry and the batch result carry the operation names
     'can' | 'columns' | 'operations' | 'collectionOperations' | 'extensions'
   >();
   expectTypeOf<keyof BatchOperationResult>().toEqualTypeOf<'items' | 'removed' | 'errors'>();
+});
+
+test('Relation editable items name a column and its input', () => {
+  expectTypeOf<Relation['editable'][number]['name']>().toEqualTypeOf<string>();
+  expectTypeOf<Relation['editable'][number]['input']>().toEqualTypeOf<
+    'text' | 'number' | 'checkbox'
+  >();
+  const editable: Relation['editable'] = [
+    { name: 'Title', input: 'text' },
+    { name: 'Price', input: 'number' },
+    { name: 'IsActive', input: 'checkbox' },
+  ];
+  expect(editable.map((item) => item.input)).toEqual(['text', 'number', 'checkbox']);
 });

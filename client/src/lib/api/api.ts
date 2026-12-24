@@ -54,6 +54,8 @@ export type CallApiOptions = {
   body?: unknown;
   headers?: Record<string, string>;
   signal?: AbortSignal;
+  /** Resolve a successful answer as the unread `Response`, for a file; `T` is then `Response` */
+  raw?: boolean;
 };
 
 const send = (
@@ -138,6 +140,10 @@ const request = async <T>(
   }
   if (!response.ok) {
     throw new ApiError(response.status, errors);
+  }
+  if (options.raw) {
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the caller names `T` as `Response`
+    return response as T;
   }
   if (response.status === 204) {
     return null;

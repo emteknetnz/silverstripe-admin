@@ -64,7 +64,10 @@ const valueNames = [
   'BackButton',
   'Button',
   'FormEditScreen',
+  'ListGrid',
+  'ListTable',
   'ModalCloseButton',
+  'RelationGrid',
   'Slot',
   '_t',
   'applyExtensions',
@@ -78,6 +81,7 @@ const valueNames = [
   'useFieldValue',
   'useFormState',
   'useFormValues',
+  'useList',
   'useQuery',
   'useQueryClient',
   'useReportDirty',
@@ -90,12 +94,15 @@ const typeNames = [
   'FormEditScreenProps',
   'FormState',
   'FormValues',
+  'ListGridProps',
+  'ListTableProps',
   'RowAction',
+  'UseListOptions',
 ];
 
 test('every name of esm/library.ts has exactly one line in the exports section', () => {
   const lines = sectionLines(buildSnapshot(), '# exports');
-  expect(lines).toHaveLength(28);
+  expect(lines).toHaveLength(35);
   for (const name of valueNames) {
     expect(lines.filter((line) => line.startsWith(`${name}: `))).toHaveLength(1);
     expect(lines.filter((line) => line.startsWith(`type ${name}: `))).toHaveLength(0);

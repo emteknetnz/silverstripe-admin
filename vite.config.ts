@@ -12,6 +12,7 @@ export default defineConfig(({ mode }) => ({
       'fields/CheckboxField': 'client/src/fields/CheckboxField.tsx',
       'fields/DropdownField': 'client/src/fields/DropdownField.tsx',
       'fields/NumericField': 'client/src/fields/NumericField.tsx',
+      'fields/RelationGrid': 'client/src/fields/RelationGrid.tsx',
       'fields/UnsupportedField': 'client/src/fields/UnsupportedField.tsx',
     },
     cssFileName: 'shell',

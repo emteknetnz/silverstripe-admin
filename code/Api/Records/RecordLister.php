@@ -175,11 +175,25 @@ class RecordLister
     }
 
     /**
+     * The list of the request with its filter, search and sort applied, before any record is checked for view.
+     *
+     * @param array<string, string> $defaultOrder Column and direction used when the request has no sort
+     * @throws ApiException 400 for a bad filter, sort or q
+     */
+    public function createFilteredList(HTTPRequest $request, ServedClass $entry, array $defaultOrder = []): DataList
+    {
+        $className = $entry->getClassName();
+        $list = $this->applyFilter(DataObject::get($className), $request, $className);
+        $list = $this->applySearch($list, $request, $entry);
+        return $this->applySort($list, $request, $className, $defaultOrder);
+    }
+
+    /**
      * The IDs of the visible records of the list in list order. A page keeps reading batches, so every batch is read.
      *
      * @return int[]
      */
-    private function findVisibleIDs(DataList $list, ServedClass $entry, Member $member): array
+    public function findVisibleIDs(DataList $list, ServedClass $entry, Member $member): array
     {
         $singleton = $entry->getClassName()::singleton();
         $ownerRelation = $entry->getOwnerRelation();

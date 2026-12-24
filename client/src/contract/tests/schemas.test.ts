@@ -174,6 +174,7 @@ test('the form schema carries the type names', () => {
   const schema = readSchema('form-schema.schema.json');
   expect(schema.title).toBe('FormSchemaAnswer');
   expect(readDefTitle(readDefs(schema), 'formField')).toBe('FormField');
+  expect(readDefTitle(readDefs(schema), 'relation')).toBe('Relation');
 });
 
 test('the token schemas carry the type names', () => {

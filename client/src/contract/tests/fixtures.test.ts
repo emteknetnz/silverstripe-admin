@@ -81,3 +81,28 @@ test('the shell fixture set is recorded and passes the contract', () => {
   );
   expect(checkFixtures(fixtureDir)).toEqual([]);
 });
+
+test('the relation fixture set is recorded and passes the contract', () => {
+  const fixtureDir = path.resolve(here, '../../../../tests/fixtures/api');
+  expect(fs.readdirSync(fixtureDir)).toEqual(
+    expect.arrayContaining([
+      'form-schema.fields-record-relations.json',
+      'form-schema.fields-record-relations-readonly.json',
+      'paged-list.fields-rows.json',
+      'paged-list.fields-rows-page-2.json',
+      'paged-list.fields-record-tags.json',
+      'paged-list.fields-tags-search.json',
+      'type-list.fields-rows.json',
+      'form-schema.fields-row-new.json',
+      'form-schema.fields-row-new-sub.json',
+      'record.fields-row-created.json',
+      'record.fields-row.json',
+      'form-schema.fields-row-edit.json',
+      'error.fields-row-delete-not-found.json',
+      'plain-list.fields-rows-batch.json',
+      'error.fields-rows-batch.json',
+      'batch-operation-result.fields-records-touch.json',
+    ]),
+  );
+  expect(checkFixtures(fixtureDir)).toEqual([]);
+});

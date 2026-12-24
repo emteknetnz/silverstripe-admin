@@ -1,0 +1,37 @@
+{
+  "items": [
+    {
+      "ID": 1,
+      "Title": "Alpha tag",
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsTag",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-tags/1"
+      }
+    },
+    {
+      "ID": 2,
+      "Title": "Beta tag",
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsTag",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-tags/2"
+      }
+    }
+  ],
+  "total": 2,
+  "limit": 20,
+  "offset": 0
+}

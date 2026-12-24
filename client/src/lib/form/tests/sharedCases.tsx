@@ -19,8 +19,9 @@ import {
   submitted,
 } from './harness';
 import type { Adapter, Values } from './harness';
+import { mergeCases } from './mergeCases';
 
-type SharedCase = { name: string; run: (adapter: Adapter) => Promise<void> | void };
+export type SharedCase = { name: string; run: (adapter: Adapter) => Promise<void> | void };
 
 const titleRequired: ErrorItem = { id: 1, field: 'Title', value: 'Title is required' };
 const serverSaidNo: ErrorItem = { id: 2, value: 'Server said no' };
@@ -381,4 +382,5 @@ export const sharedCases: SharedCase[] = [
       await expectGone(TITLE_ERROR_START);
     },
   },
+  ...mergeCases,
 ];

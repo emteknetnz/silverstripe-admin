@@ -66,6 +66,9 @@ class OperationRouteHandler
     {
         [$resource, $name] = explode(':', (string) $request->latestParam('Resource'), 2);
         $entry = RecordResolver::singleton()->resolveCollection($request, (string) $request->latestParam('Module'), $resource);
+        if ($name === 'export') {
+            return $this->runExport($request, $entry);
+        }
         $definition = OperationRegistry::singleton()->findCollectionOperation($name, $entry->getClassName());
         if (!$definition) {
             return $this->runBatchOperation($request, $entry, $name);
@@ -76,6 +79,21 @@ class OperationRouteHandler
         return $this->controller->createJsonResponse(
             200,
             OperationRunner::singleton()->runCollectionOperation($entry, $definition, $this->controller->parseJsonBody($request), $member)
+        );
+    }
+
+    /**
+     * POST /<resource>:export, the CSV file of the list. It writes nothing, so it needs no sudo mode.
+     */
+    private function runExport(HTTPRequest $request, ServedClass $entry): HTTPResponse
+    {
+        if ($entry->isSingleton()) {
+            throw $this->controller->createNotFound();
+        }
+        return ListExporter::singleton()->createResponse(
+            $entry,
+            $this->controller->parseJsonBody($request, true),
+            Security::getCurrentUser()
         );
     }
 

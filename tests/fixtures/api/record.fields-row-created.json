@@ -1,0 +1,28 @@
+{
+  "ID": 1,
+  "Title": "Created row",
+  "Price": 3.5,
+  "Sort": 0,
+  "ParentID": 2,
+  "meta": {
+    "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+    "can": {
+      "edit": true,
+      "delete": true
+    },
+    "title": "Created row",
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    },
+    "etag": "<etag>"
+  },
+  "links": {
+    "self": "/admin/api/admin/fields-rows/1",
+    "schema": "/admin/api/admin/fields-rows/1/schema"
+  }
+}

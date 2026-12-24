@@ -114,6 +114,19 @@
           "items": { "$ref": "#/$defs/formField" }
         }
       },
+      "if": {
+        "properties": { "component": { "const": "RelationGrid" } },
+        "required": ["component"]
+      },
+      "then": {
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": { "relation": { "$ref": "#/$defs/relation" } },
+            "required": ["relation"]
+          }
+        }
+      },
       "required": [
         "name",
         "id",
@@ -133,6 +146,64 @@
         "autoFocus",
         "attributes",
         "data"
+      ],
+      "additionalProperties": false
+    },
+    "relationColumn": {
+      "title": "RelationColumn",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "sortable": { "type": "boolean" }
+      },
+      "required": ["name", "title", "sortable"],
+      "additionalProperties": false
+    },
+    "relationEditable": {
+      "title": "RelationEditable",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "input": { "enum": ["text", "number", "checkbox"] }
+      },
+      "required": ["name", "input"],
+      "additionalProperties": false
+    },
+    "relation": {
+      "title": "Relation",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "title": { "type": "string" },
+        "kind": { "enum": ["has_many", "many_many"] },
+        "list": { "type": "string" },
+        "resource": { "type": "string" },
+        "columns": { "type": "array", "items": { "$ref": "#/$defs/relationColumn" } },
+        "sort": { "type": ["string", "null"] },
+        "canCreate": { "type": "boolean" },
+        "canLink": { "type": "boolean" },
+        "remove": { "enum": ["unlink", "delete"] },
+        "readOnly": { "type": "boolean" },
+        "bulk": { "type": "array", "items": { "type": "string" } },
+        "extensions": { "type": "array", "items": { "type": "string" } },
+        "editable": { "type": "array", "items": { "$ref": "#/$defs/relationEditable" } }
+      },
+      "required": [
+        "name",
+        "title",
+        "kind",
+        "list",
+        "resource",
+        "columns",
+        "sort",
+        "canCreate",
+        "canLink",
+        "remove",
+        "readOnly",
+        "bulk",
+        "extensions",
+        "editable"
       ],
       "additionalProperties": false
     },

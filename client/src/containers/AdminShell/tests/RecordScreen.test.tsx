@@ -111,7 +111,7 @@ const crumbOf = (main: HTMLElement) => {
 
 test('the edit route shows the record screen with its breadcrumbs and form', async () => {
   const { main } = await openEdit();
-  expect(within(main).getByRole('heading', { level: 2, name: String(RECORD.Title) })).toBeTruthy();
+  expect(within(main).getByRole('heading', { level: 1, name: String(RECORD.Title) })).toBeTruthy();
   expect(crumbOf(main)).toBeTruthy();
   const back =
     within(main).queryByRole('link', { name: 'Back' }) ??
@@ -137,12 +137,12 @@ test('the create route shows the create form with the New heading and reads no r
   await flush();
   expect(
     within(main).getByRole('heading', {
-      level: 2,
+      level: 1,
       name: `New ${FIELDS.resources?.[0].singular}`,
     }),
   ).toBeTruthy();
   expect(
-    within(main).queryByRole('heading', { level: 2, name: `New ${RESOURCE_TITLE}` }),
+    within(main).queryByRole('heading', { level: 1, name: `New ${RESOURCE_TITLE}` }),
   ).toBeNull();
   expect(crumbOf(main)).toBeTruthy();
   expect(
@@ -177,7 +177,7 @@ test('a create moves to the new record address without the unsaved-changes dialo
   expect(posts[0].body).not.toHaveProperty('ID');
   expect(
     await within(await screen.findByRole('main')).findByRole('heading', {
-      level: 2,
+      level: 1,
       name: String(CREATED.Title),
     }),
   ).toBeTruthy();
@@ -218,7 +218,7 @@ test('the record is read at the menu resource module', async () => {
   });
   const main = await screen.findByRole('main');
   expect(
-    await within(main).findByRole('heading', { level: 2, name: String(RECORD.Title) }),
+    await within(main).findByRole('heading', { level: 1, name: String(RECORD.Title) }),
   ).toBeTruthy();
   expect(paths).toContain(pathOf(elsewhere));
   expect(paths.some((path) => path.startsWith(pathOf(addressOf(RECORDS))))).toBe(false);
@@ -229,9 +229,9 @@ test('the edit heading is the record meta title, not its Title', async () => {
   const titled = { ...RECORD, meta: { ...RECORD.meta, title: 'Heading from getTitle' } };
   const { main } = await openEdit({ [answerKey('GET', RECORD_URL)]: answer(titled) });
   expect(
-    await within(main).findByRole('heading', { level: 2, name: 'Heading from getTitle' }),
+    await within(main).findByRole('heading', { level: 1, name: 'Heading from getTitle' }),
   ).toBeTruthy();
-  expect(within(main).queryByRole('heading', { level: 2, name: String(RECORD.Title) })).toBeNull();
+  expect(within(main).queryByRole('heading', { level: 1, name: String(RECORD.Title) })).toBeNull();
 });
 
 test.each([
@@ -300,4 +300,74 @@ test('Back from a record opened from page 2 of a sorted search returns to that p
   expect(last.get('sort')).toBe('-Title');
   expect(last.get('q')).toBe('widget');
   expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+const bootWithListSearch = async () => {
+  await bootSeeded(RECORD_PATH, editAnswers(), [EDIT], () => {
+    window.history.replaceState(
+      { usr: { listSearch: '?offset=20&q=widget' }, key: 'seeded', idx: 0 },
+      '',
+      RECORD_PATH,
+    );
+  });
+  const main = await screen.findByRole('main');
+  await within(main).findByRole('textbox', { name: TITLE.title });
+  return main;
+};
+
+test('the resource crumb carries the listSearch it was given', async () => {
+  const main = await bootWithListSearch();
+  expect(crumbOf(main).getAttribute('href')).toBe(`${FIELDS.url}${RECORDS}?offset=20&q=widget`);
+});
+
+test('with no listSearch the resource crumb goes to the bare list route', async () => {
+  const { main } = await openEdit();
+  expect(crumbOf(main).getAttribute('href')).toBe(`${FIELDS.url}${RECORDS}`);
+});
+
+test('the resource tabs stay bare when the record screen has a listSearch', async () => {
+  const main = await bootWithListSearch();
+  const tabs = within(within(main).getByRole('navigation', { name: 'Resources' })).getAllByRole(
+    'link',
+  );
+  expect(tabs.map((link) => link.getAttribute('href'))).toEqual([
+    `${FIELDS.url}${RECORDS}`,
+    `${FIELDS.url}${LAYOUTS}`,
+  ]);
+});
+
+test('the edit screen sets the browser title and holds one h1', async () => {
+  document.title = 'Admin';
+  await openEdit();
+  await waitFor(() => expect(document.title).toBe('First record - Fields Records'));
+  const headings = screen.getAllByRole('heading', { level: 1 });
+  expect(headings).toHaveLength(1);
+  expect(headings[0].textContent).toBe('First record');
+});
+
+test('the create screen sets the browser title and holds one h1', async () => {
+  document.title = 'Admin';
+  await openCreate();
+  await waitFor(() => expect(document.title).toBe('New Fields Record - Fields Records'));
+  const headings = screen.getAllByRole('heading', { level: 1 });
+  expect(headings).toHaveLength(1);
+  expect(headings[0].textContent).toBe('New Fields Record');
+});
+
+test('a Delete from the edit screen goes to the list and shows the delete toast', async () => {
+  const { main, calls } = await openEdit({
+    [answerKey('DELETE', RECORD_URL)]: () => new Response(null, { status: 204 }),
+    [answerKey('GET', addressOf(RECORDS))]: answer(LIST),
+  });
+  fireEvent.click(within(main).getByRole('button', { name: 'Delete' }));
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
+  await waitFor(() =>
+    expect(window.location.pathname).toMatch(new RegExp(`^${FIELDS.url}${RECORDS}/?$`)),
+  );
+  expect(await screen.findByText('Deleted Fields Record "First record"')).toBeTruthy();
+  const deletes = calls.filter((call) => call.method === 'DELETE');
+  expect(deletes.map((call) => call.path)).toEqual([pathOf(RECORD_URL)]);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.queryByText('You have unsaved changes. Leave this page?')).toBeNull();
 });

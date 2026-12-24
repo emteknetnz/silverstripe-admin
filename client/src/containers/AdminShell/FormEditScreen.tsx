@@ -1,23 +1,19 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ApiRecord, FormField, FormSchemaAnswer } from '../../contract/types';
+import type { ApiRecord, FormSchemaAnswer } from '../../contract/types';
 import { ApiError, callApi } from '../../lib/api/api';
-import { useDirtyRegistry, useReportDirty } from '../../lib/form/dirty';
+import { useDirtyRegistry } from '../../lib/form/dirty';
 import { FormStateProvider } from '../../lib/form/FormStateProvider';
-import { useFormState, useFormValues } from '../../lib/form/hooks';
 import type { FormValues, SubmitResult, Submission } from '../../lib/form/context';
 import { _t } from '../../lib/i18n';
-import { logError } from '../../lib/probe';
-import { applyExtensions, useExtensions, type Extension } from '../../lib/modules/extensions';
+import { useExtensions, type Extension } from '../../lib/modules/extensions';
 import { useToasts } from '../ToastsContainer/ToastsContainer';
-import { isRowActions, type RowAction } from './grid/ListGridRowActions';
-import { DeleteDialog } from './form/DeleteDialog';
-import { ErrorList } from './form/ErrorList';
 import { LayoutEntries } from './form/LayoutEntries';
+import { DirtyReporter, FormSlot, SaveBar } from './form/RecordSaveBar';
+import { buildDefaultValues, collectLeaves, isSendable, toFormValue } from './form/recordValues';
 import { SchemaForm } from './form/SchemaForm';
 import { recordQueryOptions, schemaQueryOptions } from './recordQueries';
-import { Slot } from './Slot';
 
 export type FormEditScreenProps = {
   /** The absolute address of the record to edit, or null to create one */
@@ -33,190 +29,6 @@ export type FormEditScreenProps = {
 };
 
 type SavedValues = { schema: FormSchemaAnswer; values: FormValues };
-
-const collectLeaves = (fields: FormField[]): FormField[] =>
-  fields.flatMap((field) => (field.children ? collectLeaves(field.children) : [field]));
-
-const isSendable = (field: FormField): boolean =>
-  !field.readOnly &&
-  !field.data.layout &&
-  field.name !== 'ID' &&
-  field.name !== 'SecurityID' &&
-  !field.name.startsWith('action_');
-
-const toFormValue = (value: unknown): unknown =>
-  value === null || value === undefined ? '' : value;
-
-const buildDefaultValues = (answer: FormSchemaAnswer): FormValues =>
-  Object.fromEntries(
-    collectLeaves(answer.schema.fields).map((field) => [
-      field.name,
-      toFormValue(answer.state.fields.find((entry) => entry.name === field.name)?.value),
-    ]),
-  );
-
-const DirtyReporter = ({ id }: { id: string }) => {
-  const { isDirty } = useFormState();
-  useReportDirty(id, isDirty);
-  return null;
-};
-
-type FormSlotProps = { name: string; urls: string[] | undefined; record: ApiRecord | null };
-
-/** One named slot, with the live values and dirty flag of the form around it */
-const FormSlot = ({ name, urls, record }: FormSlotProps) => {
-  const values = useFormValues();
-  const { isDirty } = useFormState();
-  return <Slot key={name} urls={urls ?? []} slotProps={{ record, values, dirty: isDirty }} />;
-};
-
-type SaveBarProps = {
-  extensions: readonly Extension[];
-  record: ApiRecord | null;
-  actionUrls: string[] | undefined;
-  isCreate: boolean;
-  canEdit: boolean;
-  canDelete: boolean;
-  conflict: boolean;
-  onTakeToken: () => Promise<void>;
-  onReload: () => Promise<void>;
-  onDelete: () => Promise<void>;
-};
-
-const SaveBar = ({
-  extensions,
-  record,
-  actionUrls,
-  isCreate,
-  canEdit,
-  canDelete,
-  conflict,
-  onTakeToken,
-  onReload,
-  onDelete,
-}: SaveBarProps) => {
-  const { errors, isDirty, isSubmitting, submit, setErrors } = useFormState();
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  const [announcement, setAnnouncement] = useState('');
-  const statusRef = useRef<HTMLDivElement>(null);
-  const errorListRef = useRef<HTMLDivElement>(null);
-  const submitAndReport = async () => {
-    setAnnouncement('');
-    await submit();
-    setAttempt((count) => count + 1);
-  };
-  // After a submit has rendered its errors, focus the first problem and announce field errors
-  useEffect(() => {
-    if (attempt === 0) {
-      return;
-    }
-    const firstInvalid =
-      statusRef.current?.parentElement?.querySelector<HTMLElement>('[aria-invalid="true"]');
-    if (firstInvalid) {
-      firstInvalid.focus();
-      setAnnouncement(
-        errors.length === 0 ? _t('Admin.FIELD_ERRORS', 'Some fields need attention.') : '',
-      );
-    } else {
-      errorListRef.current?.focus();
-    }
-    // Only a finished submit moves focus, not each later change of the errors
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [attempt]);
-  const saveAction = {
-    name: 'save',
-    label: _t('Admin.SAVE', 'Save'),
-    onClick: () => void submitAndReport(),
-    disabled: isSubmitting || (!isCreate && !isDirty),
-  };
-  const actions = applyExtensions<RowAction[]>(
-    extensions,
-    'updateFormActions',
-    canEdit ? [saveAction] : [],
-    [record],
-    isRowActions,
-  );
-  // A failed Overwrite or Delete shows as the form's own error
-  const reportFailure = async (work: () => Promise<void>) => {
-    try {
-      await work();
-    } catch (error) {
-      if (error instanceof ApiError) {
-        setErrors(error.errors);
-      } else {
-        logError('A record action failed', error);
-      }
-    }
-  };
-  return (
-    <>
-      <ErrorList ref={errorListRef} errors={errors} />
-      {conflict && (
-        <div role="alert" className="alert alert-warning">
-          <p>{_t('Admin.EDIT_CONFLICT', 'This record changed since you opened it.')}</p>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => void reportFailure(onReload)}
-          >
-            {_t('Admin.RELOAD', 'Reload')}
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() =>
-              void reportFailure(async () => {
-                await onTakeToken();
-                await submitAndReport();
-              })
-            }
-          >
-            {_t('Admin.OVERWRITE', 'Overwrite')}
-          </button>
-        </div>
-      )}
-      {actions.map(({ name, label, onClick, disabled }) => (
-        <button
-          key={name}
-          type="button"
-          className="btn btn-primary"
-          aria-disabled={disabled ? true : undefined}
-          onClick={disabled ? undefined : onClick}
-        >
-          {label}
-        </button>
-      ))}
-      <div ref={statusRef} role="status">
-        {announcement}
-      </div>
-      {canDelete && (
-        <button
-          type="button"
-          className="btn btn-outline-danger"
-          onClick={() => setConfirmingDelete(true)}
-        >
-          {_t('Admin.DELETE', 'Delete')}
-        </button>
-      )}
-      <FormSlot name="actions" urls={actionUrls} record={record} />
-      {confirmingDelete && (
-        <DeleteDialog
-          onCancel={() => setConfirmingDelete(false)}
-          onConfirm={() =>
-            void reportFailure(async () => {
-              try {
-                await onDelete();
-              } finally {
-                setConfirmingDelete(false);
-              }
-            })
-          }
-        />
-      )}
-    </>
-  );
-};
 
 type RecordFormProps = {
   recordUrl: string | null;

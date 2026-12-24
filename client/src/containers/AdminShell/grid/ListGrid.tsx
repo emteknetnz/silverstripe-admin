@@ -1,26 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  flexRender,
-  getCoreRowModel,
-  useReactTable,
-  type ColumnDef,
-  type SortingState,
-} from '@tanstack/react-table';
-import type { ApiRoot, LightItem, PagedList } from '../../../contract/types';
-import { ApiError, callApi } from '../../../lib/api/api';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import type { ApiRoot, LightItem } from '../../../contract/types';
+import { callApi } from '../../../lib/api/api';
 import { _t, inject } from '../../../lib/i18n';
+import { toErrorMessages, toRowLabel } from './listText';
 import { ListGridRowActions, type RowAction } from './ListGridRowActions';
-import recordEditorSupport from './record-editor-support.json';
+import { ListBulkActions, useListPoints, useSelection } from './ListBulk';
+import { ListTable, toCellText, type Column } from './ListTable';
+import { useList, useUrlListState } from './useList';
+import { ListToolbar } from './ListToolbar';
+import { useListExportPrint } from './ListExportPrint';
 
 const PAGE_SIZE = 20;
-
-const placeholders = Object.entries(recordEditorSupport)
-  .filter(([, support]) => support === 'placeholder')
-  .map(([className]) => className);
-
-export type Column = ApiRoot['modules'][string]['resources'][string]['columns'][number];
 
 export type ListGridProps = {
   title: string;
@@ -28,124 +20,31 @@ export type ListGridProps = {
   columns: Column[];
   /** The router path of the resource, which the edit pages sit under */
   editPath: string;
+  /** The API root's resource entry of the list, which holds the list's extensions */
+  list: ApiRoot['modules'][string]['resources'][string];
 };
 
-const toCellText = (value: unknown): string =>
-  typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'
-    ? String(value)
-    : '';
-
-const toAriaSort = (direction: false | 'asc' | 'desc') => {
-  if (direction === false) {
-    return 'none';
-  }
-  return direction === 'asc' ? 'ascending' : 'descending';
-};
-
-const toRowLabel = (item: LightItem, columns: Column[]): string => {
-  const text = columns.length > 0 ? toCellText(item[columns[0].name]) : '';
-  return text === '' ? inject(_t('ListGrid.ITEM', 'Item {id}'), { id: String(item.ID) }) : text;
-};
-
-const toErrorMessages = (error: Error): string[] =>
-  error instanceof ApiError && error.errors.length > 0
-    ? error.errors.map((item) => item.value ?? error.message)
-    : [error.message];
-
-export const ListGrid = ({ title, listUrl, columns, editPath }: ListGridProps) => {
-  const [searchParams, setSearchParams] = useSearchParams();
+export const ListGrid = ({ title, listUrl, columns, editPath, list }: ListGridProps) => {
   const { search: listSearch } = useLocation();
-  const parsedOffset = Number.parseInt(searchParams.get('offset') ?? '', 10);
-  const offset = parsedOffset > 0 ? parsedOffset : 0;
-  const search = searchParams.get('q') ?? '';
-  const sortParam = searchParams.get('sort') ?? '';
-  const sorting = useMemo<SortingState>(
-    () =>
-      sortParam === ''
-        ? []
-        : [{ id: sortParam.replace(/^-/, ''), desc: sortParam.startsWith('-') }],
-    [sortParam],
-  );
-  const [text, setText] = useState(search);
+  const state = useUrlListState();
+  const { offset, sort, q, setState } = state;
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
   const [status, setStatus] = useState('');
   const [deleteErrors, setDeleteErrors] = useState<string[]>([]);
-  const captionRef = useRef<HTMLTableCaptionElement>(null);
+  const captionRef = useRef<HTMLElement>(null);
   const buttonRefs = useRef(new Map<string, HTMLButtonElement>());
   const pendingFocus = useRef<string | null>(null);
-  const pagingFocus = useRef<'previous' | 'next' | null>(null);
-  const previousRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-
-  // A parameter at its default is left out of the URL
-  const updateParams = useCallback(
-    (changes: { offset?: number; sort?: string; q?: string }) =>
-      setSearchParams(
-        (previous) => {
-          const next = new URLSearchParams(previous);
-          Object.entries(changes).forEach(([key, value]) => {
-            if (value === '' || value === 0) {
-              next.delete(key);
-            } else {
-              next.set(key, String(value));
-            }
-          });
-          return next;
-        },
-        { replace: true },
-      ),
-    [setSearchParams],
-  );
-
-  const { data, error, isPlaceholderData } = useQuery({
-    queryKey: ['list', listUrl, offset, search, sortParam],
-    queryFn: async ({ signal }) => {
-      const params = new URLSearchParams({
-        limit: String(PAGE_SIZE),
-        offset: String(offset),
-      });
-      if (sortParam !== '') {
-        params.set('sort', sortParam);
-      }
-      if (search !== '') {
-        params.set('q', search);
-      }
-      const body = await callApi<PagedList>('GET', `${listUrl}?${params.toString()}`, {
-        signal,
-      });
-      if (body === null) {
-        throw new Error(`The API sent no body for ${listUrl}`);
-      }
-      return body;
-    },
-    retry: false,
-    placeholderData: (previous) => previous,
-  });
-
-  const total = data?.total ?? 0;
-  const itemCount = data?.items.length ?? 0;
-  const lastPageOffset = Math.floor((total - 1) / PAGE_SIZE) * PAGE_SIZE;
-  useEffect(() => {
-    // Equal offsets would navigate to the same URL again, forever
-    if (data && !isPlaceholderData && itemCount === 0 && total > 0 && lastPageOffset < offset) {
-      updateParams({ offset: lastPageOffset });
-    }
-  }, [data, isPlaceholderData, itemCount, offset, total, lastPageOffset, updateParams]);
+  const { data, error } = useList({ listUrl, state, pageSize: PAGE_SIZE });
+  const exportPrint = useListExportPrint({ listUrl, title, columns, sort, q });
+  const { toolbarItems, bulkActions } = useListPoints(list.extensions, list, [], exportPrint.items);
+  const selection = useSelection(data?.items ?? []);
 
   useEffect(() => {
     if (pendingFocus.current !== null) {
       buttonRefs.current.get(pendingFocus.current)?.focus();
       pendingFocus.current = null;
-    }
-  });
-
-  // A clicked paging button that becomes disabled drops focus to the page body: hand it to the other one
-  useEffect(() => {
-    if (pagingFocus.current !== null) {
-      (pagingFocus.current === 'next' ? nextRef : previousRef).current?.focus();
-      pagingFocus.current = null;
     }
   });
 
@@ -193,70 +92,49 @@ export const ListGrid = ({ title, listUrl, columns, editPath }: ListGridProps) =
         },
         {
           name: 'cancel',
-          label: _t('ListGrid.CANCEL', 'Cancel'),
+          label: _t('SilverStripe\\Forms\\GridField\\GridFieldDetailForm.CancelBtn', 'Cancel'),
           onClick: () => cancelDelete(item.ID),
         },
       ];
     }
     const actions: RowAction[] = [];
-    if (item.meta.can?.edit) {
-      actions.push({
-        name: 'edit',
-        label: _t('ListGrid.EDIT', 'Edit'),
-        onClick: () => void navigate(`${editPath}/${item.ID}`),
-      });
-    }
+    const open = () => void navigate(`${editPath}/${item.ID}`, { state: { listSearch } });
+    actions.push(
+      item.meta.can?.edit
+        ? {
+            name: 'edit',
+            label: _t('SilverStripe\\Forms\\GridField\\GridFieldEditButton.EDIT', 'Edit'),
+            onClick: open,
+          }
+        : {
+            name: 'view',
+            label: _t('SilverStripe\\Forms\\GridField\\GridFieldViewButton.VIEW', 'View'),
+            onClick: open,
+          },
+    );
     if (item.meta.can?.delete) {
       actions.push({
         name: 'delete',
-        label: _t('ListGrid.DELETE', 'Delete'),
+        label: _t('SilverStripe\\Forms\\GridField\\GridFieldDeleteAction.Delete', 'Delete'),
         onClick: () => startDelete(item.ID),
       });
     }
     return actions;
   };
 
-  const columnDefs = useMemo<ColumnDef<LightItem>[]>(
-    () =>
-      columns.map(({ name, title: columnTitle, sortable }, index) => ({
-        id: name,
-        header: columnTitle,
-        accessorFn: (item) => toCellText(item[name]),
-        enableSorting: sortable,
-        cell: ({ row, getValue }) =>
-          index === 0 ? (
-            <Link to={`${editPath}/${row.original.ID}`} state={{ listSearch }}>
-              {String(getValue())}
-            </Link>
-          ) : (
-            String(getValue())
-          ),
-      })),
-    [columns, editPath, listSearch],
+  const renderCell = useCallback(
+    (item: LightItem, column: Column, index: number) =>
+      index === 0 ? (
+        <Link to={`${editPath}/${item.ID}`} state={{ listSearch }}>
+          {toCellText(item[column.name])}
+        </Link>
+      ) : (
+        toCellText(item[column.name])
+      ),
+    [editPath, listSearch],
   );
 
-  // eslint-disable-next-line react-hooks/incompatible-library -- the table is not passed to memoised children
-  const table = useReactTable({
-    data: data?.items ?? [],
-    columns: columnDefs,
-    getCoreRowModel: getCoreRowModel(),
-    getRowId: (item) => String(item.ID),
-    manualSorting: true,
-    manualPagination: true,
-    enableMultiSort: false,
-    state: { sorting },
-  });
-
-  const submitSearch = (event: FormEvent) => {
-    event.preventDefault();
-    updateParams({ offset: 0, q: text });
-  };
-
-  // There is no unsorted step: a click on the sorted column flips its direction
-  const sortBy = (id: string, isDescending: boolean | undefined) => {
-    updateParams({ offset: 0, sort: `${isDescending === false ? '-' : ''}${id}` });
-  };
-
+  const alertMessages = [...deleteErrors, ...exportPrint.errors];
   const statusElement = (
     <div role="status" className="list-grid__status">
       {status}
@@ -282,139 +160,57 @@ export const ListGrid = ({ title, listUrl, columns, editPath }: ListGridProps) =
       </>
     );
   }
-  const rows = table.getRowModel().rows;
   return (
     <div className="list-grid">
       {statusElement}
-      {deleteErrors.length > 0 && (
+      {exportPrint.printContainer}
+      {alertMessages.length > 0 && (
         <div role="alert">
-          {deleteErrors.map((message, index) => (
+          {alertMessages.map((message, index) => (
             <p key={index}>{message}</p>
           ))}
         </div>
       )}
-      <div className="list-screen__toolbar">
-        <form className="list-screen__search" onSubmit={submitSearch}>
-          <input
-            type="search"
-            aria-label={_t('Admin.SEARCH', 'Search')}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
+      <ListToolbar
+        q={q}
+        canCreate={data.can?.create === true}
+        addPath={`${editPath}/new`}
+        items={toolbarItems}
+        onSearch={(text) => setState({ offset: 0, q: text })}
+      />
+      <ListBulkActions actions={bulkActions} rows={selection.rows} />
+      <ListTable
+        title={title}
+        columns={columns}
+        items={data.items}
+        offset={offset}
+        sort={sort}
+        total={data.total}
+        pageSize={PAGE_SIZE}
+        onPage={(next) => setState({ offset: next })}
+        onSort={(next) => setState({ offset: 0, sort: next })}
+        renderCell={renderCell}
+        renderActions={(item) => (
+          <ListGridRowActions
+            item={item}
+            actions={toActions(item)}
+            isConfirming={confirmingId === item.ID}
+            registerButton={registerButton}
           />
-          <button type="submit">{_t('Admin.SEARCH', 'Search')}</button>
-        </form>
-        {data.can?.create && (
-          <Link className="list-screen__add" to={`${editPath}/new`}>
-            {_t('Admin.LIST_ADD', 'Add')}
-          </Link>
         )}
-        {placeholders.map((className) => (
-          <div key={className} className="unsupported-field">
-            {inject(_t('ListGrid.UNSUPPORTED_COMPONENT', '{className} is not supported yet'), {
-              className,
-            })}
-          </div>
-        ))}
-      </div>
-      <table className="list-grid__table">
-        <caption ref={captionRef} className="list-grid__caption" tabIndex={-1}>
-          {title}
-        </caption>
-        <thead>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                const { column } = header;
-                const label = String(column.columnDef.header);
-                return column.getCanSort() ? (
-                  <th key={header.id} scope="col" aria-sort={toAriaSort(column.getIsSorted())}>
-                    <button
-                      type="button"
-                      className="list-grid__sort"
-                      onClick={() =>
-                        sortBy(
-                          column.id,
-                          column.getIsSorted() === false
-                            ? undefined
-                            : column.getIsSorted() === 'desc',
-                        )
-                      }
-                    >
-                      {label}
-                    </button>
-                  </th>
-                ) : (
-                  <th key={header.id} scope="col">
-                    {label}
-                  </th>
-                );
-              })}
-              {/* eslint-disable-next-line jsx-a11y/control-has-associated-label -- the actions header is empty by spec */}
-              <th scope="col" />
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {rows.length === 0 ? (
-            <tr>
-              <td colSpan={columns.length + 1}>{_t('ListGrid.NO_ITEMS', 'No items')}</td>
-            </tr>
-          ) : (
-            rows.map((row) => (
-              <tr key={row.id}>
-                {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
-                ))}
-                <td>
-                  <ListGridRowActions
-                    item={row.original}
-                    actions={toActions(row.original)}
-                    isConfirming={confirmingId === row.original.ID}
-                    registerButton={registerButton}
-                  />
-                </td>
-              </tr>
-            ))
-          )}
-        </tbody>
-      </table>
-      <div className="list-screen__paging">
-        <button
-          ref={previousRef}
-          type="button"
-          disabled={offset === 0}
-          onClick={() => {
-            if (offset - PAGE_SIZE <= 0) {
-              pagingFocus.current = 'next';
-            }
-            updateParams({ offset: Math.max(0, offset - PAGE_SIZE) });
-          }}
-        >
-          {_t('Admin.LIST_PREVIOUS', 'Previous')}
-        </button>
-        <button
-          ref={nextRef}
-          type="button"
-          disabled={offset + PAGE_SIZE >= data.total}
-          onClick={() => {
-            if (offset + 2 * PAGE_SIZE >= data.total) {
-              pagingFocus.current = 'previous';
-            }
-            updateParams({ offset: offset + PAGE_SIZE });
-          }}
-        >
-          {_t('Admin.LIST_NEXT', 'Next')}
-        </button>
-        {rows.length > 0 && (
-          <p className="list-screen__total">
-            {inject(_t('ListGrid.SHOWING', 'Showing {from} to {to} of {total}'), {
-              from: String(offset + 1),
-              to: String(offset + rows.length),
-              total: String(data.total),
-            })}
-          </p>
-        )}
-      </div>
+        selection={
+          bulkActions.length > 0
+            ? {
+                isChecked: selection.isChecked,
+                areAllChecked: selection.areAllChecked,
+                label: (item) => toRowLabel(item, columns),
+                onToggle: selection.toggle,
+                onToggleAll: selection.toggleAll,
+              }
+            : undefined
+        }
+        captionRef={captionRef}
+      />
     </div>
   );
 };

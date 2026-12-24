@@ -1,0 +1,10 @@
+{
+  "status": "error",
+  "errors": [
+    {
+      "type": "error",
+      "code": "not_found",
+      "value": "The address does not exist."
+    }
+  ]
+}

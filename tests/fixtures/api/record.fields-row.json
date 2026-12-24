@@ -1,0 +1,28 @@
+{
+  "ID": 1,
+  "Title": "Row 1",
+  "Price": 1,
+  "Sort": 1,
+  "ParentID": 2,
+  "meta": {
+    "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+    "can": {
+      "edit": true,
+      "delete": true
+    },
+    "title": "Row 1",
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    },
+    "etag": "<etag>"
+  },
+  "links": {
+    "self": "/admin/api/admin/fields-rows/1",
+    "schema": "/admin/api/admin/fields-rows/1/schema"
+  }
+}

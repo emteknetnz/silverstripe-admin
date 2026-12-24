@@ -161,6 +161,9 @@ class ShellFixturesTest extends ApiTestCase
             foreach (array_keys($moduleData['resources']) as $name) {
                 $resource = $registry->findByAddress($module, $name);
                 $this->assertNotNull($resource);
+                if ($module === 'app') {
+                    continue;
+                }
                 $this->assertStringStartsWith('SilverStripe\\', $resource->getClassName());
             }
         }

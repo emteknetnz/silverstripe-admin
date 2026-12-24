@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+      "title": "Fields Row"
+    },
+    {
+      "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsSubRow",
+      "title": "Fields Sub Row"
+    }
+  ],
+  "total": 2
+}

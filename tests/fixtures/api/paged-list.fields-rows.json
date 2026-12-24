@@ -1,0 +1,327 @@
+{
+  "items": [
+    {
+      "ID": 1,
+      "Title": "Row 1",
+      "Price": 1,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/1"
+      }
+    },
+    {
+      "ID": 2,
+      "Title": "Row 2",
+      "Price": 2,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/2"
+      }
+    },
+    {
+      "ID": 3,
+      "Title": "Row 3",
+      "Price": 3,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/3"
+      }
+    },
+    {
+      "ID": 4,
+      "Title": "Row 4",
+      "Price": 4,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/4"
+      }
+    },
+    {
+      "ID": 5,
+      "Title": "Row 5",
+      "Price": 5,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/5"
+      }
+    },
+    {
+      "ID": 6,
+      "Title": "Row 6",
+      "Price": 6,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/6"
+      }
+    },
+    {
+      "ID": 7,
+      "Title": "Row 7",
+      "Price": 7,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/7"
+      }
+    },
+    {
+      "ID": 8,
+      "Title": "Row 8",
+      "Price": 8,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/8"
+      }
+    },
+    {
+      "ID": 9,
+      "Title": "Row 9",
+      "Price": 9,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/9"
+      }
+    },
+    {
+      "ID": 10,
+      "Title": "Row 10",
+      "Price": 10,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/10"
+      }
+    },
+    {
+      "ID": 11,
+      "Title": "Row 11",
+      "Price": 11,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/11"
+      }
+    },
+    {
+      "ID": 12,
+      "Title": "Row 12",
+      "Price": 12,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/12"
+      }
+    },
+    {
+      "ID": 13,
+      "Title": "Row 13",
+      "Price": 13,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsSubRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/13"
+      }
+    },
+    {
+      "ID": 14,
+      "Title": "Row 14",
+      "Price": 14,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/14"
+      }
+    },
+    {
+      "ID": 15,
+      "Title": "Row 15",
+      "Price": 15,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/15"
+      }
+    },
+    {
+      "ID": 16,
+      "Title": "Row 16",
+      "Price": 16,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/16"
+      }
+    },
+    {
+      "ID": 17,
+      "Title": "Row 17",
+      "Price": 17,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/17"
+      }
+    },
+    {
+      "ID": 18,
+      "Title": "Row 18",
+      "Price": 18,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/18"
+      }
+    },
+    {
+      "ID": 19,
+      "Title": "Row 19",
+      "Price": 19,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/19"
+      }
+    },
+    {
+      "ID": 20,
+      "Title": "Row 20",
+      "Price": 20,
+      "meta": {
+        "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRow",
+        "can": {
+          "edit": true,
+          "delete": true
+        },
+        "extensions": []
+      },
+      "links": {
+        "self": "/admin/api/admin/fields-rows/20"
+      }
+    }
+  ],
+  "total": 25,
+  "limit": 20,
+  "offset": 0
+}
