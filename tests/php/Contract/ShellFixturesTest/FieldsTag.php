@@ -21,4 +21,14 @@ class FieldsTag extends DataObject implements TestOnly
     {
         return Permission::check('CMS_ACCESS_' . FieldsAdmin::class, 'any', $member);
     }
+
+    public function canEdit($member = null)
+    {
+        return parent::canEdit($member);
+    }
+
+    public function canDelete($member = null)
+    {
+        return parent::canDelete($member);
+    }
 }

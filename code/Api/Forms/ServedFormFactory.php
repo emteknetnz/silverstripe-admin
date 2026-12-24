@@ -7,9 +7,12 @@ namespace SilverStripe\Admin\Api\Forms;
 use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\Fields\LayoutEntryField;
 use SilverStripe\Admin\Api\Fields\MemberGroupsField;
+use SilverStripe\Admin\Api\Fields\PasswordEntryField;
 use SilverStripe\Admin\Api\Fields\PermissionCodesField;
 use SilverStripe\Admin\Api\Fields\RelationGridField;
 use SilverStripe\Admin\Api\Fields\UnsupportedField;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRunner;
 use SilverStripe\Admin\Api\Relations\RelationResolver;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\RequestHandler;
@@ -86,13 +89,14 @@ class ServedFormFactory
     /**
      * The fields of the form for the record's variant, with each field the schema cannot serve as it is replaced:
      * a grid over a served relation by a relation grid field, a layout field by its entry, a field with no schema
-     * form by an unsupported field, and a password field is left out. The representation reads these fields too, so it
+     * form by an unsupported field, and a password field is left out, except that a saved member's gets a password entry. The representation reads these fields too, so it
      * holds no key for a grid.
      */
     public function createFields(ApiContext $context, ?Form $factoryForm = null): FieldList
     {
         $record = $context->getRecord();
         $fields = $this->createRawFields($context, $factoryForm);
+        $this->replaceMemberPasswordField($fields, $context);
         $this->removePasswordFields($fields);
         $this->replacePermissionFields($fields, $record);
         $this->removeMemberPermissions($fields, $record);
@@ -145,6 +149,35 @@ class ServedFormFactory
             $this->createFormName($context),
             ['Record' => $context->getRecord()]
         );
+    }
+
+    /**
+     * The ConfirmedPasswordField named Password of a saved member becomes an entry that names the operation its button
+     * runs, where the user may run one. Any other member form has no entry, and removePasswordFields() drops the field.
+     */
+    private function replaceMemberPasswordField(FieldList $fields, ApiContext $context): void
+    {
+        $record = $context->getRecord();
+        if (!$record instanceof Member || !$record->exists() || !$context->canEdit()) {
+            return;
+        }
+        $member = $context->getMember();
+        if ((string) $record->ID === (string) $member->ID) {
+            $operation = 'change-password';
+        } else {
+            $definition = OperationRegistry::singleton()->findRecordOperation('set-password', $record::class);
+            if (!$definition || !OperationRunner::singleton()->isAllowed($context->getEntry(), $definition, $record, $member)) {
+                return;
+            }
+            $operation = 'set-password';
+        }
+        $found = $this->collectFields(
+            $fields,
+            fn (FormField $field) => $field instanceof ConfirmedPasswordField && $field->getName() === 'Password'
+        );
+        foreach ($found as $field) {
+            $this->replaceField($field, PasswordEntryField::createFrom($field, $operation));
+        }
     }
 
     /**

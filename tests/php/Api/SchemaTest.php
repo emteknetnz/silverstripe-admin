@@ -602,6 +602,7 @@ class SchemaTest extends ApiTestCase
             'Unmapped' => 'TextField',
             'Subtitle' => 'TextField',
             'IsFeatured' => 'CheckboxField',
+            'Intro' => 'LiteralField',
         ];
         $base = Director::baseURL() . '_resources/vendor/silverstripe/admin/client/dist/esm/fields/';
         $fields = $this->walkFields($answer['schema']['fields']);

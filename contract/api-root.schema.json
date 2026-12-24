@@ -41,6 +41,9 @@
           "required": ["id", "name"],
           "additionalProperties": false
         },
+        "siteName": {
+          "type": "string"
+        },
         "logoutUrl": {
           "type": "string"
         }
@@ -52,6 +55,7 @@
         "environment",
         "debugging",
         "member",
+        "siteName",
         "logoutUrl"
       ],
       "additionalProperties": false

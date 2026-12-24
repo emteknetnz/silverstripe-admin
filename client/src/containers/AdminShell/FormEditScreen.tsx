@@ -2,7 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ApiRecord, FormSchemaAnswer } from '../../contract/types';
-import { ApiError, callApi } from '../../lib/api/api';
+import { ApiError, callApi, getApiUrl } from '../../lib/api/api';
 import { useDirtyRegistry } from '../../lib/form/dirty';
 import { FormStateProvider } from '../../lib/form/FormStateProvider';
 import type { FormValues, SubmitResult, Submission } from '../../lib/form/context';
@@ -24,6 +24,8 @@ export type FormEditScreenProps = {
   createUrl?: string;
   /** Create mode: the class a create makes, sent as `context[class]` and as `ClassName` */
   className?: string;
+  /** Edit mode: false leaves out the Delete button, which the record's `can.delete` would show */
+  canDelete?: boolean;
   onSaved?: (record: ApiRecord) => void;
   onDeleted?: () => void;
 };
@@ -38,6 +40,7 @@ type RecordFormProps = {
   record: ApiRecord | null;
   extensions: readonly Extension[];
   className?: string;
+  canDelete: boolean;
   onSaved?: (record: ApiRecord) => void;
   onDeleted?: () => void;
 };
@@ -50,6 +53,7 @@ const RecordForm = ({
   record,
   extensions,
   className,
+  canDelete,
   onSaved,
   onDeleted,
 }: RecordFormProps) => {
@@ -183,7 +187,10 @@ const RecordForm = ({
     <FormStateProvider defaultValues={defaultValues} onSubmit={onSubmit}>
       <DirtyReporter id={dirtyId} />
       <FormSlot name="form-top" urls={slots['form-top']} record={record} />
-      <SchemaForm schema={{ ...schema, schema: { ...schema.schema, actions: [] } }} />
+      <SchemaForm
+        schema={{ ...schema, schema: { ...schema.schema, actions: [] } }}
+        record={recordUrl === null ? undefined : recordUrl.slice(getApiUrl().length + 1)}
+      />
       <FormSlot name="form-bottom" urls={slots['form-bottom']} record={record} />
       <SaveBar
         extensions={extensions}
@@ -191,7 +198,7 @@ const RecordForm = ({
         actionUrls={slots.actions}
         isCreate={isCreate}
         canEdit={record?.meta.can.edit !== false}
-        canDelete={record?.meta.can.delete === true}
+        canDelete={canDelete && record?.meta.can.delete === true}
         conflict={conflict}
         onTakeToken={takeToken}
         onReload={reload}
@@ -211,6 +218,7 @@ export const FormEditScreen = ({
   schemaUrl,
   createUrl,
   className,
+  canDelete = true,
   onSaved,
   onDeleted,
 }: FormEditScreenProps) => {
@@ -243,6 +251,7 @@ export const FormEditScreen = ({
       record={record}
       extensions={extensions}
       className={className}
+      canDelete={canDelete}
       onSaved={onSaved}
       onDeleted={onDeleted}
     />

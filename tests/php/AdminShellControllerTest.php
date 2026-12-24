@@ -207,6 +207,7 @@ class AdminShellControllerTest extends FunctionalTest
             'pages' => ['url' => 'admin/pages'],
             'asset show' => ['url' => 'admin/assets/show/1'],
             'settings' => ['url' => 'admin/settings'],
+            'my profile' => ['url' => 'admin/myprofile'],
         ];
     }
 
@@ -219,6 +220,14 @@ class AdminShellControllerTest extends FunctionalTest
         $body = $response->getBody();
         $this->assertSame(1, substr_count($body, '<script type="importmap">'));
         $this->assertStringContainsString('<script type="module">' . self::BOOT_LINE . '</script>', $body);
+    }
+
+    public function testMemberWithoutSecurityAccessGetsTheShellAtMyProfile(): void
+    {
+        $this->logInWithPermission('CMS_ACCESS_CMSMain');
+        $response = $this->get('admin/myprofile');
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertStringContainsString('<script type="module">' . self::BOOT_LINE . '</script>', $response->getBody());
     }
 
     public function testLoggedOutRedirectsToLogin(): void

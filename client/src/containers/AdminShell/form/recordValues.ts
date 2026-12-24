@@ -14,10 +14,14 @@ export const isSendable = (field: FormField): boolean =>
 export const toFormValue = (value: unknown): unknown =>
   value === null || value === undefined ? '' : value;
 
+export const isStructural = (field: FormField): boolean => field.schemaType === 'Structural';
+
 export const buildDefaultValues = (answer: FormSchemaAnswer): FormValues =>
   Object.fromEntries(
-    collectLeaves(answer.schema.fields).map((field) => [
-      field.name,
-      toFormValue(answer.state.fields.find((entry) => entry.name === field.name)?.value),
-    ]),
+    collectLeaves(answer.schema.fields)
+      .filter((field) => !isStructural(field))
+      .map((field) => [
+        field.name,
+        toFormValue(answer.state.fields.find((entry) => entry.id === field.id)?.value),
+      ]),
   );

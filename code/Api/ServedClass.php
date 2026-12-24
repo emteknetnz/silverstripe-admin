@@ -27,7 +27,7 @@ class ServedClass
      * @param array{
      *     class: class-string<DataObject>,
      *     exclude?: string[],
-     *     permission?: string,
+     *     permission?: string|string[],
      *     owner?: string,
      *     context_only?: bool,
      *     singleton?: bool,
@@ -79,16 +79,19 @@ class ServedClass
     }
 
     /**
-     * The section permission code, '' when the entry has none.
+     * The section permission codes, any one of which passes. Empty when the entry has none.
+     *
+     * @return string[]
      */
-    public function getPermissionCode(): string
+    public function getPermissionCodes(): array
     {
-        return $this->config['permission'] ?? '';
+        return array_values(array_filter((array) ($this->config['permission'] ?? []), fn (string $code) => $code !== ''));
     }
 
     public function hasPermission(Member $member): bool
     {
-        return $this->getPermissionCode() === '' || Permission::checkMember($member, $this->getPermissionCode());
+        $codes = $this->getPermissionCodes();
+        return $codes === [] || Permission::checkMember($member, $codes);
     }
 
     /**
@@ -134,11 +137,15 @@ class ServedClass
 
     /**
      * The record that answers the permission checks of a record: its owner when the entry has an owner source, else the record.
-     * A record that does not exist yet has no owner to ask.
+     * Null when the owner relation names no record.
      */
-    public function getPermissionSource(DataObject $record): DataObject
+    public function getPermissionSource(DataObject $record): ?DataObject
     {
-        return $this->getOwnerRelation() === '' || !$record->exists() ? $record : $record->getComponent($this->getOwnerRelation());
+        if ($this->getOwnerRelation() === '' || !$record->exists()) {
+            return $record;
+        }
+        $owner = $record->getComponent($this->getOwnerRelation());
+        return $owner->exists() ? $owner : null;
     }
 
     public function isContextOnly(): bool

@@ -21,4 +21,14 @@ class ResolverSecuredRecord extends DataObject implements TestOnly
         ResolverSecuredRecord::$canViewCalls++;
         return (bool) $this->Visible;
     }
+
+    public function canEdit($member = null)
+    {
+        return parent::canEdit($member);
+    }
+
+    public function canDelete($member = null)
+    {
+        return parent::canDelete($member);
+    }
 }

@@ -11,12 +11,60 @@
       "id": 1,
       "name": ""
     },
+    "siteName": "Your Site Name",
     "logoutUrl": "/Security/logout?SecurityID=<SecurityID>"
   },
   "modules": {
-    "assets": {
+    "framework": {
       "resources": {
-        "files": {
+        "members": {
+          "can": {
+            "view": true,
+            "create": true
+          },
+          "columns": [
+            {
+              "name": "FirstName",
+              "title": "First Name",
+              "sortable": true
+            },
+            {
+              "name": "Surname",
+              "title": "Surname",
+              "sortable": true
+            },
+            {
+              "name": "Email",
+              "title": "Email",
+              "sortable": true
+            }
+          ],
+          "operations": [],
+          "collectionOperations": [],
+          "extensions": []
+        },
+        "groups": {
+          "can": {
+            "view": true,
+            "create": true
+          },
+          "columns": [
+            {
+              "name": "Title",
+              "title": "Group name",
+              "sortable": true
+            },
+            {
+              "name": "Description",
+              "title": "Description",
+              "sortable": true
+            }
+          ],
+          "operations": [],
+          "collectionOperations": [],
+          "extensions": []
+        },
+        "permission-roles": {
           "can": {
             "view": true,
             "create": true
@@ -25,26 +73,6 @@
             {
               "name": "Title",
               "title": "Title",
-              "sortable": true
-            },
-            {
-              "name": "Name",
-              "title": "Name",
-              "sortable": true
-            },
-            {
-              "name": "ParentID",
-              "title": "Parent ID",
-              "sortable": true
-            },
-            {
-              "name": "Created",
-              "title": "Created",
-              "sortable": true
-            },
-            {
-              "name": "LastEdited",
-              "title": "Last edited",
               "sortable": true
             }
           ],
@@ -99,35 +127,9 @@
         }
       }
     },
-    "framework": {
+    "assets": {
       "resources": {
-        "members": {
-          "can": {
-            "view": true,
-            "create": true
-          },
-          "columns": [
-            {
-              "name": "FirstName",
-              "title": "First Name",
-              "sortable": true
-            },
-            {
-              "name": "Surname",
-              "title": "Surname",
-              "sortable": true
-            },
-            {
-              "name": "Email",
-              "title": "Email",
-              "sortable": true
-            }
-          ],
-          "operations": [],
-          "collectionOperations": [],
-          "extensions": []
-        },
-        "groups": {
+        "files": {
           "can": {
             "view": true,
             "create": true
@@ -135,7 +137,47 @@
           "columns": [
             {
               "name": "Title",
-              "title": "Group name",
+              "title": "Title",
+              "sortable": true
+            },
+            {
+              "name": "Name",
+              "title": "Name",
+              "sortable": true
+            },
+            {
+              "name": "ParentID",
+              "title": "Parent ID",
+              "sortable": true
+            },
+            {
+              "name": "Created",
+              "title": "Created",
+              "sortable": true
+            },
+            {
+              "name": "LastEdited",
+              "title": "Last edited",
+              "sortable": true
+            }
+          ],
+          "operations": [],
+          "collectionOperations": [],
+          "extensions": []
+        }
+      }
+    },
+    "app": {
+      "resources": {
+        "products": {
+          "can": {
+            "view": true,
+            "create": true
+          },
+          "columns": [
+            {
+              "name": "Title",
+              "title": "Title",
               "sortable": true
             },
             {
@@ -148,7 +190,28 @@
           "collectionOperations": [],
           "extensions": []
         },
-        "permission-roles": {
+        "product-variants": {
+          "can": {
+            "view": true,
+            "create": true
+          },
+          "columns": [
+            {
+              "name": "Title",
+              "title": "Title",
+              "sortable": true
+            },
+            {
+              "name": "Price",
+              "title": "Price",
+              "sortable": true
+            }
+          ],
+          "operations": [],
+          "collectionOperations": [],
+          "extensions": []
+        },
+        "product-tags": {
           "can": {
             "view": true,
             "create": true

@@ -67,6 +67,9 @@ class OperationRunner
             return true;
         }
         $source = $entry->getPermissionSource($record);
+        if ($source === null) {
+            return false;
+        }
         return (bool) ($source === $record ? $record->{$definition->getCan()}($member) : $source->canEdit($member));
     }
 

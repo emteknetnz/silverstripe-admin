@@ -116,7 +116,7 @@ class ApiExplainTask extends BuildTask
             'resource: ' . $entry->getAddress(),
             'singleton: ' . ($entry->isSingleton() ? 'yes' : 'no'),
             'permission source: ' . ($owner === '' ? 'self' : 'owner ' . $owner),
-            'section code: ' . ($entry->getPermissionCode() ?: 'none'),
+            'section code: ' . (implode(', ', $entry->getPermissionCodes()) ?: 'none'),
             'stage: ' . ($context->isLive() ? Versioned::LIVE : Versioned::DRAFT),
             'writable: ' . ($writable ? implode(', ', $writable) : 'none'),
         ]);

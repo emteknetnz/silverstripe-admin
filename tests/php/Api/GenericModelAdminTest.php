@@ -18,14 +18,15 @@ use SilverStripe\Admin\Tests\Api\GenericModelAdminTest\GenericTestSubOnlyModel;
 use SilverStripe\Admin\Tests\Api\GenericModelAdminTest\GenericTestTool;
 use SilverStripe\Admin\Tests\Api\GenericModelAdminTest\Other\GenericTestGadget as OtherGenericTestGadget;
 use SilverStripe\Core\Config\Config;
-use SilverStripe\Dev\SapphireTest;
+use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\Security\Group;
 use SilverStripe\Security\Member;
+use SilverStripe\Security\Permission;
 use SilverStripe\Security\PermissionRole;
 
-class GenericModelAdminTest extends SapphireTest
+class GenericModelAdminTest extends ApiTestCase
 {
-    protected $usesDatabase = false;
+    protected $usesDatabase = true;
 
     private function setConfig(array $servedClasses, array $modelAdmins): void
     {
@@ -63,20 +64,61 @@ class GenericModelAdminTest extends SapphireTest
         $this->assertSame(GenericTestGadget::class, $gadget->getClassName());
         $this->assertSame('admin', $gadget->getModule());
         $this->assertSame('generic-test-gadgets', $gadget->getResourceName());
-        $this->assertSame('CMS_ACCESS_GenericTestAdmin', $gadget->getPermissionCode());
+        $this->assertSame(['CMS_ACCESS_GenericTestAdmin'], $gadget->getPermissionCodes());
         $this->assertSame('', $gadget->getOwnerRelation());
         $category = $served['admin/generic-test-categories'];
         $this->assertSame(GenericTestCategory::class, $category->getClassName());
-        $this->assertSame('CMS_ACCESS_GenericTestAdmin', $category->getPermissionCode());
+        $this->assertSame(['CMS_ACCESS_GenericTestAdmin'], $category->getPermissionCodes());
     }
 
-    public function testSegmentIsTheModuleThatDefinesTheClassAndTheCodeIsTheFirstOfSeveral(): void
+    public function testSegmentIsTheModuleThatDefinesTheClassAndTheCodesAreEveryCodeOfTheAdmin(): void
     {
         $this->setConfig([], [GenericTestMultiCodeAdmin::class]);
         $served = ResourceRegistry::singleton()->getServedClasses();
         $this->assertSame(['framework/permission-roles'], $this->sortedKeys($served));
         $this->assertSame(PermissionRole::class, $served['framework/permission-roles']->getClassName());
-        $this->assertSame('GENERIC_TEST_FIRST', $served['framework/permission-roles']->getPermissionCode());
+        $this->assertSame(
+            ['GENERIC_TEST_FIRST', 'GENERIC_TEST_SECOND'],
+            $served['framework/permission-roles']->getPermissionCodes()
+        );
+    }
+
+    private function logInWithCodes(array $codes): void
+    {
+        $group = Group::create(['Title' => 'Jig codes']);
+        $group->write();
+        foreach ($codes as $code) {
+            Permission::grant($group->ID, $code);
+        }
+        $member = Member::create(['Email' => 'jig-codes@example.com']);
+        $member->write();
+        $group->Members()->add($member);
+        $this->logInAs($member);
+    }
+
+    public function testMemberWithOnlyTheSecondCodeReadsTheList(): void
+    {
+        $this->setConfig([], [GenericTestMultiCodeAdmin::class]);
+        $role = PermissionRole::create(['Title' => 'Jig role']);
+        $role->write();
+        $this->logInWithCodes(['GENERIC_TEST_SECOND', 'APPLY_ROLES']);
+        $response = $this->apiGet('admin/api/framework/permission-roles', 'paged-list');
+        $this->assertStatus(200, $response);
+        $body = json_decode((string) $response->getBody(), true);
+        $this->assertSame(1, $body['total']);
+        $this->assertSame([(int) $role->ID], array_map('intval', array_column($body['items'], 'ID')));
+    }
+
+    public function testMemberWithNoCodeOfTheAdminIsRefusedTheList(): void
+    {
+        $this->setConfig([], [GenericTestMultiCodeAdmin::class]);
+        PermissionRole::create(['Title' => 'Jig role'])->write();
+        $this->logInWithCodes(['APPLY_ROLES']);
+        $response = $this->apiGet('admin/api/framework/permission-roles', 'paged-list');
+        $this->assertStatus(403, $response);
+        $errors = json_decode((string) $response->getBody(), true)['errors'];
+        $this->assertCount(1, $errors);
+        $this->assertSame('forbidden', $errors[0]['code']);
     }
 
     public function testAdminWithNoDeclaredCodeGivesTheDefaultCode(): void
@@ -84,7 +126,7 @@ class GenericModelAdminTest extends SapphireTest
         $this->setConfig([], [GenericTestDefaultCodeAdmin::class]);
         $served = ResourceRegistry::singleton()->getServedClasses();
         $this->assertSame(['admin/generic-test-tools'], $this->sortedKeys($served));
-        $this->assertSame('CMS_ACCESS_' . GenericTestDefaultCodeAdmin::class, $served['admin/generic-test-tools']->getPermissionCode());
+        $this->assertSame(['CMS_ACCESS_' . GenericTestDefaultCodeAdmin::class], $served['admin/generic-test-tools']->getPermissionCodes());
     }
 
     public function testServedClassesEntryForTheSameClassWins(): void
@@ -97,7 +139,7 @@ class GenericModelAdminTest extends SapphireTest
         $this->assertSame(['admin/generic-test-categories', 'admin/things'], $this->sortedKeys($registry->getServedClasses()));
         $entry = $registry->findForClass(GenericTestGadget::class);
         $this->assertSame('admin/things', $entry->getAddress());
-        $this->assertSame('SERVED_CODE', $entry->getPermissionCode());
+        $this->assertSame(['SERVED_CODE'], $entry->getPermissionCodes());
     }
 
     public function testTwoGenericResourcesWithOneNameInOneSegmentStopTheRegistry(): void
@@ -130,7 +172,7 @@ class GenericModelAdminTest extends SapphireTest
         $this->setConfig([], [GenericTestSubAdmin::class]);
         $served = $registry->getServedClasses();
         $this->assertContains('admin/generic-test-sub-only-models', $this->sortedKeys($served));
-        $this->assertSame('CMS_ACCESS_GenericTestAdmin', $served['admin/generic-test-sub-only-models']->getPermissionCode());
+        $this->assertSame(['CMS_ACCESS_GenericTestAdmin'], $served['admin/generic-test-sub-only-models']->getPermissionCodes());
     }
 
     public function testChangeToServedModelAdminsTakesEffectOnTheNextRead(): void
@@ -148,7 +190,7 @@ class GenericModelAdminTest extends SapphireTest
         Config::modify()->set(MenuBuilder::class, 'served_model_admins', [SecurityAdmin::class]);
         $real = $this->sortedKeys($registry->getServedClasses());
         foreach ([Member::class, Group::class, PermissionRole::class] as $className) {
-            $this->assertSame('', $registry->findForClass($className)->getPermissionCode());
+            $this->assertSame([], $registry->findForClass($className)->getPermissionCodes());
         }
         Config::modify()->set(MenuBuilder::class, 'served_model_admins', []);
         $this->assertSame($real, $this->sortedKeys($registry->getServedClasses()));

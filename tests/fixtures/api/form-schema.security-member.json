@@ -1,0 +1,744 @@
+{
+  "schema": {
+    "name": "ApiForm_members_1",
+    "id": "Form_ApiForm_members_1",
+    "action": "/admin/api/framework/members/1",
+    "method": "POST",
+    "attributes": {
+      "id": "Form_ApiForm_members_1",
+      "action": "/admin/api/framework/members/1",
+      "method": "POST",
+      "enctype": "application/x-www-form-urlencoded",
+      "class": ""
+    },
+    "data": {},
+    "fields": [
+      {
+        "name": "Root",
+        "id": "Root",
+        "type": "text",
+        "schemaType": "Structural",
+        "component": "Tabs",
+        "holderId": "Form_ApiForm_members_1_Root_Holder",
+        "title": "Root",
+        "source": null,
+        "extraClass": "field CompositeField tabset",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "field CompositeField tabset"
+        },
+        "autoFocus": false,
+        "data": {
+          "tag": "div",
+          "legend": null,
+          "inherited": {
+            "data": {
+              "fieldholder": "small"
+            }
+          }
+        },
+        "children": [
+          {
+            "name": "Main",
+            "id": "Root_Main",
+            "type": "text",
+            "schemaType": "Structural",
+            "component": "TabItem",
+            "holderId": "Form_ApiForm_members_1_Main_Holder",
+            "title": "Main",
+            "source": null,
+            "extraClass": "",
+            "description": null,
+            "rightTitle": null,
+            "leftTitle": null,
+            "readOnly": false,
+            "disabled": false,
+            "attributes": {
+              "class": "tab "
+            },
+            "autoFocus": false,
+            "data": {
+              "tag": "div",
+              "legend": null,
+              "inherited": {
+                "data": {
+                  "fieldholder": "small"
+                }
+              }
+            },
+            "children": [
+              {
+                "name": "FirstName",
+                "id": "Form_ApiForm_members_1_FirstName",
+                "type": "text",
+                "schemaType": "Text",
+                "component": null,
+                "holderId": "Form_ApiForm_members_1_FirstName_Holder",
+                "title": "First Name",
+                "source": null,
+                "extraClass": "text",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "text",
+                  "required": "required",
+                  "aria-required": "true",
+                  "maxLength": "255",
+                  "size": "30"
+                },
+                "autoFocus": false,
+                "data": {
+                  "maxlength": 255
+                },
+                "fieldClass": "SilverStripe\\Forms\\TextField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+              },
+              {
+                "name": "Surname",
+                "id": "Form_ApiForm_members_1_Surname",
+                "type": "text",
+                "schemaType": "Text",
+                "component": null,
+                "holderId": "Form_ApiForm_members_1_Surname_Holder",
+                "title": "Surname",
+                "source": null,
+                "extraClass": "text",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "text",
+                  "maxLength": "255",
+                  "size": "30"
+                },
+                "autoFocus": false,
+                "data": {
+                  "maxlength": 255
+                },
+                "fieldClass": "SilverStripe\\Forms\\TextField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+              },
+              {
+                "name": "Email",
+                "id": "Form_ApiForm_members_1_Email",
+                "type": "text",
+                "schemaType": "Text",
+                "component": null,
+                "holderId": "Form_ApiForm_members_1_Email_Holder",
+                "title": "Email",
+                "source": null,
+                "extraClass": "text",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "text",
+                  "required": "required",
+                  "aria-required": "true",
+                  "maxLength": "254",
+                  "size": "30"
+                },
+                "autoFocus": false,
+                "data": {
+                  "maxlength": 254
+                },
+                "fieldClass": "SilverStripe\\Forms\\TextField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+              },
+              {
+                "name": "Password",
+                "id": "Form_ApiForm_members_1_Password",
+                "type": "text",
+                "schemaType": "Structural",
+                "component": "PasswordField",
+                "holderId": "Form_ApiForm_members_1_Password_Holder",
+                "title": "Password",
+                "source": null,
+                "extraClass": "passwordentry",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "passwordentry"
+                },
+                "autoFocus": false,
+                "data": {
+                  "password": {
+                    "operation": "set-password"
+                  },
+                  "helper": {
+                    "kind": "password",
+                    "operation": "password-strength"
+                  }
+                },
+                "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\PasswordEntryField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/PasswordField.js?h=000000000000"
+              },
+              {
+                "name": "RequiresPasswordChangeOnNextLogin",
+                "id": "Form_ApiForm_members_1_RequiresPasswordChangeOnNextLogin",
+                "type": "text",
+                "schemaType": "Boolean",
+                "component": null,
+                "holderId": "Form_ApiForm_members_1_RequiresPasswordChangeOnNextLogin_Holder",
+                "title": "Requires password change on next log in",
+                "source": null,
+                "extraClass": "checkbox",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "checkbox"
+                },
+                "autoFocus": false,
+                "data": {},
+                "fieldClass": "SilverStripe\\Forms\\CheckboxField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/CheckboxField.js?h=000000000000"
+              },
+              {
+                "name": "Locale",
+                "id": "Form_ApiForm_members_1_Locale",
+                "type": "text",
+                "schemaType": "SingleSelect",
+                "component": null,
+                "holderId": "Form_ApiForm_members_1_Locale_Holder",
+                "title": "Interface Language",
+                "source": null,
+                "extraClass": "dropdown",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "dropdown"
+                },
+                "autoFocus": false,
+                "data": {
+                  "hasEmptyDefault": false,
+                  "emptyString": null
+                },
+                "fieldClass": "SilverStripe\\Forms\\DropdownField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/DropdownField.js?h=000000000000"
+              },
+              {
+                "name": "FailedLoginCount",
+                "id": "Form_ApiForm_members_1_FailedLoginCount",
+                "type": "number",
+                "schemaType": "Decimal",
+                "component": null,
+                "holderId": "Form_ApiForm_members_1_FailedLoginCount_Holder",
+                "title": "Failed login count",
+                "source": null,
+                "extraClass": "numeric text",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "numeric text"
+                },
+                "autoFocus": false,
+                "data": {
+                  "maxlength": null
+                },
+                "fieldClass": "SilverStripe\\Forms\\NumericField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/NumericField.js?h=000000000000"
+              },
+              {
+                "name": "Groups",
+                "id": "Form_ApiForm_members_1_Groups",
+                "type": "text",
+                "schemaType": "MultiSelect",
+                "component": "ListboxField",
+                "holderId": "Form_ApiForm_members_1_Groups_Holder",
+                "title": "Groups",
+                "source": null,
+                "extraClass": "membergroups ss-listbox-field",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "membergroups ss-listbox-field",
+                  "multiple": "true"
+                },
+                "autoFocus": false,
+                "data": {
+                  "lazyLoad": false,
+                  "creatable": false,
+                  "multi": true,
+                  "value": [
+                    {
+                      "Title": "Editors > Editors team",
+                      "Value": 2,
+                      "Selected": true,
+                      "Disabled": false
+                    }
+                  ],
+                  "options": [
+                    {
+                      "Title": "ADMIN group",
+                      "Value": 6,
+                      "Selected": false,
+                      "Disabled": false
+                    },
+                    {
+                      "Title": "Editors",
+                      "Value": 1,
+                      "Selected": false,
+                      "Disabled": false
+                    },
+                    {
+                      "Title": "Editors > Editors team",
+                      "Value": 2,
+                      "Selected": true,
+                      "Disabled": false
+                    },
+                    {
+                      "Title": "Site administrators",
+                      "Value": 3,
+                      "Selected": false,
+                      "Disabled": false
+                    }
+                  ]
+                },
+                "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\MemberGroupsField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/ListboxField.js?h=000000000000"
+              }
+            ],
+            "fieldClass": "SilverStripe\\Forms\\Tab"
+          }
+        ],
+        "fieldClass": "SilverStripe\\Forms\\TabSet"
+      }
+    ],
+    "actions": []
+  },
+  "state": {
+    "id": "Form_ApiForm_members_1",
+    "fields": [
+      {
+        "name": "Root",
+        "id": "Root",
+        "value": null,
+        "message": null,
+        "data": {},
+        "hideNav": false
+      },
+      {
+        "name": "Main",
+        "id": "Root_Main",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "FirstName",
+        "id": "Form_ApiForm_members_1_FirstName",
+        "value": "Pat",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Surname",
+        "id": "Form_ApiForm_members_1_Surname",
+        "value": "Plain",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Email",
+        "id": "Form_ApiForm_members_1_Email",
+        "value": "pat@example.com",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Password",
+        "id": "Form_ApiForm_members_1_Password",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "RequiresPasswordChangeOnNextLogin",
+        "id": "Form_ApiForm_members_1_RequiresPasswordChangeOnNextLogin",
+        "value": 0,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Locale",
+        "id": "Form_ApiForm_members_1_Locale",
+        "value": "en_US",
+        "message": null,
+        "data": {},
+        "source": [
+          {
+            "value": "af_ZA",
+            "title": "Afrikaans (South Africa)",
+            "disabled": false
+          },
+          {
+            "value": "ar_EG",
+            "title": "Arabic (Egypt)",
+            "disabled": false
+          },
+          {
+            "value": "ast_ES",
+            "title": "Asturian (Spain)",
+            "disabled": false
+          },
+          {
+            "value": "az_AZ",
+            "title": "Azerbaijani (Azerbaijan)",
+            "disabled": false
+          },
+          {
+            "value": "bs_BA",
+            "title": "Bosnian (Bosnia & Herzegovina)",
+            "disabled": false
+          },
+          {
+            "value": "bg_BG",
+            "title": "Bulgarian (Bulgaria)",
+            "disabled": false
+          },
+          {
+            "value": "ca_ES",
+            "title": "Catalan (Spain)",
+            "disabled": false
+          },
+          {
+            "value": "zh_CN",
+            "title": "Chinese (China)",
+            "disabled": false
+          },
+          {
+            "value": "zh_TW",
+            "title": "Chinese (Taiwan)",
+            "disabled": false
+          },
+          {
+            "value": "hr_HR",
+            "title": "Croatian (Croatia)",
+            "disabled": false
+          },
+          {
+            "value": "cs_CZ",
+            "title": "Czech (Czechia)",
+            "disabled": false
+          },
+          {
+            "value": "da_DK",
+            "title": "Danish (Denmark)",
+            "disabled": false
+          },
+          {
+            "value": "nl_NL",
+            "title": "Dutch (Netherlands)",
+            "disabled": false
+          },
+          {
+            "value": "en_GB",
+            "title": "English (United Kingdom)",
+            "disabled": false
+          },
+          {
+            "value": "en_US",
+            "title": "English (United States)",
+            "disabled": false
+          },
+          {
+            "value": "eo_XX",
+            "title": "Esperanto (XX)",
+            "disabled": false
+          },
+          {
+            "value": "et_EE",
+            "title": "Estonian (Estonia)",
+            "disabled": false
+          },
+          {
+            "value": "fo_FO",
+            "title": "Faroese (Faroe Islands)",
+            "disabled": false
+          },
+          {
+            "value": "fi_FI",
+            "title": "Finnish (Finland)",
+            "disabled": false
+          },
+          {
+            "value": "fr_FR",
+            "title": "French (France)",
+            "disabled": false
+          },
+          {
+            "value": "gl_ES",
+            "title": "Galician (Spain)",
+            "disabled": false
+          },
+          {
+            "value": "de_DE",
+            "title": "German (Germany)",
+            "disabled": false
+          },
+          {
+            "value": "el_GR",
+            "title": "Greek (Greece)",
+            "disabled": false
+          },
+          {
+            "value": "he_IL",
+            "title": "Hebrew (Israel)",
+            "disabled": false
+          },
+          {
+            "value": "hi_IN",
+            "title": "Hindi (India)",
+            "disabled": false
+          },
+          {
+            "value": "hu_HU",
+            "title": "Hungarian (Hungary)",
+            "disabled": false
+          },
+          {
+            "value": "is_IS",
+            "title": "Icelandic (Iceland)",
+            "disabled": false
+          },
+          {
+            "value": "id_ID",
+            "title": "Indonesian (Indonesia)",
+            "disabled": false
+          },
+          {
+            "value": "it_IT",
+            "title": "Italian (Italy)",
+            "disabled": false
+          },
+          {
+            "value": "ja_JP",
+            "title": "Japanese (Japan)",
+            "disabled": false
+          },
+          {
+            "value": "km_KH",
+            "title": "Khmer (Cambodia)",
+            "disabled": false
+          },
+          {
+            "value": "ko_KR",
+            "title": "Korean (South Korea)",
+            "disabled": false
+          },
+          {
+            "value": "lv_LV",
+            "title": "Latvian (Latvia)",
+            "disabled": false
+          },
+          {
+            "value": "lt_LT",
+            "title": "Lithuanian (Lithuania)",
+            "disabled": false
+          },
+          {
+            "value": "ms_MY",
+            "title": "Malay (Malaysia)",
+            "disabled": false
+          },
+          {
+            "value": "mi_NZ",
+            "title": "Māori (New Zealand)",
+            "disabled": false
+          },
+          {
+            "value": "ne_NP",
+            "title": "Nepali (Nepal)",
+            "disabled": false
+          },
+          {
+            "value": "nb_NO",
+            "title": "Norwegian Bokmål (Norway)",
+            "disabled": false
+          },
+          {
+            "value": "fa_IR",
+            "title": "Persian (Iran)",
+            "disabled": false
+          },
+          {
+            "value": "pl_PL",
+            "title": "Polish (Poland)",
+            "disabled": false
+          },
+          {
+            "value": "pt_BR",
+            "title": "Portuguese (Brazil)",
+            "disabled": false
+          },
+          {
+            "value": "pt_PT",
+            "title": "Portuguese (Portugal)",
+            "disabled": false
+          },
+          {
+            "value": "pa_IN",
+            "title": "Punjabi (India)",
+            "disabled": false
+          },
+          {
+            "value": "ro_RO",
+            "title": "Romanian (Romania)",
+            "disabled": false
+          },
+          {
+            "value": "ru_RU",
+            "title": "Russian (Russia)",
+            "disabled": false
+          },
+          {
+            "value": "sr_RS",
+            "title": "Serbian (Serbia)",
+            "disabled": false
+          },
+          {
+            "value": "si_LK",
+            "title": "Sinhala (Sri Lanka)",
+            "disabled": false
+          },
+          {
+            "value": "sk_SK",
+            "title": "Slovak (Slovakia)",
+            "disabled": false
+          },
+          {
+            "value": "sl_SI",
+            "title": "Slovenian (Slovenia)",
+            "disabled": false
+          },
+          {
+            "value": "es_AR",
+            "title": "Spanish (Argentina)",
+            "disabled": false
+          },
+          {
+            "value": "es_MX",
+            "title": "Spanish (Mexico)",
+            "disabled": false
+          },
+          {
+            "value": "es_ES",
+            "title": "Spanish (Spain)",
+            "disabled": false
+          },
+          {
+            "value": "sv_SE",
+            "title": "Swedish (Sweden)",
+            "disabled": false
+          },
+          {
+            "value": "th_TH",
+            "title": "Thai (Thailand)",
+            "disabled": false
+          },
+          {
+            "value": "tr_TR",
+            "title": "Turkish (Türkiye)",
+            "disabled": false
+          },
+          {
+            "value": "uk_UA",
+            "title": "Ukrainian (Ukraine)",
+            "disabled": false
+          },
+          {
+            "value": "uz_UZ",
+            "title": "Uzbek (Uzbekistan)",
+            "disabled": false
+          },
+          {
+            "value": "vi_VN",
+            "title": "Vietnamese (Vietnam)",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "name": "FailedLoginCount",
+        "id": "Form_ApiForm_members_1_FailedLoginCount",
+        "value": 0,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Groups",
+        "id": "Form_ApiForm_members_1_Groups",
+        "value": [
+          2
+        ],
+        "message": null,
+        "data": {
+          "lazyLoad": false,
+          "multi": true,
+          "creatable": false
+        },
+        "source": [
+          {
+            "value": 6,
+            "title": "ADMIN group",
+            "disabled": false
+          },
+          {
+            "value": 1,
+            "title": "Editors",
+            "disabled": false
+          },
+          {
+            "value": 2,
+            "title": "Editors > Editors team",
+            "disabled": false
+          },
+          {
+            "value": 3,
+            "title": "Site administrators",
+            "disabled": false
+          }
+        ]
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  },
+  "etag": "<etag>",
+  "meta": {
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    }
+  }
+}

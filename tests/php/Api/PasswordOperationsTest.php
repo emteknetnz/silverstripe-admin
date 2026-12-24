@@ -371,4 +371,179 @@ class PasswordOperationsTest extends SecurityApiTestCase
         ], 'password-strength');
         $this->assertSingleError(403, 'sudo_required', $response);
     }
+
+    private function passwordEntry(array $answer): array
+    {
+        $found = [];
+        $pending = $answer['schema']['fields'];
+        while ($pending) {
+            $candidate = array_shift($pending);
+            if ($candidate['name'] === 'Password') {
+                $found[] = $candidate;
+            }
+            array_push($pending, ...($candidate['children'] ?? []));
+        }
+        $this->assertCount(1, $found);
+        return $found[0];
+    }
+
+    private function assertNoPasswordEntry(array $answer): void
+    {
+        $names = array_merge($this->formFieldNames($answer['schema']['fields']), array_column($answer['state']['fields'], 'name'));
+        foreach ($names as $name) {
+            $this->assertFalse($name === 'Password' || str_starts_with($name, 'Password['));
+        }
+    }
+
+    public static function provideSavedMemberFormHasThePasswordEntry(): array
+    {
+        return [
+            'administrator own record' => [
+                'actor' => 'administrator',
+                'target' => 'self',
+                'operation' => 'change-password',
+            ],
+            'editor own record' => [
+                'actor' => 'editor',
+                'target' => 'self',
+                'operation' => 'change-password',
+            ],
+            'administrator another member' => [
+                'actor' => 'administrator',
+                'target' => 'plain',
+                'operation' => 'set-password',
+            ],
+            'clerk another member' => [
+                'actor' => 'clerk',
+                'target' => 'plain',
+                'operation' => 'set-password',
+            ],
+        ];
+    }
+
+    #[DataProvider('provideSavedMemberFormHasThePasswordEntry')]
+    public function testSavedMemberFormHasThePasswordEntry(string $actor, string $target, string $operation): void
+    {
+        $this->logInAsRole($actor);
+        $response = $this->sendToResource('GET', $this->expand("members/{{$target}}/schema"), null, 'form-schema');
+        $this->assertStatus(200, $response);
+        $answer = $this->decode($response);
+        $entry = $this->passwordEntry($answer);
+        $this->assertSame('Structural', $entry['schemaType']);
+        $this->assertSame('PasswordField', $entry['component']);
+        $this->assertSame('SilverStripe\\Admin\\Api\\Fields\\PasswordEntryField', $entry['fieldClass']);
+        $this->assertEquals([
+            'password' => ['operation' => $operation],
+            'helper' => ['kind' => 'password', 'operation' => 'password-strength'],
+        ], $entry['data']);
+        $this->assertArrayNotHasKey('resource', $entry['data']['helper']);
+        $states = array_values(array_filter($answer['state']['fields'], fn (array $item) => $item['id'] === $entry['id']));
+        $this->assertCount(1, $states);
+        $this->assertNull($states[0]['value']);
+    }
+
+    public static function provideFormWithoutAPasswordOperationHasNoPasswordEntry(): array
+    {
+        return [
+            'new member' => [
+                'actor' => 'administrator',
+                'path' => 'members/new/schema',
+                'readOnly' => false,
+            ],
+            'read-only form' => [
+                'actor' => 'clerk',
+                'path' => 'members/{boss}/schema',
+                'readOnly' => true,
+            ],
+        ];
+    }
+
+    #[DataProvider('provideFormWithoutAPasswordOperationHasNoPasswordEntry')]
+    public function testFormWithoutAPasswordOperationHasNoPasswordEntry(string $actor, string $path, bool $readOnly): void
+    {
+        $this->logInAsRole($actor);
+        $response = $this->sendToResource('GET', $this->expand($path), null, 'form-schema');
+        $this->assertStatus(200, $response);
+        $answer = $this->decode($response);
+        $this->assertNoPasswordEntry($answer);
+        $this->assertSame($readOnly, $this->schemaField($answer, 'FirstName')['readOnly']);
+    }
+
+    public static function provideWriteNamingPasswordIsRefused(): array
+    {
+        return [
+            'own record' => [
+                'target' => 'self',
+            ],
+            'another member' => [
+                'target' => 'plain',
+            ],
+        ];
+    }
+
+    #[DataProvider('provideWriteNamingPasswordIsRefused')]
+    public function testWriteNamingPasswordIsRefused(string $target): void
+    {
+        $administrator = $this->logInAsRole('administrator');
+        $this->setPassword($administrator, SecurityApiTestCase::OLD_PASSWORD);
+        $this->setPassword($this->plain, SecurityApiTestCase::PLAIN_PASSWORD);
+        $this->activateSudoMode();
+        $member = $target === 'self' ? $administrator : $this->plain;
+        $firstName = $this->storedMember($member)->FirstName;
+        $response = $this->sendToResource('PATCH', "members/$member->ID", [
+            'FirstName' => 'Changed',
+            'Password' => 'Brand-New-Pass-2026!',
+        ]);
+        $this->assertSingleError(422, 'field_not_writable', $response, 'Password');
+        $this->assertTrue($this->passwordIsValid($administrator, SecurityApiTestCase::OLD_PASSWORD));
+        $this->assertTrue($this->passwordIsValid($this->plain, SecurityApiTestCase::PLAIN_PASSWORD));
+        $this->assertFalse($this->passwordIsValid($member, 'Brand-New-Pass-2026!'));
+        $this->assertSame($firstName, $this->storedMember($member)->FirstName);
+    }
+
+    public function testNoMemberResponseHoldsThePasswordKeyOrTheHash(): void
+    {
+        $administrator = $this->logInAsRole('administrator');
+        $this->setPassword($administrator, SecurityApiTestCase::OLD_PASSWORD);
+        $this->setPassword($this->plain, SecurityApiTestCase::PLAIN_PASSWORD);
+        $secrets = [];
+        foreach ([$administrator, $this->plain] as $member) {
+            $stored = $this->storedMember($member);
+            $this->assertNotSame('', (string) $stored->Password);
+            $this->assertNotSame('', (string) $stored->Salt);
+            array_push($secrets, $stored->Password, $stored->Salt);
+        }
+        $records = [];
+        foreach ([$administrator, $this->plain] as $member) {
+            $record = $this->sendToResource('GET', "members/$member->ID");
+            $this->assertStatus(200, $record);
+            $records[] = $record;
+            $schema = $this->sendToResource('GET', "members/$member->ID/schema", null, 'form-schema');
+            $this->assertStatus(200, $schema);
+            foreach ($this->decode($schema)['state']['fields'] as $entry) {
+                if ($entry['name'] === 'Password') {
+                    $this->assertNull($entry['value']);
+                }
+            }
+            $records[] = $schema;
+        }
+        $list = $this->sendToResource('GET', 'members', null, 'paged-list');
+        $this->assertStatus(200, $list);
+        foreach ($this->decode($list)['items'] as $item) {
+            $this->assertArrayNotHasKey('Password', $item);
+        }
+        $this->activateSudoMode();
+        $set = $this->sendToResource('POST', "members/{$this->plain->ID}:set-password", ['new' => SecurityApiTestCase::NEW_PASSWORD]);
+        $this->assertStatus(200, $set);
+        $stored = $this->storedMember($this->plain);
+        array_push($secrets, $stored->Password, $stored->Salt);
+        foreach ([$records[0], $records[2], $set] as $record) {
+            $this->assertArrayNotHasKey('Password', $this->decode($record));
+        }
+        foreach ([...$records, $list, $set] as $response) {
+            foreach ($secrets as $secret) {
+                $this->assertStringNotContainsString($secret, (string) $response->getBody());
+            }
+        }
+    }
 }

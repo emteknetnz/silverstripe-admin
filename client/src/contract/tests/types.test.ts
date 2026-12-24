@@ -133,3 +133,7 @@ test('Relation editable items name a column and its input', () => {
   ];
   expect(editable.map((item) => item.input)).toEqual(['text', 'number', 'checkbox']);
 });
+
+test('the API root config carries the site name', () => {
+  expectTypeOf<ApiRoot['config']['siteName']>().toEqualTypeOf<string>();
+});

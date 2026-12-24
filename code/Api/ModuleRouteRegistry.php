@@ -32,6 +32,7 @@ class ModuleRouteRegistry
                 if (!$class) {
                     continue;
                 }
+                ResourceRegistry::checkNameFormat($name, 'sub-resource name', $class);
                 if (in_array($name, ModuleRouteRegistry::ROUTE_WORDS, true)) {
                     throw new LogicException("Sub-resource name $name of $class is a route word, so it cannot follow a record");
                 }
@@ -55,6 +56,8 @@ class ModuleRouteRegistry
         foreach (ApiController::config()->get('resource_handlers') as $entry) {
             $address = $entry['module'] . '/' . $entry['name'];
             $class = $entry['handler'];
+            ResourceRegistry::checkNameFormat($entry['module'], 'module segment', $class);
+            ResourceRegistry::checkNameFormat($entry['name'], 'resource name', $class);
             if (in_array($entry['name'], ResourceRegistry::RESERVED_NAMES[$entry['module']] ?? [], true)) {
                 throw new LogicException("Resource handler $class uses the address $address, whose name is reserved in the segment {$entry['module']}");
             }

@@ -1,0 +1,80 @@
+.listbox-field__control {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 2.5rem;
+  padding: var(--ss-space-1);
+  border: 1px solid var(--ss-color-border);
+  border-radius: var(--ss-radius);
+  background: var(--ss-color-surface);
+  color: var(--ss-color-text);
+}
+
+.listbox-field__control--is-focused {
+  outline: var(--ss-focus-ring);
+}
+
+.listbox-field__control--is-disabled {
+  background: var(--ss-color-bg);
+}
+
+.listbox-field__value-container {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--ss-space-1);
+}
+
+.listbox-field__multi-value {
+  display: flex;
+  border: 1px solid var(--ss-color-border);
+  border-radius: var(--ss-radius);
+  background: var(--ss-color-bg);
+}
+
+.listbox-field__chip-label {
+  padding: 0 var(--ss-space-2);
+}
+
+.listbox-field__chip-remove {
+  padding: 0 var(--ss-space-1);
+  cursor: pointer;
+}
+
+.listbox-field__placeholder {
+  color: var(--ss-color-text-muted);
+}
+
+.listbox-field__indicators {
+  display: flex;
+  align-items: center;
+}
+
+.listbox-field__menu {
+  margin-block-start: var(--ss-space-1);
+  border: 1px solid var(--ss-color-border);
+  border-radius: var(--ss-radius);
+  background: var(--ss-color-surface);
+}
+
+.listbox-field__option {
+  padding: var(--ss-space-1) var(--ss-space-2);
+  cursor: pointer;
+}
+
+.listbox-field__option--is-focused {
+  background: var(--ss-color-bg);
+}
+
+.listbox-field__option--is-disabled {
+  color: var(--ss-color-text-muted);
+  cursor: not-allowed;
+}
+
+.listbox-field__no-options-message {
+  padding: var(--ss-space-1) var(--ss-space-2);
+  color: var(--ss-color-text-muted);
+}
+
+.listbox-field--is-disabled {
+  pointer-events: none;
+}

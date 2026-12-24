@@ -18,6 +18,7 @@ export interface ApiRoot {
       id: number;
       name: string;
     };
+    siteName: string;
     logoutUrl: string;
   };
   modules: {

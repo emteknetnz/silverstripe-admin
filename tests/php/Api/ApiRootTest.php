@@ -5,12 +5,14 @@ namespace SilverStripe\Admin\Tests\Api;
 use Composer\InstalledVersions;
 use SilverStripe\Admin\AdminRootController;
 use SilverStripe\Admin\Api\Operations\OperationRegistry;
+use SilverStripe\Admin\Api\ApiRootBuilder;
 use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootContextRecord;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootHiddenRecord;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootOpenRecord;
+use SilverStripe\Admin\Tests\Api\ApiRootTest\RootSiteNameExtension;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootSecuredRecord;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\Control\Director;
@@ -89,11 +91,12 @@ class ApiRootTest extends ApiTestCase
         $this->assertSame(InstalledVersions::getPrettyVersion('silverstripe/admin'), $body['version']);
         $config = $body['config'];
         $this->assertSame(
-            ['absoluteBaseUrl', 'adminUrl', 'baseUrl', 'debugging', 'environment', 'logoutUrl', 'member'],
+            ['absoluteBaseUrl', 'adminUrl', 'baseUrl', 'debugging', 'environment', 'logoutUrl', 'member', 'siteName'],
             $this->sortedKeys($config)
         );
         $this->assertIsBool($config['debugging']);
-        unset($config['logoutUrl'], $config['member']);
+        $this->assertIsString($config['siteName']);
+        unset($config['logoutUrl'], $config['member'], $config['siteName']);
         unset($config['debugging']);
         ksort($config);
         $this->assertSame([
@@ -298,5 +301,26 @@ class ApiRootTest extends ApiTestCase
         $this->assertSame([$base . 'list-b.js', $base . 'list-a.js'], $modules['root-test']['resources']['open-records']['extensions']);
         $this->assertSame([], $modules['root-test']['resources']['hidden-records']['extensions']);
         $this->assertSame([], $modules['root-secured']['resources']['secured-records']['extensions']);
+    }
+
+    public function testSiteNameIsTheDefaultWhenNoExtensionRuns(): void
+    {
+        Config::modify()->set(ApiRootBuilder::class, 'extensions', []);
+        $this->assertSame('Silverstripe', $this->readRoot('administrator')['config']['siteName']);
+    }
+
+    public function testDefaultSiteNameConfigSetsTheDefault(): void
+    {
+        Config::modify()->set(ApiRootBuilder::class, 'extensions', []);
+        Config::modify()->set(ApiRootBuilder::class, 'default_site_name', 'Jig default');
+        $this->assertSame('Jig default', $this->readRoot('administrator')['config']['siteName']);
+    }
+
+    public function testUpdateApiRootConfigHookChangesTheConfigAndReceivesTheMember(): void
+    {
+        Config::modify()->set(ApiRootBuilder::class, 'extensions', [RootSiteNameExtension::class]);
+        Config::modify()->set(ApiRootBuilder::class, 'default_site_name', 'Jig default');
+        $body = $this->readRoot('administrator');
+        $this->assertSame('Jig default for ' . Security::getCurrentUser()->ID, $body['config']['siteName']);
     }
 }

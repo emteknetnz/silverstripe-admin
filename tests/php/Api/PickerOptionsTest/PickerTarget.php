@@ -19,4 +19,14 @@ class PickerTarget extends DataObject implements TestOnly
     {
         return Permission::checkMember($member, 'ADMIN');
     }
+
+    public function canEdit($member = null)
+    {
+        return parent::canEdit($member);
+    }
+
+    public function canDelete($member = null)
+    {
+        return parent::canDelete($member);
+    }
 }

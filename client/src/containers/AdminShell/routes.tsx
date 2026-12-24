@@ -6,6 +6,7 @@ import type { Importer } from '../../lib/modules/moduleLoader';
 import { probe } from '../../lib/probe';
 import { Layout } from './Layout';
 import { ListScreen } from './ListScreen';
+import { ProfileScreen } from './ProfileScreen';
 import { RecordScreen } from './RecordScreen';
 import { SectionComponent } from './SectionComponent';
 import { toRoutePath } from './routePath';
@@ -157,6 +158,7 @@ export const createShellRouter = (
                     <Navigate replace to={toRoutePath(first.url, routerBase)} />
                   ),
               },
+              { path: 'myprofile', element: <ProfileScreen /> },
               { path: '*', element: <NotFound /> },
             ],
           },

@@ -194,12 +194,17 @@ abstract class SecurityApiTestCase extends ApiTestCase
 
     protected function assertFormHasNoPasswordField(array $answer): void
     {
-        $names = array_merge(
-            $this->formFieldNames($answer['schema']['fields']),
-            array_column($answer['state']['fields'], 'name')
-        );
-        foreach ($names as $name) {
-            $this->assertFalse($name === 'Password' || str_starts_with($name, 'Password['), $name);
+        $pending = $answer['schema']['fields'];
+        while ($pending) {
+            $field = array_shift($pending);
+            $isEntry = $field['name'] === 'Password' && $field['schemaType'] === 'Structural';
+            $this->assertTrue($isEntry || !($field['name'] === 'Password' || str_starts_with($field['name'], 'Password[')), $field['name']);
+            array_push($pending, ...($field['children'] ?? []));
+        }
+        foreach ($answer['state']['fields'] as $entry) {
+            if ($entry['name'] === 'Password' || str_starts_with($entry['name'], 'Password[')) {
+                $this->assertNull($entry['value'], $entry['name']);
+            }
         }
     }
 

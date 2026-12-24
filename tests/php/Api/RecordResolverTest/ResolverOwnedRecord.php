@@ -21,4 +21,14 @@ class ResolverOwnedRecord extends DataObject implements TestOnly
     {
         return false;
     }
+
+    public function canEdit($member = null)
+    {
+        return parent::canEdit($member);
+    }
+
+    public function canDelete($member = null)
+    {
+        return parent::canDelete($member);
+    }
 }

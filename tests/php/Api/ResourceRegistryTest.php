@@ -12,15 +12,23 @@ use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestCategory;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestChild;
+use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestDefaultCreate;
+use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestDefaultDelete;
+use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestDefaultEdit;
+use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestDefaultView;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestDeniedPassword;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestGrandchild;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestHTMLWidget;
+use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestHiddenBase;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestItemHandler;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestListHandler;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestOtherListHandler;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestOtherResourceHandler;
+use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestOwnedPart;
+use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestOwner;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestParent;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestResourceHandler;
+use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTest_Underscored;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\ORM\DataObject;
@@ -160,7 +168,7 @@ class ResourceRegistryTest extends SapphireTest
         ]);
         $registry = ResourceRegistry::singleton();
         $full = $registry->findForClass(RegistryTestParent::class);
-        $this->assertSame('CMS_ACCESS_CMSMain', $full->getPermissionCode());
+        $this->assertSame(['CMS_ACCESS_CMSMain'], $full->getPermissionCodes());
         $this->assertSame('Owner', $full->getOwnerRelation());
         $this->assertTrue($full->isContextOnly());
         $this->assertTrue($full->isSingleton());
@@ -172,7 +180,7 @@ class ResourceRegistryTest extends SapphireTest
         $this->assertSame(['method' => 'getSettingsFields'], $full->getVariant('settings'));
         $this->assertNull($full->getVariant('nope'));
         $minimal = $registry->findForClass(RegistryTestCategory::class);
-        $this->assertSame('', $minimal->getPermissionCode());
+        $this->assertSame([], $minimal->getPermissionCodes());
         $this->assertSame('', $minimal->getOwnerRelation());
         $this->assertFalse($minimal->isContextOnly());
         $this->assertFalse($minimal->isSingleton());
@@ -342,7 +350,7 @@ class ResourceRegistryTest extends SapphireTest
 
     public function testAncestorEntryNeverServesADeniedClass(): void
     {
-        $this->setServedClasses([['class' => DataObject::class]]);
+        $this->setServedClasses([['class' => DataObject::class, 'owner' => 'Owner']]);
         $registry = ResourceRegistry::singleton();
         $denied = [
             MemberPassword::class,
@@ -539,5 +547,177 @@ class ResourceRegistryTest extends SapphireTest
         sort($keys);
         $this->assertSame(['anchors', 'usage', 'versions'], $keys);
         $this->assertSame(['reports/reports', 'session-manager/login-sessions', 'versioned/archive'], array_keys($registry->getResourceHandlers()));
+    }
+
+    public function testServedClassEntryTakesAListOfCodes(): void
+    {
+        $this->setServedClasses([
+            ['class' => RegistryTestCategory::class, 'permission' => ['JIG_CODE_ONE', 'JIG_CODE_TWO']],
+            ['class' => RegistryTestHTMLWidget::class, 'permission' => 'JIG_CODE_ONE'],
+        ]);
+        $registry = ResourceRegistry::singleton();
+        $this->assertSame(['JIG_CODE_ONE', 'JIG_CODE_TWO'], $registry->findForClass(RegistryTestCategory::class)->getPermissionCodes());
+        $this->assertSame(['JIG_CODE_ONE'], $registry->findForClass(RegistryTestHTMLWidget::class)->getPermissionCodes());
+    }
+
+    public static function provideBadServedClassNameStopsTheRegistry(): array
+    {
+        return [
+            'upper case name' => ['entry' => ['name' => 'Things'], 'name' => 'Things'],
+            'colon in the name' => ['entry' => ['name' => 'bad:name'], 'name' => 'bad:name'],
+            'slash in the name' => ['entry' => ['name' => 'bad/name'], 'name' => 'bad/name'],
+            'double hyphen in the name' => ['entry' => ['name' => 'a--b'], 'name' => 'a--b'],
+            'trailing hyphen in the name' => ['entry' => ['name' => 'things-'], 'name' => 'things-'],
+            'leading hyphen in the name' => ['entry' => ['name' => '-things'], 'name' => '-things'],
+            'underscore in the name' => ['entry' => ['name' => 'bad_name'], 'name' => 'bad_name'],
+            'underscore in the module' => ['entry' => ['module' => 'Jig_Seg'], 'name' => 'Jig_Seg'],
+            'space in the module' => ['entry' => ['module' => 'jig seg'], 'name' => 'jig seg'],
+        ];
+    }
+
+    #[DataProvider('provideBadServedClassNameStopsTheRegistry')]
+    public function testBadServedClassNameStopsTheRegistry(array $entry, string $name): void
+    {
+        $this->setServedClasses([['class' => RegistryTestCategory::class] + $entry]);
+        $this->assertLogicExceptionContaining(
+            fn() => ResourceRegistry::singleton()->getServedClasses(),
+            [RegistryTestCategory::class, $name]
+        );
+    }
+
+    public function testDerivedResourceNameOutsideTheFormatStopsTheRegistry(): void
+    {
+        $this->setServedClasses([['class' => RegistryTest_Underscored::class]]);
+        $this->assertLogicExceptionContaining(
+            fn() => ResourceRegistry::singleton()->getServedClasses(),
+            [RegistryTest_Underscored::class, 'registry-test_underscoreds']
+        );
+    }
+
+    public static function provideBadSubResourceNameStopsTheRegistry(): array
+    {
+        return [
+            'upper case' => ['name' => 'Versions'],
+            'underscore' => ['name' => 'ver_sions'],
+            'colon' => ['name' => 'ver:sions'],
+            'trailing hyphen' => ['name' => 'versions-'],
+        ];
+    }
+
+    #[DataProvider('provideBadSubResourceNameStopsTheRegistry')]
+    public function testBadSubResourceNameStopsTheRegistry(string $name): void
+    {
+        $this->setSubResources([['name' => $name, 'list' => RegistryTestListHandler::class]]);
+        $this->assertLogicExceptionContaining(
+            fn() => ModuleRouteRegistry::singleton()->getSubResources(),
+            [$name, RegistryTestListHandler::class]
+        );
+    }
+
+    public static function provideBadResourceHandlerNameStopsTheRegistry(): array
+    {
+        return [
+            'underscore in the module' => ['module' => 'jig_seg', 'name' => 'widgets', 'bad' => 'jig_seg'],
+            'upper case name' => ['module' => 'jig-seg', 'name' => 'Widgets', 'bad' => 'Widgets'],
+            'colon in the name' => ['module' => 'jig-seg', 'name' => 'wid:gets', 'bad' => 'wid:gets'],
+        ];
+    }
+
+    #[DataProvider('provideBadResourceHandlerNameStopsTheRegistry')]
+    public function testBadResourceHandlerNameStopsTheRegistry(string $module, string $name, string $bad): void
+    {
+        $this->setServedClasses([]);
+        $this->setResourceHandlers([['module' => $module, 'name' => $name, 'handler' => RegistryTestResourceHandler::class]]);
+        $this->assertLogicExceptionContaining(
+            fn() => ModuleRouteRegistry::singleton()->getResourceHandlers(),
+            [$bad, RegistryTestResourceHandler::class]
+        );
+    }
+
+    public function testNamesInTheFormatLoadInBothRegistries(): void
+    {
+        $this->setServedClasses([['class' => RegistryTestCategory::class, 'module' => 'seg2', 'name' => 'jig-2-things']]);
+        $this->setSubResources([['name' => 'usage-2', 'list' => RegistryTestListHandler::class]]);
+        $this->setResourceHandlers([['module' => 'jig-seg', 'name' => 'w1-x', 'handler' => RegistryTestResourceHandler::class]]);
+        $this->assertSame(['seg2/jig-2-things'], array_keys(ResourceRegistry::singleton()->getServedClasses()));
+        $this->assertSame(['usage-2'], array_keys(ModuleRouteRegistry::singleton()->getSubResources()));
+        $this->assertSame(['jig-seg/w1-x'], array_keys(ModuleRouteRegistry::singleton()->getResourceHandlers()));
+    }
+
+    public static function provideDefaultCanMethodStopsTheRegistry(): array
+    {
+        return [
+            'canView' => [
+                'className' => RegistryTestDefaultView::class,
+                'method' => 'canView',
+                'others' => ['canEdit', 'canDelete'],
+            ],
+            'canEdit' => [
+                'className' => RegistryTestDefaultEdit::class,
+                'method' => 'canEdit',
+                'others' => ['canView', 'canDelete'],
+            ],
+            'canDelete' => [
+                'className' => RegistryTestDefaultDelete::class,
+                'method' => 'canDelete',
+                'others' => ['canView', 'canEdit'],
+            ],
+        ];
+    }
+
+    #[DataProvider('provideDefaultCanMethodStopsTheRegistry')]
+    public function testDefaultCanMethodStopsTheRegistry(string $className, string $method, array $others): void
+    {
+        $this->setServedClasses([['class' => $className]]);
+        try {
+            ResourceRegistry::singleton()->getServedClasses();
+        } catch (LogicException $e) {
+            $this->assertStringContainsString($className, $e->getMessage());
+            $this->assertStringContainsString($method, $e->getMessage());
+            foreach ($others as $other) {
+                $this->assertStringNotContainsString($other, $e->getMessage());
+            }
+            return;
+        }
+        $this->fail('Expected a LogicException');
+    }
+
+    public function testHiddenEntryClassIsChecked(): void
+    {
+        $this->setServedClasses([['class' => RegistryTestHiddenBase::class]]);
+        $this->assertLogicExceptionContaining(
+            fn() => ResourceRegistry::singleton()->getServedClasses(),
+            [RegistryTestHiddenBase::class, 'canView']
+        );
+    }
+
+    public function testDefaultCanCreateLoads(): void
+    {
+        $this->setServedClasses([['class' => RegistryTestDefaultCreate::class]]);
+        $registry = ResourceRegistry::singleton();
+        $this->assertSame(['admin/registry-test-default-creates'], array_keys($registry->getServedClasses()));
+        $this->assertSame(RegistryTestDefaultCreate::class, $registry->findForClass(RegistryTestDefaultCreate::class)->getClassName());
+    }
+
+    public function testOwnerEntryWithDefaultsLoads(): void
+    {
+        $this->setServedClasses([
+            ['class' => RegistryTestOwner::class],
+            ['class' => RegistryTestOwnedPart::class, 'owner' => 'Owner'],
+        ]);
+        $registry = ResourceRegistry::singleton();
+        $this->assertSame(
+            ['admin/registry-test-owned-parts', 'admin/registry-test-owners'],
+            $this->sortedKeys($registry->getServedClasses())
+        );
+        $this->assertSame('Owner', $registry->findForClass(RegistryTestOwnedPart::class)->getOwnerRelation());
+    }
+
+    public function testTheRealRegistryLoads(): void
+    {
+        $served = ResourceRegistry::singleton()->getServedClasses();
+        foreach (['framework/members', 'framework/groups', 'framework/permission-roles', 'cms/pages', 'assets/files', 'siteconfig/site-config'] as $address) {
+            $this->assertArrayHasKey($address, $served);
+        }
     }
 }

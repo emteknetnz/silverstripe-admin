@@ -20,4 +20,19 @@ class RegistryTestParent extends DataObject implements TestOnly
     {
         return static::create(['Title' => 'jig-singleton']);
     }
+
+    public function canView($member = null)
+    {
+        return true;
+    }
+
+    public function canEdit($member = null)
+    {
+        return true;
+    }
+
+    public function canDelete($member = null)
+    {
+        return true;
+    }
 }

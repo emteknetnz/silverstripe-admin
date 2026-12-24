@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace SilverStripe\Admin\Api;
 
 use LogicException;
+use ReflectionMethod;
 use SilverStripe\Admin\Api\Relations\RelationResolver;
+use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Manifest\ClassLoader;
+use SilverStripe\ORM\DataObject;
 
 /**
  * Reads the served_classes list (a list, not a map, so a clash is detectable), then adds a generic entry for each
@@ -40,6 +43,11 @@ class ResourceRegistry
         'framework' => ['sudo-mode', 'tokens'],
     ];
 
+    /**
+     * The format of a module segment, a resource name and a sub-resource name
+     */
+    public const NAME_FORMAT = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
+
     private static array $served_classes = [];
 
     /**
@@ -62,6 +70,16 @@ class ResourceRegistry
     }
 
     /**
+     * @throws LogicException When the name is not lower case words joined by single hyphens
+     */
+    public static function checkNameFormat(string $name, string $kind, string $owner): void
+    {
+        if (!preg_match(ResourceRegistry::NAME_FORMAT, $name)) {
+            throw new LogicException("The $kind \"$name\" of $owner must be lower case letters and digits, joined by single hyphens");
+        }
+    }
+
+    /**
      * @return array<string, ServedClass> The entries by address
      * @throws LogicException When the list has a clash
      */
@@ -78,24 +96,30 @@ class ResourceRegistry
 
     /**
      * The served_classes entry of each managed model of a listed ModelAdmin that no entry lists. The permission source is the
-     * class itself, with the first code that the admin requires.
+     * class itself, with every code that the admin requires, any one of which passes.
      *
-     * @return array<int, array{class: string, permission?: string}>
+     * @return array<int, array{class: string, permission?: string[]}>
      */
     private function createGenericConfigs(array $served): array
     {
         $listed = array_column($served, 'class');
         $configs = [];
         foreach (MenuBuilder::config()->get('served_model_admins') as $adminClass) {
-            $codes = $adminClass::getRequiredPermissions();
-            $code = is_array($codes) ? (string) reset($codes) : (string) $codes;
+            $codes = array_values(array_filter(
+                (array) $adminClass::getRequiredPermissions(),
+                fn ($code) => (string) $code !== ''
+            ));
+            // Jig sabotage switch, removed before the pull requests (see Sabotage)
+            if (Sabotage::isOn('generic-admin-first-code-only')) {
+                $codes = array_slice($codes, 0, 1);
+            }
             foreach (singleton($adminClass)->getManagedModels() as $spec) {
                 $className = (string) $spec['dataClass'];
                 if (in_array($className, $listed, true)) {
                     continue;
                 }
                 $listed[] = $className;
-                $configs[] = $code === '' ? ['class' => $className] : ['class' => $className, 'permission' => $code];
+                $configs[] = $codes === [] ? ['class' => $className] : ['class' => $className, 'permission' => $codes];
             }
         }
         return $configs;
@@ -119,6 +143,8 @@ class ResourceRegistry
                 $config['module'] ?? $this->createModuleSegment($ownerModule),
                 $config['name'] ?? $this->createNameForClass($className)
             );
+            ResourceRegistry::checkNameFormat($entry->getModule(), 'module segment', $className);
+            ResourceRegistry::checkNameFormat($entry->getResourceName(), 'resource name', $className);
             if ($entry->isHierarchy() && $entry->getGroupField() === null) {
                 throw new LogicException("Served class $className is a hierarchy, so its entry needs a group field");
             }
@@ -144,9 +170,32 @@ class ResourceRegistry
             $entries[$address] = $entry;
         }
         foreach ($entries as $entry) {
+            $this->checkOwnCanMethods($entry);
+        }
+        foreach ($entries as $entry) {
             RelationResolver::singleton()->checkSegmentsDistinct($entry, $entries);
         }
         return $entries;
+    }
+
+    /**
+     * A served class states its own view, edit and delete rules. canCreate is left out: its default fails closed.
+     *
+     * @throws LogicException When the entry class or a creatable class inherits one of the methods from DataObject
+     */
+    private function checkOwnCanMethods(ServedClass $entry): void
+    {
+        if ($entry->getOwnerRelation() !== '') {
+            return;
+        }
+        $classes = array_unique([$entry->getClassName(), ...$entry->getCreatableClassNames()]);
+        foreach ($classes as $className) {
+            foreach (['canView', 'canEdit', 'canDelete'] as $method) {
+                if ((new ReflectionMethod($className, $method))->getDeclaringClass()->getName() === DataObject::class) {
+                    throw new LogicException("Served class $className inherits $method from DataObject, so it must declare its own $method");
+                }
+            }
+        }
     }
 
     public function findByAddress(string $module, string $name): ?ServedClass

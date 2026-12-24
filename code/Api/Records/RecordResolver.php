@@ -199,7 +199,7 @@ class RecordResolver
         }
         $source = $entry->getPermissionSource($record);
         // A record without an owner is not viewable
-        if (!$source->exists()) {
+        if ($source === null) {
             throw $this->createNotFound();
         }
         // Jig sabotage switch, removed before the pull requests (see Sabotage)

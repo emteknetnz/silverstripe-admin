@@ -1,0 +1,37 @@
+SilverStripe\Security\PermissionRole:
+  writers:
+    Title: Writers
+SilverStripe\Security\PermissionRoleCode:
+  writers-code:
+    Code: CMS_ACCESS_CMSMain
+    Role: =>SilverStripe\Security\PermissionRole.writers
+SilverStripe\Security\Permission:
+  parent-view:
+    Code: CMS_ACCESS_AssetAdmin
+  admin-all:
+    Code: ADMIN
+SilverStripe\Security\Member:
+  administrator:
+    FirstName: Ada
+    Surname: Admin
+    Email: ada@example.com
+  plain:
+    FirstName: Pat
+    Surname: Plain
+    Email: pat@example.com
+SilverStripe\Security\Group:
+  parent:
+    Title: Editors
+    Code: editors
+    Permissions: =>SilverStripe\Security\Permission.parent-view
+    Roles: =>SilverStripe\Security\PermissionRole.writers
+  child:
+    Members: =>SilverStripe\Security\Member.plain
+    Title: Editors team
+    Code: editors-team
+    Parent: =>SilverStripe\Security\Group.parent
+  administrators:
+    Title: Site administrators
+    Code: site-administrators
+    Members: =>SilverStripe\Security\Member.administrator
+    Permissions: =>SilverStripe\Security\Permission.admin-all

@@ -123,6 +123,7 @@ class RecordLister
             fn (string $name) => $entry->isServedClassName($name)
         ));
         $list = $candidates->filter('ClassName', $served);
+        $list = $this->filterOwnerExists($list, $entry);
         $list = $this->applyFilter($list, $request, $className);
         $list = $this->applySearch($list, $request, $entry);
         $list = $this->applySort($list, $request, $className);
@@ -131,6 +132,24 @@ class RecordLister
             $items[] = ['ID' => (int) $record->ID, 'Title' => $labels[(int) $record->ID] ?? (string) $record->getTitle()];
         }
         return ['items' => $items, 'total' => $list->count(), 'limit' => $limit, 'offset' => $offset];
+    }
+
+    /**
+     * A record whose owner relation names no record is not a candidate, as it is not in a list.
+     */
+    private function filterOwnerExists(DataList $list, ServedClass $entry): DataList
+    {
+        $relation = $entry->getOwnerRelation();
+        if ($relation === '') {
+            return $list;
+        }
+        $schema = DataObject::getSchema();
+        $className = $entry->getClassName();
+        $ownerClass = $schema->hasOneComponent($className, $relation);
+        $ownerTable = $schema->tableName($schema->baseDataClass($ownerClass));
+        $column = $relation . 'ID';
+        $table = $schema->tableForField($className, $column);
+        return $list->where("\"$table\".\"$column\" IN (SELECT \"ID\" FROM \"$ownerTable\")");
     }
 
     /**
@@ -196,7 +215,6 @@ class RecordLister
     public function findVisibleIDs(DataList $list, ServedClass $entry, Member $member): array
     {
         $singleton = $entry->getClassName()::singleton();
-        $ownerRelation = $entry->getOwnerRelation();
         // Jig sabotage switch, removed before the pull requests (see Sabotage)
         $hasHook = !Sabotage::isOn('list-skips-filter') && $singleton->hasMethod('filterApiViewable');
         $columns = (array) Config::inst()->get($entry->getClassName(), 'api_view_columns');
@@ -219,9 +237,9 @@ class RecordLister
             } else {
                 $batch = $batchList->toArray();
                 $served = array_filter($batch, fn (DataObject $record) => $entry->isServedClassName($record->ClassName));
-                $viewable = array_filter($served, function (DataObject $record) use ($ownerRelation, $member, $showsHidden) {
-                    $source = $ownerRelation === '' ? $record : $record->getComponent($ownerRelation);
-                    return $source->exists() && ($showsHidden || $source->canView($member));
+                $viewable = array_filter($served, function (DataObject $record) use ($entry, $member, $showsHidden) {
+                    $source = $entry->getPermissionSource($record);
+                    return $source !== null && ($showsHidden || $source->canView($member));
                 });
                 foreach ($viewable as $record) {
                     $ids[] = (int) $record->ID;

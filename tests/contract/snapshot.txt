@@ -3,10 +3,10 @@ ApiError: typeof ApiError
 BackButton: ({ className, noText, icon, children, ...props }: ButtonProps) => Element
 Button: ({ icon, className, noText, children, ...props }: ButtonProps) => Element
 type Extension: { [x: string]: unknown; }
-type FieldProps: Omit<FormField, "source"> & { value: unknown; onChange: (value: unknown) => void; onBlur: () => void; message: string | null; readOnly: boolean; describedBy: string | undefined; }
+type FieldProps: Omit<FormField, "source"> & { value: unknown; onChange: (value: unknown) => void; onBlur: () => void; message: string | null; readOnly: boolean; describedBy: string | undefined; record?: string | undefined; }
 type FieldState: { value: unknown; onChange: (value: unknown) => void; onBlur: () => void; error: string | null; isDirty: boolean; }
-FormEditScreen: ({ recordUrl, schemaUrl, createUrl, className, onSaved, onDeleted, }: FormEditScreenProps) => Element
-type FormEditScreenProps: { recordUrl: string | null; schemaUrl?: string | undefined; createUrl?: string | undefined; className?: string | undefined; onSaved?: ((record: ApiRecord) => void) | undefined; onDeleted?: (() => void) | undefined; }
+FormEditScreen: ({ recordUrl, schemaUrl, createUrl, className, canDelete, onSaved, onDeleted, }: FormEditScreenProps) => Element
+type FormEditScreenProps: { recordUrl: string | null; schemaUrl?: string | undefined; createUrl?: string | undefined; className?: string | undefined; canDelete?: boolean | undefined; onSaved?: ((record: ApiRecord) => void) | undefined; onDeleted?: (() => void) | undefined; }
 type FormState: { isDirty: boolean; dirtyNames: string[]; isSubmitting: boolean; errors: ErrorItem[]; submit: () => Promise<void>; reset: (values: FormValues) => void; mergeDefaults: (values: FormValues) => void; setErrors: (items: ErrorItem[]) => void; setValues: (values: FormValues) => void; }
 type FormValues: { [x: string]: unknown; }
 ListGrid: ({ title, listUrl, columns, editPath, list }: ListGridProps) => Element

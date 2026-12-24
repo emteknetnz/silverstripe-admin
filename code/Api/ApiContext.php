@@ -64,7 +64,7 @@ class ApiContext
 
     public function canEdit(): bool
     {
-        return !$this->isLive && $this->entry->getPermissionSource($this->record)->canEdit($this->member);
+        return !$this->isLive && $this->entry->getPermissionSource($this->record)?->canEdit($this->member) === true;
     }
 
     public function canDelete(): bool
@@ -75,6 +75,6 @@ class ApiContext
         // An owner source decides delete by its canEdit()
         $own = $this->record;
         $source = $this->entry->getPermissionSource($own);
-        return $source === $own ? $own->canDelete($this->member) : $source->canEdit($this->member);
+        return $source === $own ? $own->canDelete($this->member) : $source?->canEdit($this->member) === true;
     }
 }

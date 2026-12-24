@@ -127,6 +127,28 @@
           }
         }
       },
+      "else": {
+        "if": {
+          "properties": { "component": { "const": "PasswordField" } },
+          "required": ["component"]
+        },
+        "then": {
+          "properties": {
+            "data": {
+              "type": "object",
+              "properties": {
+                "password": {
+                  "type": "object",
+                  "properties": { "operation": { "enum": ["change-password", "set-password"] } },
+                  "required": ["operation"]
+                },
+                "helper": { "type": "object" }
+              },
+              "required": ["password", "helper"]
+            }
+          }
+        }
+      },
       "required": [
         "name",
         "id",

@@ -26,4 +26,19 @@ class RelationClashParent extends DataObject implements TestOnly
     private static array $many_many = [
         'AbNotes' => RelationTag::class,
     ];
+
+    public function canView($member = null)
+    {
+        return parent::canView($member);
+    }
+
+    public function canEdit($member = null)
+    {
+        return parent::canEdit($member);
+    }
+
+    public function canDelete($member = null)
+    {
+        return parent::canDelete($member);
+    }
 }

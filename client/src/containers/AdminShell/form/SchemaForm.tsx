@@ -6,10 +6,11 @@ import type { Importer } from '../../../lib/modules/moduleLoader';
 import FormAlert from '../../../components/FormAlert/FormAlert';
 import { FieldComponent } from '../FieldComponent';
 import { FormFieldHolder } from './FormFieldHolder';
+import { isStructural } from './recordValues';
 
-export type SchemaFormProps = { schema: FormSchemaAnswer; importer?: Importer };
+export type SchemaFormProps = { schema: FormSchemaAnswer; importer?: Importer; record?: string };
 
-type RenderProps = { states: FieldState[]; importer?: Importer };
+type RenderProps = { states: FieldState[]; importer?: Importer; record?: string };
 
 const toText = (text: FormField['title']): string | null =>
   typeof text === 'string' ? text : null;
@@ -17,37 +18,101 @@ const toText = (text: FormField['title']): string | null =>
 const collectLeaves = (fields: FormField[]): FormField[] =>
   fields.flatMap((field) => (field.children ? collectLeaves(field.children) : [field]));
 
-const LeafField = ({ field, states, importer }: RenderProps & { field: FormField }) => {
+const noop = () => undefined;
+
+const LeafHolder = ({
+  field,
+  entry,
+  importer,
+  record,
+  value,
+  onChange,
+  onBlur,
+  error,
+}: {
+  field: FormField;
+  entry: FieldState | undefined;
+  importer?: Importer;
+  record?: string;
+  value: unknown;
+  onChange: (value: unknown) => void;
+  onBlur: () => void;
+  error: string | null;
+}) => (
+  <FormFieldHolder
+    id={field.id}
+    title={field.title}
+    description={field.description}
+    rightTitle={field.rightTitle}
+    message={error}
+  >
+    {(describedBy) => (
+      <>
+        <FieldComponent
+          field={field}
+          importer={importer}
+          record={record}
+          source={entry?.source}
+          value={value}
+          onChange={onChange}
+          onBlur={onBlur}
+          message={error}
+          readOnly={field.readOnly}
+          describedBy={describedBy}
+        />
+        {entry?.message ? (
+          <FormAlert type={entry.message.type} value={entry.message.value} />
+        ) : null}
+      </>
+    )}
+  </FormFieldHolder>
+);
+
+const ValueLeaf = ({ field, states, importer, record }: RenderProps & { field: FormField }) => {
   const { value, onChange, onBlur, error } = useField(field.name);
   const entry = states.find((state) => state.id === field.id);
   return (
-    <FormFieldHolder
-      id={field.id}
-      title={field.title}
-      description={field.description}
-      rightTitle={field.rightTitle}
-      message={error}
-    >
-      {(describedBy) => (
-        <>
-          <FieldComponent
-            field={field}
-            importer={importer}
-            source={entry?.source}
-            value={value}
-            onChange={onChange}
-            onBlur={onBlur}
-            message={error}
-            readOnly={field.readOnly}
-            describedBy={describedBy}
-          />
-          {entry?.message ? (
-            <FormAlert type={entry.message.type} value={entry.message.value} />
-          ) : null}
-        </>
-      )}
-    </FormFieldHolder>
+    <LeafHolder
+      field={field}
+      entry={entry}
+      importer={importer}
+      record={record}
+      value={value}
+      onChange={onChange}
+      onBlur={onBlur}
+      error={error}
+    />
   );
+};
+
+// A structural leaf has no key in the form's values, so it takes its own state entry
+const StructuralLeaf = ({
+  field,
+  states,
+  importer,
+  record,
+}: RenderProps & { field: FormField }) => {
+  const entry = states.find((state) => state.id === field.id);
+  return (
+    <LeafHolder
+      field={field}
+      entry={entry}
+      importer={importer}
+      record={record}
+      value={entry?.value}
+      onChange={noop}
+      onBlur={noop}
+      error={null}
+    />
+  );
+};
+
+// A hidden field, such as a group's ID, has nothing to show and no component to load
+const LeafField = (props: RenderProps & { field: FormField }) => {
+  if (props.field.schemaType === 'Hidden') {
+    return null;
+  }
+  return isStructural(props.field) ? <StructuralLeaf {...props} /> : <ValueLeaf {...props} />;
 };
 
 const TabSet = ({ tabs, ...rest }: RenderProps & { tabs: FormField[] }) => {
@@ -102,7 +167,7 @@ const Fields = ({ fields, ...rest }: RenderProps & { fields: FormField[] }) => (
   </>
 );
 
-export const SchemaForm = ({ schema, importer }: SchemaFormProps) => {
+export const SchemaForm = ({ schema, importer, record }: SchemaFormProps) => {
   const { submit } = useFormState();
   const states = schema.state.fields;
   const fieldSchemas: Record<string, FieldSchema> = Object.fromEntries(
@@ -113,7 +178,7 @@ export const SchemaForm = ({ schema, importer }: SchemaFormProps) => {
       {schema.state.messages.map((message, index) => (
         <FormAlert key={index} type={message.type} value={message.value} />
       ))}
-      <Fields fields={schema.schema.fields} states={states} importer={importer} />
+      <Fields fields={schema.schema.fields} states={states} importer={importer} record={record} />
       {schema.schema.actions.map((action) => (
         <button
           key={action.name}

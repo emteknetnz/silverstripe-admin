@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { expectConsole } from '../../../../../../../../tests/setup/console-guard';
 import type { ApiRecord, FormSchemaAnswer } from '../../../contract/types';
 import { getFixtureField } from '../../../fields/tests/fixtureField';
+import { readFixture } from '../../../contract/tests/readFixture';
 import { ROOT, flush } from '../../../esm/tests/shellHarness';
 import {
   CLASS_NAME,
@@ -457,4 +458,39 @@ test('the live region is in the save bar and empty before any save, and the next
   await screen.findByText('Saved');
   expect(region!.textContent).toBe('');
   expect(region!.isConnected).toBe(true);
+});
+
+const MEMBER = readFixture<FormSchemaAnswer>('form-schema.security-member');
+
+const openMember = async () => {
+  await seedFieldFiles(MEMBER);
+  const api = stubApi({
+    [GET_SCHEMA]: answer(MEMBER),
+    [GET_RECORD]: answer(RECORD),
+    [PATCH_RECORD]: answer(PATCHED),
+  });
+  renderEdit({ recordUrl: RECORD_URL, onSaved: vi.fn() });
+  const groups = await screen.findByRole('combobox', { name: 'Groups' });
+  return { api, groups };
+};
+
+test('a member save that did not touch Groups sends no Groups key', async () => {
+  const { api } = await openMember();
+  type(screen.getByRole('textbox', { name: 'First Name' }), 'Pata');
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
+  const body = api.callsTo('PATCH', RECORD_URL)[0].body;
+  expect(body).toMatchObject({ FirstName: 'Pata' });
+  expect(body).not.toHaveProperty('Groups');
+});
+
+test('a member save after a group is chosen sends the Groups list', async () => {
+  const { api, groups } = await openMember();
+  fireEvent.keyDown(groups, { key: 'ArrowDown' });
+  fireEvent.keyDown(groups, { key: 'Enter' });
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
+  const body = api.callsTo('PATCH', RECORD_URL)[0].body;
+  expect(body).toMatchObject({ Groups: [2, 6] });
+  expect(body).not.toHaveProperty('FirstName');
 });

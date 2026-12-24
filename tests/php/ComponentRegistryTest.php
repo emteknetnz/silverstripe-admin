@@ -4,6 +4,9 @@ namespace SilverStripe\Admin\Tests;
 
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Admin\Api\Fields\MemberGroupsField;
+use SilverStripe\Admin\Api\Fields\PasswordEntryField;
+use SilverStripe\Admin\Api\Fields\PermissionCodesField;
 use SilverStripe\Admin\Api\Fields\UnsupportedField;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\ImportMapBuilder;
@@ -17,17 +20,23 @@ use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\Forms\CheckboxField;
+use SilverStripe\Forms\CheckboxSetField;
+use SilverStripe\Forms\ConfirmedPasswordField;
 use SilverStripe\Forms\DropdownField;
 use SilverStripe\Forms\EmailField;
 use SilverStripe\Forms\GroupedDropdownField;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorField;
+use SilverStripe\Forms\HiddenField;
+use SilverStripe\Forms\ListboxField;
 use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\NumericField;
 use SilverStripe\Forms\TextareaField;
 use SilverStripe\Forms\TextField;
 use SilverStripe\ORM\Connect\TempDatabase;
 use SilverStripe\ORM\DataObject;
+use SilverStripe\Security\Group;
 use SilverStripe\Security\Member;
+use SilverStripe\Security\PermissionCheckboxSetField;
 
 class ComponentRegistryTest extends SapphireTest
 {
@@ -138,7 +147,7 @@ class ComponentRegistryTest extends SapphireTest
         $this->setEntry(RegistrySubField::class, ['extensions' => ['x' => self::RESOURCE . 'ext.js']]);
         $registry = ComponentRegistry::create(false);
         $this->assertSame($this->unhashed('field.js'), $registry->resolveField(RegistrySubField::create('Sub')));
-        $this->assertNull($registry->resolveField(LiteralField::create('Box', 'Text')));
+        $this->assertNull($registry->resolveField(HiddenField::create('Box')));
     }
 
     public function testResolveClassUsesTheNearestParentEntry(): void
@@ -407,6 +416,13 @@ class ComponentRegistryTest extends SapphireTest
                 'subclass' => GroupedDropdownField::class,
             ],
             'NumericField' => ['class' => NumericField::class, 'shortName' => 'NumericField', 'subclass' => null],
+            'LiteralField' => ['class' => LiteralField::class, 'shortName' => 'LiteralField', 'subclass' => null],
+            'CheckboxSetField' => [
+                'class' => CheckboxSetField::class,
+                'shortName' => 'CheckboxSetField',
+                'subclass' => null,
+            ],
+            'ListboxField' => ['class' => ListboxField::class, 'shortName' => 'ListboxField', 'subclass' => null],
         ];
     }
 
@@ -416,9 +432,37 @@ class ComponentRegistryTest extends SapphireTest
         $registry = ComponentRegistry::create();
         $base = Director::baseURL() . '_resources/vendor/silverstripe/admin/client/dist/esm/fields/';
         $pattern = '#^' . preg_quote($base . $shortName . '.js', '#') . '(\?h=[0-9a-f]{12})?$#';
-        $this->assertMatchesRegularExpression($pattern, (string) $registry->resolveField($class::create('F')));
+        $this->assertMatchesRegularExpression($pattern, (string) $registry->resolveField($class::create('F', 'F')));
         if ($subclass !== null) {
             $this->assertNull($registry->resolveField($subclass::create('F')));
         }
+    }
+
+    public function testShippedPermissionCodesFieldEntry(): void
+    {
+        $registry = ComponentRegistry::create();
+        $base = Director::baseURL() . '_resources/vendor/silverstripe/admin/client/dist/esm/fields/';
+        $pattern = '#^' . preg_quote($base . 'CheckboxSetField.js', '#') . '(\?h=[0-9a-f]{12})?$#';
+        $field = PermissionCodesField::create('F', 'F', Group::class, 'GroupID');
+        $this->assertMatchesRegularExpression($pattern, (string) $registry->resolveField($field));
+        $parent = PermissionCheckboxSetField::create('F', 'F', Group::class, 'GroupID');
+        $this->assertNull($registry->resolveField($parent));
+    }
+
+    public function testShippedMemberGroupsFieldEntry(): void
+    {
+        $registry = ComponentRegistry::create();
+        $base = Director::baseURL() . '_resources/vendor/silverstripe/admin/client/dist/esm/fields/';
+        $pattern = '#^' . preg_quote($base . 'ListboxField.js', '#') . '(\?h=[0-9a-f]{12})?$#';
+        $this->assertMatchesRegularExpression($pattern, (string) $registry->resolveField(MemberGroupsField::create('F', 'F')));
+    }
+
+    public function testShippedPasswordEntryFieldEntry(): void
+    {
+        $registry = ComponentRegistry::create();
+        $base = Director::baseURL() . '_resources/vendor/silverstripe/admin/client/dist/esm/fields/';
+        $pattern = '#^' . preg_quote($base . 'PasswordField.js', '#') . '(\?h=[0-9a-f]{12})?$#';
+        $field = PasswordEntryField::createFrom(ConfirmedPasswordField::create('Password', 'Password'), 'set-password');
+        $this->assertMatchesRegularExpression($pattern, (string) $registry->resolveField($field));
     }
 }

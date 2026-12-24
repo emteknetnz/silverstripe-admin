@@ -90,4 +90,9 @@ class CheckRecord extends DataObject implements TestOnly
     {
         return Permission::checkMember($member, 'EDIT_SITECONFIG');
     }
+
+    public function canDelete($member = null)
+    {
+        return parent::canDelete($member);
+    }
 }

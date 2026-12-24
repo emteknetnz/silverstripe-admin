@@ -1,8 +1,12 @@
 import type { ReactNode } from 'react';
 import type { FormSchemaAnswer } from '../../../../contract/types';
 import CheckboxField from '../../../../fields/CheckboxField';
+import CheckboxSetField from '../../../../fields/CheckboxSetField';
 import DropdownField from '../../../../fields/DropdownField';
+import ListboxField from '../../../../fields/ListboxField';
+import LiteralField from '../../../../fields/LiteralField';
 import NumericField from '../../../../fields/NumericField';
+import PasswordField from '../../../../fields/PasswordField';
 import TextField from '../../../../fields/TextField';
 import TextareaField from '../../../../fields/TextareaField';
 import { FormStateProvider } from '../../../../lib/form/FormStateProvider';
@@ -16,6 +20,11 @@ const components: Record<string, unknown> = {
   CheckboxField,
   DropdownField,
   NumericField,
+  LiteralField,
+  CheckboxSetField,
+  ListboxField,
+  PasswordField,
+  RelationGrid: () => null,
 };
 
 /** Maps /fields/<Name>.js, with or without a query, to the field component of that name. */

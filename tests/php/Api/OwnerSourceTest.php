@@ -8,6 +8,7 @@ use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\OwnerSourceTest\OwnerSourceOwner;
 use SilverStripe\Admin\Tests\Api\OwnerSourceTest\OwnerSourcePart;
+use SilverStripe\Admin\Tests\Api\OwnerSourceTest\OwnerSourcePicker;
 use SilverStripe\Admin\Tests\Api\OwnerSourceTest\StampHandler;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\Control\HTTPResponse;
@@ -21,6 +22,7 @@ class OwnerSourceTest extends ApiTestCase
     protected static $extra_dataobjects = [
         OwnerSourceOwner::class,
         OwnerSourcePart::class,
+        OwnerSourcePicker::class,
     ];
 
     private const BASE = 'admin/api/owner-source-test/';
@@ -32,6 +34,7 @@ class OwnerSourceTest extends ApiTestCase
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
             ['class' => OwnerSourceOwner::class, 'module' => 'owner-source-test', 'name' => 'owners'],
             ['class' => OwnerSourcePart::class, 'module' => 'owner-source-test', 'name' => 'parts', 'owner' => 'Owner'],
+            ['class' => OwnerSourcePicker::class, 'module' => 'owner-source-test', 'name' => 'pickers'],
         ]);
         Config::modify()->set(OperationRegistry::class, 'operations', [
             ['name' => 'stamp', 'classes' => [OwnerSourcePart::class], 'can' => 'canStamp', 'handler' => StampHandler::class],
@@ -273,5 +276,62 @@ class OwnerSourceTest extends ApiTestCase
         $this->assertCount(1, $parts);
         $this->assertSame('Made', $parts->first()->Title);
         $this->assertSame((string) $owner->ID, (string) $parts->first()->OwnerID);
+    }
+
+    public static function providePartWithoutOwnerIsNotFound(): array
+    {
+        return [
+            'editor' => ['role' => 'editor'],
+            'administrator' => ['role' => 'administrator'],
+        ];
+    }
+
+    #[DataProvider('providePartWithoutOwnerIsNotFound')]
+    public function testPartWithoutOwnerIsNotFound(string $role): void
+    {
+        $this->actAs($role);
+        $orphans = [
+            OwnerSourcePart::create(['Title' => 'Ownerless', 'Allows' => true, 'OwnerID' => 0]),
+            OwnerSourcePart::create(['Title' => 'Ownerless', 'Allows' => true, 'OwnerID' => 99999]),
+        ];
+        foreach ($orphans as $orphan) {
+            $orphan->write();
+            $requests = [['GET', null], ['PATCH', ['Title' => 'Changed']], ['DELETE', null]];
+            foreach ($requests as [$method, $body]) {
+                $response = $this->send($method, "parts/{$orphan->ID}", $body);
+                $this->assertStatus(404, $response);
+                $errors = $this->decode($response)['errors'];
+                $this->assertCount(1, $errors);
+                $this->assertSame('not_found', $errors[0]['code']);
+            }
+            $this->assertSame('Ownerless', $this->storedPart($orphan->ID)->Title);
+        }
+    }
+
+    public function testOwnerSourcedListLeavesOutRowWithoutOwnerForTheAdministrator(): void
+    {
+        $this->actAs('administrator');
+        $this->createPart(true, true);
+        OwnerSourcePart::create(['Title' => 'Ownerless', 'Allows' => true, 'OwnerID' => 0])->write();
+        OwnerSourcePart::create(['Title' => 'Ownerless', 'Allows' => true, 'OwnerID' => 99999])->write();
+        $response = $this->send('GET', 'parts', null, 'paged-list');
+        $this->assertStatus(200, $response);
+        $body = $this->decode($response);
+        $this->assertSame(['Part'], array_column($body['items'], 'Title'));
+        $this->assertSame(1, $body['total']);
+    }
+
+    public function testPickerCandidatesLeaveOutPartWithoutOwner(): void
+    {
+        $this->createPart(true, true);
+        OwnerSourcePart::create(['Title' => 'Ownerless', 'Allows' => true, 'OwnerID' => 0])->write();
+        $picker = OwnerSourcePicker::create();
+        $picker->write();
+        $query = http_build_query(['context' => ['record' => "owner-source-test/pickers/{$picker->ID}", 'relation' => 'Part']]);
+        $response = $this->send('GET', "parts?$query", null, 'candidate-list');
+        $this->assertStatus(200, $response);
+        $body = $this->decode($response);
+        $this->assertSame(['Part'], array_column($body['items'], 'Title'));
+        $this->assertSame(1, $body['total']);
     }
 }

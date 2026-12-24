@@ -144,6 +144,14 @@ class SchemaSamplesTest extends SapphireTest
                 'file' => 'invalid.required.config-missing-logout-url.json',
                 'expected' => [['required', '/config']],
             ],
+            'config missing site name' => [
+                'file' => 'invalid.required.config-missing-site-name.json',
+                'expected' => [['required', '/config']],
+            ],
+            'site name not string' => [
+                'file' => 'invalid.type.site-name-not-string.json',
+                'expected' => [['type', '/config/siteName']],
+            ],
             'member missing id' => [
                 'file' => 'invalid.required.member-missing-id.json',
                 'expected' => [['required', '/config/member']],

@@ -1,12 +1,16 @@
 /* eslint-disable @typescript-eslint/no-unsafe-type-assertion -- tests build a CastHtml value from a literal */
+import type { ComponentType } from 'react';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import type { CastHtml } from '../../../../contract/CastHtml';
 import type { FormField, FormSchemaAnswer } from '../../../../contract/types';
 import { readFixture } from '../../../../contract/tests/readFixture';
 import { getFixtureField } from '../../../../fields/tests/fixtureField';
+import { FormStateProvider } from '../../../../lib/form/FormStateProvider';
 import { useFormValues } from '../../../../lib/form/hooks';
+import type { Importer } from '../../../../lib/modules/moduleLoader';
 import type { FormValues } from '../../../../lib/form/context';
+import { buildDefaultValues, collectLeaves } from '../recordValues';
 import { SchemaForm } from '../SchemaForm';
 import { FormHost, fieldImporter } from './formHarness';
 
@@ -277,4 +281,61 @@ test("SchemaForm wires the holder's description ID to the loaded field component
   expect(descriptionEl.id).not.toBe('');
   expect(titleBox.getAttribute('aria-describedby')).toBe(descriptionEl.id);
   expect(screen.queryByRole('group')).toBeNull();
+});
+
+const GROUP = 'form-schema.security-group';
+
+const renderGroupForm = (importer: Importer, Probe?: ComponentType, literalFile?: string) => {
+  const answer = readFixture<FormSchemaAnswer>(GROUP);
+  const literal = collectLeaves(answer.schema.fields).find((field) => field.name === '');
+  if (literal && literalFile) {
+    literal.componentFile = literalFile;
+  }
+  return render(
+    <FormStateProvider
+      defaultValues={buildDefaultValues(answer)}
+      onSubmit={() => Promise.resolve(undefined)}
+    >
+      <SchemaForm schema={answer} importer={importer} />
+      {Probe ? <Probe /> : null}
+    </FormStateProvider>,
+  );
+};
+
+test('SchemaForm gives a structural leaf its state value, not a form value', async () => {
+  renderGroupForm(fieldImporter);
+  fireEvent.click(screen.getByRole('tab', { name: 'Roles' }));
+  expect(await screen.findByRole('link', { name: 'Manage roles', hidden: true })).toBeTruthy();
+  expect(screen.getByText(/Roles are predefined sets of permissions/)).toBeTruthy();
+});
+
+test("a structural leaf's onChange changes no form value", async () => {
+  const Poke = ({ onChange }: { onChange: (value: unknown) => void }) => (
+    <button type="button" onClick={() => onChange('changed')}>
+      {/* eslint-disable-next-line react/jsx-no-literals -- test text */}
+      {'Poke'}
+    </button>
+  );
+  // The module loader caches a file by URL, so the literal gets a URL no other test loads
+  const pokeFile = '/_resources/test/PokeLiteral.js';
+  const importer: Importer = (url) =>
+    url === pokeFile ? Promise.resolve({ default: Poke }) : fieldImporter(url);
+  let latest: FormValues = {};
+  const Probe = () => {
+    latest = useFormValues();
+    return null;
+  };
+  renderGroupForm(importer, Probe, pokeFile);
+  const poke = await screen.findByRole('button', { name: 'Poke', hidden: true });
+  const before = structuredClone(latest);
+  fireEvent.click(poke);
+  expect(latest).toEqual(before);
+  expect(Object.keys(latest)).not.toContain('');
+});
+
+test('SchemaForm renders a hidden field as nothing, not as a failed component', async () => {
+  renderGroupForm(fieldImporter);
+  await screen.findByRole('textbox', { name: 'Group name' });
+  expect(screen.queryByText(PLACEHOLDER)).toBeNull();
+  expect(screen.queryByText('ID')).toBeNull();
 });

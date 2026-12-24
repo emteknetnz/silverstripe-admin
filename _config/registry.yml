@@ -41,3 +41,21 @@ SilverStripe\Admin\ComponentRegistry:
   SilverStripe\Forms\CheckboxField_Readonly:
     component: 'silverstripe/admin:client/dist/esm/fields/CheckboxField.js'
     exact: true
+  SilverStripe\Forms\LiteralField:
+    component: 'silverstripe/admin:client/dist/esm/fields/LiteralField.js'
+    exact: true
+  SilverStripe\Forms\CheckboxSetField:
+    component: 'silverstripe/admin:client/dist/esm/fields/CheckboxSetField.js'
+    exact: true
+  SilverStripe\Admin\Api\Fields\PermissionCodesField:
+    component: 'silverstripe/admin:client/dist/esm/fields/CheckboxSetField.js'
+    exact: true
+  SilverStripe\Forms\ListboxField:
+    component: 'silverstripe/admin:client/dist/esm/fields/ListboxField.js'
+    exact: true
+  SilverStripe\Admin\Api\Fields\MemberGroupsField:
+    component: 'silverstripe/admin:client/dist/esm/fields/ListboxField.js'
+    exact: true
+  SilverStripe\Admin\Api\Fields\PasswordEntryField:
+    component: 'silverstripe/admin:client/dist/esm/fields/PasswordField.js'
+    exact: true

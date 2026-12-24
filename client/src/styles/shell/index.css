@@ -11,3 +11,6 @@
 @import url('../../containers/AdminShell/RecordScreen.css');
 @import url('../../containers/AdminShell/form/FormFieldHolder.css');
 @import url('../../containers/AdminShell/form/SchemaForm.css');
+@import url('../../fields/CheckboxSetField.css');
+@import url('../../fields/ListboxField.css');
+@import url('../../fields/PasswordField.css');
