@@ -7,6 +7,7 @@ namespace SilverStripe\Admin\Api\Fields;
 use LogicException;
 use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\Relations\RelationResolver;
+use SilverStripe\Admin\Api\Relations\RelationWriter;
 use SilverStripe\Admin\Api\ServedClass;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Forms\FormField;
@@ -53,6 +54,7 @@ class RelationGridField extends FormField
             'bulk' => ['remove'],
             'extensions' => ComponentRegistry::singleton()->resolveExtensions($childEntry->getClassName()),
             'editable' => $canEdit ? RelationGridField::createEditable($parentEntry, $childEntry, $name) : [],
+            'foreignKey' => RelationWriter::singleton()->findForeignKeys($record, $name)[0] ?? null,
         ];
         return $field;
     }

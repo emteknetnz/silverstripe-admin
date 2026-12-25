@@ -64,9 +64,4 @@ class CreateParent extends DataObject implements TestOnly
     {
         return Permission::checkMember($member, 'ADMIN');
     }
-
-    public function canDelete($member = null)
-    {
-        return parent::canDelete($member);
-    }
 }

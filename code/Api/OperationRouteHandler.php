@@ -65,15 +65,20 @@ class OperationRouteHandler
     public function runCollectionOperation(HTTPRequest $request): HTTPResponse
     {
         [$resource, $name] = explode(':', (string) $request->latestParam('Resource'), 2);
-        $entry = RecordResolver::singleton()->resolveCollection($request, (string) $request->latestParam('Module'), $resource);
+        $resolver = RecordResolver::singleton();
+        $entry = $resolver->resolveCollection($request, (string) $request->latestParam('Module'), $resource, false);
+        $member = Security::getCurrentUser();
+        $definition = $name === 'export' ? null : OperationRegistry::singleton()->findCollectionOperation($name, $entry->getClassName());
+        // An operation with a permission code needs that code, not the view of the collection
+        if (!$definition?->getPermission()) {
+            $resolver->checkCollectionView($entry, $member);
+        }
         if ($name === 'export') {
             return $this->runExport($request, $entry);
         }
-        $definition = OperationRegistry::singleton()->findCollectionOperation($name, $entry->getClassName());
         if (!$definition) {
             return $this->runBatchOperation($request, $entry, $name);
         }
-        $member = Security::getCurrentUser();
         OperationRunner::singleton()->checkCollectionAllowed($definition, $entry, $member);
         $this->controller->checkSudoMode($request, DataObject::singleton($entry->getClassName()));
         return $this->controller->createJsonResponse(

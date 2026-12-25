@@ -11,6 +11,9 @@ use SilverStripe\Admin\Api\Records\RecordRepresenter;
 use SilverStripe\Admin\Api\Relations\RelationResolver;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Api\ServedClass;
+use SilverStripe\Admin\Api\Fields\ApiMultiPicker;
+use SilverStripe\Admin\Api\Fields\ApiSinglePicker;
+use SilverStripe\Admin\Api\Fields\ApiTreePicker;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Injector\Injectable;
@@ -38,6 +41,15 @@ class ServedSchemaFactory
     use Injectable;
 
     /**
+     * The registry class of each picker component, which maps it to a file
+     */
+    private const PICKER_CLASSES = [
+        'ApiSinglePicker' => ApiSinglePicker::class,
+        'ApiMultiPicker' => ApiMultiPicker::class,
+        'ApiTreePicker' => ApiTreePicker::class,
+    ];
+
+    /**
      * The keys of a schema field that the contract lists. Any other key moves into the field's data.
      */
     private const FIELD_KEYS = [
@@ -61,7 +73,7 @@ class ServedSchemaFactory
         $clashes = $this->findClashingGroupIDs($schema['fields']);
         $keysByID = [];
         $formFields = $this->indexFields($form);
-        $schema['fields'] = $this->prepareFields($schema['fields'], $keys, $clashes, $keysByID, $formFields);
+        $schema['fields'] = $this->prepareFields($schema['fields'], $keys, $clashes, $keysByID, $formFields, $record);
         $schema['actions'] = $this->prepareFields($schema['actions'], [], [], $keysByID, $formFields);
         $state['fields'] = $this->prepareStates($state['fields'], $keysByID, $clashes, $values, $form);
         $pickers = $this->readListPickers($form, $context, $keys);
@@ -218,8 +230,9 @@ class ServedSchemaFactory
      * @param array<string, true> $clashes
      * @param array<int|string, string> $keysByID Filled with the API key of each renamed data field, by field ID
      * @param array<string, array{group?: FormField, leaf?: FormField}>|null $formFields From indexFields(). Null gives no componentFile
+     * @param DataObject|null $record The record the form belongs to, which names a data field that has no title. Null leaves titles as they are
      */
-    private function prepareFields(array $fields, array $keys, array $clashes, array &$keysByID, ?array $formFields = null): array
+    private function prepareFields(array $fields, array $keys, array $clashes, array &$keysByID, ?array $formFields = null, ?DataObject $record = null): array
     {
         foreach ($fields as $index => $field) {
             $formField = $this->findFormField($formFields, $field);
@@ -230,8 +243,11 @@ class ServedSchemaFactory
             $field = array_diff_key($field, $extras);
             $field['data'] = $this->stripUrls($extras + ($field['data'] ?? []));
             $name = preg_replace('/\[\]$/', '', $field['name'] ?? '');
+            if ($record && !isset($field['children']) && ($field['schemaType'] ?? '') !== 'Structural' && in_array($field['title'] ?? null, [null, false, ''], true)) {
+                $field['title'] = $record->fieldLabel($name);
+            }
             if (isset($field['children'])) {
-                $field['children'] = $this->prepareFields($field['children'], $keys, $clashes, $keysByID, $formFields);
+                $field['children'] = $this->prepareFields($field['children'], $keys, $clashes, $keysByID, $formFields, $record);
                 if (isset($clashes[$field['id'] ?? ''])) {
                     $field['id'] .= '_Group';
                 }
@@ -382,6 +398,7 @@ class ServedSchemaFactory
             } elseif (isset($pickers[$field['name'] ?? ''])) {
                 $picker = $pickers[$field['name']];
                 $field['component'] = $picker['component'];
+                $field['componentFile'] = ComponentRegistry::singleton()->resolveClass(ServedSchemaFactory::PICKER_CLASSES[$picker['component']]);
                 if ($picker['isTag']) {
                     unset($field['data']['options'], $field['data']['optionUrl'], $field['data']['creatable'], $field['data']['value']);
                 }

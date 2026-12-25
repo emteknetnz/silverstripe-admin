@@ -87,13 +87,16 @@ export const mergeCases: SharedCase[] = [
       expectValue('Description', 'Edited');
       await see('Description dirty');
       await see('Description error: Too short');
-      expectValue('Title', 'Old');
+      await expectValueSoon('Title', 'Other');
       await see('Title clean');
       click(SUBMIT);
       expect(await submitted(onSubmit)).toEqual({
-        values: { ...DEFAULTS, Description: 'Edited', [MERGED]: 'Seven' },
+        values: { ...DEFAULTS, Title: 'Other', Description: 'Edited', [MERGED]: 'Seven' },
         dirtyNames: ['Description'],
       });
+      change('Description', 'Desc');
+      await see('Description clean');
+      await see('form clean:');
     },
   },
   {
@@ -163,6 +166,122 @@ export const mergeCases: SharedCase[] = [
       click(SUBMIT);
       await see(MERGED_ERROR_TEXT);
       expect(errors).toEqual([]);
+    },
+  },
+  {
+    name: 'mergeDefaults gives a clean held field the merged value as its value and saved value',
+    run: async (adapter) => {
+      const { onSubmit } = renderForm({
+        adapter,
+        actions: { Merge: (state) => state.mergeDefaults({ Title: 'Other' }) },
+      });
+      click('Merge');
+      await expectValueSoon('Title', 'Other');
+      await see('Title clean');
+      await see('form clean:');
+      expectValue('Description', 'Desc');
+      change('Title', 'Old');
+      await see('Title dirty');
+      await see('form dirty:Title');
+      click(SUBMIT);
+      expect(await submitted(onSubmit)).toEqual({
+        values: { ...DEFAULTS, Title: 'Old' },
+        dirtyNames: ['Title'],
+      });
+    },
+  },
+  {
+    name: 'removeFields drops a field value, saved value and dirty name, and leaves the others',
+    run: async (adapter) => {
+      const { onSubmit } = renderForm({
+        adapter,
+        fields: ['Title'],
+        actions: {
+          'Set values': (state) => state.setValues({ Description: 'Edited' }),
+          Remove: (state) => state.removeFields(['Description', 'row:99:Title']),
+        },
+      });
+      change('Title', 'New');
+      click('Set values');
+      await see('form dirty:Description,Title');
+      click('Remove');
+      await see('form dirty:Title');
+      expectValue('Title', 'New');
+      click(SUBMIT);
+      expect(await submitted(onSubmit)).toEqual({
+        values: { Title: 'New', MenuTitle: 'Menu' },
+        dirtyNames: ['Title'],
+      });
+    },
+  },
+  {
+    name: 'removeFields on a mounted dirty field leaves the form clean with no merge after it',
+    run: async (adapter) => {
+      const { onSubmit } = renderForm({
+        adapter,
+        actions: { Remove: (state) => state.removeFields(['Description']) },
+      });
+      change('Description', 'Edited');
+      await see('form dirty:Description');
+      click('Remove');
+      await see('form clean:');
+      click(SUBMIT);
+      expect(await submitted(onSubmit)).toEqual({
+        values: { Title: 'Old', MenuTitle: 'Menu' },
+        dirtyNames: [],
+      });
+    },
+  },
+  {
+    name: 'an error item for a removed field becomes a form-level error',
+    run: async (adapter) => {
+      let errors: ErrorItem[] = [];
+      const item: ErrorItem = { id: 2, field: 'Description', value: 'Too short' };
+      renderForm({
+        adapter,
+        fields: ['Title'],
+        actions: {
+          Remove: (state) => state.removeFields(['Description']),
+          'Set errors': (state) => state.setErrors([item]),
+        },
+        onRender: (state) => {
+          errors = state.errors;
+        },
+      });
+      click('Remove');
+      click('Set errors');
+      await see('Too short');
+      expect(errors).toEqual([item]);
+    },
+  },
+  {
+    name: 'a removed field drops its error, and a later mergeDefaults adds it again clean',
+    run: async (adapter) => {
+      const defaultValues = { ...DEFAULTS };
+      const { onSubmit } = renderForm({
+        adapter,
+        defaultValues,
+        actions: {
+          'Set errors': (state) =>
+            state.setErrors([{ id: 2, field: 'Description', value: 'Too short' }]),
+          Remove: (state) => state.removeFields(['Description']),
+          Merge: (state) => state.mergeDefaults({ Description: 'Fresh' }),
+        },
+      });
+      change('Description', 'Edited');
+      click('Set errors');
+      await see('Description error: Too short');
+      click('Remove');
+      click('Merge');
+      await expectValueSoon('Description', 'Fresh');
+      await see('Description clean');
+      await see('form clean:');
+      await expectGone('Description error: Too short');
+      click(SUBMIT);
+      expect(await submitted(onSubmit)).toEqual({
+        values: { ...DEFAULTS, Description: 'Fresh' },
+        dirtyNames: [],
+      });
     },
   },
 ];

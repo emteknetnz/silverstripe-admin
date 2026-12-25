@@ -35,6 +35,7 @@ export type FormState = {
   submit: () => Promise<void>;
   reset: (values: FormValues) => void;
   mergeDefaults: (values: FormValues) => void;
+  removeFields: (names: string[]) => void;
   setErrors: (items: ErrorItem[]) => void;
   setValues: (values: FormValues) => void;
 };

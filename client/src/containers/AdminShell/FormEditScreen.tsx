@@ -11,7 +11,13 @@ import { useExtensions, type Extension } from '../../lib/modules/extensions';
 import { useToasts } from '../ToastsContainer/ToastsContainer';
 import { LayoutEntries } from './form/LayoutEntries';
 import { DirtyReporter, FormSlot, SaveBar } from './form/RecordSaveBar';
-import { buildDefaultValues, collectLeaves, isSendable, toFormValue } from './form/recordValues';
+import {
+  buildDefaultValues,
+  collectLeaves,
+  isSendable,
+  omitField,
+  toFormValue,
+} from './form/recordValues';
 import { SchemaForm } from './form/SchemaForm';
 import { recordQueryOptions, schemaQueryOptions } from './recordQueries';
 
@@ -26,6 +32,8 @@ export type FormEditScreenProps = {
   className?: string;
   /** Edit mode: false leaves out the Delete button, which the record's `can.delete` would show */
   canDelete?: boolean;
+  /** The name of a field to leave out of the form, so it renders no field of that name and sends no such key */
+  omitFieldName?: string | null;
   onSaved?: (record: ApiRecord) => void;
   onDeleted?: () => void;
 };
@@ -219,6 +227,7 @@ export const FormEditScreen = ({
   createUrl,
   className,
   canDelete = true,
+  omitFieldName = null,
   onSaved,
   onDeleted,
 }: FormEditScreenProps) => {
@@ -231,6 +240,11 @@ export const FormEditScreen = ({
   const readUrl = isEdit ? `${recordUrl}/schema` : `${newSchemaUrl}${classQuery}`;
   const recordQuery = useQuery({ ...recordQueryOptions(recordUrl ?? ''), enabled: isEdit });
   const schemaQuery = useQuery(schemaQueryOptions(readUrl));
+  const answer = schemaQuery.data;
+  const schema = useMemo(
+    () => (answer && omitFieldName !== null ? omitField(answer, omitFieldName) : answer),
+    [answer, omitFieldName],
+  );
   const record = isEdit ? (recordQuery.data ?? null) : null;
   const meta = isEdit ? recordQuery.data?.meta : schemaQuery.data?.meta;
   const extensions = useExtensions(meta?.extensions ?? []);
@@ -239,7 +253,7 @@ export const FormEditScreen = ({
   if (error) {
     return <p role="alert">{error.message}</p>;
   }
-  if (!schemaQuery.data || (isEdit && record === null) || extensions === null) {
+  if (!schema || (isEdit && record === null) || extensions === null) {
     return <p>{_t('Admin.LOADING', 'Loading...')}</p>;
   }
   return (
@@ -247,7 +261,7 @@ export const FormEditScreen = ({
       recordUrl={recordUrl}
       schemaUrl={readUrl}
       createUrl={createUrl ?? ''}
-      schema={schemaQuery.data}
+      schema={schema}
       record={record}
       extensions={extensions}
       className={className}

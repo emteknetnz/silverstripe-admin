@@ -18,19 +18,4 @@ class MetaTitleRecord extends DataObject implements TestOnly
     {
         return $this->getField('Title') . ' (' . $this->Code . ')';
     }
-
-    public function canView($member = null)
-    {
-        return parent::canView($member);
-    }
-
-    public function canEdit($member = null)
-    {
-        return parent::canEdit($member);
-    }
-
-    public function canDelete($member = null)
-    {
-        return parent::canDelete($member);
-    }
 }

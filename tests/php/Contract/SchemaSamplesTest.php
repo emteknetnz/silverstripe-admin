@@ -225,6 +225,58 @@ class SchemaSamplesTest extends SapphireTest
         );
     }
 
+    public function testFormSchemaRelationMissingForeignKeySample(): void
+    {
+        $json = file_get_contents(self::getSamplesDir() . '/form-schema/invalid.required.relation-missing-foreign-key.json');
+        $result = (new ContractValidator())->validate($json, 'form-schema');
+        $this->assertSame(
+            [['required', '/schema/fields/0/data/relation']],
+            array_map(fn (array $error) => [$error['keyword'], $error['path']], $result)
+        );
+    }
+
+    public static function provideFormSchemaPasswordEntryInvalidSample(): array
+    {
+        return [
+            'extra key in data' => [
+                'file' => 'invalid.additionalProperties.password-entry-data-extra-key.json',
+                'keyword' => 'additionalProperties',
+                'path' => '/schema/fields/0/data',
+            ],
+            'extra key in password' => [
+                'file' => 'invalid.additionalProperties.password-entry-password-extra-key.json',
+                'keyword' => 'additionalProperties',
+                'path' => '/schema/fields/0/data/password',
+            ],
+            'resource key in helper' => [
+                'file' => 'invalid.additionalProperties.password-entry-helper-resource.json',
+                'keyword' => 'additionalProperties',
+                'path' => '/schema/fields/0/data/helper',
+            ],
+            'extra key in a plain field helper' => [
+                'file' => 'invalid.additionalProperties.helper-extra-key.json',
+                'keyword' => 'additionalProperties',
+                'path' => '/schema/fields/0/data/helper',
+            ],
+            'other helper operation' => [
+                'file' => 'invalid.const.password-entry-helper-operation.json',
+                'keyword' => 'const',
+                'path' => '/schema/fields/0/data/helper/operation',
+            ],
+        ];
+    }
+
+    #[DataProvider('provideFormSchemaPasswordEntryInvalidSample')]
+    public function testFormSchemaPasswordEntryInvalidSample(string $file, string $keyword, string $path): void
+    {
+        $json = file_get_contents(self::getSamplesDir() . "/form-schema/$file");
+        $result = (new ContractValidator())->validate($json, 'form-schema');
+        $this->assertContains(
+            [$keyword, $path],
+            array_map(fn (array $error) => [$error['keyword'], $error['path']], $result)
+        );
+    }
+
     public static function provideRemovedRecordSchemaTakesOnlyAnIntegerId(): array
     {
         return [

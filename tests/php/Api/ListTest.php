@@ -20,7 +20,9 @@ use SilverStripe\Admin\Tests\Api\ListTest\ListVersionedRecord;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPResponse;
+use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Core\Config\Config;
+use SilverStripe\Security\Member;
 use SilverStripe\Security\Security;
 
 class ListTest extends ApiTestCase
@@ -162,7 +164,8 @@ class ListTest extends ApiTestCase
         $this->assertSame('Apple', $item['Title']);
         $this->assertSame('A1', $item['Code']);
         $this->assertSame(1, $item['Rank']);
-        $this->assertSame(['can', 'className', 'extensions'], $this->sortedKeys($item['meta']));
+        $this->assertSame(['can', 'className', 'extensions', 'title'], $this->sortedKeys($item['meta']));
+        $this->assertSame('Apple', $item['meta']['title']);
         $this->assertSame([], $item['meta']['extensions']);
         $this->assertSame(ListRecord::class, $item['meta']['className']);
         $this->assertSame(['delete' => $expectedCan, 'edit' => $expectedCan], $this->sorted($item['meta']['can']));
@@ -759,5 +762,67 @@ class ListTest extends ApiTestCase
         $response = $this->apiGet('admin/api/list-test/owner-records/' . $changed->ID, 'record');
         $this->assertStatus(200, $response);
         $this->assertSame(true, $this->decode($response)['meta']['ownedChanges']);
+    }
+
+    private function createMembers(string $domain, array $rows): array
+    {
+        $members = $this->createRecords(
+            Member::class,
+            array_map(fn (array $row) => array_merge($row, ['Email' => $row['Email'] . '@' . $domain]), $rows)
+        );
+        Config::modify()->merge(ResourceRegistry::class, 'served_classes', [['class' => Member::class]]);
+        return $members;
+    }
+
+    private function createOrderedMembers(): array
+    {
+        return $this->createMembers('order.example.com', [
+            ['FirstName' => 'Jig', 'Surname' => 'Viewer', 'Email' => 'viewer'],
+            ['FirstName' => 'Jig', 'Surname' => 'Editor', 'Email' => 'editor'],
+            ['FirstName' => 'Ann', 'Surname' => 'Editor', 'Email' => 'ann'],
+            ['FirstName' => 'Jig', 'Surname' => 'Viewer', 'Email' => 'viewer2'],
+        ]);
+    }
+
+    public function testListWithNoSortIsInDefaultSortThenIdOrder(): void
+    {
+        [$m1, $m2, $m3, $m4] = $this->createOrderedMembers();
+        $this->actAs('administrator');
+        $url = 'admin/api/framework/members?filter[Email:EndsWith]=@order.example.com';
+        $body = $this->readList($url);
+        $this->assertSame([$m3->ID, $m2->ID, $m1->ID, $m4->ID], array_column($body['items'], 'ID'));
+        $this->assertSame(4, $body['total']);
+        $paged = $this->readList($url . '&limit=2&offset=2');
+        $this->assertSame([$m1->ID, $m4->ID], array_column($paged['items'], 'ID'));
+    }
+
+    public function testExplicitSortReplacesDefaultSort(): void
+    {
+        [$m1, $m2, $m3, $m4] = $this->createOrderedMembers();
+        $this->actAs('administrator');
+        $body = $this->readList('admin/api/framework/members?filter[Email:EndsWith]=@order.example.com&sort=-Email');
+        $this->assertSame([$m4->ID, $m1->ID, $m2->ID, $m3->ID], array_column($body['items'], 'ID'));
+    }
+
+    public function testListRowMetaTitleIsTheGetTitleOfTheRecord(): void
+    {
+        [$a, $b, $c] = $this->createMembers('title.example.com', [
+            ['FirstName' => 'Jig', 'Surname' => 'Editor', 'Email' => 'editor'],
+            ['FirstName' => 'Jig', 'Surname' => 'Viewer', 'Email' => 'viewer'],
+            ['Email' => 'blank'],
+        ]);
+        $this->actAs('administrator');
+        $items = $this->readList('admin/api/framework/members?filter[Email:EndsWith]=@title.example.com')['items'];
+        foreach ($items as $item) {
+            $this->assertArrayHasKey('title', $item['meta']);
+            $this->assertIsString($item['meta']['title']);
+        }
+        $titles = array_map(fn (array $meta) => $meta['title'], array_column($items, 'meta', 'ID'));
+        $expected = [$a->ID => 'Editor, Jig', $b->ID => 'Viewer, Jig', $c->ID => ''];
+        ksort($expected);
+        ksort($titles);
+        $this->assertSame($expected, $titles);
+        $this->assertSame('Jig', array_column($items, 'FirstName', 'ID')[$a->ID]);
+        $this->assertSame('Jig', array_column($items, 'FirstName', 'ID')[$b->ID]);
     }
 }

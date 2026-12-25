@@ -11,6 +11,7 @@
           "delete": true,
           "touch": true
         },
+        "title": "First record",
         "extensions": []
       },
       "links": {
@@ -28,6 +29,7 @@
           "delete": true,
           "touch": true
         },
+        "title": "Second record",
         "extensions": []
       },
       "links": {

@@ -10,6 +10,7 @@
           "edit": true,
           "delete": true
         },
+        "title": "First record",
         "extensions": []
       },
       "links": {
@@ -26,6 +27,7 @@
           "edit": true,
           "delete": true
         },
+        "title": "Second record",
         "extensions": []
       },
       "links": {

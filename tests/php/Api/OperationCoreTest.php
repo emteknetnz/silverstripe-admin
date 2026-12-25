@@ -639,6 +639,19 @@ class OperationCoreTest extends ApiTestCase
             'one name twice on one class' => [
                 'entries' => [$entry, $entry],
             ],
+            'permission with can' => [
+                'entries' => [array_merge($entry, [
+                    'handler' => TallyHandler::class,
+                    'collection' => true,
+                    'permission' => 'CMS_ACCESS',
+                ])],
+            ],
+            'permission on a record operation' => [
+                'entries' => [array_merge($entry, ['permission' => 'CMS_ACCESS'])],
+            ],
+            'permission in place of can on a record operation' => [
+                'entries' => [array_merge(array_diff_key($entry, ['can' => true]), ['permission' => 'CMS_ACCESS'])],
+            ],
         ];
     }
 

@@ -153,7 +153,7 @@ class ServedFormFactory
 
     /**
      * The ConfirmedPasswordField named Password of a saved member becomes an entry that names the operation its button
-     * runs, where the user may run one. Any other member form has no entry, and removePasswordFields() drops the field.
+     * runs, where the user may run one, and the form then has no RequiresPasswordChangeOnNextLogin field. Any other member form has no entry, and removePasswordFields() drops the field.
      */
     private function replaceMemberPasswordField(FieldList $fields, ApiContext $context): void
     {
@@ -177,6 +177,10 @@ class ServedFormFactory
         );
         foreach ($found as $field) {
             $this->replaceField($field, PasswordEntryField::createFrom($field, $operation));
+        }
+        // The set-password operation has its own require-change checkbox, so the model's is left out
+        if ($found) {
+            $fields->removeByName('RequiresPasswordChangeOnNextLogin');
         }
     }
 

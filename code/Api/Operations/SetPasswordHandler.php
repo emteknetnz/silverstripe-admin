@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SilverStripe\Admin\Api\Operations;
 
 use SilverStripe\Admin\Api\ApiException;
+use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Member;
 
 /**
@@ -17,15 +18,9 @@ class SetPasswordHandler extends PasswordOperationHandler
         return ['new', 'requireChange'];
     }
 
-    protected function checkRecordAllowed(Member $target, Member $user): void
+    public function appliesTo(DataObject $record, Member $member): bool
     {
-        if ((string) $target->ID === (string) $user->ID) {
-            throw new ApiException(
-                403,
-                'forbidden',
-                _t(__CLASS__ . '.NOT_OWN_RECORD', 'You cannot set your own password with this action.')
-            );
-        }
+        return (string) $record->ID !== (string) $member->ID;
     }
 
     protected function checkBody(Member $target, array $data): void

@@ -298,7 +298,7 @@ test.each([
   { scenario: 'null', title: null },
 ])('the row label is "Item <ID>" when the first column is $scenario', async ({ title }) => {
   let isDeleted = false;
-  const untitled = { ...SECOND, Title: title } as LightItem;
+  const untitled = { ...SECOND, Title: title, meta: { ...SECOND.meta, title: '' } } as LightItem;
   const { deletions } = await boot({
     list: () => ({
       ...LIST,

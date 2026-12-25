@@ -27,14 +27,4 @@ class ListSingleton extends DataObject implements TestOnly
     {
         return true;
     }
-
-    public function canEdit($member = null)
-    {
-        return parent::canEdit($member);
-    }
-
-    public function canDelete($member = null)
-    {
-        return parent::canDelete($member);
-    }
 }

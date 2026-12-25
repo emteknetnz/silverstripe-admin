@@ -52,7 +52,8 @@
             "remove": "delete",
             "readOnly": false,
             "bulk": ["remove"],
-            "extensions": []
+            "extensions": [],
+            "foreignKey": "ParentID"
           }
         }
       }

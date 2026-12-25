@@ -7,6 +7,7 @@ use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\Forms\ServedSchemaFactory;
 use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
+use SilverStripe\Admin\Api\Fields\UnsupportedField;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaFile;
 use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaRecord;
@@ -25,11 +26,15 @@ use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
 use SilverStripe\Forms\FormAction;
 use SilverStripe\Forms\FormField;
+use SilverStripe\Forms\SearchableDropdownField;
 use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\Tab;
 use SilverStripe\Forms\TabSet;
 use SilverStripe\Forms\TextField;
+use SilverStripe\Forms\TreeDropdownField;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorConfig;
+use SilverStripe\Security\Group;
+use SilverStripe\Security\PermissionRole;
 use SilverStripe\Security\Security;
 use SilverStripe\TinyMCE\TinyMCEConfig;
 
@@ -693,5 +698,163 @@ class SchemaTest extends ApiTestCase
         $this->assertSame(FormAction::class, $answer['schema']['actions'][0]['fieldClass'] ?? null);
         $this->assertCount(1, $answer['schema']['fields']);
         $this->assertSame(TextField::class, $answer['schema']['fields'][0]['fieldClass'] ?? null);
+    }
+
+    private function serveExtraClasses(array $extra): void
+    {
+        $served = Config::inst()->get(ResourceRegistry::class, 'served_classes');
+        Config::modify()->set(ResourceRegistry::class, 'served_classes', array_merge($served, $extra));
+    }
+
+    private function leafNamed(array $answer, string $name): array
+    {
+        $matching = array_values(array_filter(
+            $this->leafFields($answer),
+            fn (array $field) => $field['name'] === $name
+        ));
+        $this->assertCount(1, $matching);
+        return $matching[0];
+    }
+
+    public static function provideEachPickerIsServedWithTheUnsupportedFile(): array
+    {
+        return [
+            'single' => [
+                'component' => 'ApiSinglePicker',
+                'kind' => 'list',
+                'multiple' => false,
+                'name' => 'ImageID',
+            ],
+            'multiple' => [
+                'component' => 'ApiMultiPicker',
+                'kind' => 'list',
+                'multiple' => true,
+                'name' => 'Tags',
+            ],
+            'tree' => [
+                'component' => 'ApiTreePicker',
+                'kind' => 'tree',
+                'multiple' => false,
+                'name' => 'ParentID',
+            ],
+        ];
+    }
+
+    #[DataProvider('provideEachPickerIsServedWithTheUnsupportedFile')]
+    public function testEachPickerIsServedWithTheUnsupportedFile(
+        string $component,
+        string $kind,
+        bool $multiple,
+        string $name
+    ): void {
+        $unsupported = ComponentRegistry::singleton()->resolveClass(UnsupportedField::class);
+        $this->assertNotNull($unsupported);
+        $this->serveExtraClasses([
+            ['class' => SchemaFile::class, 'module' => 'schema-test', 'name' => 'files'],
+            ['class' => SchemaTag::class, 'module' => 'schema-test', 'name' => 'tags'],
+            ['class' => Group::class, 'module' => 'framework', 'name' => 'groups', 'hierarchy' => true, 'group' => 'ParentID'],
+        ]);
+        $this->actAs('administrator');
+        $factory = ServedSchemaFactory::singleton();
+        if ($name === 'Tags') {
+            $answer = $this->readSchema($this->recordUrl($this->createFullRecord()) . '/schema');
+        } elseif ($name === 'ParentID') {
+            $form = Form::create(
+                Controller::create(),
+                'ApiForm_groups_new',
+                FieldList::create(TreeDropdownField::create('ParentID', 'Parent', Group::class)),
+                FieldList::create()
+            );
+            $form->disableSecurityToken();
+            $form->setFormAction('admin/api/framework/groups');
+            $answer = $factory->createFilterSchema($form);
+        } else {
+            $record = $this->createFullRecord();
+            $form = Form::create(
+                Controller::create(),
+                'ApiForm_records_' . $record->ID,
+                FieldList::create(SearchableDropdownField::create('Image', 'Image', SchemaFile::get())),
+                FieldList::create()
+            );
+            $form->disableSecurityToken();
+            $form->setFormAction('admin/api/schema-test/records');
+            $entry = ResourceRegistry::singleton()->findByAddress('schema-test', 'records');
+            $answer = $factory->createSchema($form, ApiContext::create(Security::getCurrentUser(), $entry, $record, false));
+        }
+        $field = $this->leafNamed($answer, $name);
+        $this->assertSame($component, $field['component']);
+        $this->assertTrue(array_key_exists('componentFile', $field));
+        $this->assertSame($unsupported, $field['componentFile']);
+        $this->assertSame($kind, $field['data']['picker']['kind']);
+        $this->assertSame($multiple, $field['data']['picker']['multiple']);
+    }
+
+    public function testGroupSchemaNamesRolesAndPermissionsAndKeepsTheUnnamedLiteralEmpty(): void
+    {
+        $this->serveExtraClasses([['class' => Group::class, 'module' => 'framework', 'name' => 'groups']]);
+        $this->actAs('administrator');
+        PermissionRole::create(['Title' => 'Schema role'])->write();
+        $group = Group::create(['Title' => 'Schema group']);
+        $group->write();
+        $answer = $this->readSchema('admin/api/framework/groups/' . $group->ID . '/schema');
+        $roles = $this->leafNamed($answer, 'Roles');
+        $this->assertSame('Roles', $roles['title']);
+        $this->assertSame('MultiSelect', $roles['schemaType']);
+        $permissions = $this->leafNamed($answer, 'Permissions');
+        $this->assertSame('Permissions', $permissions['title']);
+        $this->assertSame('MultiSelect', $permissions['schemaType']);
+        $this->assertSame('Group name', $this->leafNamed($answer, 'Title')['title']);
+        $literals = array_values(array_filter(
+            $this->leafFields($answer),
+            fn (array $field) => $field['fieldClass'] === LiteralField::class
+        ));
+        $this->assertCount(1, $literals);
+        $this->assertSame('Structural', $literals[0]['schemaType']);
+        $this->assertSame('', $literals[0]['title']);
+    }
+
+    public function testDataFieldWithEmptyOrFalseTitleGetsTheRecordsFieldLabel(): void
+    {
+        $this->serveExtraClasses([['class' => Group::class, 'module' => 'framework', 'name' => 'groups']]);
+        $this->actAs('administrator');
+        $group = Group::create(['Title' => 'Schema group']);
+        $group->write();
+        $form = Form::create(
+            Controller::create(),
+            'ApiForm_groups_' . $group->ID,
+            FieldList::create(
+                TextField::create('Title', ''),
+                TextField::create('Description', false),
+                TextField::create('Code', 'My code')
+            ),
+            FieldList::create()
+        );
+        $form->disableSecurityToken();
+        $form->setFormAction('admin/api/framework/groups');
+        $entry = ResourceRegistry::singleton()->findByAddress('framework', 'groups');
+        $answer = ServedSchemaFactory::singleton()->createSchema(
+            $form,
+            ApiContext::create(Security::getCurrentUser(), $entry, $group, false)
+        );
+        $this->assertSame('Group name', $this->leafNamed($answer, 'Title')['title']);
+        $this->assertSame('Description', $this->leafNamed($answer, 'Description')['title']);
+        $this->assertSame('My code', $this->leafNamed($answer, 'Code')['title']);
+    }
+
+    public function testRecordlessFormKeepsAnEmptyTitle(): void
+    {
+        $this->actAs('administrator');
+        $form = Form::create(
+            Controller::create(),
+            'ApiForm_records_new',
+            FieldList::create(TextField::create('Title', '')),
+            FieldList::create()
+        );
+        $form->disableSecurityToken();
+        $form->setFormAction('admin/api/schema-test/records');
+        $answer = ServedSchemaFactory::singleton()->createFilterSchema($form);
+        $this->assertCount(1, $answer['schema']['fields']);
+        $this->assertSame('Title', $answer['schema']['fields'][0]['name']);
+        $this->assertSame('', $answer['schema']['fields'][0]['title']);
     }
 }

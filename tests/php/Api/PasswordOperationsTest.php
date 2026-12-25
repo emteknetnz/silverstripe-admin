@@ -353,14 +353,198 @@ class PasswordOperationsTest extends SecurityApiTestCase
         $this->assertSingleError(422, 'validation_failed', $response, 'password');
     }
 
-    public function testPasswordStrengthNeedsTheUserToViewMembers(): void
+    public static function providePasswordStrengthNeedsOnlyCmsAccess(): array
     {
-        $this->logInAsRole('editor');
+        return [
+            'editor' => ['role' => 'editor'],
+            'viewer' => ['role' => 'viewer'],
+        ];
+    }
+
+    #[DataProvider('providePasswordStrengthNeedsOnlyCmsAccess')]
+    public function testPasswordStrengthNeedsOnlyCmsAccess(string $role): void
+    {
+        $this->logInAsRole($role);
+        $this->activateSudoMode();
+        $response = $this->sendToResource('POST', 'members:password-strength', [
+            'password' => SecurityApiTestCase::NEW_PASSWORD,
+        ], 'password-strength');
+        $this->assertStatus(200, $response);
+        $this->assertSame(['score' => 2, 'max' => 4, 'passes' => true], $this->decode($response));
+    }
+
+    public function testPasswordStrengthRefusesAMemberWithNoCmsAccess(): void
+    {
+        $this->logInAs($this->plain);
         $this->activateSudoMode();
         $response = $this->sendToResource('POST', 'members:password-strength', [
             'password' => SecurityApiTestCase::NEW_PASSWORD,
         ], 'password-strength');
         $this->assertSingleError(403, 'forbidden', $response);
+    }
+
+    public function testPasswordStrengthForAnEditorNeedsSudoMode(): void
+    {
+        $this->logInAsRole('editor');
+        $response = $this->sendToResource('POST', 'members:password-strength', [
+            'password' => SecurityApiTestCase::NEW_PASSWORD,
+        ], 'password-strength');
+        $this->assertSingleError(403, 'sudo_required', $response);
+    }
+
+    public static function providePasswordStrengthNeedsALoginAndTheToken(): array
+    {
+        return [
+            'no token' => [
+                'loggedIn' => true,
+                'withToken' => false,
+                'status' => 403,
+                'code' => 'invalid_csrf_token',
+            ],
+            'anonymous' => [
+                'loggedIn' => false,
+                'withToken' => true,
+                'status' => 401,
+                'code' => 'unauthenticated',
+            ],
+        ];
+    }
+
+    #[DataProvider('providePasswordStrengthNeedsALoginAndTheToken')]
+    public function testPasswordStrengthNeedsALoginAndTheToken(
+        bool $loggedIn,
+        bool $withToken,
+        int $status,
+        string $code
+    ): void {
+        if ($loggedIn) {
+            $this->logInAsRole('editor');
+            $this->activateSudoMode();
+        } else {
+            $this->logOut();
+        }
+        $body = ['password' => SecurityApiTestCase::NEW_PASSWORD];
+        $response = $withToken
+            ? $this->sendToResource('POST', 'members:password-strength', $body, 'password-strength')
+            : $this->apiRequest('POST', SecurityApiTestCase::ROOT . 'members:password-strength', 'password-strength', $body);
+        $this->assertSingleError($status, $code, $response);
+    }
+
+    public static function provideMetaCanFlagsEachPasswordOperationWhereItsRouteAnswers(): array
+    {
+        return [
+            'administrator own record' => [
+                'actor' => 'administrator',
+                'target' => 'self',
+                'changePassword' => true,
+                'setPassword' => false,
+            ],
+            'administrator another member' => [
+                'actor' => 'administrator',
+                'target' => 'plain',
+                'changePassword' => false,
+                'setPassword' => true,
+            ],
+            'editor own record' => [
+                'actor' => 'editor',
+                'target' => 'self',
+                'changePassword' => true,
+                'setPassword' => false,
+            ],
+        ];
+    }
+
+    #[DataProvider('provideMetaCanFlagsEachPasswordOperationWhereItsRouteAnswers')]
+    public function testMetaCanFlagsEachPasswordOperationWhereItsRouteAnswers(
+        string $actor,
+        string $target,
+        bool $changePassword,
+        bool $setPassword
+    ): void {
+        $this->logInAsRole($actor);
+        $response = $this->sendToResource('GET', $this->expand("members/{{$target}}"));
+        $this->assertStatus(200, $response);
+        $can = $this->decode($response)['meta']['can'];
+        $this->assertSame($changePassword, $can['change-password']);
+        $this->assertSame($setPassword, $can['set-password']);
+    }
+
+    public function testListRowsCarryTheSamePasswordFlagsAsTheRecord(): void
+    {
+        $administrator = $this->logInAsRole('administrator');
+        $response = $this->sendToResource('GET', 'members', null, 'paged-list');
+        $this->assertStatus(200, $response);
+        $items = $this->decode($response)['items'];
+        $own = array_values(array_filter($items, fn (array $item) => $item['ID'] === $administrator->ID));
+        $other = array_values(array_filter($items, fn (array $item) => $item['ID'] === $this->plain->ID));
+        $this->assertCount(1, $own);
+        $this->assertCount(1, $other);
+        $this->assertTrue($own[0]['meta']['can']['change-password']);
+        $this->assertFalse($own[0]['meta']['can']['set-password']);
+        $this->assertFalse($other[0]['meta']['can']['change-password']);
+        $this->assertTrue($other[0]['meta']['can']['set-password']);
+    }
+
+    public static function provideSingleRouteRefusesTheRecordTheOperationDoesNotServe(): array
+    {
+        return [
+            'change-password on another member' => [
+                'target' => 'plain',
+                'operation' => 'change-password',
+                'body' => [
+                    'current' => SecurityApiTestCase::PLAIN_PASSWORD,
+                    'new' => SecurityApiTestCase::NEW_PASSWORD,
+                ],
+            ],
+            'set-password on the own record' => [
+                'target' => 'self',
+                'operation' => 'set-password',
+                'body' => ['new' => SecurityApiTestCase::NEW_PASSWORD],
+            ],
+        ];
+    }
+
+    #[DataProvider('provideSingleRouteRefusesTheRecordTheOperationDoesNotServe')]
+    public function testSingleRouteRefusesTheRecordTheOperationDoesNotServe(
+        string $target,
+        string $operation,
+        array $body
+    ): void {
+        $administrator = $this->logInAsRole('administrator');
+        $this->setPassword($administrator, SecurityApiTestCase::OLD_PASSWORD);
+        $this->setPassword($this->plain, SecurityApiTestCase::PLAIN_PASSWORD);
+        $this->activateSudoMode();
+        $response = $this->sendToResource('POST', $this->expand("members/{{$target}}:$operation"), $body);
+        $this->assertSingleError(403, 'forbidden', $response);
+        $this->assertSame('You cannot run this action.', $this->decode($response)['errors'][0]['value']);
+        $this->assertTrue($this->passwordIsValid($administrator, SecurityApiTestCase::OLD_PASSWORD));
+        $this->assertTrue($this->passwordIsValid($this->plain, SecurityApiTestCase::PLAIN_PASSWORD));
+        $this->assertFalse($this->passwordIsValid($administrator, SecurityApiTestCase::NEW_PASSWORD));
+        $this->assertFalse($this->passwordIsValid($this->plain, SecurityApiTestCase::NEW_PASSWORD));
+    }
+
+    public function testSetPasswordBatchHoldingTheOwnIdFailsThatItemAlone(): void
+    {
+        $administrator = $this->logInAsRole('administrator');
+        $this->setPassword($administrator, SecurityApiTestCase::OLD_PASSWORD);
+        $this->setPassword($this->plain, SecurityApiTestCase::PLAIN_PASSWORD);
+        $this->activateSudoMode();
+        $response = $this->sendToResource('POST', 'members:set-password', [
+            'ids' => [$administrator->ID, $this->plain->ID],
+            'new' => SecurityApiTestCase::NEW_PASSWORD,
+        ], 'batch-operation-result');
+        $this->assertStatus(200, $response);
+        $body = $this->decode($response);
+        $this->assertCount(1, $body['items']);
+        $this->assertSame($this->plain->ID, $body['items'][0]['ID']);
+        $this->assertSame([], $body['removed']);
+        $this->assertCount(1, $body['errors']);
+        $this->assertSame($administrator->ID, $body['errors'][0]['id']);
+        $this->assertSame('forbidden', $body['errors'][0]['code']);
+        $this->assertSame('You cannot run this action.', $body['errors'][0]['value']);
+        $this->assertTrue($this->passwordIsValid($administrator, SecurityApiTestCase::OLD_PASSWORD));
+        $this->assertFalse($this->passwordIsValid($administrator, SecurityApiTestCase::NEW_PASSWORD));
+        $this->assertTrue($this->passwordIsValid($this->plain, SecurityApiTestCase::NEW_PASSWORD));
     }
 
     public function testPasswordStrengthNeedsSudoMode(): void
@@ -545,5 +729,37 @@ class PasswordOperationsTest extends SecurityApiTestCase
                 $this->assertStringNotContainsString($secret, (string) $response->getBody());
             }
         }
+    }
+
+    public function testFormWithThePasswordEntryHasNoRequiresPasswordChangeOnNextLoginField(): void
+    {
+        $this->logInAsRole('administrator');
+        $response = $this->sendToResource('GET', "members/{$this->plain->ID}/schema", null, 'form-schema');
+        $this->assertStatus(200, $response);
+        $answer = $this->decode($response);
+        $this->assertSame(['operation' => 'set-password'], $this->passwordEntry($answer)['data']['password']);
+        $this->assertNotContains('RequiresPasswordChangeOnNextLogin', $this->formFieldNames($answer['schema']['fields']));
+        $this->assertNotContains('RequiresPasswordChangeOnNextLogin', array_column($answer['state']['fields'], 'name'));
+    }
+
+    public function testPatchNamingRequiresPasswordChangeOnNextLoginIsRefused(): void
+    {
+        $this->logInAsRole('administrator');
+        $this->activateSudoMode();
+        $response = $this->sendToResource('PATCH', "members/{$this->plain->ID}", [
+            'RequiresPasswordChangeOnNextLogin' => true,
+        ]);
+        $this->assertSingleError(422, 'field_not_writable', $response, 'RequiresPasswordChangeOnNextLogin');
+        $this->assertNull($this->storedMember($this->plain)->PasswordExpiry);
+    }
+
+    public function testNewMemberFormKeepsTheRequiresPasswordChangeOnNextLoginField(): void
+    {
+        $this->logInAsRole('administrator');
+        $response = $this->sendToResource('GET', 'members/new/schema', null, 'form-schema');
+        $this->assertStatus(200, $response);
+        $field = $this->schemaField($this->decode($response), 'RequiresPasswordChangeOnNextLogin');
+        $this->assertSame('Boolean', $field['schemaType']);
+        $this->assertFalse($field['readOnly']);
     }
 }

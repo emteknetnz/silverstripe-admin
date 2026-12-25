@@ -9,6 +9,7 @@
           "edit": true,
           "delete": true
         },
+        "title": "Alpha tag",
         "extensions": []
       },
       "links": {
@@ -24,6 +25,7 @@
           "edit": true,
           "delete": true
         },
+        "title": "Beta tag",
         "extensions": []
       },
       "links": {

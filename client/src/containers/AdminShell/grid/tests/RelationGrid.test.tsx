@@ -263,7 +263,7 @@ test('the status names a row with an empty first column by Item and its ID', asy
   stubApi({
     [answerKey('GET', ROWS_URL)]: answer({
       ...ROWS_LIST,
-      items: [{ ...firstItem, Title: '' }, ...rest],
+      items: [{ ...firstItem, Title: '', meta: { ...firstItem.meta, title: '' } }, ...rest],
     }),
     [answerKey('DELETE', `${ROWS_URL}/1`)]: noContent,
   });

@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace SilverStripe\Admin\Api;
 
 use LogicException;
-use ReflectionMethod;
 use SilverStripe\Admin\Api\Relations\RelationResolver;
 use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Manifest\ClassLoader;
-use SilverStripe\ORM\DataObject;
 
 /**
  * Reads the served_classes list (a list, not a map, so a clash is detectable), then adds a generic entry for each
@@ -170,32 +168,9 @@ class ResourceRegistry
             $entries[$address] = $entry;
         }
         foreach ($entries as $entry) {
-            $this->checkOwnCanMethods($entry);
-        }
-        foreach ($entries as $entry) {
             RelationResolver::singleton()->checkSegmentsDistinct($entry, $entries);
         }
         return $entries;
-    }
-
-    /**
-     * A served class states its own view, edit and delete rules. canCreate is left out: its default fails closed.
-     *
-     * @throws LogicException When the entry class or a creatable class inherits one of the methods from DataObject
-     */
-    private function checkOwnCanMethods(ServedClass $entry): void
-    {
-        if ($entry->getOwnerRelation() !== '') {
-            return;
-        }
-        $classes = array_unique([$entry->getClassName(), ...$entry->getCreatableClassNames()]);
-        foreach ($classes as $className) {
-            foreach (['canView', 'canEdit', 'canDelete'] as $method) {
-                if ((new ReflectionMethod($className, $method))->getDeclaringClass()->getName() === DataObject::class) {
-                    throw new LogicException("Served class $className inherits $method from DataObject, so it must declare its own $method");
-                }
-            }
-        }
     }
 
     public function findByAddress(string $module, string $name): ?ServedClass

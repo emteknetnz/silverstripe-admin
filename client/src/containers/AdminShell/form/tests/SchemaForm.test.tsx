@@ -339,3 +339,45 @@ test('SchemaForm renders a hidden field as nothing, not as a failed component', 
   expect(screen.queryByText(PLACEHOLDER)).toBeNull();
   expect(screen.queryByText('ID')).toBeNull();
 });
+
+test('SchemaForm gives two forms on one page no shared tab or panel ID', async () => {
+  const records = readFixture<FormSchemaAnswer>(EDIT);
+  const rows = readFixture<FormSchemaAnswer>('form-schema.fields-row-edit');
+  render(
+    <>
+      <FormHost answer={records}>
+        <SchemaForm schema={records} importer={fieldImporter} />
+      </FormHost>
+      <FormHost answer={rows}>
+        <SchemaForm schema={rows} importer={fieldImporter} />
+      </FormHost>
+    </>,
+  );
+  await screen.findAllByRole('tab');
+  const tabs = screen.getAllByRole('tab');
+  const panels = screen.getAllByRole('tabpanel', { hidden: true });
+  expect(tabs).toHaveLength(2);
+  expect(panels).toHaveLength(2);
+  const tabIds = tabs.map((tab) => tab.id);
+  const panelIds = panels.map((panel) => panel.id);
+  expect(new Set([...tabIds, ...panelIds]).size).toBe(4);
+  expect(tabIds).toEqual([`${records.schema.id}_Root_Main-tab`, `${rows.schema.id}_Root_Main-tab`]);
+});
+
+test('SchemaForm names a tab and its panel by the form-prefixed IDs', async () => {
+  renderGroupForm(fieldImporter);
+  const answer = readFixture<FormSchemaAnswer>(GROUP);
+  const tabs = await screen.findAllByRole('tab');
+  const tabFields = findInTree(answer.schema.fields, 'Root')?.children ?? [];
+  expect(tabs).toHaveLength(3);
+  expect(tabFields).toHaveLength(3);
+  tabFields.forEach((tabField, index) => {
+    const tabId = `${answer.schema.id}_${tabField.id}-tab`;
+    const panelId = `${answer.schema.id}_${tabField.id}-panel`;
+    expect(tabs[index]?.id).toBe(tabId);
+    expect(tabs[index]?.getAttribute('aria-controls')).toBe(panelId);
+    const panel = document.getElementById(panelId);
+    expect(panel?.getAttribute('role')).toBe('tabpanel');
+    expect(panel?.getAttribute('aria-labelledby')).toBe(tabId);
+  });
+});

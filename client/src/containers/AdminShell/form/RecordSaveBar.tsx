@@ -138,7 +138,7 @@ export const SaveBar = ({
           type="button"
           className="btn btn-primary"
           aria-disabled={disabled ? true : undefined}
-          onClick={disabled ? undefined : onClick}
+          onClick={disabled ? undefined : () => void onClick()}
         >
           {label}
         </button>

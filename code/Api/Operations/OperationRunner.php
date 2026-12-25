@@ -14,6 +14,7 @@ use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Member;
+use SilverStripe\Security\Permission;
 
 /**
  * Checks and runs an operation, each in the one transaction that every write has.
@@ -45,12 +46,20 @@ class OperationRunner
     }
 
     /**
-     * Runs the can*() method of a collection operation on a singleton of the resource's class.
+     * Runs the can*() method of a collection operation on a singleton of the resource's class, or checks its permission
+     * code when it declares one.
      *
      * @throws ApiException 403
      */
     public function checkCollectionAllowed(OperationDefinition $definition, ServedClass $entry, Member $member): void
     {
+        $permission = $definition->getPermission();
+        if ($permission !== null) {
+            if (!Permission::checkMember($member, $permission)) {
+                throw $this->createForbidden();
+            }
+            return;
+        }
         if (!$this->isAllowed($entry, $definition, DataObject::singleton($entry->getClassName()), $member)) {
             throw $this->createForbidden();
         }
@@ -70,7 +79,13 @@ class OperationRunner
         if ($source === null) {
             return false;
         }
-        return (bool) ($source === $record ? $record->{$definition->getCan()}($member) : $source->canEdit($member));
+        $isAllowed = (bool) ($source === $record ? $record->{$definition->getCan()}($member) : $source->canEdit($member));
+        if (!$isAllowed) {
+            return false;
+        }
+        $handler = $definition->getHandler();
+        return !is_a($handler, RecordOperationGuard::class, true)
+            || Injector::inst()->get($handler)->appliesTo($record, $member);
     }
 
     /**

@@ -1,5 +1,6 @@
 import type { LightItem } from '../../../contract/types';
 import { applyExtensions, useExtensions } from '../../../lib/modules/extensions';
+import { settleAction, type ListContext } from './ListContext';
 
 export const isRowActions = (value: unknown): value is RowAction[] =>
   Array.isArray(value) &&
@@ -17,11 +18,17 @@ export const isRowActions = (value: unknown): value is RowAction[] =>
 
 const isDangerous = (name: string) => name === 'delete' || name === 'confirm';
 
-export type RowAction = { name: string; label: string; onClick: () => void; disabled?: boolean };
+export type RowAction = {
+  name: string;
+  label: string;
+  onClick: () => void | Promise<void>;
+  disabled?: boolean;
+};
 
 export type ListGridRowActionsProps = {
   item: LightItem;
   actions: RowAction[];
+  context: ListContext;
   /** True while the in-row delete confirm shows, which no extension changes */
   isConfirming: boolean;
   registerButton: (key: string, element: HTMLButtonElement | null) => void;
@@ -31,6 +38,7 @@ export type ListGridRowActionsProps = {
 export const ListGridRowActions = ({
   item,
   actions,
+  context,
   isConfirming,
   registerButton,
 }: ListGridRowActionsProps) => {
@@ -41,7 +49,7 @@ export const ListGridRowActions = ({
   const shown =
     isConfirming || extensions === null
       ? actions
-      : applyExtensions(extensions, 'updateListRowActions', actions, [item], isRowActions);
+      : applyExtensions(extensions, 'updateListRowActions', actions, [item, context], isRowActions);
   return (
     <>
       {shown.map((action) => (
@@ -50,7 +58,7 @@ export const ListGridRowActions = ({
           type="button"
           className={`btn btn-sm ${isDangerous(action.name) ? 'btn-outline-danger' : 'btn-secondary'}`}
           ref={(element) => registerButton(`${item.ID}:${action.name}`, element)}
-          onClick={action.onClick}
+          onClick={() => void settleAction(action.onClick(), context)}
           disabled={action.disabled}
         >
           {action.label}

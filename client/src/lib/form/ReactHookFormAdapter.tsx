@@ -69,7 +69,7 @@ export const ReactHookFormAdapter = ({
   // The values of the last reset plus those merged since: the form's saved values and the names it holds
   const baseline = useRef(mapKeys(defaultValues, encodeName));
   // Reading both subscribes this component to them
-  const { isDirty, dirtyFields } = methods.formState;
+  const { isDirty: formIsDirty, dirtyFields } = methods.formState;
   // The names ever changed since the last reset, which only the sabotage switch reads
   const [changed] = useState(() => new Set<string>());
   // A field is dirty while its value differs from the saved values, so a change that is reverted is clean
@@ -81,6 +81,8 @@ export const ReactHookFormAdapter = ({
     return Object.keys(fields).map(decodeName);
   };
   const dirtyNames = selectDirtyNames(dirtyFields);
+  // RHF's own flag deep-compares against the saved values, so a mounted input that registers a removed field again keeps it true
+  const isDirty = formIsDirty && dirtyNames.length > 0;
 
   useEffect(() => {
     if (previousDefaults.current === defaultValues) {
@@ -113,13 +115,31 @@ export const ReactHookFormAdapter = ({
   };
 
   const mergeDefaults = (values: FormValues) => {
-    const fresh = Object.fromEntries(
-      Object.entries(mapKeys(values, encodeName)).filter(([name]) => !(name in baseline.current)),
+    // A held field that is dirty keeps its edit and its saved value, and one that already holds the value needs nothing
+    const { dirtyFields } = methods.formState;
+    const followed = Object.fromEntries(
+      Object.entries(mapKeys(values, encodeName)).filter(
+        ([name, value]) =>
+          !(name in dirtyFields) &&
+          !(name in baseline.current && Object.is(baseline.current[name], value)),
+      ),
     );
-    if (Object.keys(fresh).length === 0) {
+    if (Object.keys(followed).length === 0) {
       return;
     }
-    baseline.current = { ...baseline.current, ...fresh };
+    baseline.current = { ...baseline.current, ...followed };
+    methods.reset(baseline.current, { keepDirtyValues: true, keepErrors: true });
+  };
+
+  const removeFields = (names: string[]) => {
+    const encoded = names.map(encodeName).filter((name) => name in baseline.current);
+    if (encoded.length === 0) {
+      return;
+    }
+    baseline.current = Object.fromEntries(
+      Object.entries(baseline.current).filter(([name]) => !encoded.includes(name)),
+    );
+    methods.unregister(encoded, { keepDefaultValue: false });
     methods.reset(baseline.current, { keepDirtyValues: true, keepErrors: true });
   };
 
@@ -151,6 +171,7 @@ export const ReactHookFormAdapter = ({
     submit,
     reset,
     mergeDefaults,
+    removeFields,
     setErrors,
     setValues,
   };

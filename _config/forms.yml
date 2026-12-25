@@ -1,10 +1,6 @@
 ---
 Name: adminforms
 ---
-SilverStripe\Forms\GridField\GridFieldDetailForm_ItemRequest:
-  extensions:
-    - SilverStripe\Admin\Forms\GridFieldDetailFormUnsavedChangesIndicatorExtension
-
 SilverStripe\Forms\Form:
   extensions:
   - SilverStripe\Forms\FormMessageBootstrapExtension

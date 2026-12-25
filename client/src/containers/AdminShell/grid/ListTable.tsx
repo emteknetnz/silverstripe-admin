@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
+import { Fragment, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import {
   flexRender,
   getCoreRowModel,
@@ -8,6 +8,9 @@ import {
 } from '@tanstack/react-table';
 import type { ApiRoot, LightItem } from '../../../contract/types';
 import { _t, inject } from '../../../lib/i18n';
+
+/** One item of a table point: `name` lets an extension find it, `content` is what renders */
+export type ListCellItem = { name: string; content: ReactNode };
 
 export type Column = ApiRoot['modules'][string]['resources'][string]['columns'][number];
 
@@ -38,6 +41,10 @@ export type ListTableProps = {
   renderActions: (item: LightItem, index: number) => ReactNode;
   /** Shows the selection column when given */
   selection?: ListSelection;
+  /** The items of `updateListRowStart` for a row; a leading cell shows when any row has one */
+  rowStart?: (item: LightItem) => ListCellItem[];
+  /** The items of `updateListAfterRows`, each a row after the body rows */
+  afterRows?: ListCellItem[];
   /** The caption is focusable, so a caller can move focus to it */
   captionRef?: RefObject<HTMLElement>;
 };
@@ -67,6 +74,8 @@ export const ListTable = ({
   renderCell,
   renderActions,
   selection,
+  rowStart,
+  afterRows = [],
   captionRef,
 }: ListTableProps) => {
   const pagingFocus = useRef<'previous' | 'next' | null>(null);
@@ -116,6 +125,9 @@ export const ListTable = ({
   };
 
   const rows = table.getRowModel().rows;
+  const startCells = rows.map((row) => (rowStart ? rowStart(row.original) : []));
+  const hasStart = startCells.some((cells) => cells.length > 0);
+  const columnCount = columns.length + 1 + (selection ? 1 : 0) + (hasStart ? 1 : 0);
   return (
     <>
       <table className="list-grid__table">
@@ -125,6 +137,8 @@ export const ListTable = ({
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
+              {/* eslint-disable-next-line jsx-a11y/control-has-associated-label -- the leading header is empty by spec */}
+              {hasStart && <th scope="col" />}
               {selection && (
                 <th scope="col">
                   <input
@@ -169,13 +183,18 @@ export const ListTable = ({
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length + (selection ? 2 : 1)}>
-                {_t('ListGrid.NO_ITEMS', 'No items')}
-              </td>
+              <td colSpan={columnCount}>{_t('ListGrid.NO_ITEMS', 'No items')}</td>
             </tr>
           ) : (
             rows.map((row, index) => (
               <tr key={row.id}>
+                {hasStart && (
+                  <td>
+                    {startCells[index].map((cell) => (
+                      <Fragment key={cell.name}>{cell.content}</Fragment>
+                    ))}
+                  </td>
+                )}
                 {selection && (
                   <td>
                     <input
@@ -193,6 +212,11 @@ export const ListTable = ({
               </tr>
             ))
           )}
+          {afterRows.map((item) => (
+            <tr key={item.name}>
+              <td colSpan={columnCount}>{item.content}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
       <div className="list-screen__paging">

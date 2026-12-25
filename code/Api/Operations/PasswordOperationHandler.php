@@ -14,7 +14,7 @@ use SilverStripe\Security\Member;
  * The part that change-password and set-password share. Both go through Member::changePassword(), so the model
  * saves the password hashed, clears the auto-login hash and sends the notification email.
  */
-abstract class PasswordOperationHandler implements RecordOperationHandler
+abstract class PasswordOperationHandler implements RecordOperationHandler, RecordOperationGuard
 {
     use Injectable;
 
@@ -24,19 +24,13 @@ abstract class PasswordOperationHandler implements RecordOperationHandler
     abstract protected function getAllowedKeys(): array;
 
     /**
-     * @throws ApiException 403 when the operation is not for this record
-     */
-    abstract protected function checkRecordAllowed(Member $target, Member $user): void;
-
-    /**
      * @param array<string, mixed> $data The decoded JSON object
-     * @throws ApiException 403 for a record the operation does not serve, 422 for a key or value that is refused
+     * @throws ApiException 422 for a key or value that is refused
      */
     public function handle(ApiContext $context, array $data): array
     {
         /** @var Member $target */
         $target = $context->getRecord();
-        $this->checkRecordAllowed($target, $context->getMember());
         foreach (array_keys($data) as $key) {
             if (!in_array($key, $this->getAllowedKeys(), true)) {
                 throw new ApiException(

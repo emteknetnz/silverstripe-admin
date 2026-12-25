@@ -6,19 +6,22 @@ import { toErrorMessages, toRowLabel } from './listText';
 
 export type RelationLinkProps = {
   relation: Relation;
-  /** Called after a link succeeded, so the grid reads its list again */
-  onLinked: () => void;
+  /** The IDs of the rows the grid shows, which the match list leaves out */
+  linkedIds: number[];
+  /** Called after a link succeeded, with the label of the linked row */
+  onLinked: (label: string) => void;
 };
 
 const toError = (failure: unknown) =>
   failure instanceof Error ? failure : new Error(String(failure));
 
 /** "Link existing": searches the child resource and links a match with `PUT <list>/<ID>` */
-export const RelationLink = ({ relation, onLinked }: RelationLinkProps) => {
+export const RelationLink = ({ relation, linkedIds, onLinked }: RelationLinkProps) => {
   const { list, resource, columns } = relation;
   const [text, setText] = useState('');
   const [matches, setMatches] = useState<LightItem[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
+  const shown = matches.filter((match) => !linkedIds.includes(match.ID));
 
   const find = async (event: FormEvent) => {
     event.preventDefault();
@@ -43,7 +46,7 @@ export const RelationLink = ({ relation, onLinked }: RelationLinkProps) => {
     try {
       await callApi('PUT', `${list}/${item.ID}`);
       setMatches((previous) => previous.filter((match) => match.ID !== item.ID));
-      onLinked();
+      onLinked(toRowLabel(item, columns));
     } catch (failure) {
       setErrors(toErrorMessages(toError(failure)));
     }
@@ -55,6 +58,7 @@ export const RelationLink = ({ relation, onLinked }: RelationLinkProps) => {
         <input
           type="search"
           aria-label={_t('RelationGrid.LINK_EXISTING', 'Link existing')}
+          placeholder={_t('RelationGrid.LINK_EXISTING', 'Link existing')}
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
@@ -69,9 +73,9 @@ export const RelationLink = ({ relation, onLinked }: RelationLinkProps) => {
           ))}
         </div>
       )}
-      {matches.length > 0 && (
+      {shown.length > 0 && (
         <ul className="relation-grid__matches">
-          {matches.map((item) => (
+          {shown.map((item) => (
             <li key={item.ID}>
               {toRowLabel(item, columns)}{' '}
               <button

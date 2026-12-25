@@ -164,9 +164,7 @@ class RecordRepresenter
             'className' => $record->ClassName,
             'can' => ['edit' => $context->canEdit(), 'delete' => $context->canDelete()],
         ];
-        if (!$isListRow) {
-            $meta['title'] = (string) $record->getTitle();
-        }
+        $meta['title'] = (string) $record->getTitle();
         $runner = OperationRunner::singleton();
         foreach (OperationRegistry::singleton()->findRecordOperationsFor($record::class) as $definition) {
             $meta['can'][$definition->getName()] = !$context->isLive() && $runner->isAllowed($context->getEntry(), $definition, $record, $context->getMember());

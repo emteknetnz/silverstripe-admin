@@ -9,6 +9,7 @@ import NumericField from '../../../../fields/NumericField';
 import PasswordField from '../../../../fields/PasswordField';
 import TextField from '../../../../fields/TextField';
 import TextareaField from '../../../../fields/TextareaField';
+import UnsupportedField from '../../../../fields/UnsupportedField';
 import { FormStateProvider } from '../../../../lib/form/FormStateProvider';
 import { useFormState } from '../../../../lib/form/hooks';
 import type { Importer } from '../../../../lib/modules/moduleLoader';
@@ -24,6 +25,7 @@ const components: Record<string, unknown> = {
   CheckboxSetField,
   ListboxField,
   PasswordField,
+  UnsupportedField,
   RelationGrid: () => null,
 };
 

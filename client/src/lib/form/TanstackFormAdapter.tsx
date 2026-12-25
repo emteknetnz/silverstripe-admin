@@ -40,6 +40,17 @@ const useInternal = (): Internal => {
 const mapKeys = (values: FormValues, mapName: (name: string) => string): FormValues =>
   Object.fromEntries(Object.entries(values).map(([key, value]) => [mapName(key), value]));
 
+/** A copy of the field meta without the named keys, each kept entry copied, as the derived field meta needs to see the change */
+const copyWithout = <T extends object>(record: Partial<Record<string, T>>, names: string[]) => {
+  const copy: Partial<Record<string, T>> = {};
+  Object.entries(record).forEach(([name, entry]) => {
+    if (!names.includes(name) && entry !== undefined) {
+      copy[name] = { ...entry };
+    }
+  });
+  return copy;
+};
+
 // A field is dirty while its value differs from the values of the last reset, so a change that is reverted is clean
 const selectDirtyNames = (form: Form): string[] =>
   Object.entries(form.state.fieldMeta)
@@ -172,20 +183,48 @@ export const TanstackFormAdapter = ({
       setFormErrors([]);
     },
     mergeDefaults: (values) => {
-      const fresh = mapKeys(
-        Object.fromEntries(Object.entries(values).filter(([name]) => !held.current.has(name))),
+      // A held field that is dirty keeps its edit and its saved value, and one that already holds the value needs nothing
+      const dirty = selectDirtyNames(form);
+      const followed = mapKeys(
+        Object.fromEntries(
+          Object.entries(values).filter(
+            ([name, value]) =>
+              !dirty.includes(name) &&
+              !(held.current.has(name) && Object.is(baseline[encodeName(name)], value)),
+          ),
+        ),
         encodeName,
       );
-      if (Object.keys(fresh).length === 0) {
+      if (Object.keys(followed).length === 0) {
         return;
       }
       Object.keys(values).forEach((name) => held.current.add(name));
-      setBaseline((current) => ({ ...current, ...fresh }));
-      // The new saved values go in first, so the added fields are never dirty for a render
-      form.update({ ...form.options, defaultValues: { ...form.options.defaultValues, ...fresh } });
+      setBaseline((current) => ({ ...current, ...followed }));
+      // The new saved values go in first, so the followed fields are never dirty for a render
+      form.update({
+        ...form.options,
+        defaultValues: { ...form.options.defaultValues, ...followed },
+      });
       form.baseStore.setState((current) => ({
         ...current,
-        values: { ...current.values, ...fresh },
+        values: { ...current.values, ...followed },
+      }));
+    },
+    removeFields: (names) => {
+      const dropped = names.filter((name) => held.current.has(name)).map(encodeName);
+      if (dropped.length === 0) {
+        return;
+      }
+      names.forEach((name) => held.current.delete(name));
+      const without = (record: FormValues): FormValues =>
+        Object.fromEntries(Object.entries(record).filter(([name]) => !dropped.includes(name)));
+      setBaseline(without);
+      form.update({ ...form.options, defaultValues: without(form.options.defaultValues ?? {}) });
+      form.baseStore.setState((current) => ({
+        ...current,
+        values: without(current.values),
+        // The derived field meta reuses its last result when each kept entry is the same object, so copyWithout copies them
+        fieldMetaBase: copyWithout(current.fieldMetaBase, dropped),
       }));
     },
     setErrors: (items) => setErrors(items, form),

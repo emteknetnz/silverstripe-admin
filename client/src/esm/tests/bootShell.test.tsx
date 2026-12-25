@@ -207,9 +207,11 @@ test('the library exports bootShell and the names other modules import', async (
     'useFormState',
     'useFormValues',
     'useList',
+    'useLocalListState',
     'useQuery',
     'useQueryClient',
     'useReportDirty',
+    'useUrlListState',
   ]);
   expect(typeof mod.bootShell).toBe('function');
 });

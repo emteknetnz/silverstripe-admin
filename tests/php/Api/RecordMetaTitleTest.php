@@ -74,7 +74,7 @@ class RecordMetaTitleTest extends ApiTestCase
         $this->assertSame('', $this->readMetaTitle('admin/api/framework/members/' . $member->ID));
     }
 
-    public function testListRowHasNoMetaTitle(): void
+    public function testListRowMetaTitleIsItsGetTitle(): void
     {
         $this->createRecord('One', 'R-1');
         $this->createRecord('Two', 'R-2');
@@ -83,8 +83,6 @@ class RecordMetaTitleTest extends ApiTestCase
         $this->assertStatus(200, $response);
         $items = json_decode((string) $response->getBody(), true)['items'];
         $this->assertCount(2, $items);
-        foreach ($items as $item) {
-            $this->assertArrayNotHasKey('title', $item['meta']);
-        }
+        $this->assertSame(['One (R-1)', 'Two (R-2)'], array_column(array_column($items, 'meta'), 'title'));
     }
 }

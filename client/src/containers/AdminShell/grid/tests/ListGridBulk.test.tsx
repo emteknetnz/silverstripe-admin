@@ -139,7 +139,7 @@ test('a bulk action of a list extension gets the checked rows and posts touch', 
   let answered: unknown = null;
   let hasAnswered = false;
   await seed(TOUCH_URL, {
-    updateBulkActions: (actions: Action[], list: unknown) => {
+    updateBulkActions: (actions: Action[], list: unknown, context: { list: string }) => {
       seen.push({ names: actions.map((action) => action.name), list });
       return [
         ...actions,
@@ -149,7 +149,7 @@ test('a bulk action of a list extension gets the checked rows and posts touch', 
           onClick: async (rows: { ID: number }[]) => {
             clicked(rows);
             const { callApi } = await import('../../../../lib/api/api');
-            answered = await callApi('POST', `${RECORDS_PATH}:touch`, {
+            answered = await callApi('POST', `${context.list}:touch`, {
               body: { ids: rows.map((row) => row.ID) },
             });
             hasAnswered = true;

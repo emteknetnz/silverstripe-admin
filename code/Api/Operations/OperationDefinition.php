@@ -16,7 +16,7 @@ class OperationDefinition
     use Injectable;
 
     /**
-     * @param array{name?: string, classes?: string[], can?: string, handler?: string, fields?: string[], needs_body?: bool, collection?: bool, writes_live?: bool, confirm?: string, variant?: string} $config
+     * @param array{name?: string, classes?: string[], can?: string, permission?: string, handler?: string, fields?: string[], needs_body?: bool, collection?: bool, writes_live?: bool, confirm?: string, variant?: string} $config
      * @throws LogicException When the entry is not valid
      */
     public function __construct(private array $config)
@@ -31,7 +31,18 @@ class OperationDefinition
         if (!is_array($config['classes'] ?? null) || !$config['classes']) {
             throw new LogicException("Operation $name declares no classes");
         }
-        if (!is_string($config['can'] ?? null) || $config['can'] === '') {
+        $permission = $config['permission'] ?? null;
+        if ($permission !== null) {
+            if (!is_string($permission) || $permission === '') {
+                throw new LogicException("Operation $name declares a permission that is not a code");
+            }
+            if (isset($config['can'])) {
+                throw new LogicException("Operation $name declares both a permission and a can*() method");
+            }
+            if (!($config['collection'] ?? false)) {
+                throw new LogicException("Operation $name declares a permission but is not a collection operation");
+            }
+        } elseif (!is_string($config['can'] ?? null) || $config['can'] === '') {
             throw new LogicException("Operation $name declares no can*() method");
         }
         $handler = $config['handler'] ?? '';
@@ -57,7 +68,7 @@ class OperationDefinition
             if (!is_string($class) || !is_a($class, DataObject::class, true)) {
                 throw new LogicException("Operation $name names the class " . (is_string($class) ? $class : gettype($class)) . ', which is not a DataObject class');
             }
-            if (!$class::singleton()->hasMethod($config['can'])) {
+            if ($permission === null && !$class::singleton()->hasMethod($config['can'])) {
                 throw new LogicException("Operation $name needs the method {$config['can']}() that $class does not have");
             }
             if ($confirm !== null && !$class::singleton()->hasMethod($confirm)) {
@@ -82,6 +93,14 @@ class OperationDefinition
     public function getCan(): string
     {
         return $this->config['can'];
+    }
+
+    /**
+     * @return string|null The permission code that a collection operation needs in place of a can*() method
+     */
+    public function getPermission(): ?string
+    {
+        return $this->config['permission'] ?? null;
     }
 
     public function getHandler(): string

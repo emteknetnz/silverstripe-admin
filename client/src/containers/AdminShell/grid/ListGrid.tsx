@@ -7,6 +7,7 @@ import { _t, inject } from '../../../lib/i18n';
 import { toErrorMessages, toRowLabel } from './listText';
 import { ListGridRowActions, type RowAction } from './ListGridRowActions';
 import { ListBulkActions, useListPoints, useSelection } from './ListBulk';
+import { useListContext } from './ListContext';
 import { ListTable, toCellText, type Column } from './ListTable';
 import { useList, useUrlListState } from './useList';
 import { ListToolbar } from './ListToolbar';
@@ -38,8 +39,15 @@ export const ListGrid = ({ title, listUrl, columns, editPath, list }: ListGridPr
   const navigate = useNavigate();
   const { data, error } = useList({ listUrl, state, pageSize: PAGE_SIZE });
   const exportPrint = useListExportPrint({ listUrl, title, columns, sort, q });
-  const { toolbarItems, bulkActions } = useListPoints(list.extensions, list, [], exportPrint.items);
   const selection = useSelection(data?.items ?? []);
+  const context = useListContext(listUrl, { q, sort }, selection);
+  const { toolbarItems, bulkActions, rowStart, afterRows } = useListPoints(
+    list.extensions,
+    list,
+    context,
+    [],
+    exportPrint.items,
+  );
 
   useEffect(() => {
     if (pendingFocus.current !== null) {
@@ -176,9 +184,10 @@ export const ListGrid = ({ title, listUrl, columns, editPath, list }: ListGridPr
         canCreate={data.can?.create === true}
         addPath={`${editPath}/new`}
         items={toolbarItems}
+        context={context}
         onSearch={(text) => setState({ offset: 0, q: text })}
       />
-      <ListBulkActions actions={bulkActions} rows={selection.rows} />
+      <ListBulkActions actions={bulkActions} rows={selection.rows} context={context} />
       <ListTable
         title={title}
         columns={columns}
@@ -194,6 +203,7 @@ export const ListGrid = ({ title, listUrl, columns, editPath, list }: ListGridPr
           <ListGridRowActions
             item={item}
             actions={toActions(item)}
+            context={context}
             isConfirming={confirmingId === item.ID}
             registerButton={registerButton}
           />
@@ -209,6 +219,8 @@ export const ListGrid = ({ title, listUrl, columns, editPath, list }: ListGridPr
               }
             : undefined
         }
+        rowStart={rowStart}
+        afterRows={afterRows}
         captionRef={captionRef}
       />
     </div>

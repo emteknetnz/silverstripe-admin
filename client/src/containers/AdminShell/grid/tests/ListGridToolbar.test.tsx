@@ -12,6 +12,7 @@ import {
   RECORDS,
   ROOT,
   addressOf,
+  flush,
   installShell,
   json,
   resetShellDom,
@@ -351,4 +352,19 @@ test('the print CSS shows the print container alone under @media print', () => {
       expect(index).toContain(`@import url('../../containers/AdminShell/grid/${file}');`),
     );
   expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/);
+});
+
+test('Export to CSV reads the list no more', async () => {
+  const { clicked } = installSave();
+  const { calls } = await boot(RECORDS_ROUTE, [], (call) =>
+    isExport(call) ? csvAnswer() : undefined,
+  );
+  await waitForBodyRows();
+  const listReads = () =>
+    calls.filter((call) => call.method === 'GET' && call.pathname === RECORDS_PATH).length;
+  const before = listReads();
+  await userEvent.click(await screen.findByRole('button', { name: 'Export to CSV' }));
+  await waitFor(() => expect(clicked).toHaveLength(1));
+  await flush();
+  expect(listReads()).toBe(before);
 });

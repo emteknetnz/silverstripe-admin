@@ -1,67 +1,45 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { readFixture } from '../../../../contract/tests/readFixture';
-import type { ErrorEnvelope, FormField, PagedList } from '../../../../contract/types';
-import { API_URL, ROOT, json, urlOf } from '../../../../esm/tests/shellHarness';
-import { getFixtureField } from '../../../../fields/tests/fixtureField';
+import { API_URL, ROOT, json } from '../../../../esm/tests/shellHarness';
 import { configureApi } from '../../../../lib/api/api';
 import type { Submission } from '../../../../lib/form/context';
 import { DirtyRegistryProvider } from '../../../../lib/form/dirty';
 import { FormStateProvider } from '../../../../lib/form/FormStateProvider';
 import { useFormState } from '../../../../lib/form/hooks';
-import { RegistryProbe, pathOf } from '../../tests/recordHarness';
-import { RelationGrid } from '../RelationGrid';
-
-const ROWS_FIELD = getFixtureField('Rows', 'form-schema.fields-record-relations').field;
-const READONLY_ROWS = getFixtureField('Rows', 'form-schema.fields-record-relations-readonly').field;
-const ROWS_URL = '/admin/api/admin/fields-records/1/rows';
-const ROWS_LIST = readFixture<PagedList>('paged-list.fields-rows');
-const RECORDED_PAGE_2 = readFixture<PagedList>('paged-list.fields-rows-page-2');
-const TYPES = readFixture<PagedList>('type-list.fields-rows');
-const RECORDED_OK = readFixture<PagedList>('plain-list.fields-rows-batch');
-const RECORDED_422 = readFixture<ErrorEnvelope>('error.fields-rows-batch');
-const RECORDED_NOT_FOUND = readFixture<ErrorEnvelope>('error.fields-row-delete-not-found');
-
-// The recorder numbers the IDs again in each file, so rows of two pages would share names
-const PAGE_2: PagedList = {
-  ...RECORDED_PAGE_2,
-  items: RECORDED_PAGE_2.items.map((item, position) => ({ ...item, ID: 21 + position })),
-};
-const BATCH_OK: PagedList = {
-  ...RECORDED_OK,
-  items: RECORDED_OK.items.map((item, position) => (position === 1 ? { ...item, ID: 21 } : item)),
-};
-const BATCH_422: ErrorEnvelope = {
-  ...RECORDED_422,
-  errors: [
-    { ...RECORDED_422.errors[0], id: 2 },
-    { ...RECORDED_422.errors[1], id: 22 },
-  ],
-};
-const NOT_FOUND_ROW: ErrorEnvelope = {
-  ...RECORDED_NOT_FOUND,
-  errors: [{ ...RECORDED_NOT_FOUND.errors[0], id: 2 }],
-};
-const LIST_101: PagedList = {
-  ...ROWS_LIST,
-  total: 101,
-  items: Array.from({ length: 101 }, (_, index) => ({
-    ...ROWS_LIST.items[0],
-    ID: index + 1,
-    Title: `Row ${index + 1}`,
-  })),
-};
-
-/** A copy of a recorded field whose relation has these keys changed */
-const withRelation = (field: FormField, changes: Record<string, unknown>): FormField => {
-  const relation: unknown = field.data?.relation;
-  if (typeof relation !== 'object' || relation === null) {
-    throw new Error('The recorded field has no relation');
-  }
-  return { ...field, data: { ...field.data, relation: { ...relation, ...changes } } };
-};
+import { RegistryProbe, answerKey } from '../../tests/recordHarness';
+import {
+  BATCH_422,
+  BATCH_OK,
+  LIST_101,
+  NOT_FOUND_ROW,
+  PAGE_2,
+  READONLY_ROWS,
+  ROWS_FIELD,
+  ROWS_LIST,
+  ROWS_URL,
+  bodyRows,
+  discardButton,
+  goTo,
+  isClean,
+  isDirty,
+  numberCell,
+  patches,
+  renderEditable,
+  renderGrid,
+  replaceText,
+  rowsAfterEdit,
+  saveButton,
+  saveRowOneInDialog,
+  shownError,
+  sortedItems,
+  stubEditDialog,
+  stubGrid,
+  stubRemoval,
+  textCell,
+  waitForRows,
+  withRelation,
+} from './batchEditHarness';
 
 beforeEach(() => {
   window.history.replaceState(null, '', '/admin/elsewhere?keep=1');
@@ -73,107 +51,6 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
-
-const renderGrid = (
-  field: FormField,
-  wrap: (grid: React.ReactNode) => React.ReactNode = (g) => g,
-) =>
-  render(
-    <QueryClientProvider
-      client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
-    >
-      {wrap(
-        <RelationGrid
-          {...field}
-          value={undefined}
-          onChange={vi.fn()}
-          onBlur={vi.fn()}
-          message={null}
-          readOnly={field.readOnly}
-          describedBy={undefined}
-        />,
-      )}
-    </QueryClientProvider>,
-  );
-
-const bodyRows = () =>
-  screen.queryAllByRole('row').filter((row) => within(row).queryAllByRole('cell').length > 0);
-
-const waitForRows = (count: number) => waitFor(() => expect(bodyRows()).toHaveLength(count));
-
-type Call = { method: string; path: string; url: string; headers: Headers; body: unknown };
-
-/** Serves the list by offset and records every call; a PATCH gets the given answer */
-const stubGrid = (
-  patchAnswer: () => Response = () => json(200, BATCH_OK),
-  list: (offset: string | null) => PagedList = (offset) => (offset === '20' ? PAGE_2 : ROWS_LIST),
-) => {
-  const calls: Call[] = [];
-  vi.stubGlobal(
-    'fetch',
-    vi.fn<typeof fetch>((input, init) => {
-      const url = urlOf(input);
-      const method = init?.method ?? 'GET';
-      const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
-      calls.push({ method, path: pathOf(url), url, headers: new Headers(init?.headers), body });
-      if (pathOf(url).endsWith('/types')) {
-        return Promise.resolve(json(200, TYPES));
-      }
-      if (method === 'PATCH') {
-        return Promise.resolve(patchAnswer());
-      }
-      return Promise.resolve(json(200, list(new URL(url, 'http://x').searchParams.get('offset'))));
-    }),
-  );
-  return calls;
-};
-
-const patches = (calls: Call[]) =>
-  calls.filter((call) => call.method === 'PATCH' && call.path === ROWS_URL);
-
-const hasItems = (body: unknown): body is { items: { ID: number }[] } =>
-  typeof body === 'object' && body !== null && 'items' in body && Array.isArray(body.items);
-
-const sortedItems = (call: Call): unknown[] => {
-  if (!hasItems(call.body)) {
-    throw new Error('The call has no items');
-  }
-  return [...call.body.items].sort((a, b) => a.ID - b.ID);
-};
-
-const saveButton = () => screen.getByRole('button', { name: 'Save changes' });
-const discardButton = () => screen.getByRole('button', { name: 'Discard changes' });
-const isClean = () => {
-  expect(saveButton().getAttribute('aria-disabled')).toBe('true');
-  expect(saveButton()).toHaveProperty('disabled', false);
-};
-const isDirty = () => {
-  expect(saveButton().getAttribute('aria-disabled')).not.toBe('true');
-  expect(saveButton()).toHaveProperty('disabled', false);
-};
-
-const textCell = (title: string, label: string) =>
-  screen.getByRole('textbox', { name: `${title} ${label}` });
-const numberCell = (title: string, label: string) =>
-  screen.getByRole('spinbutton', { name: `${title} ${label}` });
-
-/** The message the cell shows, or null when the input is not marked invalid */
-const shownError = (input: HTMLElement) =>
-  input.getAttribute('aria-invalid') === 'true'
-    ? (document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent ?? null)
-    : null;
-
-const replaceText = async (input: HTMLElement, text: string) => {
-  await userEvent.clear(input);
-  if (text !== '') {
-    await userEvent.type(input, text);
-  }
-};
-
-const goTo = async (button: 'Next' | 'Previous', count: number) => {
-  await userEvent.click(screen.getByRole('button', { name: button }));
-  await waitForRows(count);
-};
 
 test('an editable grid renders a native input per editable cell, labelled by column and row', async () => {
   const calls = stubGrid();
@@ -246,7 +123,27 @@ test('rows edited on two pages are saved by one PATCH, and the 422 errors and ed
 });
 
 test('a 200 answer makes every row clean with the answer values, and reads the list again', async () => {
-  const calls = stubGrid(() => json(200, BATCH_OK));
+  let isSaved = false;
+  const calls = stubGrid(
+    () => {
+      isSaved = true;
+      return json(200, BATCH_OK);
+    },
+    (offset) => {
+      if (!isSaved) return offset === '20' ? PAGE_2 : ROWS_LIST;
+      return offset === '20'
+        ? {
+            ...PAGE_2,
+            items: PAGE_2.items.map((item) => (item.ID === 21 ? { ...item, Price: 99.5 } : item)),
+          }
+        : {
+            ...ROWS_LIST,
+            items: ROWS_LIST.items.map((item) =>
+              item.ID === 1 ? { ...item, Title: 'Row 1 changed' } : item,
+            ),
+          };
+    },
+  );
   renderGrid(ROWS_FIELD);
   await waitForRows(20);
   await replaceText(textCell('Title', 'Row 1'), 'Row 1 changed');
@@ -429,4 +326,74 @@ test('an editable grid keeps its other row actions', async () => {
     expect(row.getByRole('button', { name })).toBeTruthy();
   }
   expect(row.getByRole('checkbox', { name: 'Row 1' })).toBeTruthy();
+});
+
+test('after the Edit dialog saves a new Title, the batch cell shows it, clean, and Discard keeps it', async () => {
+  const api = stubEditDialog(rowsAfterEdit());
+  await renderEditable();
+  await waitForRows(20);
+  await saveRowOneInDialog(api);
+  expect(await screen.findByRole('textbox', { name: 'Title Row 1 edited' })).toHaveProperty(
+    'value',
+    'Row 1 edited',
+  );
+  isClean();
+  await userEvent.click(discardButton());
+  expect(screen.getByRole('textbox', { name: 'Title Row 1 edited' })).toHaveProperty(
+    'value',
+    'Row 1 edited',
+  );
+  isClean();
+  expect(api.callsTo('PATCH', ROWS_URL)).toHaveLength(0);
+});
+
+test('a dirty cell keeps its edit through the list read after an Edit dialog save', async () => {
+  const api = stubEditDialog(rowsAfterEdit({ 2: { Price: 7 } }));
+  await renderEditable();
+  await waitForRows(20);
+  await replaceText(numberCell('Price', 'Row 2'), '50');
+  await saveRowOneInDialog(api);
+  expect(numberCell('Price', 'Row 2')).toHaveProperty('value', '50');
+  isDirty();
+  await userEvent.click(saveButton());
+  await waitFor(() => expect(api.callsTo('PATCH', ROWS_URL)).toHaveLength(1));
+  expect(sortedItems(api.callsTo('PATCH', ROWS_URL)[0])).toEqual([{ ID: 2, Price: 50 }]);
+});
+
+test('after a dirty row is deleted, Save changes is inactive and a later save sends no removed row', async () => {
+  const api = stubRemoval({});
+  renderGrid(ROWS_FIELD);
+  await waitForRows(20);
+  await replaceText(numberCell('Price', 'Row 1'), '99');
+  isDirty();
+  await userEvent.click(within(bodyRows()[0]).getByRole('button', { name: 'Delete' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Confirm delete' }));
+  await waitForRows(19);
+  await waitFor(isClean);
+  await replaceText(textCell('Title', 'Row 2'), 'Edited 2');
+  await userEvent.click(saveButton());
+  await waitFor(() => expect(api.callsTo('PATCH', ROWS_URL)).toHaveLength(1));
+  expect(api.callsTo('DELETE', `${ROWS_URL}/1`)).toHaveLength(1);
+  expect(api.calls.filter((call) => call.method === 'DELETE')).toHaveLength(1);
+  expect(sortedItems(api.callsTo('PATCH', ROWS_URL)[0])).toEqual([{ ID: 2, Title: 'Edited 2' }]);
+});
+
+test('a bulk delete drops the fields of the removed rows only', async () => {
+  const api = stubRemoval({
+    [answerKey('DELETE', `${ROWS_URL}/2`)]: () => json(404, NOT_FOUND_ROW),
+  });
+  renderGrid(ROWS_FIELD);
+  await waitForRows(20);
+  await replaceText(numberCell('Price', 'Row 1'), '99');
+  await replaceText(numberCell('Price', 'Row 2'), '98');
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Row 1' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Row 2' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Confirm delete selected' }));
+  await waitForRows(19);
+  expect(numberCell('Price', 'Row 2')).toHaveProperty('value', '98');
+  isDirty();
+  await userEvent.click(saveButton());
+  await waitFor(() => expect(api.callsTo('PATCH', ROWS_URL)).toHaveLength(1));
+  expect(sortedItems(api.callsTo('PATCH', ROWS_URL)[0])).toEqual([{ ID: 2, Price: 98 }]);
 });

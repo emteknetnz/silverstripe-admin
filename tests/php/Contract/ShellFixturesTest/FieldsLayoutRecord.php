@@ -27,19 +27,4 @@ class FieldsLayoutRecord extends DataObject implements TestOnly
             Tab::create('Main', TextField::create('Title'), FieldsLayoutField::create('Area'))
         ));
     }
-
-    public function canView($member = null)
-    {
-        return parent::canView($member);
-    }
-
-    public function canEdit($member = null)
-    {
-        return parent::canEdit($member);
-    }
-
-    public function canDelete($member = null)
-    {
-        return parent::canDelete($member);
-    }
 }

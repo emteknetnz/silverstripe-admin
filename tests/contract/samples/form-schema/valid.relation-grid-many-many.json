@@ -1,0 +1,81 @@
+{
+  "schema": {
+    "name": "ApiForm_fields-records_1",
+    "id": "ApiForm_fields-records_1",
+    "action": "/admin/api/admin/fields-records/1",
+    "method": "POST",
+    "attributes": {
+      "id": "ApiForm_fields-records_1",
+      "method": "POST"
+    },
+    "fields": [
+      {
+        "name": "Tags",
+        "id": "ApiForm_fields-records_1_Tags",
+        "type": "text",
+        "schemaType": "Structural",
+        "component": "RelationGrid",
+        "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\RelationGridField",
+        "holderId": "ApiForm_fields-records_1_Tags_Holder",
+        "title": "Tags",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "source": null,
+        "extraClass": "",
+        "readOnly": false,
+        "disabled": false,
+        "autoFocus": false,
+        "attributes": {},
+        "data": {
+          "relation": {
+            "name": "Tags",
+            "title": "Tags",
+            "kind": "many_many",
+            "list": "/admin/api/admin/fields-records/1/tags",
+            "resource": "admin/fields-tags",
+            "columns": [
+              {
+                "name": "Title",
+                "title": "Title",
+                "sortable": true
+              }
+            ],
+            "sort": null,
+            "canCreate": false,
+            "canLink": true,
+            "remove": "unlink",
+            "readOnly": false,
+            "bulk": ["remove"],
+            "extensions": [],
+            "editable": [],
+            "foreignKey": null
+          }
+        }
+      }
+    ],
+    "actions": [],
+    "data": {
+      "recordId": 1
+    }
+  },
+  "state": {
+    "id": "ApiForm_fields-records_1",
+    "fields": [
+      {
+        "id": "ApiForm_fields-records_1_Tags",
+        "name": "Tags",
+        "value": null,
+        "message": null,
+        "data": {}
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  },
+  "etag": "\"5f2c9a\"",
+  "meta": {
+    "extensions": [],
+    "slots": {}
+  }
+}

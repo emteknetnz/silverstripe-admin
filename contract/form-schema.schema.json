@@ -107,46 +107,34 @@
         "disabled": { "type": "boolean" },
         "autoFocus": { "type": "boolean" },
         "attributes": { "type": "object" },
-        "data": { "type": "object" },
+        "data": {
+          "type": "object",
+          "properties": { "helper": { "$ref": "#/$defs/helper" } }
+        },
         "titleTip": { "$ref": "#/$defs/titleTip" },
         "children": {
           "type": "array",
           "items": { "$ref": "#/$defs/formField" }
         }
       },
-      "if": {
-        "properties": { "component": { "const": "RelationGrid" } },
-        "required": ["component"]
-      },
-      "then": {
-        "properties": {
-          "data": {
-            "type": "object",
-            "properties": { "relation": { "$ref": "#/$defs/relation" } },
-            "required": ["relation"]
-          }
-        }
-      },
-      "else": {
-        "if": {
-          "properties": { "component": { "const": "PasswordField" } },
-          "required": ["component"]
-        },
-        "then": {
-          "properties": {
-            "data": {
-              "type": "object",
-              "properties": {
-                "password": {
-                  "type": "object",
-                  "properties": { "operation": { "enum": ["change-password", "set-password"] } },
-                  "required": ["operation"]
-                },
-                "helper": { "type": "object" }
+      "dependentSchemas": {
+        "component": {
+          "allOf": [
+            {
+              "if": {
+                "properties": { "component": { "const": "RelationGrid" } },
+                "required": ["component"]
               },
-              "required": ["password", "helper"]
+              "then": { "properties": { "data": { "$ref": "#/$defs/relationData" } } }
+            },
+            {
+              "if": {
+                "properties": { "component": { "const": "PasswordField" } },
+                "required": ["component"]
+              },
+              "then": { "properties": { "data": { "$ref": "#/$defs/passwordData" } } }
             }
-          }
+          ]
         }
       },
       "required": [
@@ -209,7 +197,8 @@
         "readOnly": { "type": "boolean" },
         "bulk": { "type": "array", "items": { "type": "string" } },
         "extensions": { "type": "array", "items": { "type": "string" } },
-        "editable": { "type": "array", "items": { "$ref": "#/$defs/relationEditable" } }
+        "editable": { "type": "array", "items": { "$ref": "#/$defs/relationEditable" } },
+        "foreignKey": { "type": ["string", "null"] }
       },
       "required": [
         "name",
@@ -225,8 +214,51 @@
         "readOnly",
         "bulk",
         "extensions",
-        "editable"
+        "editable",
+        "foreignKey"
       ],
+      "additionalProperties": false
+    },
+    "relationData": {
+      "title": "RelationData",
+      "type": "object",
+      "properties": { "relation": { "$ref": "#/$defs/relation" } },
+      "required": ["relation"]
+    },
+    "helper": {
+      "title": "Helper",
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["url-segment", "password", "segment"] },
+        "operation": { "type": "string" },
+        "resource": { "type": "string" },
+        "id": { "type": ["string", "integer"] },
+        "parent": { "type": ["string", "integer"] }
+      },
+      "required": ["kind", "operation"],
+      "additionalProperties": false
+    },
+    "passwordData": {
+      "title": "PasswordData",
+      "type": "object",
+      "properties": {
+        "password": {
+          "type": "object",
+          "properties": { "operation": { "enum": ["change-password", "set-password"] } },
+          "required": ["operation"],
+          "additionalProperties": false
+        },
+        "helper": {
+          "type": "object",
+          "properties": {
+            "kind": { "const": "password" },
+            "operation": { "const": "password-strength" }
+          },
+          "required": ["kind", "operation"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["password", "helper"],
       "additionalProperties": false
     },
     "formMessage": {

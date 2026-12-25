@@ -13,6 +13,7 @@ use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObject;
+use SilverStripe\ORM\DataQuery;
 use SilverStripe\ORM\FieldType\DBString;
 use SilverStripe\Security\Member;
 use SilverStripe\Versioned\Versioned;
@@ -345,6 +346,14 @@ class RecordLister
                 );
             }
             $order[$name] = str_starts_with($item, '-') ? 'DESC' : 'ASC';
+        }
+        // A list with no sort and no order of its own keeps the order the query already has: the class's default_sort
+        if (!$order) {
+            // A last sort on ID keeps pages stable
+            return $list->alterDataQuery(function (DataQuery $query, DataList $list) {
+                $list->applyRelation('ID', $column, true);
+                $query->sort($column, 'ASC', false);
+            });
         }
         // A last sort on ID keeps pages stable
         $order['ID'] ??= 'ASC';

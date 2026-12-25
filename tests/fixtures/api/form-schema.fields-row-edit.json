@@ -215,7 +215,8 @@
                     ]
                   }
                 },
-                "fieldClass": "SilverStripe\\Forms\\SearchableDropdownField"
+                "fieldClass": "SilverStripe\\Forms\\SearchableDropdownField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/UnsupportedField.js?h=000000000000"
               }
             ],
             "fieldClass": "SilverStripe\\Forms\\Tab"

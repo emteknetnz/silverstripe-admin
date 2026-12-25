@@ -4,7 +4,9 @@ namespace SilverStripe\Admin;
 
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
+use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Manifest\ModuleResourceLoader;
+use SilverStripe\Security\Security;
 use stdClass;
 
 /**
@@ -30,6 +32,41 @@ class AdminShellController extends AdminController
     {
         $request->match('$*', true);
         return ['rule' => '$*', 'action' => 'index'];
+    }
+
+    protected function init()
+    {
+        parent::init();
+        if ($this->getResponse()->isFinished() || $this->canViewRequestedSection()) {
+            return;
+        }
+        $message = _t(AdminController::class . '.PERMALREADY', "I'm sorry, but you can't access that part of the CMS.");
+        Security::permissionFailure($this, ['default' => $message, 'alreadyLoggedIn' => $message, 'logInAgain' => $message]);
+    }
+
+    /**
+     * False when the first path segment is the url_segment of a LeftAndMain section on the menu that the user may not view
+     */
+    private function canViewRequestedSection(): bool
+    {
+        $request = $this->getRequest();
+        $segment = explode('/', trim($request->remaining(), '/'))[0];
+        if ($segment === '') {
+            return true;
+        }
+        foreach (CMSMenu::get_menu_items() as $menuItem) {
+            $class = $menuItem->controller;
+            if ($class === null || !is_subclass_of($class, LeftAndMain::class)) {
+                continue;
+            }
+            if (Config::forClass($class)->get('url_segment') !== $segment) {
+                continue;
+            }
+            $section = singleton($class);
+            $section->setRequest($request);
+            return (bool) $section->canView();
+        }
+        return true;
     }
 
     public function index(): string

@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type MutableRefObject,
+  type ReactNode,
+} from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { LightItem, RelationEditable } from '../../../contract/types';
 import { ApiError, callApi } from '../../../lib/api/api';
@@ -7,6 +15,7 @@ import { FormStateProvider } from '../../../lib/form/FormStateProvider';
 import { useField, useFormState, useFormValues } from '../../../lib/form/hooks';
 import type { FormValues } from '../../../lib/form/context';
 import { _t, inject } from '../../../lib/i18n';
+import { useToasts } from '../../ToastsContainer/ToastsContainer';
 import { toErrorMessages, toRowLabel } from './listText';
 import { toCellText, type Column } from './ListTable';
 
@@ -20,6 +29,10 @@ type EditorProps = {
   columns: Column[];
   editable: RelationEditable[];
   items: LightItem[];
+  /** The editor sets it to the function that drops the fields of rows that were removed or unlinked */
+  forgetRows: MutableRefObject<(ids: number[]) => void>;
+  /** Sets the text of the grid's status element */
+  onStatus: (text: string) => void;
   children: (renderCell: CellRenderer) => ReactNode;
 };
 
@@ -98,23 +111,67 @@ const EditableCell = ({
   );
 };
 
-const EditorBody = ({ list, columns, editable, items, children }: EditorProps) => {
-  const { isDirty, dirtyNames, errors, reset, setErrors, mergeDefaults } = useFormState();
+const EditorBody = ({
+  list,
+  columns,
+  editable,
+  items,
+  forgetRows,
+  onStatus,
+  children,
+}: EditorProps) => {
+  const { isDirty, dirtyNames, errors, reset, setErrors, mergeDefaults, removeFields } =
+    useFormState();
   const values = useFormValues();
   const queryClient = useQueryClient();
+  const { toast } = useToasts();
   useReportDirty(`relation-grid:${list}`, isDirty);
   // The saved values of every row loaded so far, which Discard goes back to, and the label of each row
   const baseline = useRef<FormValues>({});
   const labels = useRef(new Map<number, string>());
   const [messages, setMessages] = useState<string[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [isFocusPending, setIsFocusPending] = useState(false);
+  const saveRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const defaults = toDefaults(items, editable);
     items.forEach((item) => labels.current.set(item.ID, toRowLabel(item, columns)));
-    baseline.current = { ...defaults, ...baseline.current };
+    // A dirty cell keeps the saved value it has, and a clean one follows the list, as mergeDefaults does
+    const followed = Object.fromEntries(
+      Object.entries(defaults).filter(
+        ([name]) => !dirtyNames.includes(name) || !(name in baseline.current),
+      ),
+    );
+    baseline.current = { ...baseline.current, ...followed };
     mergeDefaults(defaults);
-  }, [items, editable, columns, mergeDefaults]);
+  }, [items, editable, columns, dirtyNames, mergeDefaults]);
+
+  useEffect(() => {
+    forgetRows.current = (ids) => {
+      const names = ids.flatMap((id) => editable.map(({ name }) => toFieldName(id, name)));
+      baseline.current = Object.fromEntries(
+        Object.entries(baseline.current).filter(([name]) => !names.includes(name)),
+      );
+      removeFields(names);
+    };
+  }, [forgetRows, editable, removeFields]);
+
+  // A cell's error shows a render after the save, so each render looks until the invalid cell exists
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!isFocusPending) {
+      return;
+    }
+    const firstInvalid = saveRef.current
+      ?.closest('.relation-grid')
+      ?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    if (firstInvalid) {
+      firstInvalid.focus();
+      onStatus(_t('Admin.FIELD_ERRORS', 'Some fields need attention.'));
+      setIsFocusPending(false);
+    }
+  });
 
   const toLabel = (id: number) =>
     labels.current.get(id) ?? inject(_t('ListGrid.ITEM', 'Item {id}'), { id: String(id) });
@@ -126,6 +183,7 @@ const EditorBody = ({ list, columns, editable, items, children }: EditorProps) =
       setMessages([_t('RelationGrid.TOO_MANY_ROWS', 'Save at most 100 changed rows at a time')]);
       return;
     }
+    onStatus('');
     setIsSaving(true);
     try {
       const answer = await callApi<{ items: LightItem[] }>('PATCH', list, {
@@ -133,22 +191,25 @@ const EditorBody = ({ list, columns, editable, items, children }: EditorProps) =
       });
       baseline.current = { ...baseline.current, ...toDefaults(answer?.items ?? [], editable) };
       reset(baseline.current);
+      toast({ text: _t('Admin.SAVED', 'Saved') });
       await queryClient.invalidateQueries({ queryKey: ['list', list] });
     } catch (failure) {
       if (!(failure instanceof Error)) {
         throw failure;
       }
-      const items = failure instanceof ApiError ? failure.errors : [];
-      if (items.length === 0) {
+      const failed = failure instanceof ApiError ? failure.errors : [];
+      if (failed.length === 0) {
         setMessages(toErrorMessages(failure));
       } else {
         // A cell error is named after its row; an error with no field goes to the alert
-        const cellErrors = items.filter((item) => item.field !== undefined);
+        const cellErrors = failed.filter((item) => item.field !== undefined);
         setErrors(
           cellErrors.map((item) => ({ ...item, field: toFieldName(item.id, item.field ?? '') })),
         );
+        // Only an error in a row of the page shown has a cell to focus
+        setIsFocusPending(cellErrors.some(({ id }) => items.some((row) => row.ID === id)));
         setMessages(
-          items
+          failed
             .filter((item) => item.field === undefined)
             .map((item) =>
               inject(_t('RelationGrid.BULK_FAILED_ROW', '{label}: {message}'), {
@@ -186,6 +247,7 @@ const EditorBody = ({ list, columns, editable, items, children }: EditorProps) =
     <>
       <div className="relation-grid__editor-actions">
         <button
+          ref={saveRef}
           type="button"
           className="btn btn-primary"
           aria-disabled={!isDirty || isSaving}

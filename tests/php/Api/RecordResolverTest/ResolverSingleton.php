@@ -28,14 +28,4 @@ class ResolverSingleton extends DataObject implements TestOnly
     {
         return Permission::checkMember($member, 'CMS_ACCESS_CMSMain');
     }
-
-    public function canEdit($member = null)
-    {
-        return parent::canEdit($member);
-    }
-
-    public function canDelete($member = null)
-    {
-        return parent::canDelete($member);
-    }
 }

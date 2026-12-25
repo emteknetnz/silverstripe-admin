@@ -5,6 +5,7 @@ import { callApi, getApiUrl } from '../../../lib/api/api';
 import type { FieldProps } from '../../../fields/types';
 import { _t, inject } from '../../../lib/i18n';
 import { RelationAdd, RelationEditDialog } from './RelationDialogs';
+import { useListContext } from './ListContext';
 import { ListGridRowActions, type RowAction } from './ListGridRowActions';
 import {
   ListBulkActions,
@@ -17,6 +18,7 @@ import { ListTable } from './ListTable';
 import { ListSearch, toPlaceholders, UnsupportedMarkers } from './ListToolbar';
 import { RelationGridEditor, type CellRenderer } from './RelationGridEditor';
 import { RelationLink } from './RelationLink';
+import { useBulkRemove } from './useBulkRemove';
 import relationEditorSupport from './relation-editor-support.json';
 import { toErrorMessages, toRowLabel } from './listText';
 import { useList, useLocalListState } from './useList';
@@ -64,6 +66,8 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
   const [status, setStatus] = useState('');
   const [removeErrors, setRemoveErrors] = useState<string[]>([]);
   const captionRef = useRef<HTMLElement>(null);
+  // The editor's function that drops the editable fields of rows that are gone
+  const forgetRows = useRef<(ids: number[]) => void>(() => undefined);
   const buttonRefs = useRef(new Map<string, HTMLButtonElement>());
   const pendingFocus = useRef<string | null>(null);
   // The moved row's button to focus once the list has been read again
@@ -88,7 +92,8 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
 
   const removal = useMutation({
     mutationFn: ({ ID }: { ID: number; label: string }) => callApi('DELETE', `${list}/${ID}`),
-    onSuccess: async (_body, { label }) => {
+    onSuccess: async (_body, { ID, label }) => {
+      forgetRows.current([ID]);
       setConfirmingId(null);
       captionRef.current?.focus();
       setStatus(
@@ -112,59 +117,30 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
     onError: (failure) => setRemoveErrors(toErrorMessages(failure)),
   });
 
-  const removeRows = async (rows: readonly LightItem[]) => {
-    setRemoveErrors([]);
-    const results = await Promise.allSettled(
-      rows.map((item) => callApi('DELETE', `${list}/${item.ID}`)),
-    );
-    const failures: string[] = [];
-    results.forEach((result, index) => {
-      if (result.status === 'rejected') {
-        const [message] = toErrorMessages(
-          result.reason instanceof Error ? result.reason : new Error(String(result.reason)),
-        );
-        failures.push(
-          inject(_t('RelationGrid.BULK_FAILED_ROW', '{label}: {message}'), {
-            label: toRowLabel(rows[index], columns),
-            message,
-          }),
-        );
-      }
-    });
-    const removed = rows.length - failures.length;
-    setRemoveErrors(failures);
-    // When every row failed, the selection stays so the focused button stays enabled
-    if (removed > 0) selection.clear();
-    await queryClient.invalidateQueries({ queryKey: ['list', list] });
-    if (removed > 0) {
-      captionRef.current?.focus();
-      setStatus(
-        inject(
-          remove === 'unlink'
-            ? _t('RelationGrid.BULK_UNLINKED', 'Unlinked {count} items')
-            : _t('RelationGrid.BULK_DELETED', 'Deleted {count} items'),
-          { count: String(removed) },
-        ),
-      );
-    }
-  };
+  const context = useListContext(list, { q, sort }, selection);
+
+  const bulkRemove = useBulkRemove({
+    list,
+    columns,
+    remove,
+    forgetRows,
+    clearSelection: selection.clear,
+    captionRef,
+    pendingFocusRef: pendingFocus,
+    setStatus,
+    setRemoveErrors,
+    selectedCount: selection.rows.length,
+  });
 
   // A read-only grid shows no selection control, so no extension adds a bulk action either
   const coreBulkActions: ListBulkAction[] =
-    bulk.includes('remove') && !readOnly
-      ? [
-          {
-            name: 'remove',
-            label:
-              remove === 'unlink'
-                ? _t('RelationGrid.UNLINK_SELECTED', 'Unlink selected')
-                : _t('RelationGrid.DELETE_SELECTED', 'Delete selected'),
-            onClick: (rows) => void removeRows(rows),
-          },
-        ]
-      : [];
-  const points = useListPoints(extensions, relation, coreBulkActions);
-  const bulkActions = readOnly ? [] : points.bulkActions;
+    bulk.includes('remove') && !readOnly ? [bulkRemove.coreAction] : [];
+  const points = useListPoints(extensions, relation, context, coreBulkActions, [], !readOnly);
+  const bulkActions = readOnly
+    ? []
+    : bulkRemove.isAsking
+      ? bulkRemove.askActions
+      : points.bulkActions;
 
   const invalidateList = () => {
     void queryClient.invalidateQueries({ queryKey: ['list', list] }, { cancelRefetch: false });
@@ -283,6 +259,7 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
           <ListGridRowActions
             item={item}
             actions={toActions(item, index)}
+            context={context}
             isConfirming={confirmingId === item.ID}
             registerButton={registerButton}
           />
@@ -299,6 +276,8 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
             }
           : undefined
       }
+      rowStart={points.rowStart}
+      afterRows={points.afterRows}
       captionRef={captionRef}
       renderCell={renderCell}
     />
@@ -320,10 +299,24 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
       {!error && data && (
         <>
           <div className="list-screen__toolbar">
-            <ListSearch q={q} onSearch={(text) => setState({ offset: 0, q: text })} />
+            <ListSearch
+              hasPlaceholder
+              q={q}
+              onSearch={(text) => setState({ offset: 0, q: text })}
+            />
             {canCreate && !readOnly && <RelationAdd relation={relation} onSaved={invalidateList} />}
-            {canLink && !readOnly && <RelationLink relation={relation} onLinked={invalidateList} />}
-            <ListToolbarItems items={points.toolbarItems} />
+            {canLink && !readOnly && (
+              <RelationLink
+                relation={relation}
+                linkedIds={data.items.map(({ ID }) => ID)}
+                onLinked={(label) => {
+                  invalidateList();
+                  captionRef.current?.focus();
+                  setStatus(inject(_t('RelationGrid.LINKED', 'Linked {label}'), { label }));
+                }}
+              />
+            )}
+            <ListToolbarItems items={points.toolbarItems} context={context} />
             <UnsupportedMarkers names={placeholders} />
           </div>
           {removeErrors.length > 0 && (
@@ -333,13 +326,20 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
               ))}
             </div>
           )}
-          <ListBulkActions actions={bulkActions} rows={selection.rows} />
+          <ListBulkActions
+            actions={bulkActions}
+            rows={selection.rows}
+            context={context}
+            registerButton={(name, element) => registerButton(`bulk:${name}`, element)}
+          />
           {editable.length > 0 && !readOnly ? (
             <RelationGridEditor
               list={list}
               columns={columns}
               editable={editable}
               items={data.items}
+              forgetRows={forgetRows}
+              onStatus={setStatus}
             >
               {(renderCell) => table(data, renderCell)}
             </RelationGridEditor>
@@ -352,6 +352,7 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
         <RelationEditDialog
           recordUrl={`${getApiUrl()}/${resource}/${editing.id}`}
           label={editing.label}
+          omitFieldName={relation.foreignKey}
           onClose={closeEdit}
           onSaved={() => {
             invalidateList();

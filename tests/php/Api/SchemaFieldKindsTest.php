@@ -368,6 +368,7 @@ class SchemaFieldKindsTest extends ApiTestCase
                 'bulk' => ['remove'],
                 'extensions' => [],
                 'editable' => [],
+                'foreignKey' => 'RecordID',
             ],
             'LinkedTags' => [
                 'name' => 'LinkedTags',
@@ -384,6 +385,7 @@ class SchemaFieldKindsTest extends ApiTestCase
                 'bulk' => ['remove'],
                 'extensions' => [],
                 'editable' => [],
+                'foreignKey' => null,
             ],
             'Favourites' => [
                 'name' => 'Favourites',
@@ -400,6 +402,7 @@ class SchemaFieldKindsTest extends ApiTestCase
                 'bulk' => ['remove'],
                 'extensions' => [],
                 'editable' => [],
+                'foreignKey' => null,
             ],
         ];
         foreach ($expected as $name => $relation) {

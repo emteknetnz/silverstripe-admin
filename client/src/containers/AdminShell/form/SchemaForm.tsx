@@ -10,7 +10,12 @@ import { isStructural } from './recordValues';
 
 export type SchemaFormProps = { schema: FormSchemaAnswer; importer?: Importer; record?: string };
 
-type RenderProps = { states: FieldState[]; importer?: Importer; record?: string };
+type RenderProps = {
+  formId: string;
+  states: FieldState[];
+  importer?: Importer;
+  record?: string;
+};
 
 const toText = (text: FormField['title']): string | null =>
   typeof text === 'string' ? text : null;
@@ -117,6 +122,8 @@ const LeafField = (props: RenderProps & { field: FormField }) => {
 
 const TabSet = ({ tabs, ...rest }: RenderProps & { tabs: FormField[] }) => {
   const [active, setActive] = useState(0);
+  // The form's ID prefixes the tab IDs, as it does the field IDs, so two forms on a page share none
+  const prefix = `${rest.formId}_`;
   return (
     <div className="schema-form__tabs">
       <div role="tablist" className="nav nav-tabs">
@@ -125,9 +132,9 @@ const TabSet = ({ tabs, ...rest }: RenderProps & { tabs: FormField[] }) => {
             key={tab.id}
             type="button"
             role="tab"
-            id={`${tab.id}-tab`}
+            id={`${prefix}${tab.id}-tab`}
             aria-selected={index === active}
-            aria-controls={`${tab.id}-panel`}
+            aria-controls={`${prefix}${tab.id}-panel`}
             className={`nav-link${index === active ? ' active' : ''}`}
             onClick={() => setActive(index)}
           >
@@ -139,8 +146,8 @@ const TabSet = ({ tabs, ...rest }: RenderProps & { tabs: FormField[] }) => {
         <div
           key={tab.id}
           role="tabpanel"
-          id={`${tab.id}-panel`}
-          aria-labelledby={`${tab.id}-tab`}
+          id={`${prefix}${tab.id}-panel`}
+          aria-labelledby={`${prefix}${tab.id}-tab`}
           hidden={index !== active}
         >
           <Fields fields={tab.children ?? []} {...rest} />
@@ -178,7 +185,13 @@ export const SchemaForm = ({ schema, importer, record }: SchemaFormProps) => {
       {schema.state.messages.map((message, index) => (
         <FormAlert key={index} type={message.type} value={message.value} />
       ))}
-      <Fields fields={schema.schema.fields} states={states} importer={importer} record={record} />
+      <Fields
+        fields={schema.schema.fields}
+        formId={schema.schema.id}
+        states={states}
+        importer={importer}
+        record={record}
+      />
       {schema.schema.actions.map((action) => (
         <button
           key={action.name}

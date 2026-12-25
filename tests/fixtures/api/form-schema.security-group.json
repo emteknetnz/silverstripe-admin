@@ -207,7 +207,8 @@
                       "remove"
                     ],
                     "extensions": [],
-                    "editable": []
+                    "editable": [],
+                    "foreignKey": null
                   }
                 },
                 "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\RelationGridField",
@@ -252,7 +253,7 @@
                 "schemaType": "MultiSelect",
                 "component": "CheckboxSetField",
                 "holderId": "Form_ApiForm_groups_1_Permissions_Holder",
-                "title": null,
+                "title": "Permissions",
                 "source": null,
                 "extraClass": "permissioncodes form-group--no-label",
                 "description": null,
@@ -330,7 +331,7 @@
                 "schemaType": "MultiSelect",
                 "component": "ListboxField",
                 "holderId": "Form_ApiForm_groups_1_Roles_Holder",
-                "title": null,
+                "title": "Roles",
                 "source": null,
                 "extraClass": "listbox ss-listbox-field form-group--no-label",
                 "description": null,

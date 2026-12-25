@@ -256,10 +256,19 @@ export interface FormField {
     [k: string]: unknown;
   };
   data: {
+    helper?: Helper;
     [k: string]: unknown;
   };
   titleTip?: TitleTip;
   children?: FormField[];
+}
+
+export interface Helper {
+  kind: 'url-segment' | 'password' | 'segment';
+  operation: string;
+  resource?: string;
+  id?: string | number;
+  parent?: string | number;
 }
 
 export interface TitleTip {
@@ -333,6 +342,22 @@ export interface Relation {
   bulk: string[];
   extensions: string[];
   editable: RelationEditable[];
+  foreignKey: string | null;
+}
+
+export interface RelationData {
+  relation: Relation;
+  [k: string]: unknown;
+}
+
+export interface PasswordData {
+  password: {
+    operation: 'change-password' | 'set-password';
+  };
+  helper: {
+    kind: 'password';
+    operation: 'password-strength';
+  };
 }
 
 export interface FormValues {

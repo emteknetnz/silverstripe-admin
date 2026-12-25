@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { _t, inject } from '../../../lib/i18n';
 import { ListToolbarItems, type ListToolbarItem } from './ListBulk';
+import type { ListContext } from './ListContext';
 import recordEditorSupport from './record-editor-support.json';
 
 /** The components of a support map that are placeholders */
@@ -29,9 +30,11 @@ export type ListSearchProps = {
   /** The search text in the list state */
   q: string;
   onSearch: (text: string) => void;
+  /** Shows the label text in the empty box too, for a toolbar with a second box */
+  hasPlaceholder?: boolean;
 };
 
-export const ListSearch = ({ q, onSearch }: ListSearchProps) => {
+export const ListSearch = ({ q, onSearch, hasPlaceholder = false }: ListSearchProps) => {
   const [text, setText] = useState(q);
 
   const submitSearch = (event: FormEvent) => {
@@ -44,6 +47,7 @@ export const ListSearch = ({ q, onSearch }: ListSearchProps) => {
       <input
         type="search"
         aria-label={_t('Admin.SEARCH', 'Search')}
+        placeholder={hasPlaceholder ? _t('Admin.SEARCH', 'Search') : undefined}
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
@@ -59,9 +63,17 @@ export type ListToolbarProps = ListSearchProps & {
   addPath: string;
   /** The items of `updateListToolbar`, after the search form and Add */
   items: ListToolbarItem[];
+  context: ListContext;
 };
 
-export const ListToolbar = ({ q, canCreate, addPath, items, onSearch }: ListToolbarProps) => (
+export const ListToolbar = ({
+  q,
+  canCreate,
+  addPath,
+  items,
+  context,
+  onSearch,
+}: ListToolbarProps) => (
   <div className="list-screen__toolbar">
     <ListSearch q={q} onSearch={onSearch} />
     {canCreate && (
@@ -69,7 +81,7 @@ export const ListToolbar = ({ q, canCreate, addPath, items, onSearch }: ListTool
         {_t('Admin.LIST_ADD', 'Add')}
       </Link>
     )}
-    <ListToolbarItems items={items} />
+    <ListToolbarItems items={items} context={context} />
     <UnsupportedMarkers names={placeholders} />
   </div>
 );

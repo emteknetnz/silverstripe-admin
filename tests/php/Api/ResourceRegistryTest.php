@@ -13,13 +13,10 @@ use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestCategory;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestChild;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestDefaultCreate;
-use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestDefaultDelete;
-use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestDefaultEdit;
-use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestDefaultView;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestDeniedPassword;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestGrandchild;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestHTMLWidget;
-use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestHiddenBase;
+use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestInheritedCan;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestItemHandler;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestListHandler;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestOtherListHandler;
@@ -644,51 +641,24 @@ class ResourceRegistryTest extends SapphireTest
         $this->assertSame(['jig-seg/w1-x'], array_keys(ModuleRouteRegistry::singleton()->getResourceHandlers()));
     }
 
-    public static function provideDefaultCanMethodStopsTheRegistry(): array
+    /**
+     * @useDatabase
+     */
+    public function testServedClassWithDefaultCanMethodsLoadsAndFailsClosed(): void
     {
-        return [
-            'canView' => [
-                'className' => RegistryTestDefaultView::class,
-                'method' => 'canView',
-                'others' => ['canEdit', 'canDelete'],
-            ],
-            'canEdit' => [
-                'className' => RegistryTestDefaultEdit::class,
-                'method' => 'canEdit',
-                'others' => ['canView', 'canDelete'],
-            ],
-            'canDelete' => [
-                'className' => RegistryTestDefaultDelete::class,
-                'method' => 'canDelete',
-                'others' => ['canView', 'canEdit'],
-            ],
-        ];
-    }
-
-    #[DataProvider('provideDefaultCanMethodStopsTheRegistry')]
-    public function testDefaultCanMethodStopsTheRegistry(string $className, string $method, array $others): void
-    {
-        $this->setServedClasses([['class' => $className]]);
-        try {
-            ResourceRegistry::singleton()->getServedClasses();
-        } catch (LogicException $e) {
-            $this->assertStringContainsString($className, $e->getMessage());
-            $this->assertStringContainsString($method, $e->getMessage());
-            foreach ($others as $other) {
-                $this->assertStringNotContainsString($other, $e->getMessage());
-            }
-            return;
-        }
-        $this->fail('Expected a LogicException');
-    }
-
-    public function testHiddenEntryClassIsChecked(): void
-    {
-        $this->setServedClasses([['class' => RegistryTestHiddenBase::class]]);
-        $this->assertLogicExceptionContaining(
-            fn() => ResourceRegistry::singleton()->getServedClasses(),
-            [RegistryTestHiddenBase::class, 'canView']
-        );
+        $this->setServedClasses([['class' => RegistryTestInheritedCan::class]]);
+        $editor = $this->createMemberWithPermission('CMS_ACCESS_CMSMain');
+        $admin = $this->createMemberWithPermission('ADMIN');
+        $record = RegistryTestInheritedCan::create(['Title' => 'One']);
+        $registry = ResourceRegistry::singleton();
+        $this->assertCount(1, $registry->getServedClasses());
+        $this->assertSame(RegistryTestInheritedCan::class, $registry->findForClass(RegistryTestInheritedCan::class)->getClassName());
+        $this->assertFalse($record->canView($editor));
+        $this->assertFalse($record->canEdit($editor));
+        $this->assertFalse($record->canDelete($editor));
+        $this->assertTrue($record->canView($admin));
+        $this->assertTrue($record->canEdit($admin));
+        $this->assertTrue($record->canDelete($admin));
     }
 
     public function testDefaultCanCreateLoads(): void

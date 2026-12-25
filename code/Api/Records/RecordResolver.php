@@ -57,11 +57,12 @@ class RecordResolver
     }
 
     /**
-     * The entry of a list address, for the user who may view its collection.
+     * The entry of a list address, for the user who may view its collection. A collection operation that declares a
+     * permission code passes false and leaves the check to that code.
      *
      * @throws ApiException
      */
-    public function resolveCollection(HTTPRequest $request, string $module, string $resource): ServedClass
+    public function resolveCollection(HTTPRequest $request, string $module, string $resource, bool $checkView = true): ServedClass
     {
         $member = Security::getCurrentUser();
         if (!$member) {
@@ -76,11 +77,21 @@ class RecordResolver
         if (!$entry || $entry->isContextOnly()) {
             throw $this->createNotFound();
         }
-        if (!$entry->canViewCollection($member)) {
-            throw $this->createForbidden();
+        if ($checkView) {
+            $this->checkCollectionView($entry, $member);
         }
         Probe::addToSummary('class', $entry->getClassName());
         return $entry;
+    }
+
+    /**
+     * @throws ApiException 403 when the member may not view the collection
+     */
+    public function checkCollectionView(ServedClass $entry, Member $member): void
+    {
+        if (!$entry->canViewCollection($member)) {
+            throw $this->createForbidden();
+        }
     }
 
     /**

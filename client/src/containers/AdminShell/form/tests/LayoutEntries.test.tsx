@@ -79,3 +79,33 @@ test('LayoutEntries renders nothing for a schema with no layout entries', async 
   expect(container.textContent).toBe('');
   expect(importer).not.toHaveBeenCalled();
 });
+
+test('LayoutEntries shows the placeholder with the title for a layout entry with no component file', async () => {
+  const answer = readFixture<FormSchemaAnswer>('form-schema.security-member-self');
+  const importer = vi.fn(fieldImporter);
+  render(<LayoutEntries schema={answer} importer={importer} />);
+  expect(await screen.findAllByText(/The component here \(.*\) failed to load/)).toHaveLength(1);
+  expect(screen.getByText('Login sessions')).toBeTruthy();
+  expect(importer).not.toHaveBeenCalled();
+  expect(screen.queryByRole('textbox')).toBeNull();
+});
+
+test('LayoutEntries shows the placeholder for an entry with no file and still renders an entry with a file', async () => {
+  const { answer, area, main } = layoutAnswer();
+  const bare = { ...structuredClone(area), name: 'AreaBare', id: 'AreaBare', title: 'Bare area' };
+  delete bare.componentFile;
+  const fine = { ...structuredClone(area), name: 'AreaFine', id: 'AreaFine' };
+  fine.componentFile = '/le-fine-2.js';
+  main.children = [bare, fine];
+  const importer = vi.fn<Importer>(() =>
+    // eslint-disable-next-line react/jsx-no-literals -- test text, not a user-facing string
+    Promise.resolve({ default: () => <p>Fine entry here</p> }),
+  );
+  render(<LayoutEntries schema={answer} importer={importer} />);
+  expect(await screen.findByText('Fine entry here')).toBeTruthy();
+  expect(await screen.findAllByText(/The component here \(.*\) failed to load/)).toHaveLength(1);
+  expect(screen.getByText('Bare area')).toBeTruthy();
+  for (const call of importer.mock.calls) {
+    expect(call[0]).toBe('/le-fine-2.js');
+  }
+});

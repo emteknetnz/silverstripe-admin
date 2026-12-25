@@ -67,11 +67,29 @@ const bodyRows = () =>
 
 const waitForRows = (count: number) => waitFor(() => expect(bodyRows()).toHaveLength(count));
 
+const tagItem = (id: number, title: string, metaTitle?: string): PagedList['items'][number] => {
+  const { meta, ...item } = TAGS_SEARCH.items[0];
+  const baseMeta = { ...meta };
+  delete baseMeta.title;
+  return {
+    ...item,
+    ID: id,
+    Title: title,
+    meta: metaTitle === undefined ? baseMeta : { ...baseMeta, title: metaTitle },
+  };
+};
+
+const tagPage = (...items: PagedList['items']): PagedList => ({
+  ...TAGS_SEARCH,
+  items,
+  total: items.length,
+});
+
 const tagsApi = (linkAnswer: () => Response = noContent) =>
   stubApi({
     [answerKey('GET', TAGS_URL)]: answer(TAGS_LIST),
-    [answerKey('GET', TAG_SEARCH_PATH)]: answer(TAGS_SEARCH),
-    [answerKey('PUT', `${TAGS_URL}/1`)]: linkAnswer,
+    [answerKey('GET', TAG_SEARCH_PATH)]: answer(tagPage(tagItem(3, 'Gamma tag', 'Gamma tag'))),
+    [answerKey('PUT', `${TAGS_URL}/3`)]: linkAnswer,
   });
 
 const search = async (text: string) => {
@@ -152,7 +170,7 @@ test('Link sends PUT for the match without If-Match and reads the list again', a
   await waitFor(() => expect(tagListReads(api.calls)).toHaveLength(2));
   const puts = api.calls.filter((call) => call.method === 'PUT');
   expect(puts).toHaveLength(1);
-  expect(puts[0].path).toBe(`${TAGS_URL}/1`);
+  expect(puts[0].path).toBe(`${TAGS_URL}/3`);
   expect(puts[0].headers.has('If-Match')).toBe(false);
   expect(
     api.calls.filter((call) => ['DELETE', 'POST', 'PATCH'].includes(call.method)),
@@ -169,4 +187,117 @@ test('a failed link shows its error in an alert', async () => {
     expect(screen.getByRole('alert').textContent).toContain('The address does not exist.'),
   );
   expect(screen.getByRole('status').textContent).toBe('');
+  expect(document.activeElement).not.toBe(screen.getByRole('table').querySelector('caption'));
 });
+
+const matchLabels = () =>
+  screen
+    .getAllByRole('button', { name: 'Link' })
+    .map((button) => button.closest('li')?.textContent);
+
+test('Link existing names two matches that share a first column by their meta.title', async () => {
+  stubApi({
+    [answerKey('GET', TAGS_URL)]: answer(TAGS_LIST),
+    [answerKey('GET', TAG_SEARCH_PATH)]: answer(
+      tagPage(tagItem(3, 'Jig', 'Editor, Jig'), tagItem(4, 'Jig', 'Viewer, Jig')),
+    ),
+  });
+  renderGrid(TAGS_FIELD);
+  await waitForRows(2);
+  await search('Jig');
+  await waitFor(() => expect(screen.getAllByRole('button', { name: 'Link' })).toHaveLength(2));
+  const labels = matchLabels();
+  expect(labels[0]).toContain('Editor, Jig');
+  expect(labels[1]).toContain('Viewer, Jig');
+  for (const label of labels) {
+    expect(label?.replace('Link', '').trim()).not.toBe('Jig');
+  }
+});
+
+test('the checkboxes and the unlink status name a row by its meta.title', async () => {
+  const api = stubApi({
+    [answerKey('GET', TAGS_URL)]: answer(
+      tagPage(tagItem(1, 'Jig', 'Editor, Jig'), tagItem(2, 'Jig', 'Viewer, Jig')),
+    ),
+    [answerKey('DELETE', `${TAGS_URL}/1`)]: noContent,
+  });
+  renderGrid(TAGS_FIELD);
+  await waitForRows(2);
+  expect(screen.getByRole('checkbox', { name: 'Editor, Jig' })).toBeTruthy();
+  expect(screen.getByRole('checkbox', { name: 'Viewer, Jig' })).toBeTruthy();
+  await userEvent.click(within(bodyRows()[0]).getByRole('button', { name: 'Unlink' }));
+  await userEvent.click(within(bodyRows()[0]).getByRole('button', { name: 'Confirm unlink' }));
+  await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Unlinked Editor, Jig'));
+  expect(api.calls.filter((call) => call.method === 'DELETE')).toHaveLength(1);
+});
+
+test('an empty or missing meta.title falls back to the first column, then to Item and the ID', async () => {
+  stubApi({
+    [answerKey('GET', TAGS_URL)]: answer(TAGS_LIST),
+    [answerKey('GET', TAG_SEARCH_PATH)]: answer(
+      tagPage(tagItem(3, 'Gamma tag', ''), tagItem(4, 'Delta tag'), tagItem(5, '', '')),
+    ),
+  });
+  renderGrid(TAGS_FIELD);
+  await waitForRows(2);
+  await search('tag');
+  await waitFor(() => expect(screen.getAllByRole('button', { name: 'Link' })).toHaveLength(3));
+  const labels = matchLabels();
+  expect(labels[0]).toContain('Gamma tag');
+  expect(labels[1]).toContain('Delta tag');
+  expect(labels[2]).toContain('Item 5');
+});
+
+test('Link existing leaves out the matches that are rows of the grid', async () => {
+  const api = stubApi({
+    [answerKey('GET', TAGS_URL)]: answer(TAGS_LIST),
+    [answerKey('GET', TAG_SEARCH_PATH)]: answer(
+      tagPage(
+        tagItem(1, 'Alpha tag', 'Alpha tag'),
+        tagItem(3, 'Gamma tag', 'Gamma tag'),
+        tagItem(2, 'Beta tag', 'Beta tag'),
+      ),
+    ),
+  });
+  renderGrid(TAGS_FIELD);
+  await waitForRows(2);
+  await search('tag');
+  await waitFor(() => expect(screen.getAllByRole('button', { name: 'Link' })).toHaveLength(1));
+  expect(screen.getByRole('button', { name: 'Link' }).closest('li')?.textContent).toContain(
+    'Gamma tag',
+  );
+  for (const item of screen.getAllByRole('listitem')) {
+    expect(item.textContent).not.toContain('Alpha tag');
+    expect(item.textContent).not.toContain('Beta tag');
+  }
+  const searches = api.callsTo('GET', TAG_SEARCH_PATH);
+  expect(searches).toHaveLength(1);
+  expect([...new URL(searches[0].url, 'http://x').searchParams.keys()]).toEqual(['q']);
+  expect(new URL(searches[0].url, 'http://x').searchParams.get('q')).toBe('tag');
+});
+
+test('after a link, focus is on the caption and the status says Linked with the label', async () => {
+  const api = stubApi({
+    [answerKey('GET', TAGS_URL)]: answer(TAGS_LIST),
+    [answerKey('GET', TAG_SEARCH_PATH)]: answer(tagPage(tagItem(3, 'Gamma', 'Gamma tag'))),
+    [answerKey('PUT', `${TAGS_URL}/3`)]: noContent,
+  });
+  renderGrid(TAGS_FIELD);
+  await waitForRows(2);
+  await search('Gamma');
+  await userEvent.click(await screen.findByRole('button', { name: 'Link' }));
+  await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Linked Gamma tag'));
+  expect(document.activeElement).toBe(screen.getByRole('table').querySelector('caption'));
+  expect(api.callsTo('PUT', `${TAGS_URL}/3`)).toHaveLength(1);
+  expect(api.calls.filter((call) => call.method === 'PUT')).toHaveLength(1);
+});
+
+test.each(['Search', 'Link existing'])(
+  'the %s box shows a placeholder of its name',
+  async (name) => {
+    stubApi({ [answerKey('GET', TAGS_URL)]: answer(TAGS_LIST) });
+    renderGrid(TAGS_FIELD);
+    await waitForRows(2);
+    expect(screen.getByRole('searchbox', { name }).getAttribute('placeholder')).toBe(name);
+  },
+);

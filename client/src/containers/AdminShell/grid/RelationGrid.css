@@ -12,3 +12,9 @@
   gap: var(--ss-space-2);
   margin-block: var(--ss-space-2);
 }
+
+.relation-grid__type {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ss-space-1);
+}

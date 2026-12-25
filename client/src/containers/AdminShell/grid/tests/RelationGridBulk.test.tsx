@@ -102,7 +102,9 @@ test('bulk delete of two rows, one failing, says Deleted 1 items and lists the f
   await waitForRows(20);
   await checkRows('Row 1', 'Row 2');
   await userEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Confirm delete selected' }));
   await waitFor(() => expect(screen.getByRole('status').textContent).toBe('Deleted 1 items'));
+  expect(screen.queryByRole('button', { name: 'Confirm delete selected' })).toBeNull();
   const deletes = calls(api, 'DELETE');
   expect(deletes.map((call) => call.path).sort()).toEqual([`${ROWS_URL}/1`, `${ROWS_URL}/2`]);
   deletes.forEach((call) => expect(call.headers.has('If-Match')).toBe(false));
@@ -183,15 +185,18 @@ test('when every selected row fails, focus stays and the status is unchanged', a
   renderGrid(PLAIN_ROWS);
   await waitForRows(20);
   await checkRows('Row 1', 'Row 2');
-  const remove = screen.getByRole('button', { name: 'Delete selected' });
-  await userEvent.click(remove);
+  await userEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Confirm delete selected' }));
   const alert = await screen.findByRole('alert');
   expect(alert.textContent).toContain('Row 1: The address does not exist.');
   expect(alert.textContent).toContain('Row 2: The address does not exist.');
   await flush();
   expect(screen.getByRole('status').textContent).toBe('');
-  expect(remove.hasAttribute('disabled')).toBe(false);
-  expect(document.activeElement).toBe(remove);
+  const confirmDelete = screen.getByRole('button', { name: 'Confirm delete selected' });
+  expect(confirmDelete.hasAttribute('disabled')).toBe(false);
+  expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Delete selected' })).toBeNull();
+  expect(document.activeElement).toBe(confirmDelete);
   expect(document.activeElement).not.toBe(caption());
   expect(calls(api, 'DELETE')).toHaveLength(2);
 });
@@ -292,4 +297,60 @@ test('the No items cell of an empty relation list spans the selection column too
   expect(cells[0].textContent).toBe('No items');
   expect(cells[0].getAttribute('colspan')).toBe('3');
   expect(screen.getByRole('checkbox', SELECT_ALL)).toBeTruthy();
+});
+
+const askToDeleteTwoRows = async () => {
+  const api = rowsApi({
+    [answerKey('DELETE', `${ROWS_URL}/1`)]: noContent,
+    [answerKey('DELETE', `${ROWS_URL}/2`)]: noContent,
+  });
+  renderGrid(PLAIN_ROWS);
+  await waitForRows(20);
+  await checkRows('Row 1', 'Row 2');
+  await userEvent.click(screen.getByRole('button', { name: 'Delete selected' }));
+  return api;
+};
+
+const expectRowsChecked = () => {
+  for (const label of ['Row 1', 'Row 2']) {
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: label }).checked).toBe(true);
+  }
+};
+
+test('Delete selected asks in place with focus on Cancel and sends nothing', async () => {
+  const confirm = vi.spyOn(window, 'confirm');
+  const api = await askToDeleteTwoRows();
+  expect(screen.getByRole('button', { name: 'Confirm delete selected' })).toBeTruthy();
+  const cancel = screen.getByRole('button', { name: 'Cancel' });
+  expect(screen.queryByRole('button', { name: 'Delete selected' })).toBeNull();
+  expect(document.activeElement).toBe(cancel);
+  expect(screen.getByRole('table').contains(cancel)).toBe(false);
+  await flush();
+  expect(calls(api, 'DELETE')).toHaveLength(0);
+  expect(confirm).toHaveBeenCalledTimes(0);
+  expectRowsChecked();
+});
+
+test('Cancel brings back Delete selected and moves focus to it', async () => {
+  const api = await askToDeleteTwoRows();
+  await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  const remove = screen.getByRole('button', { name: 'Delete selected' });
+  expect(document.activeElement).toBe(remove);
+  expect(remove.hasAttribute('disabled')).toBe(false);
+  expect(screen.queryByRole('button', { name: 'Confirm delete selected' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
+  expect(calls(api, 'DELETE')).toHaveLength(0);
+  expectRowsChecked();
+  expect(screen.getByRole('status').textContent).toBe('');
+});
+
+test('clearing the last checked row ends the ask and brings back Delete selected', async () => {
+  await askToDeleteTwoRows();
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Row 1' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'Row 2' }));
+  expect(screen.getByRole('button', { name: 'Delete selected' }).hasAttribute('disabled')).toBe(
+    true,
+  );
+  expect(screen.queryByRole('button', { name: 'Confirm delete selected' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
 });

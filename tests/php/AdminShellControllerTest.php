@@ -249,7 +249,7 @@ class AdminShellControllerTest extends FunctionalTest
     public function testOneSectionPermissionIsEnoughCmsAccess(): void
     {
         $this->logInWithPermission('CMS_ACCESS_SecurityAdmin');
-        $response = $this->get('admin/pages');
+        $response = $this->get('admin/security');
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame(1, substr_count($response->getBody(), '<script type="importmap">'));
     }

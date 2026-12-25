@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ModalBody } from 'reactstrap';
 import Modal from '../../../components/Modal/Modal';
@@ -10,6 +10,7 @@ import { FormEditScreen } from '../FormEditScreen';
 export type RelationEditDialogProps = {
   recordUrl: string;
   label: string;
+  omitFieldName: string | null;
   onClose: () => void;
   onSaved: () => void;
   onDeleted: () => void;
@@ -19,6 +20,7 @@ export type RelationEditDialogProps = {
 export const RelationEditDialog = ({
   recordUrl,
   label,
+  omitFieldName,
   onClose,
   onSaved,
   onDeleted,
@@ -29,7 +31,12 @@ export const RelationEditDialog = ({
     title={inject(_t('RelationGrid.EDIT_TITLE', 'Edit {label}'), { label })}
   >
     <ModalBody>
-      <FormEditScreen recordUrl={recordUrl} onSaved={onSaved} onDeleted={onDeleted} />
+      <FormEditScreen
+        recordUrl={recordUrl}
+        omitFieldName={omitFieldName}
+        onSaved={onSaved}
+        onDeleted={onDeleted}
+      />
     </ModalBody>
   </Modal>
 );
@@ -41,10 +48,11 @@ export type RelationAddProps = {
 
 /** "Add", with a "Type" select when the relation has several creatable classes, and the create dialog */
 export const RelationAdd = ({ relation, onSaved }: RelationAddProps) => {
-  const { list, resource } = relation;
+  const { list, resource, foreignKey } = relation;
   const [selected, setSelected] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const typeId = useId();
   const types = useQuery({
     queryKey: ['relation-types', list],
     queryFn: async () => (await callApi<TypeList>('GET', `${list}/types`)) ?? { items: [] },
@@ -65,17 +73,20 @@ export const RelationAdd = ({ relation, onSaved }: RelationAddProps) => {
   return (
     <>
       {items.length > 1 && (
-        <select
-          aria-label={_t('RelationGrid.TYPE', 'Type')}
-          value={chosen.className}
-          onChange={(event) => setSelected(event.target.selectedIndex)}
-        >
-          {items.map((item) => (
-            <option key={item.className} value={item.className}>
-              {item.title}
-            </option>
-          ))}
-        </select>
+        <span className="relation-grid__type">
+          <label htmlFor={typeId}>{_t('RelationGrid.TYPE', 'Type')}</label>
+          <select
+            id={typeId}
+            value={chosen.className}
+            onChange={(event) => setSelected(event.target.selectedIndex)}
+          >
+            {items.map((item) => (
+              <option key={item.className} value={item.className}>
+                {item.title}
+              </option>
+            ))}
+          </select>
+        </span>
       )}
       <button
         ref={buttonRef}
@@ -97,6 +108,7 @@ export const RelationAdd = ({ relation, onSaved }: RelationAddProps) => {
               createUrl={list}
               schemaUrl={`${getApiUrl()}/${resource}/new/schema`}
               className={chosen.className}
+              omitFieldName={foreignKey}
               onSaved={() => {
                 onSaved();
                 close();

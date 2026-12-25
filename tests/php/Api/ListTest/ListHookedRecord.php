@@ -36,14 +36,4 @@ class ListHookedRecord extends DataObject implements TestOnly
     {
         return !str_starts_with((string) $this->Title, 'Hidden');
     }
-
-    public function canEdit($member = null)
-    {
-        return parent::canEdit($member);
-    }
-
-    public function canDelete($member = null)
-    {
-        return parent::canDelete($member);
-    }
 }

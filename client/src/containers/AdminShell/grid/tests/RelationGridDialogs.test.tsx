@@ -398,3 +398,15 @@ test.each([
     expect(within(actionsCell(row)).getAllByRole('button', { name: 'Edit' })).toHaveLength(1);
   }
 });
+
+test('the Type select has a visible label', async () => {
+  stubApi(baseAnswers());
+  await renderGrid(PLAIN_ROWS);
+  await waitForRows(20);
+  const select = await screen.findByRole<HTMLSelectElement>('combobox', { name: 'Type' });
+  expect(select.labels).toHaveLength(1);
+  const label = select.labels[0];
+  expect(label.textContent?.trim()).toBe('Type');
+  expect(label.className).not.toContain('visually-hidden');
+  expect(label.className).not.toContain('sr-only');
+});

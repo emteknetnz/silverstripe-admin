@@ -390,7 +390,7 @@ class SecurityResourcesTest extends SecurityApiTestCase
         $response = $this->sendToResource('GET', "members/{$this->plain->ID}");
         $this->assertStatus(200, $response);
         $can = $this->decode($response)['meta']['can'];
-        $this->assertTrue($can['change-password']);
+        $this->assertFalse($can['change-password']);
         $this->assertTrue($can['set-password']);
         $this->assertTrue($can['unlock']);
         $this->assertArrayNotHasKey('password-strength', $can);

@@ -10,8 +10,11 @@ import type {
   BatchOperationResult,
   FormField,
   FormSchemaAnswer,
+  Helper,
   Html,
+  PasswordData,
   Relation,
+  RelationData,
 } from '../types';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -136,4 +139,41 @@ test('Relation editable items name a column and its input', () => {
 
 test('the API root config carries the site name', () => {
   expectTypeOf<ApiRoot['config']['siteName']>().toEqualTypeOf<string>();
+});
+
+const readBlock = (source: string, header: string): string => {
+  const start = source.indexOf(header);
+  expect(start).toBeGreaterThanOrEqual(0);
+  return source.slice(start, source.indexOf('\n}\n', start));
+};
+
+test('the form schema data defs become types, and Relation carries foreignKey', () => {
+  const source = fs.readFileSync(typesPath, 'utf8');
+  expect(source).toMatch(/^export interface RelationData \{/m);
+  expect(source).toMatch(/^export interface PasswordData \{/m);
+  expect(source).toMatch(/^export interface Helper \{/m);
+  expect(readBlock(source, 'export interface Relation {').split('\n')).toContain(
+    '  foreignKey: string | null;',
+  );
+  expectTypeOf<Relation['foreignKey']>().toEqualTypeOf<string | null>();
+  expectTypeOf<RelationData['relation']>().toEqualTypeOf<Relation>();
+  expectTypeOf<keyof PasswordData>().toEqualTypeOf<'password' | 'helper'>();
+  expectTypeOf<keyof PasswordData['password']>().toEqualTypeOf<'operation'>();
+  expectTypeOf<PasswordData['password']['operation']>().toEqualTypeOf<
+    'change-password' | 'set-password'
+  >();
+  expectTypeOf<keyof Helper>().toEqualTypeOf<'kind' | 'operation' | 'resource' | 'id' | 'parent'>();
+  expectTypeOf<Helper['kind']>().toEqualTypeOf<'url-segment' | 'password' | 'segment'>();
+});
+
+test('FormField keeps its named properties and has no open index signature', () => {
+  const lines = readBlock(fs.readFileSync(typesPath, 'utf8'), 'export interface FormField {').split(
+    '\n',
+  );
+  expect(lines.filter((line) => /^ {2}\[k: string\]/.test(line))).toEqual([]);
+  expect(lines).toContain('  name: string;');
+  expect(lines).toContain('  component: string | null;');
+  expect(lines).toContain('  data: {');
+  expectTypeOf<string>().not.toExtend<keyof FormField>();
+  expectTypeOf<FormField['name']>().toEqualTypeOf<string>();
 });

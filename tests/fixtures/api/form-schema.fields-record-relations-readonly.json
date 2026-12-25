@@ -238,7 +238,8 @@
                       "remove"
                     ],
                     "extensions": [],
-                    "editable": []
+                    "editable": [],
+                    "foreignKey": "ParentID"
                   }
                 },
                 "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\RelationGridField",
@@ -286,7 +287,8 @@
                       "remove"
                     ],
                     "extensions": [],
-                    "editable": []
+                    "editable": [],
+                    "foreignKey": null
                   }
                 },
                 "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\RelationGridField",
