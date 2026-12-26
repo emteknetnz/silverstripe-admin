@@ -43,6 +43,34 @@ useQueryClient: (queryClient?: QueryClient | undefined) => QueryClient
 useReportDirty: (id: string, isDirty: boolean) => void
 useUrlListState: () => ListState
 
+# referenced types
+type Ancestor: { ID: number; Title: string; }
+type ApiRecord: { ID: number; meta: Meta & { [k: string]: unknown; can: { [k: string]: unknown; }; }; links: RecordLinks & { [k: string]: unknown; }; [key: string]: unknown; }
+type ButtonProps: Omit<ButtonProps, "children" | "className"> & { noText?: boolean | undefined; icon?: string | undefined; className?: string | undefined; children?: ReactNode; }
+type CallApiOptions: { body?: unknown; headers?: Record<string, string> | undefined; signal?: AbortSignal | undefined; raw?: boolean | undefined; }
+type CastHtml: string & { readonly __brand: "CastHtml"; }
+type CollectionCan: { view: boolean; create: boolean; }
+type DirtyRegistry: { isDirty: boolean; clear: (id: string) => void; }
+type ErrorItem: { type?: "error" | undefined; code?: string | undefined; value?: string | undefined; field?: string | undefined; index?: number | undefined; id: number; row?: number | undefined; }
+type FieldSchema: { [x: string]: unknown; }
+type FormField: { name: string; id: string; type: string; schemaType: "String" | "Hidden" | "Text" | "HTML" | "Integer" | "Decimal" | "MultiSelect" | "SingleSelect" | "Date" | "Datetime" | "Time" | "Boolean" | "Custom" | "Structural" | "StructuralCustom" | null; component: string | null; componentFile?: string | undefined; fieldClass: string; holderId: string; title: NullableText; description: NullableText; rightTitle: NullableText; leftTitle: NullableText; source: null; extraClass: string; readOnly: boolean; disabled: boolean; autoFocus: boolean; attributes: { [k: string]: unknown; }; data: { [k: string]: unknown; helper?: Helper | undefined; }; titleTip?: TitleTip | undefined; children?: FormField[] | undefined; }
+type Helper: { kind: "url-segment" | "password" | "segment"; operation: string; resource?: string | undefined; id?: string | number | undefined; parent?: string | number | undefined; }
+type Html: { html: CastHtml; }
+type Importer: (url: string) => Promise<LoadedModule>
+type JoinFields: { [key: string]: unknown; }
+type LightItem: { ID: number; meta: Meta & { [k: string]: unknown; }; links: Links; join?: JoinFields | undefined; [key: string]: unknown; }
+type Links: { self: string; }
+type ListChanges: { offset?: number | undefined; sort?: string | undefined; q?: string | undefined; }
+type ListSelection: { isChecked: (item: LightItem) => boolean; areAllChecked: boolean; label: (item: LightItem) => string; onToggle: (item: LightItem) => void; onToggleAll: () => void; }
+type LoadedModule: { default: unknown; }
+type Meta: { className?: string | undefined; title?: string | undefined; can?: { [k: string]: boolean; } | undefined; etag?: string | undefined; status?: "draft" | "modified" | "published" | "not_localised" | undefined; ownedChanges?: boolean | undefined; componentFile?: string | undefined; extensions?: string[] | undefined; slots?: { [k: string]: string[]; } | undefined; confirm?: { [k: string]: string; } | undefined; hasChildren?: boolean | undefined; ancestors?: Ancestor[] | undefined; access?: { view: { type: string; from: string; }; edit: { type: string; from: string; }; } | undefined; thumbnail?: string | undefined; locale?: { code: string; localised: boolean; sourceLocale: string | null; } | undefined; }
+type ModalCloseButtonProps: { classNames?: string | undefined; onClosed?: (() => void) | undefined; }
+type NullableText: PlainOrHtml | null
+type PagedList: { items: LightItem[]; total: number; limit: number; offset: number; can?: CollectionCan | undefined; meta?: { ancestors?: Ancestor[] | undefined; } | undefined; }
+type RecordLinks: { self: string; schema?: string | undefined; }
+type SlotProps: { urls: string[]; slotProps: Record<string, unknown>; importer?: Importer | undefined; }
+type TitleTip: { content: string; icon: string; importance: string; }
+
 # error codes
 400 invalid_json
 400 invalid_stage

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { expect, test, vi } from 'vitest';
-import { buildSnapshot, readExports } from '../snapshot';
+import { buildSnapshot, readExports, readReferencedTypes } from '../snapshot';
 
 vi.setConfig({ testTimeout: 60_000 });
 
@@ -32,6 +32,20 @@ const exportsOf = (files: Record<string, string>): string[] => {
   }
 };
 
+const referencedOf = (files: Record<string, string>): string[] => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snapshot-exports-'));
+  try {
+    for (const [name, source] of Object.entries(files)) {
+      const target = path.join(dir, name);
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      fs.writeFileSync(target, source);
+    }
+    return readReferencedTypes(path.join(dir, 'lib.ts'));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+};
+
 const isErrorCodes = (value: unknown): value is Record<string, string[]> =>
   typeof value === 'object' && value !== null;
 
@@ -54,9 +68,12 @@ test('the snapshot has the exact section layout with the routes section last', (
   expect(text).toContain('\n500 server_error\n\n# routes\n');
   expect(text.split('\n').filter((line) => line.startsWith('# '))).toEqual([
     '# exports',
+    '# referenced types',
     '# error codes',
     '# routes',
   ]);
+  expect(text).toContain('\n\n# referenced types\n');
+  expect(text).toContain('\n\n# error codes\n');
 });
 
 const valueNames = [
@@ -225,4 +242,147 @@ test('buildSnapshot() is deterministic and does not write the file', () => {
   const second = buildSnapshot();
   expect(second).toBe(first);
   expect(fs.readFileSync(snapshotPath, 'utf8')).toBe(before);
+});
+
+const greetFirst =
+  'type GreetOptions = { loud?: boolean };\nexport const greet = (o?: GreetOptions): void => {};\n';
+const greetSecond =
+  'type GreetOptions = { loud?: boolean; times?: number };\nexport const greet = (o?: GreetOptions): void => {};\n';
+
+test('readReferencedTypes() writes out a non-exported type that an export uses', () => {
+  expect(referencedOf({ 'lib.ts': greetFirst })).toEqual([
+    'type GreetOptions: { loud?: boolean | undefined; }',
+  ]);
+});
+
+test('a new key in a named options type changes the referenced lines, not the export lines', () => {
+  expect(referencedOf({ 'lib.ts': greetFirst })).toEqual([
+    'type GreetOptions: { loud?: boolean | undefined; }',
+  ]);
+  expect(referencedOf({ 'lib.ts': greetSecond })).toEqual([
+    'type GreetOptions: { loud?: boolean | undefined; times?: number | undefined; }',
+  ]);
+  const first = exportsOf({ 'lib.ts': greetFirst });
+  expect(first).toEqual(['greet: (o?: GreetOptions | undefined) => void']);
+  expect(exportsOf({ 'lib.ts': greetSecond })).toEqual(first);
+});
+
+test('readReferencedTypes() does not write a named type that is itself an export', () => {
+  expect(
+    referencedOf({
+      'lib.ts':
+        'export type GreetOptions = { loud?: boolean };\nexport const greet = (o?: GreetOptions): void => {};\n',
+    }),
+  ).toEqual([]);
+});
+
+test('readReferencedTypes() does not expand a type from node_modules', () => {
+  expect(
+    referencedOf({
+      'node_modules/extlib/package.json': '{"name":"extlib","types":"index.d.ts"}',
+      'node_modules/extlib/index.d.ts': 'export type ExtOptions = { a: string };\n',
+      'lib.ts':
+        "import type { ExtOptions } from 'extlib';\ntype Holder = { ext: ExtOptions; n: number };\nexport const make = (h: Holder): void => {};\nexport const useExt = (o: ExtOptions): void => {};\n",
+    }),
+  ).toEqual(['type Holder: { ext: ExtOptions; n: number; }']);
+});
+
+test('readReferencedTypes() writes a type used twice once', () => {
+  expect(
+    referencedOf({
+      'lib.ts':
+        "type GreetOptions = { loud?: boolean };\nexport const greet = (o?: GreetOptions): void => {};\nexport const wave = (o: GreetOptions): string => '';\nexport type Pair = { a: GreetOptions; b: GreetOptions };\n",
+    }),
+  ).toEqual(['type GreetOptions: { loud?: boolean | undefined; }']);
+});
+
+test('readReferencedTypes() writes the types a referenced type uses, each once', () => {
+  expect(
+    referencedOf({
+      'lib.ts':
+        'type Inner = { v: string };\ntype Outer = { inner: Inner };\nexport const take = (o: Outer, i: Inner): void => {};\n',
+    }),
+  ).toEqual(['type Inner: { v: string; }', 'type Outer: { inner: Inner; }']);
+});
+
+test('readReferencedTypes() ends on self-referring and mutually referring types', () => {
+  expect(
+    referencedOf({
+      'lib.ts':
+        'type TreeNode = { name: string; children: TreeNode[] };\ntype Ping = { pong: Pong };\ntype Pong = { ping: Ping | null };\nexport const walk = (t: TreeNode, p: Ping): void => {};\n',
+    }),
+  ).toEqual([
+    'type Ping: { pong: Pong; }',
+    'type Pong: { ping: Ping | null; }',
+    'type TreeNode: { name: string; children: TreeNode[]; }',
+  ]);
+});
+
+test('readReferencedTypes() sorts the lines by name', () => {
+  expect(
+    referencedOf({
+      'lib.ts':
+        'type Zed = { z: string };\ntype Abc = { a: string };\ntype Mid = { m: string };\nexport const f = (z: Zed, a: Abc, m: Mid): void => {};\n',
+    }),
+  ).toEqual(['type Abc: { a: string; }', 'type Mid: { m: string; }', 'type Zed: { z: string; }']);
+});
+
+test('readReferencedTypes() writes an interface as its members', () => {
+  const first = referencedOf({
+    'lib.ts': 'interface Opts { a: string }\nexport const f = (o: Opts): void => {};\n',
+  });
+  const second = referencedOf({
+    'lib.ts': 'interface Opts { a: string; b?: number }\nexport const f = (o: Opts): void => {};\n',
+  });
+  expect(first).toHaveLength(1);
+  expect(second).toHaveLength(1);
+  for (const line of [first[0], second[0]]) {
+    expect(line.startsWith('type Opts: ')).toBe(true);
+    expect(line).not.toBe('type Opts: Opts');
+    expect(line).toContain('a: string');
+  }
+  expect(second[0]).toContain('b?: number');
+  expect(first[0]).not.toContain('b?: number');
+  expect(first[0]).not.toBe(second[0]);
+});
+
+test('the real snapshot has a referenced types section with the named types, each once', () => {
+  const lines = sectionLines(buildSnapshot(), '# referenced types');
+  const only = (name: string): string[] =>
+    lines.filter((line) => line.startsWith(`type ${name}: `));
+  expect(only('CallApiOptions')).toEqual([
+    'type CallApiOptions: { body?: unknown; headers?: Record<string, string> | undefined; signal?: AbortSignal | undefined; raw?: boolean | undefined; }',
+  ]);
+  expect(only('ButtonProps')).toEqual([
+    'type ButtonProps: Omit<ButtonProps, "children" | "className"> & { noText?: boolean | undefined; icon?: string | undefined; className?: string | undefined; children?: ReactNode; }',
+  ]);
+  const lightItem = only('LightItem');
+  expect(lightItem).toHaveLength(1);
+  expect(lightItem[0]).not.toBe('type LightItem: LightItem');
+  expect(lightItem[0]).toContain('ID: number');
+  expect(lightItem[0]).toContain('links: Links');
+  expect(only('Links')).toHaveLength(1);
+  expect(only('ErrorItem')).toHaveLength(1);
+  for (const name of [
+    'ReactNode',
+    'Element',
+    'QueryClient',
+    'AbortSignal',
+    'Record',
+    'Omit',
+    'Promise',
+    'RefObject',
+  ]) {
+    expect(only(name)).toHaveLength(0);
+  }
+  for (const line of lines) {
+    expect(line).toMatch(/^type [A-Za-z_$][\w$]*: \S/);
+  }
+  const names = lines.map((line) => line.replace(/^type /, '').split(': ')[0]);
+  expect(new Set(names).size).toBe(names.length);
+  expect(names).toEqual([...names].sort());
+  for (const name of [...valueNames, ...typeNames]) {
+    expect(names).not.toContain(name);
+  }
+  expect(lines).toEqual(readReferencedTypes(libraryPath));
 });

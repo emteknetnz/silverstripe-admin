@@ -15,7 +15,13 @@ const isErrorCodes = (value: unknown): value is Record<string, string[]> =>
     (codes) => Array.isArray(codes) && codes.every((code) => typeof code === 'string'),
   );
 
-export const readExports = (libraryPath: string): string[] => {
+interface Library {
+  program: ts.Program;
+  checker: ts.TypeChecker;
+  exportSymbols: { name: string; symbol: ts.Symbol; target: ts.Symbol }[];
+}
+
+const openLibrary = (libraryPath: string): Library => {
   const program = ts.createProgram([libraryPath], {
     module: ts.ModuleKind.ESNext,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -31,13 +37,25 @@ export const readExports = (libraryPath: string): string[] => {
   if (!moduleSymbol) {
     throw new Error(`Cannot read the exports of ${libraryPath}`);
   }
-  return checker
-    .getExportsOfModule(moduleSymbol)
-    .map((symbol) => {
-      const target =
-        symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+  const exportSymbols = checker.getExportsOfModule(moduleSymbol).map((symbol) => ({
+    name: symbol.getName(),
+    symbol,
+    target: symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol,
+  }));
+  return { program, checker, exportSymbols };
+};
+
+const compareNames = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+const isTypeReference = (type: ts.Type): type is ts.TypeReference => 'target' in type;
+
+const isTypeOnly = (target: ts.Symbol): boolean => !(target.flags & ts.SymbolFlags.Value);
+
+const formatExports = ({ checker, exportSymbols }: Library): string[] =>
+  exportSymbols
+    .map(({ name, target }) => {
       // A type-only export is written out one level: its plain declared type prints as its own name.
-      const isType = !(target.flags & ts.SymbolFlags.Value);
+      const isType = isTypeOnly(target);
       const type = isType
         ? checker.getDeclaredTypeOfSymbol(target)
         : checker.getTypeOfSymbol(target);
@@ -45,13 +63,128 @@ export const readExports = (libraryPath: string): string[] => {
         ? ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias
         : ts.TypeFormatFlags.NoTruncation;
       return {
-        name: symbol.getName(),
-        line: `${isType ? 'type ' : ''}${symbol.getName()}: ${checker.typeToString(type, undefined, flags)}`,
+        name,
+        line: `${isType ? 'type ' : ''}${name}: ${checker.typeToString(type, undefined, flags)}`,
       };
     })
-    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    .sort((a, b) => compareNames(a.name, b.name))
+    .map(({ line }) => line);
+
+// Writes out the named types that the export lines use, so a change inside one changes the snapshot.
+// Types from node_modules (and the TypeScript lib) print by name and are not walked into.
+const formatReferencedTypes = ({ program, checker, exportSymbols }: Library): string[] => {
+  const exported = new Set(exportSymbols.map(({ target }) => target));
+  const seenTypes = new Set<ts.Type>();
+  const written = new Map<ts.Symbol, string>();
+
+  const isExternal = (symbol: ts.Symbol): boolean =>
+    (symbol.declarations ?? []).every((declaration) => {
+      const file = declaration.getSourceFile();
+      return (
+        program.isSourceFileFromExternalLibrary(file) ||
+        program.isSourceFileDefaultLibrary(file) ||
+        file.fileName.includes('/node_modules/')
+      );
+    });
+
+  const namedSymbolOf = (type: ts.Type): ts.Symbol | undefined => {
+    if (type.aliasSymbol) {
+      return type.aliasSymbol;
+    }
+    const symbol = type.getSymbol();
+    return symbol && symbol.flags & (ts.SymbolFlags.Interface | ts.SymbolFlags.Class)
+      ? symbol
+      : undefined;
+  };
+
+  const typeArgumentsOf = (type: ts.Type): readonly ts.Type[] =>
+    type.aliasTypeArguments ?? (isTypeReference(type) ? checker.getTypeArguments(type) : []);
+
+  const ownProperties = (type: ts.Type): ts.Symbol[] =>
+    checker.getPropertiesOfType(type).filter((property) => !isExternal(property));
+
+  const walkStructure = (type: ts.Type): void => {
+    if (type.isUnionOrIntersection()) {
+      type.types.forEach(visit);
+    }
+    if (!(type.flags & ts.TypeFlags.Object)) {
+      return;
+    }
+    ownProperties(type).forEach((property) => visit(checker.getTypeOfSymbol(property)));
+    [ts.SignatureKind.Call, ts.SignatureKind.Construct].forEach((kind) =>
+      checker.getSignaturesOfType(type, kind).forEach((signature) => {
+        signature.getParameters().forEach((parameter) => visit(checker.getTypeOfSymbol(parameter)));
+        visit(checker.getReturnTypeOfSignature(signature));
+      }),
+    );
+    checker.getIndexInfosOfType(type).forEach((info) => {
+      visit(info.keyType);
+      visit(info.type);
+    });
+  };
+
+  // An interface prints as its own name, so its own members are written out by hand.
+  const describe = (symbol: ts.Symbol): string => {
+    const declared = checker.getDeclaredTypeOfSymbol(symbol);
+    if (!(symbol.flags & (ts.SymbolFlags.Interface | ts.SymbolFlags.Class))) {
+      return checker.typeToString(
+        declared,
+        undefined,
+        ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias,
+      );
+    }
+    const members = [
+      ...ownProperties(declared).map(
+        (property) =>
+          `${property.getName()}${property.flags & ts.SymbolFlags.Optional ? '?' : ''}: ${checker.typeToString(checker.getTypeOfSymbol(property), undefined, ts.TypeFormatFlags.NoTruncation)}`,
+      ),
+      ...checker
+        .getIndexInfosOfType(declared)
+        .map(
+          (info) =>
+            `[key: ${checker.typeToString(info.keyType)}]: ${checker.typeToString(info.type, undefined, ts.TypeFormatFlags.NoTruncation)}`,
+        ),
+    ];
+    return `{ ${members.map((member) => `${member}; `).join('')}}`;
+  };
+
+  const visit = (type: ts.Type): void => {
+    if (seenTypes.has(type)) {
+      return;
+    }
+    seenTypes.add(type);
+    typeArgumentsOf(type).forEach(visit);
+    const named = namedSymbolOf(type);
+    if (!named) {
+      walkStructure(type);
+      return;
+    }
+    if (isExternal(named) || exported.has(named) || written.has(named)) {
+      return;
+    }
+    written.set(named, `type ${named.getName()}: ${describe(named)}`);
+    walkStructure(checker.getDeclaredTypeOfSymbol(named));
+  };
+
+  exportSymbols.forEach(({ target }) => {
+    const type = isTypeOnly(target)
+      ? checker.getDeclaredTypeOfSymbol(target)
+      : checker.getTypeOfSymbol(target);
+    seenTypes.add(type);
+    walkStructure(type);
+  });
+
+  return [...written.entries()]
+    .map(([symbol, line]) => ({ name: symbol.getName(), line }))
+    .sort((a, b) => compareNames(a.name, b.name))
     .map(({ line }) => line);
 };
+
+export const readExports = (libraryPath: string): string[] =>
+  formatExports(openLibrary(libraryPath));
+
+export const readReferencedTypes = (libraryPath: string): string[] =>
+  formatReferencedTypes(openLibrary(libraryPath));
 
 const readErrorCodes = (): string[] => {
   const parsed: unknown = JSON.parse(fs.readFileSync(errorCodesPath, 'utf8'));
@@ -70,10 +203,14 @@ const readRoutes = (): string[] => {
   return start === -1 ? [''] : lines.slice(start + 1);
 };
 
-export const buildSnapshot = (): string =>
-  [
+export const buildSnapshot = (): string => {
+  const library = openLibrary(libraryPath);
+  return [
     '# exports',
-    ...readExports(libraryPath),
+    ...formatExports(library),
+    '',
+    '# referenced types',
+    ...formatReferencedTypes(library),
     '',
     '# error codes',
     ...readErrorCodes(),
@@ -81,6 +218,7 @@ export const buildSnapshot = (): string =>
     '# routes',
     ...readRoutes(),
   ].join('\n');
+};
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   fs.writeFileSync(snapshotPath, buildSnapshot());
