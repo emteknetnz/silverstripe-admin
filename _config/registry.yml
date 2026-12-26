@@ -15,10 +15,10 @@ SilverStripe\Admin\ComponentRegistry:
     component: 'silverstripe/admin:client/dist/esm/fields/UnsupportedField.js'
     exact: true
   SilverStripe\Admin\Api\Fields\ApiSinglePicker:
-    component: 'silverstripe/admin:client/dist/esm/fields/UnsupportedField.js'
+    component: 'silverstripe/admin:client/dist/esm/fields/ApiSinglePicker.js'
     exact: true
   SilverStripe\Admin\Api\Fields\ApiMultiPicker:
-    component: 'silverstripe/admin:client/dist/esm/fields/UnsupportedField.js'
+    component: 'silverstripe/admin:client/dist/esm/fields/ApiMultiPicker.js'
     exact: true
   SilverStripe\Admin\Api\Fields\ApiTreePicker:
     component: 'silverstripe/admin:client/dist/esm/fields/UnsupportedField.js'
@@ -29,6 +29,54 @@ SilverStripe\Admin\ComponentRegistry:
   SilverStripe\Forms\TextField:
     component: 'silverstripe/admin:client/dist/esm/fields/TextField.js'
     exact: true
+  SilverStripe\Forms\EmailField:
+    component: 'silverstripe/admin:client/dist/esm/fields/EmailField.js'
+    exact: true
+  SilverStripe\Forms\UrlField:
+    component: 'silverstripe/admin:client/dist/esm/fields/UrlField.js'
+    exact: true
+  SilverStripe\Forms\CurrencyField:
+    component: 'silverstripe/admin:client/dist/esm/fields/CurrencyField.js'
+    exact: true
+  SilverStripe\Forms\CurrencyField_Readonly:
+    component: 'silverstripe/admin:client/dist/esm/fields/CurrencyField.js'
+    exact: true
+  SilverStripe\Forms\CurrencyField_Disabled:
+    component: 'silverstripe/admin:client/dist/esm/fields/CurrencyField.js'
+    exact: true
+  SilverStripe\Forms\MoneyField:
+    component: 'silverstripe/admin:client/dist/esm/fields/MoneyField.js'
+    exact: true
+  SilverStripe\Forms\HeaderField:
+    component: 'silverstripe/admin:client/dist/esm/fields/HeaderField.js'
+    exact: true
+  SilverStripe\Forms\LabelField:
+    component: 'silverstripe/admin:client/dist/esm/fields/LabelField.js'
+    exact: true
+  SilverStripe\Forms\HTMLReadonlyField:
+    component: 'silverstripe/admin:client/dist/esm/fields/HtmlReadonlyField.js'
+    exact: true
+  SilverStripe\Forms\LookupField:
+    component: 'silverstripe/admin:client/dist/esm/fields/LookupField.js'
+    exact: true
+  SilverStripe\Forms\SearchableLookupField:
+    component: 'silverstripe/admin:client/dist/esm/fields/LookupField.js'
+    exact: true
+  SilverStripe\Forms\DateField:
+    component: 'silverstripe/admin:client/dist/esm/fields/DateField.js'
+    exact: true
+  SilverStripe\Forms\DateField_Disabled:
+    component: 'silverstripe/admin:client/dist/esm/fields/DateField.js'
+    exact: true
+  SilverStripe\Forms\TimeField:
+    component: 'silverstripe/admin:client/dist/esm/fields/TimeField.js'
+    exact: true
+  SilverStripe\Forms\TimeField_Readonly:
+    component: 'silverstripe/admin:client/dist/esm/fields/TimeField.js'
+    exact: true
+  SilverStripe\Forms\DatetimeField:
+    component: 'silverstripe/admin:client/dist/esm/fields/DatetimeField.js'
+    exact: true
   SilverStripe\Forms\TextareaField:
     component: 'silverstripe/admin:client/dist/esm/fields/TextareaField.js'
     exact: true
@@ -37,6 +85,15 @@ SilverStripe\Admin\ComponentRegistry:
     exact: true
   SilverStripe\Forms\DropdownField:
     component: 'silverstripe/admin:client/dist/esm/fields/DropdownField.js'
+    exact: true
+  SilverStripe\Forms\OptionsetField:
+    component: 'silverstripe/admin:client/dist/esm/fields/OptionsetField.js'
+    exact: true
+  SilverStripe\Forms\SearchableDropdownField:
+    component: 'silverstripe/admin:client/dist/esm/fields/SearchableDropdownField.js'
+    exact: true
+  SilverStripe\Forms\GroupedDropdownField:
+    component: 'silverstripe/admin:client/dist/esm/fields/GroupedDropdownField.js'
     exact: true
   SilverStripe\Forms\NumericField:
     component: 'silverstripe/admin:client/dist/esm/fields/NumericField.js'

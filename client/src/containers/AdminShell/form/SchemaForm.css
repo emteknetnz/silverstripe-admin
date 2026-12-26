@@ -5,3 +5,13 @@
 .schema-form__tabs > [role='tabpanel'] {
   padding-top: var(--ss-space-3);
 }
+
+.schema-form__tab-error {
+  margin-inline-start: var(--ss-space-1);
+  color: var(--ss-color-danger);
+  font-weight: bold;
+}
+
+.schema-form__tab-error-icon::before {
+  content: '!';
+}

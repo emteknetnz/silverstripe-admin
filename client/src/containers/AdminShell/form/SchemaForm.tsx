@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { FieldState, FormField, FormSchemaAnswer } from '../../../contract/types';
 import { FieldSchemaContext, type FieldSchema } from '../../../lib/form/context';
 import { useField, useFormState } from '../../../lib/form/hooks';
@@ -6,24 +5,26 @@ import type { Importer } from '../../../lib/modules/moduleLoader';
 import FormAlert from '../../../components/FormAlert/FormAlert';
 import { FieldComponent } from '../FieldComponent';
 import { FormFieldHolder } from './FormFieldHolder';
-import { isStructural } from './recordValues';
+import { Composite, FieldGroup, SelectionGroup, ToggleComposite } from './Composites';
+import { collectLeaves, isStructural } from './recordValues';
+import { TabSet } from './TabSet';
 
 export type SchemaFormProps = { schema: FormSchemaAnswer; importer?: Importer; record?: string };
 
-type RenderProps = {
+export type RenderProps = {
   formId: string;
   states: FieldState[];
   importer?: Importer;
   record?: string;
 };
 
-const toText = (text: FormField['title']): string | null =>
+export const toText = (text: FormField['title']): string | null =>
   typeof text === 'string' ? text : null;
 
-const collectLeaves = (fields: FormField[]): FormField[] =>
-  fields.flatMap((field) => (field.children ? collectLeaves(field.children) : [field]));
-
 const noop = () => undefined;
+
+// These two show their own title, so a holder's label would show it twice
+const NO_HOLDER = ['HeaderField', 'LabelField'];
 
 const LeafHolder = ({
   field,
@@ -43,35 +44,53 @@ const LeafHolder = ({
   onChange: (value: unknown) => void;
   onBlur: () => void;
   error: string | null;
-}) => (
-  <FormFieldHolder
-    id={field.id}
-    title={field.title}
-    description={field.description}
-    rightTitle={field.rightTitle}
-    message={error}
-  >
-    {(describedBy) => (
-      <>
-        <FieldComponent
-          field={field}
-          importer={importer}
-          record={record}
-          source={entry?.source}
-          value={value}
-          onChange={onChange}
-          onBlur={onBlur}
-          message={error}
-          readOnly={field.readOnly}
-          describedBy={describedBy}
-        />
-        {entry?.message ? (
-          <FormAlert type={entry.message.type} value={entry.message.value} />
-        ) : null}
-      </>
-    )}
-  </FormFieldHolder>
-);
+}) => {
+  if (field.component && NO_HOLDER.includes(field.component)) {
+    return (
+      <FieldComponent
+        field={field}
+        importer={importer}
+        record={record}
+        source={entry?.source}
+        value={value}
+        onChange={onChange}
+        onBlur={onBlur}
+        message={error}
+        readOnly={field.readOnly}
+        describedBy={undefined}
+      />
+    );
+  }
+  return (
+    <FormFieldHolder
+      id={field.id}
+      title={field.title}
+      description={field.description}
+      rightTitle={field.rightTitle}
+      message={error}
+    >
+      {(describedBy) => (
+        <>
+          <FieldComponent
+            field={field}
+            importer={importer}
+            record={record}
+            source={entry?.source}
+            value={value}
+            onChange={onChange}
+            onBlur={onBlur}
+            message={error}
+            readOnly={field.readOnly}
+            describedBy={describedBy}
+          />
+          {entry?.message ? (
+            <FormAlert type={entry.message.type} value={entry.message.value} />
+          ) : null}
+        </>
+      )}
+    </FormFieldHolder>
+  );
+};
 
 const ValueLeaf = ({ field, states, importer, record }: RenderProps & { field: FormField }) => {
   const { value, onChange, onBlur, error } = useField(field.name);
@@ -120,51 +139,26 @@ const LeafField = (props: RenderProps & { field: FormField }) => {
   return isStructural(props.field) ? <StructuralLeaf {...props} /> : <ValueLeaf {...props} />;
 };
 
-const TabSet = ({ tabs, ...rest }: RenderProps & { tabs: FormField[] }) => {
-  const [active, setActive] = useState(0);
-  // The form's ID prefixes the tab IDs, as it does the field IDs, so two forms on a page share none
-  const prefix = `${rest.formId}_`;
-  return (
-    <div className="schema-form__tabs">
-      <div role="tablist" className="nav nav-tabs">
-        {tabs.map((tab, index) => (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            id={`${prefix}${tab.id}-tab`}
-            aria-selected={index === active}
-            aria-controls={`${prefix}${tab.id}-panel`}
-            className={`nav-link${index === active ? ' active' : ''}`}
-            onClick={() => setActive(index)}
-          >
-            {toText(tab.title) ?? tab.name}
-          </button>
-        ))}
-      </div>
-      {tabs.map((tab, index) => (
-        <div
-          key={tab.id}
-          role="tabpanel"
-          id={`${prefix}${tab.id}-panel`}
-          aria-labelledby={`${prefix}${tab.id}-tab`}
-          hidden={index !== active}
-        >
-          <Fields fields={tab.children ?? []} {...rest} />
-        </div>
-      ))}
-    </div>
-  );
-};
-
-const Fields = ({ fields, ...rest }: RenderProps & { fields: FormField[] }) => (
+export const Fields = ({ fields, ...rest }: RenderProps & { fields: FormField[] }) => (
   <>
     {fields.map((field) => {
       if (field.data.layout) {
         return null;
       }
       if (field.component === 'Tabs') {
-        return <TabSet key={field.id} tabs={field.children ?? []} {...rest} />;
+        return <TabSet key={field.id} field={field} {...rest} />;
+      }
+      if (field.component === 'CompositeField' || field.component === 'DependentCompositeField') {
+        return <Composite key={field.id} field={field} {...rest} />;
+      }
+      if (field.component === 'FieldGroup') {
+        return <FieldGroup key={field.id} field={field} {...rest} />;
+      }
+      if (field.component === 'ToggleCompositeField') {
+        return <ToggleComposite key={field.id} field={field} {...rest} />;
+      }
+      if (field.component === 'SelectionGroup') {
+        return <SelectionGroup key={field.id} field={field} {...rest} />;
       }
       if (field.children) {
         return <Fields key={field.id} fields={field.children} {...rest} />;

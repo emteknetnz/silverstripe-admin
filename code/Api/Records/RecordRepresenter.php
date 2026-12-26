@@ -136,7 +136,7 @@ class RecordRepresenter
     {
         $schema = DataObject::getSchema();
         $values = [];
-        foreach ($fields->dataFields() as $field) {
+        foreach ($fields->getDataFields(true) as $field) {
             $name = preg_replace('/\[\]$/', '', $field->getName());
             if ($name === 'ID') {
                 continue;

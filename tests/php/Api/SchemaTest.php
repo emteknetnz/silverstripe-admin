@@ -7,6 +7,8 @@ use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\Forms\ServedSchemaFactory;
 use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
+use SilverStripe\Admin\Api\Fields\ApiMultiPicker;
+use SilverStripe\Admin\Api\Fields\ApiSinglePicker;
 use SilverStripe\Admin\Api\Fields\UnsupportedField;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaFile;
@@ -747,8 +749,18 @@ class SchemaTest extends ApiTestCase
         bool $multiple,
         string $name
     ): void {
-        $unsupported = ComponentRegistry::singleton()->resolveClass(UnsupportedField::class);
+        $registry = ComponentRegistry::singleton();
+        $unsupported = $registry->resolveClass(UnsupportedField::class);
         $this->assertNotNull($unsupported);
+        $expectedFile = match ($component) {
+            'ApiSinglePicker' => $registry->resolveClass(ApiSinglePicker::class),
+            'ApiMultiPicker' => $registry->resolveClass(ApiMultiPicker::class),
+            default => $unsupported,
+        };
+        $this->assertNotNull($expectedFile);
+        if ($component !== 'ApiTreePicker') {
+            $this->assertNotSame($unsupported, $expectedFile);
+        }
         $this->serveExtraClasses([
             ['class' => SchemaFile::class, 'module' => 'schema-test', 'name' => 'files'],
             ['class' => SchemaTag::class, 'module' => 'schema-test', 'name' => 'tags'],
@@ -784,7 +796,7 @@ class SchemaTest extends ApiTestCase
         $field = $this->leafNamed($answer, $name);
         $this->assertSame($component, $field['component']);
         $this->assertTrue(array_key_exists('componentFile', $field));
-        $this->assertSame($unsupported, $field['componentFile']);
+        $this->assertSame($expectedFile, $field['componentFile']);
         $this->assertSame($kind, $field['data']['picker']['kind']);
         $this->assertSame($multiple, $field['data']['picker']['multiple']);
     }

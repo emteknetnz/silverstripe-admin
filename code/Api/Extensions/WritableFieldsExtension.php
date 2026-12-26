@@ -47,7 +47,7 @@ class WritableFieldsExtension extends Extension
         }
         $map = ApiKeyMapper::singleton()->map($form);
         $keys = [];
-        foreach ($form->Fields()->dataFields() as $field) {
+        foreach ($form->Fields()->getDataFields(true) as $field) {
             $name = preg_replace('/\[\]$/', '', $field->getName());
             if (isset($map[$name]) && !$field instanceof GridField && !$field->isReadonly() && !$field->isDisabled()) {
                 $keys[] = $map[$name];

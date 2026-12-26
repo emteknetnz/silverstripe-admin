@@ -113,3 +113,27 @@ test("admin's build config has the PasswordField entry", async () => {
     expect(lib.fileName('es', 'fields/PasswordField')).toBe('fields/PasswordField.js');
   }
 });
+
+test("admin's build config has the HeaderField, LabelField and HtmlReadonlyField entries", async () => {
+  const result = await loadConfigFromFile(
+    { command: 'build', mode: 'production' },
+    resolve(adminDir, 'vite.config.ts'),
+    undefined,
+    'silent',
+    undefined,
+    'runner',
+  );
+  const lib = result?.config.build?.lib;
+  if (!lib || typeof lib.entry !== 'object' || Array.isArray(lib.entry)) {
+    throw new Error('The build has no named lib entries');
+  }
+  expect(lib.entry['fields/HeaderField']).toMatch(/client\/src\/fields\/HeaderField\.tsx$/);
+  expect(lib.entry['fields/LabelField']).toMatch(/client\/src\/fields\/LabelField\.tsx$/);
+  expect(lib.entry['fields/HtmlReadonlyField']).toMatch(
+    /client\/src\/fields\/HtmlReadonlyField\.tsx$/,
+  );
+  expect(typeof lib.fileName).toBe('function');
+  if (typeof lib.fileName === 'function') {
+    expect(lib.fileName('es', 'fields/HtmlReadonlyField')).toBe('fields/HtmlReadonlyField.js');
+  }
+});

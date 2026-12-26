@@ -1,0 +1,85 @@
+.picker-field__control {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 2.5rem;
+  padding: var(--ss-space-1);
+  border: 1px solid var(--ss-color-border);
+  border-radius: var(--ss-radius);
+  background: var(--ss-color-surface);
+  color: var(--ss-color-text);
+}
+
+.picker-field__control--is-focused {
+  outline: var(--ss-focus-ring);
+}
+
+.picker-field__control--is-disabled {
+  background: var(--ss-color-bg);
+}
+
+.picker-field__value-container {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--ss-space-1);
+}
+
+.picker-field__multi-value {
+  display: flex;
+  border: 1px solid var(--ss-color-border);
+  border-radius: var(--ss-radius);
+  background: var(--ss-color-bg);
+}
+
+.picker-field__chip-label {
+  padding: 0 var(--ss-space-2);
+}
+
+.picker-field__chip-remove {
+  padding: 0 var(--ss-space-1);
+  cursor: pointer;
+}
+
+.picker-field__placeholder {
+  color: var(--ss-color-text-muted);
+}
+
+.picker-field__indicators {
+  display: flex;
+  align-items: center;
+  gap: var(--ss-space-1);
+}
+
+.picker-field__clear-indicator {
+  cursor: pointer;
+}
+
+.picker-field__menu {
+  margin-block-start: var(--ss-space-1);
+  border: 1px solid var(--ss-color-border);
+  border-radius: var(--ss-radius);
+  background: var(--ss-color-surface);
+}
+
+.picker-field__option {
+  padding: var(--ss-space-1) var(--ss-space-2);
+  cursor: pointer;
+}
+
+.picker-field__option--is-focused {
+  background: var(--ss-color-bg);
+}
+
+.picker-field__option--is-disabled {
+  color: var(--ss-color-text-muted);
+  cursor: not-allowed;
+}
+
+.picker-field__menu-notice {
+  padding: var(--ss-space-1) var(--ss-space-2);
+  color: var(--ss-color-text-muted);
+}
+
+.picker-field--is-disabled {
+  pointer-events: none;
+}

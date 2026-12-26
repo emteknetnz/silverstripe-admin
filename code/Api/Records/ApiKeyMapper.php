@@ -28,7 +28,7 @@ class ApiKeyMapper
         $schema = DataObject::getSchema();
         $class = $record::class;
         $map = [];
-        foreach ($form->Fields()->dataFields() as $field) {
+        foreach ($form->Fields()->getDataFields(true) as $field) {
             $name = preg_replace('/\[\]$/', '', $field->getName());
             if ($name !== 'ID' && $schema->fieldSpec($class, $name)
                 || $schema->manyManyComponent($class, $name)
@@ -53,7 +53,7 @@ class ApiKeyMapper
         if ($name === false) {
             return null;
         }
-        foreach ($form->Fields()->dataFields() as $field) {
+        foreach ($form->Fields()->getDataFields(true) as $field) {
             if (preg_replace('/\[\]$/', '', $field->getName()) === $name) {
                 return $field;
             }

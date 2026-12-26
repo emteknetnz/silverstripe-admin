@@ -117,6 +117,10 @@ trait ContractAssertions
         if ($key === 'logoutUrl') {
             return preg_replace('/SecurityID=[^&#]*/', 'SecurityID=<SecurityID>', $value);
         }
+        if (str_starts_with($value, '2026-03-04')) {
+            // The fixed dates of the date, time and datetime test fields: a client test needs the real forms
+            return $value;
+        }
         if (preg_match('/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/', $value)) {
             return '2000-01-01 00:00:00';
         }

@@ -1,0 +1,39 @@
+.composite-field {
+  margin-bottom: var(--ss-space-3);
+  min-width: 0;
+}
+
+fieldset.composite-field {
+  border: 0;
+  padding: 0;
+}
+
+.composite-field__legend {
+  font-size: inherit;
+  font-weight: bold;
+  margin-bottom: var(--ss-space-2);
+}
+
+.field-group__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ss-space-3);
+}
+
+.toggle-composite__heading {
+  font-size: inherit;
+  margin: 0 0 var(--ss-space-2);
+}
+
+.toggle-composite__button {
+  background: none;
+  border: 0;
+  font-weight: bold;
+  padding: 0;
+}
+
+.selection-group__option {
+  align-items: center;
+  display: flex;
+  gap: var(--ss-space-2);
+}

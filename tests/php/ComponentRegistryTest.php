@@ -4,6 +4,9 @@ namespace SilverStripe\Admin\Tests;
 
 use LogicException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Admin\Api\Fields\ApiMultiPicker;
+use SilverStripe\Admin\Api\Fields\ApiSinglePicker;
+use SilverStripe\Admin\Api\Fields\ApiTreePicker;
 use SilverStripe\Admin\Api\Fields\MemberGroupsField;
 use SilverStripe\Admin\Api\Fields\PasswordEntryField;
 use SilverStripe\Admin\Api\Fields\PermissionCodesField;
@@ -12,6 +15,7 @@ use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\ImportMapBuilder;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryChild;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryComponentField;
+use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryDropdownField;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryField;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryGrandChild;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryParent;
@@ -23,15 +27,35 @@ use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\CheckboxSetField;
 use SilverStripe\Forms\ConfirmedPasswordField;
 use SilverStripe\Forms\DropdownField;
+use SilverStripe\Forms\CurrencyField;
+use SilverStripe\Forms\CurrencyField_Disabled;
+use SilverStripe\Forms\CurrencyField_Readonly;
+use SilverStripe\Forms\DateField;
+use SilverStripe\Forms\DateField_Disabled;
+use SilverStripe\Forms\DatetimeField;
+use SilverStripe\Forms\TimeField;
+use SilverStripe\Forms\TimeField_Readonly;
 use SilverStripe\Forms\EmailField;
 use SilverStripe\Forms\GroupedDropdownField;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorField;
+use SilverStripe\Forms\HTMLEditor\HTMLEditorField_Readonly;
+use SilverStripe\Forms\HTMLReadonlyField;
+use SilverStripe\Forms\HeaderField;
 use SilverStripe\Forms\HiddenField;
+use SilverStripe\Forms\LabelField;
 use SilverStripe\Forms\ListboxField;
+use SilverStripe\Forms\LookupField;
 use SilverStripe\Forms\LiteralField;
+use SilverStripe\Forms\MoneyField;
 use SilverStripe\Forms\NumericField;
+use SilverStripe\Forms\OptionsetField;
+use SilverStripe\Forms\SearchableDropdownField;
+use SilverStripe\Forms\SearchableLookupField;
+use SilverStripe\Forms\SearchableMultiDropdownField;
+use SilverStripe\Forms\PasswordField;
 use SilverStripe\Forms\TextareaField;
 use SilverStripe\Forms\TextField;
+use SilverStripe\Forms\UrlField;
 use SilverStripe\ORM\Connect\TempDatabase;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Group;
@@ -403,7 +427,7 @@ class ComponentRegistryTest extends SapphireTest
     public static function provideShippedCoreFieldEntries(): array
     {
         return [
-            'TextField' => ['class' => TextField::class, 'shortName' => 'TextField', 'subclass' => EmailField::class],
+            'TextField' => ['class' => TextField::class, 'shortName' => 'TextField', 'subclass' => PasswordField::class],
             'TextareaField' => [
                 'class' => TextareaField::class,
                 'shortName' => 'TextareaField',
@@ -413,7 +437,13 @@ class ComponentRegistryTest extends SapphireTest
             'DropdownField' => [
                 'class' => DropdownField::class,
                 'shortName' => 'DropdownField',
-                'subclass' => GroupedDropdownField::class,
+                'subclass' => RegistryDropdownField::class,
+            ],
+            'OptionsetField' => ['class' => OptionsetField::class, 'shortName' => 'OptionsetField', 'subclass' => null],
+            'GroupedDropdownField' => [
+                'class' => GroupedDropdownField::class,
+                'shortName' => 'GroupedDropdownField',
+                'subclass' => null,
             ],
             'NumericField' => ['class' => NumericField::class, 'shortName' => 'NumericField', 'subclass' => null],
             'LiteralField' => ['class' => LiteralField::class, 'shortName' => 'LiteralField', 'subclass' => null],
@@ -423,6 +453,38 @@ class ComponentRegistryTest extends SapphireTest
                 'subclass' => null,
             ],
             'ListboxField' => ['class' => ListboxField::class, 'shortName' => 'ListboxField', 'subclass' => null],
+            'LookupField' => ['class' => LookupField::class, 'shortName' => 'LookupField', 'subclass' => null],
+            'SearchableLookupField' => [
+                'class' => SearchableLookupField::class,
+                'shortName' => 'LookupField',
+                'subclass' => null,
+            ],
+            'EmailField' => ['class' => EmailField::class, 'shortName' => 'EmailField', 'subclass' => null],
+            'UrlField' => ['class' => UrlField::class, 'shortName' => 'UrlField', 'subclass' => null],
+            'CurrencyField' => ['class' => CurrencyField::class, 'shortName' => 'CurrencyField', 'subclass' => null],
+            'CurrencyField_Readonly' => [
+                'class' => CurrencyField_Readonly::class,
+                'shortName' => 'CurrencyField',
+                'subclass' => null,
+            ],
+            'CurrencyField_Disabled' => [
+                'class' => CurrencyField_Disabled::class,
+                'shortName' => 'CurrencyField',
+                'subclass' => null,
+            ],
+            'MoneyField' => ['class' => MoneyField::class, 'shortName' => 'MoneyField', 'subclass' => null],
+            'DateField' => ['class' => DateField::class, 'shortName' => 'DateField', 'subclass' => null],
+            'DateField_Disabled' => ['class' => DateField_Disabled::class, 'shortName' => 'DateField', 'subclass' => null],
+            'TimeField' => ['class' => TimeField::class, 'shortName' => 'TimeField', 'subclass' => null],
+            'TimeField_Readonly' => ['class' => TimeField_Readonly::class, 'shortName' => 'TimeField', 'subclass' => null],
+            'DatetimeField' => ['class' => DatetimeField::class, 'shortName' => 'DatetimeField', 'subclass' => null],
+            'HeaderField' => ['class' => HeaderField::class, 'shortName' => 'HeaderField', 'subclass' => null],
+            'LabelField' => ['class' => LabelField::class, 'shortName' => 'LabelField', 'subclass' => null],
+            'HTMLReadonlyField' => [
+                'class' => HTMLReadonlyField::class,
+                'shortName' => 'HtmlReadonlyField',
+                'subclass' => HTMLEditorField_Readonly::class,
+            ],
         ];
     }
 
@@ -436,6 +498,27 @@ class ComponentRegistryTest extends SapphireTest
         if ($subclass !== null) {
             $this->assertNull($registry->resolveField($subclass::create('F')));
         }
+    }
+
+    public function testShippedListPickerAndSearchableDropdownEntries(): void
+    {
+        $registry = ComponentRegistry::create();
+        $base = Director::baseURL() . '_resources/vendor/silverstripe/admin/client/dist/esm/fields/';
+        $expected = [
+            ApiSinglePicker::class => 'ApiSinglePicker.js',
+            ApiMultiPicker::class => 'ApiMultiPicker.js',
+            ApiTreePicker::class => 'UnsupportedField.js',
+        ];
+        foreach ($expected as $class => $file) {
+            $pattern = '#^' . preg_quote($base . $file, '#') . '(\?h=[0-9a-f]{12})?$#';
+            $this->assertMatchesRegularExpression($pattern, (string) $registry->resolveClass($class));
+        }
+        $pattern = '#^' . preg_quote($base . 'SearchableDropdownField.js', '#') . '(\?h=[0-9a-f]{12})?$#';
+        $this->assertMatchesRegularExpression(
+            $pattern,
+            (string) $registry->resolveField(SearchableDropdownField::create('F', 'F'))
+        );
+        $this->assertNull($registry->resolveField(SearchableMultiDropdownField::create('F', 'F')));
     }
 
     public function testShippedPermissionCodesFieldEntry(): void

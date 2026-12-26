@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { loadUsedOn } from 'state/usedOn/usedOnActions';
-import { injectTabContext } from 'hooks/useTabContext';
 
 const provideUsedOnData = (UsedOnTable) => {
   const UsedOnDataProvider = ({
@@ -12,7 +11,6 @@ const provideUsedOnData = (UsedOnTable) => {
     error,
     usedOn,
     forceFetch,
-    tabContext,
     loadUsedOn: loadUsedOnAction,
   }) => {
     const [haveFetchedData, setHaveFetchedData] = useState(false);
@@ -29,14 +27,9 @@ const provideUsedOnData = (UsedOnTable) => {
     useEffect(() => {
       // Fetch data if on of the following is true:
       // - identifier has changed
-      // - component is not in a tab
-      // - component is on the currently active tab
       // - forceFetch is true
-      if (tabContext && !tabContext.isOnActiveTab && !forceFetch) {
-        return;
-      }
       fetchDataFromEndpoint();
-    }, [identifier, tabContext, forceFetch]);
+    }, [identifier, forceFetch]);
 
     return <UsedOnTable loading={loading} usedOn={usedOn} error={error} />;
   };
@@ -76,11 +69,8 @@ const provideUsedOnData = (UsedOnTable) => {
     };
   };
 
-  const ComponentWithTabContext = injectTabContext(UsedOnDataProvider);
-  const connectedUsedOnDataProvider = connect(mapStateToProps, { loadUsedOn })(
-    ComponentWithTabContext,
-  );
-  connectedUsedOnDataProvider.Component = ComponentWithTabContext;
+  const connectedUsedOnDataProvider = connect(mapStateToProps, { loadUsedOn })(UsedOnDataProvider);
+  connectedUsedOnDataProvider.Component = UsedOnDataProvider;
 
   return connectedUsedOnDataProvider;
 };

@@ -5,6 +5,28 @@
   "IsAvailable": true,
   "Category": "Beta",
   "Stock": 5,
+  "Code": null,
+  "Supplier": null,
+  "Warranty": "Two years",
+  "Delivery": "pickup",
+  "PostCode": null,
+  "PickupStore": "Jig store",
+  "Email": "first@example.com",
+  "Website": "https://example.com",
+  "Cost": 12.5,
+  "ListPrice": {
+    "Currency": "NZD",
+    "Amount": 20
+  },
+  "Grade": "B",
+  "Shipping": "Express",
+  "Region": "south",
+  "ReleaseDate": "2026-03-04",
+  "OpensAt": "09:30:15",
+  "LastChecked": "2026-03-04 10:20:30",
+  "FeaturedTag": 0,
+  "Colour": "Blue",
+  "Finish": "Gloss",
   "meta": {
     "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRecord",
     "can": {

@@ -1,7 +1,8 @@
 /* global jest, test, describe, beforeEach, it, expect */
 
-import CompositeField from 'components/CompositeField/CompositeField';
 import castStringToElement, { mapHighlight } from '../castStringToElement';
+
+const CompositeField = ({ children }) => children;
 
 test('castStringToElement should render a simple div with string', () => {
   const Element = castStringToElement('div', 'My div');

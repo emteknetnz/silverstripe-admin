@@ -143,7 +143,7 @@ export const SaveBar = ({
           {label}
         </button>
       ))}
-      <div ref={statusRef} role="status">
+      <div ref={statusRef} role="status" aria-label={_t('Admin.FORM_MESSAGES', 'Form messages')}>
         {announcement}
       </div>
       {canDelete && (

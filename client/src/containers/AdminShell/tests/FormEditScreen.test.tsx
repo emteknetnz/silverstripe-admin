@@ -299,12 +299,12 @@ test('the actions of the schema are ignored, so edit mode shows exactly one Save
 
 test('the form reports its dirty flag to the registry and a save clears it', async () => {
   const { titleBox } = await open({ [PATCH_RECORD]: answer(PATCHED) }, <RegistryProbe />);
-  expect(screen.getByText('registry clean')).toBeTruthy();
+  expect(await screen.findByText('registry clean')).toBeTruthy();
   type(titleBox, 'Typed title');
   expect(screen.getByText('registry dirty')).toBeTruthy();
   fireEvent.click(saveButton());
   await screen.findByText('Saved');
-  expect(screen.getByText('registry clean')).toBeTruthy();
+  expect(await screen.findByText('registry clean')).toBeTruthy();
 });
 
 test('window focus and reconnect do not refetch or reset the edit form', async () => {

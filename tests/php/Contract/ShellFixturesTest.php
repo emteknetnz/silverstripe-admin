@@ -11,6 +11,7 @@ use SilverStripe\Admin\SecurityAdmin;
 use SilverStripe\Admin\Tests\Contract\ShellFixturesTest\FieldsAdmin;
 use SilverStripe\Admin\Tests\Contract\ShellFixturesTest\FieldsLayoutRecord;
 use SilverStripe\Admin\Tests\Contract\ShellFixturesTest\FieldsRecord;
+use SilverStripe\Admin\Tests\Contract\ShellFixturesTest\FieldsTag;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Config\Config;
@@ -25,6 +26,7 @@ class ShellFixturesTest extends ApiTestCase
 
     protected static $extra_dataobjects = [
         FieldsRecord::class,
+        FieldsTag::class,
         FieldsLayoutRecord::class,
     ];
 
@@ -49,6 +51,22 @@ class ShellFixturesTest extends ApiTestCase
             'IsAvailable' => true,
             'Category' => 'Beta',
             'Stock' => 5,
+            'ReleaseDate' => '2026-03-04',
+            'OpensAt' => '09:30:15',
+            'LastChecked' => '2026-03-04 10:20:30',
+            'Delivery' => 'pickup',
+            'PickupStore' => 'Jig store',
+            'Warranty' => 'Two years',
+            'Colour' => 'Blue',
+            'Finish' => 'Gloss',
+            'Email' => 'first@example.com',
+            'Website' => 'https://example.com',
+            'Cost' => 12.5,
+            'ListPriceAmount' => 20,
+            'ListPriceCurrency' => 'NZD',
+            'Grade' => 'B',
+            'Shipping' => 'Express',
+            'Region' => 'south',
         ]);
         $first->write();
         $this->firstID = (int) $first->ID;
@@ -58,6 +76,9 @@ class ShellFixturesTest extends ApiTestCase
             'Category' => 'Alpha',
             'Stock' => 0,
         ])->write();
+        foreach (['Alpha tag', 'Beta tag'] as $title) {
+            FieldsTag::create(['Title' => $title])->write();
+        }
         $this->actAs('administrator');
     }
 
@@ -218,7 +239,7 @@ class ShellFixturesTest extends ApiTestCase
         $this->assertSame(['etag', 'meta', 'schema', 'state'], $keys);
         $this->assertNotSame('', $answer['etag']);
         $this->assertSame($response->getHeader('ETag'), $answer['etag']);
-        $this->assertSame(['Category', 'Description', 'IsAvailable', 'Stock', 'Title'], $this->leafNames($answer));
+        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Finish', 'Grade', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
         $this->assertIsArray($answer['meta']['extensions']);
         $this->assertCount(1, $answer['meta']['slots']['form-top']);
         $this->assertMatchesRegularExpression('#client/dist/esm/slots/RecordStatus\.js(\?h=[0-9a-f]+)?$#', $answer['meta']['slots']['form-top'][0]);
@@ -235,7 +256,7 @@ class ShellFixturesTest extends ApiTestCase
         $response = $this->apiRequest('GET', $this->firstUrl() . '/schema', 'form-schema', fixture: 'fields-record-readonly');
         $this->assertSame(200, $response->getStatusCode());
         $answer = $this->decode($response);
-        $this->assertSame(['Category', 'Description', 'IsAvailable', 'Stock', 'Title'], $this->leafNames($answer));
+        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Finish', 'Grade', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
         foreach ($this->leafFields($answer) as $field) {
             $this->assertTrue($field['readOnly']);
         }
@@ -250,7 +271,334 @@ class ShellFixturesTest extends ApiTestCase
         sort($keys);
         $this->assertSame(['meta', 'schema', 'state'], $keys);
         $this->assertSame(Director::baseURL() . 'admin/api/admin/fields-records', $answer['schema']['action']);
-        $this->assertSame(['Category', 'Description', 'IsAvailable', 'Stock', 'Title'], $this->leafNames($answer));
+        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Finish', 'Grade', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
+    }
+
+    public function testFormSchemaFieldsRecordKindsTab(): void
+    {
+        $response = $this->apiRequest('GET', $this->firstUrl() . '/schema', 'form-schema');
+        $this->assertSame(200, $response->getStatusCode());
+        $answer = $this->decode($response);
+        $kinds = array_values(array_filter(
+            $this->allFields($answer['schema']['fields']),
+            fn (array $field) => $field['id'] === 'Root_Kinds'
+        ));
+        $this->assertCount(1, $kinds);
+        $inside = $this->allFields($kinds[0]['children']);
+        $components = array_column($inside, 'component');
+        $this->assertContains('CompositeField', $components);
+        $this->assertContains('FieldGroup', $components);
+        $insideLeaves = array_column(array_filter($inside, fn (array $field) => !array_key_exists('children', $field)), 'name');
+        $this->assertContains('Code', $insideLeaves);
+        $this->assertContains('Supplier', $insideLeaves);
+        $allLeaves = array_column($this->leafFields($answer), 'name');
+        $this->assertCount(1, array_keys($allLeaves, 'Code', true));
+        $this->assertCount(1, array_keys($allLeaves, 'Supplier', true));
+        foreach ($inside as $field) {
+            if (in_array($field['component'], ['CompositeField', 'FieldGroup'], true)) {
+                $this->assertArrayNotHasKey('componentFile', $field);
+            }
+        }
+    }
+
+    public function testFormSchemaFieldsRecordKindsTabServesTheTextFamily(): void
+    {
+        $answer = $this->decode($this->apiRequest('GET', $this->firstUrl() . '/schema', 'form-schema'));
+        $kinds = array_values(array_filter(
+            $this->allFields($answer['schema']['fields']),
+            fn (array $field) => $field['id'] === 'Root_Kinds'
+        ));
+        $this->assertCount(1, $kinds);
+        $inside = $this->allFields($kinds[0]['children']);
+        $expected = [
+            'Email' => ['class' => 'SilverStripe\\Forms\\EmailField', 'file' => 'EmailField', 'value' => 'first@example.com'],
+            'Website' => ['class' => 'SilverStripe\\Forms\\UrlField', 'file' => 'UrlField', 'value' => 'https://example.com'],
+            'Cost' => ['class' => 'SilverStripe\\Forms\\CurrencyField', 'file' => 'CurrencyField', 'value' => 12.5],
+            'ListPrice' => [
+                'class' => 'SilverStripe\\Forms\\MoneyField',
+                'file' => 'MoneyField',
+                'value' => ['Currency' => 'NZD', 'Amount' => 20],
+            ],
+        ];
+        foreach ($expected as $name => $want) {
+            $leaves = array_values(array_filter(
+                $inside,
+                fn (array $field) => $field['name'] === $name && !array_key_exists('children', $field)
+            ));
+            $this->assertCount(1, $leaves);
+            $field = $leaves[0];
+            $this->assertSame($want['class'], $field['fieldClass']);
+            $this->assertMatchesRegularExpression(
+                '#client/dist/esm/fields/' . $want['file'] . '\.js(\?h=[0-9a-f]+)?$#',
+                $field['componentFile']
+            );
+            $entries = array_values(array_filter($answer['state']['fields'], fn (array $entry) => $entry['id'] === $field['id']));
+            $this->assertCount(1, $entries);
+            $this->assertEquals($want['value'], $entries[0]['value']);
+            if ($name === 'Email' || $name === 'Website') {
+                $this->assertSame('Text', $field['schemaType']);
+            }
+            if ($name === 'ListPrice') {
+                $this->assertSame('Custom', $field['schemaType']);
+            }
+            if ($name === 'Cost') {
+                $this->assertSame('$', $field['data']['currencySymbol']);
+            }
+        }
+    }
+
+    public function testFormSchemaFieldsRecordKindsTabServesTheDateFields(): void
+    {
+        $edit = [
+            'ReleaseDate' => ['class' => 'SilverStripe\\Forms\\DateField', 'file' => 'DateField', 'type' => 'Date', 'value' => '2026-03-04'],
+            'OpensAt' => ['class' => 'SilverStripe\\Forms\\TimeField', 'file' => 'TimeField', 'type' => 'Time', 'value' => '09:30:15'],
+            'LastChecked' => ['class' => 'SilverStripe\\Forms\\DatetimeField', 'file' => 'DatetimeField', 'type' => 'Datetime', 'value' => '2026-03-04 10:20:30'],
+        ];
+        $readonly = $edit;
+        $readonly['ReleaseDate']['class'] = 'SilverStripe\\Forms\\DateField_Disabled';
+        $readonly['OpensAt']['class'] = 'SilverStripe\\Forms\\TimeField_Readonly';
+        $answers = ['edit' => $this->decode($this->apiRequest('GET', $this->firstUrl() . '/schema', 'form-schema'))];
+        $this->actAs('viewer');
+        $group = Group::get()->filter('Title', 'Jig viewer')->first();
+        Permission::grant($group->ID, 'CMS_ACCESS_' . FieldsAdmin::class);
+        Permission::reset();
+        $answers['readonly'] = $this->decode($this->apiRequest('GET', $this->firstUrl() . '/schema', 'form-schema'));
+        foreach (['edit' => $edit, 'readonly' => $readonly] as $mode => $expected) {
+            $answer = $answers[$mode];
+            $kinds = array_values(array_filter(
+                $this->allFields($answer['schema']['fields']),
+                fn (array $field) => $field['id'] === 'Root_Kinds'
+            ));
+            $this->assertCount(1, $kinds);
+            $inside = $this->allFields($kinds[0]['children']);
+            foreach ($expected as $name => $want) {
+                $leaves = array_values(array_filter(
+                    $inside,
+                    fn (array $field) => $field['name'] === $name && !array_key_exists('children', $field)
+                ));
+                $this->assertCount(1, $leaves);
+                $field = $leaves[0];
+                $this->assertSame($want['class'], $field['fieldClass']);
+                $this->assertSame($want['type'], $field['schemaType']);
+                $this->assertMatchesRegularExpression(
+                    '#client/dist/esm/fields/' . $want['file'] . '\.js(\?h=[0-9a-f]+)?$#',
+                    $field['componentFile']
+                );
+                $entries = array_values(array_filter($answer['state']['fields'], fn (array $entry) => $entry['id'] === $field['id']));
+                $this->assertCount(1, $entries);
+                $this->assertSame($want['value'], $entries[0]['value']);
+                if ($mode === 'readonly') {
+                    $this->assertTrue($field['readOnly']);
+                    if ($name !== 'LastChecked') {
+                        $this->assertTrue($field['disabled']);
+                    }
+                }
+            }
+        }
+    }
+
+    public function testFormSchemaFieldsRecordKindsTabServesTheOptionSetAndTheGroupedDropdown(): void
+    {
+        $answer = $this->decode($this->apiRequest('GET', $this->firstUrl() . '/schema', 'form-schema'));
+        $kinds = array_values(array_filter(
+            $this->allFields($answer['schema']['fields']),
+            fn (array $field) => $field['id'] === 'Root_Kinds'
+        ));
+        $this->assertCount(1, $kinds);
+        $inside = $this->allFields($kinds[0]['children']);
+        $expected = [
+            'Shipping' => [
+                'class' => 'SilverStripe\\Forms\\OptionsetField',
+                'file' => 'OptionsetField',
+                'value' => 'Express',
+                'source' => [
+                    ['value' => 'Standard', 'title' => 'Standard', 'disabled' => false],
+                    ['value' => 'Express', 'title' => 'Express', 'disabled' => false],
+                    ['value' => 'Collect', 'title' => 'Collect', 'disabled' => false],
+                ],
+            ],
+            'Region' => [
+                'class' => 'SilverStripe\\Forms\\GroupedDropdownField',
+                'file' => 'GroupedDropdownField',
+                'value' => 'south',
+                'source' => [
+                    ['value' => 'north', 'title' => 'North', 'disabled' => false, 'group' => 'Europe'],
+                    ['value' => 'south', 'title' => 'South', 'disabled' => false, 'group' => 'Europe'],
+                    ['value' => 'east', 'title' => 'East', 'disabled' => false, 'group' => 'Asia'],
+                    ['value' => 'west', 'title' => 'West', 'disabled' => false, 'group' => 'Asia'],
+                ],
+            ],
+        ];
+        foreach ($expected as $name => $want) {
+            $leaves = array_values(array_filter(
+                $inside,
+                fn (array $field) => $field['name'] === $name && !array_key_exists('children', $field)
+            ));
+            $this->assertCount(1, $leaves);
+            $field = $leaves[0];
+            $this->assertSame($want['class'], $field['fieldClass']);
+            $this->assertSame('SingleSelect', $field['schemaType']);
+            $this->assertMatchesRegularExpression(
+                '#client/dist/esm/fields/' . $want['file'] . '\.js(\?h=[0-9a-f]+)?$#',
+                $field['componentFile']
+            );
+            $entries = array_values(array_filter($answer['state']['fields'], fn (array $entry) => $entry['id'] === $field['id']));
+            $this->assertCount(1, $entries);
+            $this->assertSame($want['value'], $entries[0]['value']);
+            $this->assertSame($want['source'], $entries[0]['source']);
+        }
+    }
+
+    public function testFormSchemaFieldsRecordKindsTabServesTheHeaderLabelAndHtmlReadonlyFields(): void
+    {
+        $answer = $this->decode($this->apiRequest('GET', $this->firstUrl() . '/schema', 'form-schema'));
+        $kinds = array_values(array_filter(
+            $this->allFields($answer['schema']['fields']),
+            fn (array $field) => $field['id'] === 'Root_Kinds'
+        ));
+        $this->assertCount(1, $kinds);
+        $inside = $this->allFields($kinds[0]['children']);
+        $expected = [
+            'KindsHeader' => ['class' => 'SilverStripe\\Forms\\HeaderField', 'component' => 'HeaderField'],
+            'KindsNote' => ['class' => 'SilverStripe\\Forms\\LabelField', 'component' => 'LabelField'],
+            'Preview' => ['class' => 'SilverStripe\\Forms\\HTMLReadonlyField', 'component' => 'HtmlReadonlyField'],
+        ];
+        foreach ($expected as $name => $want) {
+            $leaves = array_values(array_filter(
+                $inside,
+                fn (array $field) => $field['name'] === $name && !array_key_exists('children', $field)
+            ));
+            $this->assertCount(1, $leaves);
+            $field = $leaves[0];
+            $this->assertSame($want['class'], $field['fieldClass']);
+            $this->assertSame($want['component'], $field['component']);
+            $this->assertMatchesRegularExpression(
+                '#client/dist/esm/fields/' . $want['component'] . '\.js(\?h=[0-9a-f]+)?$#',
+                $field['componentFile']
+            );
+            $this->assertSame('Structural', $field['schemaType']);
+            if ($name === 'KindsHeader') {
+                $this->assertSame(3, $field['data']['headingLevel']);
+            }
+            if ($name === 'Preview') {
+                $entries = array_values(array_filter($answer['state']['fields'], fn (array $entry) => $entry['id'] === $field['id']));
+                $this->assertCount(1, $entries);
+                $this->assertSame(['html' => '<p>Ships <strong>fast</strong></p>'], $entries[0]['value']);
+            }
+        }
+    }
+
+    /**
+     * @return string[]
+     */
+    private function leafNamesOf(array $field): array
+    {
+        return array_column(array_filter(
+            $this->allFields($field['children'] ?? []),
+            fn (array $inner) => !array_key_exists('children', $inner)
+        ), 'name');
+    }
+
+    public function testServedSchemaGivesTheToggleAndTheSelectionGroupTheirData(): void
+    {
+        $response = $this->apiRequest('GET', $this->firstUrl() . '/schema', 'form-schema');
+        $this->assertSame(200, $response->getStatusCode());
+        $answer = $this->decode($response);
+        $all = $this->allFields($answer['schema']['fields']);
+        $groups = array_values(array_filter($all, fn (array $field) => $field['name'] === 'Delivery'));
+        $this->assertCount(1, $groups);
+        $group = $groups[0];
+        $this->assertNotContains($group['schemaType'], ['Structural', 'StructuralCustom']);
+        $this->assertSame('Delivery', $group['title']);
+        $this->assertSame(
+            [['value' => 'post', 'title' => 'By post'], ['value' => 'pickup', 'title' => 'Pick up']],
+            $group['data']['items']
+        );
+        $this->assertCount(2, $group['children']);
+        $this->assertSame(['PostCode'], $this->leafNamesOf($group['children'][0]));
+        $this->assertSame(['PickupStore'], $this->leafNamesOf($group['children'][1]));
+        $entries = array_values(array_filter($answer['state']['fields'], fn (array $entry) => $entry['id'] === $group['id']));
+        $this->assertCount(1, $entries);
+        $this->assertSame('Delivery', $entries[0]['name']);
+        $this->assertSame('pickup', $entries[0]['value']);
+        $toggles = array_values(array_filter($all, fn (array $field) => $field['name'] === 'MoreDetails'));
+        $this->assertCount(1, $toggles);
+        $this->assertTrue($toggles[0]['data']['startClosed']);
+        $this->assertSame(3, $toggles[0]['data']['headingLevel']);
+        $this->assertSame('More details', $toggles[0]['title']);
+        $this->assertSame(['Warranty'], $this->leafNamesOf($toggles[0]));
+        $kinds = array_values(array_filter($all, fn (array $field) => $field['id'] === 'Root_Kinds'));
+        $this->assertCount(1, $kinds);
+        $inside = array_column($this->allFields($kinds[0]['children']), 'name');
+        $this->assertContains('Delivery', $inside);
+        $this->assertContains('MoreDetails', $inside);
+    }
+
+    public function testSelectionGroupStateValueFollowsTheRecord(): void
+    {
+        $record = FieldsRecord::get()->byID($this->firstID);
+        $record->Delivery = 'post';
+        $record->write();
+        $recordAnswer = $this->decode($this->apiRequest('GET', $this->firstUrl(), 'record'));
+        $this->assertSame('post', $recordAnswer['Delivery']);
+        $schemaAnswer = $this->decode($this->apiRequest('GET', $this->firstUrl() . '/schema', 'form-schema'));
+        $groups = array_values(array_filter(
+            $this->allFields($schemaAnswer['schema']['fields']),
+            fn (array $field) => $field['name'] === 'Delivery'
+        ));
+        $this->assertCount(1, $groups);
+        $entries = array_values(array_filter(
+            $schemaAnswer['state']['fields'],
+            fn (array $entry) => $entry['id'] === $groups[0]['id']
+        ));
+        $this->assertCount(1, $entries);
+        $this->assertSame('post', $entries[0]['value']);
+        $this->assertSame($recordAnswer['Delivery'], $entries[0]['value']);
+    }
+
+    public function testServedSchemaGivesTheDependentCompositeItsChildrenAndTheirValues(): void
+    {
+        $response = $this->apiRequest('GET', $this->firstUrl() . '/schema', 'form-schema');
+        $this->assertSame(200, $response->getStatusCode());
+        $answer = $this->decode($response);
+        $all = $this->allFields($answer['schema']['fields']);
+        $appearance = array_values(array_filter($all, fn (array $field) => $field['name'] === 'Appearance'));
+        $this->assertCount(1, $appearance);
+        $field = $appearance[0];
+        $kinds = array_values(array_filter($all, fn (array $inner) => $inner['id'] === 'Root_Kinds'));
+        $this->assertCount(1, $kinds);
+        $this->assertContains('Appearance', array_column($this->allFields($kinds[0]['children']), 'name'));
+        $this->assertSame('DependentCompositeField', $field['component']);
+        $this->assertContains($field['schemaType'], ['Structural', 'StructuralCustom']);
+        $this->assertArrayNotHasKey('componentFile', $field);
+        $this->assertSame('Appearance', $field['data']['legend']);
+        $this->assertArrayNotHasKey('updateChildrenURL', $field['data']);
+        $this->assertSame(['Colour', 'Finish'], array_column($field['children'], 'name'));
+        $values = [];
+        foreach ($field['children'] as $child) {
+            $this->assertArrayNotHasKey('children', $child);
+            $this->assertMatchesRegularExpression('#client/dist/esm/fields/TextField\.js(\?h=[0-9a-f]+)?$#', $child['componentFile']);
+            $entries = array_values(array_filter($answer['state']['fields'], fn (array $entry) => $entry['id'] === $child['id']));
+            $this->assertCount(1, $entries);
+            $values[$child['name']] = $entries[0]['value'];
+        }
+        $this->assertSame(['Colour' => 'Blue', 'Finish' => 'Gloss'], $values);
+    }
+
+    public function testPatchWritesBothManagedChildrenOfTheDependentComposite(): void
+    {
+        $this->session()->set(SecurityToken::get_default_name(), 'jig-token');
+        $response = $this->apiRequest('PATCH', $this->firstUrl(), 'record', ['Colour' => 'Red', 'Finish' => 'Matte'], ['X-SecurityID' => 'jig-token']);
+        $this->assertSame(200, $response->getStatusCode());
+        $answer = $this->decode($response);
+        $this->assertSame('Red', $answer['Colour']);
+        $this->assertSame('Matte', $answer['Finish']);
+        $stored = FieldsRecord::get()->byID($this->firstID);
+        $this->assertSame('Red', $stored->Colour);
+        $this->assertSame('Matte', $stored->Finish);
+        $read = $this->decode($this->apiRequest('GET', $this->firstUrl(), 'record'));
+        $this->assertSame('Red', $read['Colour']);
+        $this->assertSame('Matte', $read['Finish']);
     }
 
     public function testFormSchemaFieldsRecordLayout(): void

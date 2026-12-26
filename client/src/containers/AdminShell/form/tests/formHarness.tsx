@@ -1,15 +1,31 @@
 import type { ReactNode } from 'react';
 import type { FormSchemaAnswer } from '../../../../contract/types';
+import ApiMultiPicker from '../../../../fields/ApiMultiPicker';
+import ApiSinglePicker from '../../../../fields/ApiSinglePicker';
 import CheckboxField from '../../../../fields/CheckboxField';
 import CheckboxSetField from '../../../../fields/CheckboxSetField';
+import CurrencyField from '../../../../fields/CurrencyField';
+import DateField from '../../../../fields/DateField';
+import DatetimeField from '../../../../fields/DatetimeField';
 import DropdownField from '../../../../fields/DropdownField';
+import EmailField from '../../../../fields/EmailField';
+import GroupedDropdownField from '../../../../fields/GroupedDropdownField';
+import HeaderField from '../../../../fields/HeaderField';
+import HtmlReadonlyField from '../../../../fields/HtmlReadonlyField';
+import LabelField from '../../../../fields/LabelField';
 import ListboxField from '../../../../fields/ListboxField';
 import LiteralField from '../../../../fields/LiteralField';
+import LookupField from '../../../../fields/LookupField';
+import MoneyField from '../../../../fields/MoneyField';
 import NumericField from '../../../../fields/NumericField';
+import OptionsetField from '../../../../fields/OptionsetField';
 import PasswordField from '../../../../fields/PasswordField';
+import SearchableDropdownField from '../../../../fields/SearchableDropdownField';
 import TextField from '../../../../fields/TextField';
 import TextareaField from '../../../../fields/TextareaField';
+import TimeField from '../../../../fields/TimeField';
 import UnsupportedField from '../../../../fields/UnsupportedField';
+import UrlField from '../../../../fields/UrlField';
 import { FormStateProvider } from '../../../../lib/form/FormStateProvider';
 import { useFormState } from '../../../../lib/form/hooks';
 import type { Importer } from '../../../../lib/modules/moduleLoader';
@@ -25,6 +41,22 @@ const components: Record<string, unknown> = {
   CheckboxSetField,
   ListboxField,
   PasswordField,
+  EmailField,
+  UrlField,
+  CurrencyField,
+  MoneyField,
+  HeaderField,
+  LabelField,
+  HtmlReadonlyField,
+  LookupField,
+  OptionsetField,
+  GroupedDropdownField,
+  DateField,
+  TimeField,
+  DatetimeField,
+  SearchableDropdownField,
+  ApiSinglePicker,
+  ApiMultiPicker,
   UnsupportedField,
   RelationGrid: () => null,
 };

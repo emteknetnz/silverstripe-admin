@@ -5,6 +5,28 @@
   "IsAvailable": false,
   "Category": "Alpha",
   "Stock": 0,
+  "Code": null,
+  "Supplier": null,
+  "Warranty": null,
+  "Delivery": null,
+  "PostCode": null,
+  "PickupStore": null,
+  "Email": null,
+  "Website": null,
+  "Cost": 0,
+  "ListPrice": {
+    "Currency": null,
+    "Amount": 0
+  },
+  "Grade": "A",
+  "Shipping": "Standard",
+  "Region": null,
+  "ReleaseDate": null,
+  "OpensAt": null,
+  "LastChecked": null,
+  "FeaturedTag": 0,
+  "Colour": null,
+  "Finish": null,
   "meta": {
     "className": "SilverStripe\\Admin\\Tests\\Contract\\ShellFixturesTest\\FieldsRecord",
     "can": {

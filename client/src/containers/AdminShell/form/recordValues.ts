@@ -1,8 +1,15 @@
 import type { FormField, FormSchemaAnswer } from '../../../contract/types';
 import type { FormValues } from '../../../lib/form/context';
 
+/** A selection group is the one container with a value, so it is a leaf and its children are leaves too */
 export const collectLeaves = (fields: FormField[]): FormField[] =>
-  fields.flatMap((field) => (field.children ? collectLeaves(field.children) : [field]));
+  fields.flatMap((field) => {
+    if (!field.children) {
+      return [field];
+    }
+    const children = collectLeaves(field.children);
+    return field.component === 'SelectionGroup' ? [field, ...children] : children;
+  });
 
 const filterFields = (fields: FormField[], name: string): FormField[] =>
   fields

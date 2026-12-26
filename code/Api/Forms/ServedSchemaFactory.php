@@ -18,13 +18,16 @@ use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Injector\Injector;
+use SilverStripe\Forms\ChildFieldManager;
 use SilverStripe\Forms\CompositeField;
 use SilverStripe\Forms\Form;
 use SilverStripe\Forms\FormField;
+use SilverStripe\Forms\HTMLReadonlyField;
 use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\Schema\FormSchema;
 use SilverStripe\Forms\SearchableDropdownField;
 use SilverStripe\Forms\SearchableMultiDropdownField;
+use SilverStripe\Forms\SelectionGroup;
 use SilverStripe\Forms\TreeDropdownField;
 use SilverStripe\Forms\TreeMultiselectField;
 use SilverStripe\ORM\DataList;
@@ -184,7 +187,7 @@ class ServedSchemaFactory
     {
         $schema = DataObject::getSchema();
         $keys = [];
-        foreach ($form->Fields()->dataFields() as $field) {
+        foreach ($form->Fields()->getDataFields(true) as $field) {
             $name = preg_replace('/\[\]$/', '', $field->getName());
             $isHasOne = !$schema->fieldSpec($record, $name) && $schema->hasOneComponent($record::class, $name);
             $keys[$name] = $isHasOne ? $name . 'ID' : $name;
@@ -217,8 +220,14 @@ class ServedSchemaFactory
     private function indexFields(Form $form): array
     {
         $index = [];
-        $add = function (FormField $field) use (&$index) {
+        $add = function (FormField $field) use (&$index, &$add) {
             $index[$field->ID()][$field instanceof CompositeField ? 'group' : 'leaf'] = $field;
+            // The children of a field manager are served as its children, so each needs its component file
+            if ($field instanceof ChildFieldManager) {
+                foreach ($field->getManagedFields() as $managed) {
+                    $add($managed);
+                }
+            }
         };
         $form->Fields()->recursiveWalk($add);
         $form->Actions()->recursiveWalk($add);
@@ -248,6 +257,11 @@ class ServedSchemaFactory
             }
             if (isset($field['children'])) {
                 $field['children'] = $this->prepareFields($field['children'], $keys, $clashes, $keysByID, $formFields, $record);
+                // A selection group is the one container with a value, so it is a key as well
+                if ($formField instanceof SelectionGroup && isset($keys[$name])) {
+                    $name = $keys[$name];
+                    $keysByID[$field['id'] ?? ''] = $name;
+                }
                 if (isset($clashes[$field['id'] ?? ''])) {
                     $field['id'] .= '_Group';
                 }
@@ -424,7 +438,8 @@ class ServedSchemaFactory
     {
         $literals = [];
         $form->Fields()->recursiveWalk(function ($field) use (&$literals) {
-            if ($field instanceof LiteralField) {
+            // An HTMLReadonlyField casts its value as HTML; a subclass keeps its own value form
+            if ($field instanceof LiteralField || get_class($field) === HTMLReadonlyField::class) {
                 $literals[$field->ID()] = true;
             }
         });
@@ -440,13 +455,13 @@ class ServedSchemaFactory
             if (isset($clashes[$id]) && !isset($seen[$id])) {
                 $seen[$id] = true;
                 $state['id'] = $id . '_Group';
+            } elseif (isset($literals[$id])) {
+                $state['value'] = ['html' => (string) $state['value']];
             } elseif (isset($keysByID[$id])) {
                 $state['name'] = $keysByID[$id];
                 if (array_key_exists($keysByID[$id], $values)) {
                     $state['value'] = $values[$keysByID[$id]];
                 }
-            } elseif (isset($literals[$id])) {
-                $state['value'] = ['html' => (string) $state['value']];
             }
             $states[$index] = $state;
         }
