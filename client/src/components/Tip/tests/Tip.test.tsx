@@ -1,6 +1,6 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import Tip, { TIP_IMPORTANCE_LEVELS, TIP_TYPES, tipShape } from '../Tip';
+import Tip, { TIP_IMPORTANCE_LEVELS, TIP_TYPES } from '../Tip';
 
 const baseProps = { content: 'Test content', fieldTitle: 'Test', id: 'test' };
 
@@ -56,13 +56,9 @@ test('takes an icon, an importance, a type and an extra class', () => {
   }
 });
 
-test('exports its constants and tipShape unchanged', () => {
+test('exports its constants unchanged', () => {
   expect(TIP_TYPES).toEqual({ TITLE: 'title', INPUT_GROUP: 'input-group' });
   expect(TIP_IMPORTANCE_LEVELS).toEqual({ NORMAL: 'normal', HIGH: 'high' });
-  expect(Object.keys(tipShape).sort()).toEqual(['content', 'icon', 'importance', 'type']);
-  for (const validator of Object.values(tipShape)) {
-    expect(typeof validator).toBe('function');
-  }
 });
 
 test('asks _t for its label', () => {
@@ -71,4 +67,22 @@ test('asks _t for its label', () => {
   render(<Tip {...baseProps} />);
   expect(screen.getByRole('button', { name: '[Admin.TIP_LABEL]' })).toBeTruthy();
   expect(stub).toHaveBeenCalledWith('Admin.TIP_LABEL', '{description} for {fieldTitle}');
+});
+
+const openTip = async () => {
+  render(<Tip {...baseProps} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Tip for Test' }));
+  await screen.findByText('Test content');
+  return document.querySelector<HTMLElement>('.popover');
+};
+
+test('an opened tip popover carries the Bootstrap 5 placement class', async () => {
+  const popover = await openTip();
+  expect(popover).not.toBeNull();
+  expect(popover?.classList.contains('bs-popover-auto')).toBe(true);
+});
+
+test('an opened tip popover sits 8px from its button', async () => {
+  const popover = await openTip();
+  await waitFor(() => expect(popover?.style.transform).toBe('translate(0px, -8px)'));
 });

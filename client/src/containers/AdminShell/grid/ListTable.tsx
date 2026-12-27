@@ -46,7 +46,7 @@ export type ListTableProps = {
   /** The items of `updateListAfterRows`, each a row after the body rows */
   afterRows?: ListCellItem[];
   /** The caption is focusable, so a caller can move focus to it */
-  captionRef?: RefObject<HTMLElement>;
+  captionRef?: RefObject<HTMLElement | null>;
 };
 
 export const toCellText = (value: unknown): string =>

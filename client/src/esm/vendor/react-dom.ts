@@ -2,13 +2,18 @@ import Source from 'react-dom';
 
 export default Source;
 export const {
+  browser,
   createPortal,
-  findDOMNode,
   flushSync,
-  hydrate,
-  render,
-  unmountComponentAtNode,
+  preconnect,
+  prefetchDNS,
+  preinit,
+  preinitModule,
+  preload,
+  preloadModule,
+  requestFormReset,
   unstable_batchedUpdates,
-  unstable_renderSubtreeIntoContainer,
+  useFormState,
+  useFormStatus,
   version,
 } = Source;

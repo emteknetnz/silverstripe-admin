@@ -209,7 +209,7 @@ test('Reload refetches the schema and the record, resets the form and takes the 
   );
   expect(conflictAlert()).toBeNull();
   expect(cannotSave(saveButton())).toBe(true);
-  expect(screen.getByText('registry clean')).toBeTruthy();
+  expect(await screen.findByText('registry clean')).toBeTruthy();
   expect(api.callsTo('GET', SCHEMA_URL)).toHaveLength(2);
   expect(api.callsTo('GET', RECORD_URL)).toHaveLength(2);
   expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1);

@@ -66,7 +66,7 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
   const [viewing, setViewing] = useState<{ id: number; label: string } | null>(null);
   const [status, setStatus] = useState('');
   const [removeErrors, setRemoveErrors] = useState<string[]>([]);
-  const captionRef = useRef<HTMLElement>(null);
+  const captionRef = useRef<HTMLElement | null>(null);
   // The editor's function that drops the editable fields of rows that are gone
   const forgetRows = useRef<(ids: number[]) => void>(() => undefined);
   const buttonRefs = useRef(new Map<string, HTMLButtonElement>());

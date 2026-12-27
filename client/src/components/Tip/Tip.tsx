@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types';
 import { UncontrolledPopover, PopoverBody } from 'reactstrap';
 import classNames from 'classnames';
 import { _t, inject } from '../../lib/i18n';
@@ -90,16 +89,6 @@ const Tip = ({
       </UncontrolledPopover>
     </>
   );
-};
-
-/**
- * Core PropType shape for a Tip when used with a form field.
- */
-export const tipShape = {
-  content: PropTypes.string.isRequired,
-  importance: PropTypes.oneOf(Object.values(TIP_IMPORTANCE_LEVELS)),
-  type: PropTypes.oneOf(Object.values(TIP_TYPES)),
-  icon: PropTypes.string,
 };
 
 export default Tip;

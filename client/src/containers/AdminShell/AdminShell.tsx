@@ -56,10 +56,13 @@ export const AdminShell = ({ apiUrl, routerBase, onReady }: AdminShellProps) => 
     [menuQuery.data, routerBase],
   );
   const [isAskingSudo, setIsAskingSudo] = useState(false);
-  const sudoAnswer = useRef<{
-    promise: Promise<boolean>;
-    resolve: (isConfirmed: boolean) => void;
-  }>();
+  const sudoAnswer = useRef<
+    | {
+        promise: Promise<boolean>;
+        resolve: (isConfirmed: boolean) => void;
+      }
+    | undefined
+  >(undefined);
   const hasFailed = rootQuery.isError || menuQuery.isError;
   const isSettled = hasFailed || router !== null;
 

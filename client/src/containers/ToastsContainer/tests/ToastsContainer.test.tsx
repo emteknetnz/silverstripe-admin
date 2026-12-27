@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { expectConsole } from '../../../../../../../../tests/setup/console-guard';
 import ToastsContainer, { ToastsProvider, useToasts } from '../ToastsContainer';
 
 beforeEach(() => {
@@ -163,6 +162,5 @@ test('a toast action fires its onClick and dismisses the toast', () => {
 });
 
 test('useToasts() outside a ToastsProvider throws an error that names ToastsProvider', () => {
-  expectConsole('error', /The above error occurred/);
   expect(() => renderHook(() => useToasts())).toThrow(/ToastsProvider/);
 });
