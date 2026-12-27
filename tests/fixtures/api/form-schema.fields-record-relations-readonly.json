@@ -239,7 +239,8 @@
                     ],
                     "extensions": [],
                     "editable": [],
-                    "foreignKey": "ParentID"
+                    "foreignKey": "ParentID",
+                    "versioned": false
                   }
                 },
                 "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\RelationGridField",
@@ -288,7 +289,8 @@
                     ],
                     "extensions": [],
                     "editable": [],
-                    "foreignKey": null
+                    "foreignKey": null,
+                    "versioned": false
                   }
                 },
                 "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\RelationGridField",
@@ -1007,6 +1009,43 @@
                 "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/LookupField.js?h=000000000000"
               },
               {
+                "name": "ImageID",
+                "id": "Form_ApiForm_fields-records_1_Image",
+                "type": "file",
+                "schemaType": "Custom",
+                "component": "UploadField",
+                "holderId": "Form_ApiForm_fields-records_1_Image_Holder",
+                "title": "Image",
+                "source": null,
+                "extraClass": "entwine-uploadfield uploadfield",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": true,
+                "disabled": false,
+                "attributes": {
+                  "class": "entwine-uploadfield uploadfield"
+                },
+                "autoFocus": false,
+                "data": {
+                  "endpoints": {
+                    "createFile": {
+                      "url": "/admin/api/admin/fields-records/1/field/Image/upload?stage=Stage",
+                      "method": "post",
+                      "payloadFormat": "urlencoded"
+                    }
+                  },
+                  "maxFilesize": 0,
+                  "maxFiles": null,
+                  "maxParallelUploads": 2,
+                  "multi": false,
+                  "parentid": 2,
+                  "canUpload": true,
+                  "canAttach": true
+                },
+                "fieldClass": "SilverStripe\\AssetAdmin\\Forms\\UploadField"
+              },
+              {
                 "name": "KindsHeader",
                 "id": "Form_ApiForm_fields-records_1_KindsHeader",
                 "type": "text",
@@ -1411,6 +1450,15 @@
         "message": null,
         "data": {},
         "source": []
+      },
+      {
+        "name": "ImageID",
+        "id": "Form_ApiForm_fields-records_1_Image",
+        "value": 0,
+        "message": null,
+        "data": {
+          "files": []
+        }
       },
       {
         "name": "KindsHeader",

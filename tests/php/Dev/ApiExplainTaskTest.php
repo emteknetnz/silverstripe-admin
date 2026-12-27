@@ -140,6 +140,31 @@ class ApiExplainTaskTest extends SapphireTest
         ], $this->labelLines($lines));
     }
 
+    public function testWritablePrintsTheWithinFileTheSchemaServes(): void
+    {
+        $file = 'silverstripe/admin:tests/php/ImportMapBuilderTest/module.js';
+        Config::modify()->set(ComponentRegistry::class, TextField::class, [
+            'component' => self::TEXT_FIELD_FILE,
+            'exact' => true,
+            'within' => [ResolverRecord::class => $file],
+        ]);
+        $this->createMember('admin@example.com', 'ADMIN');
+        $record = $this->createRecord(ResolverRecord::class, true);
+        [$status, $lines] = $this->runTask('/admin/api/resolver-test/records/' . $record->ID, 'admin@example.com');
+        $this->assertSame(0, $status);
+        $this->assertSame([
+            'class: ' . ResolverRecord::class,
+            'resource: resolver-test/records',
+            'singleton: no',
+            'permission source: self',
+            'section code: none',
+            'stage: Stage',
+            'writable: Title, Visible',
+            'component: Title ' . ImportMapBuilder::create()->urlFor($file),
+            'component: Visible ' . ImportMapBuilder::create()->urlFor(self::CHECKBOX_FIELD_FILE),
+        ], $this->labelLines($lines));
+    }
+
     public function testOwnerSourceSectionCodeAndLiveStage(): void
     {
         $owner = ResolverOwner::create(['IsOpen' => true]);

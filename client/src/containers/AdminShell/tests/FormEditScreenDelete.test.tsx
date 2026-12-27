@@ -58,7 +58,7 @@ test('Delete shows when meta.can.delete is true, asks first, and Cancel sends no
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(api.calls.filter((call) => call.method === 'DELETE')).toEqual([]);
   expect(onDeleted).not.toHaveBeenCalled();
-  expect(api.calls).toHaveLength(2);
+  await waitFor(() => expect(api.calls).toHaveLength(3));
 });
 
 test('there is no Delete when meta.can.delete is false', async () => {

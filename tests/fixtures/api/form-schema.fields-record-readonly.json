@@ -904,6 +904,55 @@
                 "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/LookupField.js?h=000000000000"
               },
               {
+                "name": "ImageID",
+                "id": "Form_ApiForm_fields-records_1_Image",
+                "type": "file",
+                "schemaType": "Custom",
+                "component": "ApiUploadPicker",
+                "holderId": "Form_ApiForm_fields-records_1_Image_Holder",
+                "title": "Image",
+                "source": null,
+                "extraClass": "entwine-uploadfield uploadfield",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": true,
+                "disabled": false,
+                "attributes": {
+                  "class": "entwine-uploadfield uploadfield"
+                },
+                "autoFocus": false,
+                "data": {
+                  "endpoints": {
+                    "createFile": {
+                      "url": "/admin/api/admin/fields-records/1/field/Image/upload?stage=Stage",
+                      "method": "post",
+                      "payloadFormat": "urlencoded"
+                    }
+                  },
+                  "maxFilesize": 0,
+                  "maxFiles": null,
+                  "maxParallelUploads": 2,
+                  "multi": false,
+                  "parentid": 7,
+                  "canUpload": true,
+                  "canAttach": true,
+                  "picker": {
+                    "kind": "upload",
+                    "multiple": false,
+                    "list": "/admin/api/assets/files",
+                    "selected": [
+                      {
+                        "ID": 2,
+                        "Title": "Fields image"
+                      }
+                    ]
+                  }
+                },
+                "fieldClass": "SilverStripe\\AssetAdmin\\Forms\\UploadField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/ApiUploadPicker.js?h=000000000000"
+              },
+              {
                 "name": "KindsHeader",
                 "id": "Form_ApiForm_fields-records_1_KindsHeader",
                 "type": "text",
@@ -1294,6 +1343,15 @@
         "message": null,
         "data": {},
         "source": []
+      },
+      {
+        "name": "ImageID",
+        "id": "Form_ApiForm_fields-records_1_Image",
+        "value": 2,
+        "message": null,
+        "data": {
+          "files": []
+        }
       },
       {
         "name": "KindsHeader",

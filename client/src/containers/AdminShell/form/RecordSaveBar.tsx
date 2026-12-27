@@ -55,6 +55,8 @@ export const SaveBar = ({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [announcement, setAnnouncement] = useState('');
+  const [busyNames, setBusyNames] = useState<readonly string[]>([]);
+  const busyRef = useRef(new Set<string>());
   const statusRef = useRef<HTMLDivElement>(null);
   const errorListRef = useRef<HTMLDivElement>(null);
   const submitAndReport = async () => {
@@ -83,7 +85,7 @@ export const SaveBar = ({
   const saveAction = {
     name: 'save',
     label: _t('Admin.SAVE', 'Save'),
-    onClick: () => void submitAndReport(),
+    onClick: submitAndReport,
     disabled: isSubmitting || (!isCreate && !isDirty),
   };
   const actions = applyExtensions<RowAction[]>(
@@ -103,6 +105,24 @@ export const SaveBar = ({
       } else {
         logError('A record action failed', error);
       }
+    }
+  };
+  // An action whose onClick returns a promise is busy until it settles
+  const runAction = async (name: string, onClick: RowAction['onClick']) => {
+    if (busyRef.current.has(name)) {
+      return;
+    }
+    const pending = onClick();
+    if (!(pending instanceof Promise)) {
+      return;
+    }
+    busyRef.current.add(name);
+    setBusyNames([...busyRef.current]);
+    try {
+      await reportFailure(() => pending);
+    } finally {
+      busyRef.current.delete(name);
+      setBusyNames([...busyRef.current]);
     }
   };
   return (
@@ -132,17 +152,21 @@ export const SaveBar = ({
           </button>
         </div>
       )}
-      {actions.map(({ name, label, onClick, disabled }) => (
-        <button
-          key={name}
-          type="button"
-          className="btn btn-primary"
-          aria-disabled={disabled ? true : undefined}
-          onClick={disabled ? undefined : () => void onClick()}
-        >
-          {label}
-        </button>
-      ))}
+      {actions.map(({ name, label, onClick, disabled }) => {
+        const isBusy = busyNames.includes(name);
+        return (
+          <button
+            key={name}
+            type="button"
+            className="btn btn-primary"
+            aria-disabled={disabled || isBusy ? true : undefined}
+            aria-busy={isBusy ? true : undefined}
+            onClick={disabled || isBusy ? undefined : () => void runAction(name, onClick)}
+          >
+            {label}
+          </button>
+        );
+      })}
       <div ref={statusRef} role="status" aria-label={_t('Admin.FORM_MESSAGES', 'Form messages')}>
         {announcement}
       </div>

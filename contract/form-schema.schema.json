@@ -198,7 +198,8 @@
         "bulk": { "type": "array", "items": { "type": "string" } },
         "extensions": { "type": "array", "items": { "type": "string" } },
         "editable": { "type": "array", "items": { "$ref": "#/$defs/relationEditable" } },
-        "foreignKey": { "type": ["string", "null"] }
+        "foreignKey": { "type": ["string", "null"] },
+        "versioned": { "type": "boolean" }
       },
       "required": [
         "name",
@@ -215,7 +216,8 @@
         "bulk",
         "extensions",
         "editable",
-        "foreignKey"
+        "foreignKey",
+        "versioned"
       ],
       "additionalProperties": false
     },

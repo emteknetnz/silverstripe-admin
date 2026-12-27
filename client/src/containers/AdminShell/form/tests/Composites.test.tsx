@@ -7,7 +7,7 @@ import { FormStateProvider } from '../../../../lib/form/FormStateProvider';
 import type { SubmitResult, Submission } from '../../../../lib/form/context';
 import { buildDefaultValues, collectLeaves, isSendable } from '../recordValues';
 import { SchemaForm } from '../SchemaForm';
-import { Submit, fieldImporter } from './formHarness';
+import { QueryHost, Submit, fieldImporter } from './formHarness';
 
 afterEach(cleanup);
 
@@ -90,13 +90,15 @@ const renderAnswer = (
   onSubmit?: (s: Submission) => Promise<SubmitResult>,
 ) =>
   render(
-    <FormStateProvider
-      defaultValues={buildDefaultValues(answer)}
-      onSubmit={onSubmit ?? (() => Promise.resolve(undefined))}
-    >
-      <SchemaForm schema={answer} importer={fieldImporter} />
-      <Submit />
-    </FormStateProvider>,
+    <QueryHost>
+      <FormStateProvider
+        defaultValues={buildDefaultValues(answer)}
+        onSubmit={onSubmit ?? (() => Promise.resolve(undefined))}
+      >
+        <SchemaForm schema={answer} importer={fieldImporter} />
+        <Submit />
+      </FormStateProvider>
+    </QueryHost>,
   );
 
 const getKindsTabName = (answer: FormSchemaAnswer): string => {

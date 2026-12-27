@@ -588,4 +588,22 @@ class RelationsTest extends ApiTestCase
         $this->assertGreaterThan(0, $this->queryCountOf($small));
         $this->assertSame($this->queryCountOf($small), $this->queryCountOf($large));
     }
+
+    public function testRelationVersionedFollowsTheChildClass(): void
+    {
+        $parent = $this->createParent();
+        $this->actAs('administrator');
+        $response = $this->apiGet($this->url($parent, 'schema'), 'form-schema');
+        $this->assertStatus(200, $response);
+        $fields = [];
+        $queue = $this->decode($response)['schema']['fields'];
+        while ($queue) {
+            $field = array_shift($queue);
+            $fields[$field['name']] = $field;
+            array_push($queue, ...($field['children'] ?? []));
+        }
+        $this->assertTrue($fields['VersionedNotes']['data']['relation']['versioned']);
+        $this->assertFalse($fields['Notes']['data']['relation']['versioned']);
+        $this->assertFalse($fields['Tags']['data']['relation']['versioned']);
+    }
 }

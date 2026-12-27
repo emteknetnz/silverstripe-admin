@@ -2,6 +2,7 @@
 
 namespace SilverStripe\Admin\Tests\Api\PickerOptionsTest;
 
+use SilverStripe\Dev\TestOnly;
 use SilverStripe\Forms\FormField;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObjectInterface;
@@ -9,7 +10,7 @@ use SilverStripe\ORM\DataObjectInterface;
 /**
  * A field named after its has_one that offers its own candidate source
  */
-class PickerSourceField extends FormField
+class PickerSourceField extends FormField implements TestOnly
 {
     public function getOptionSource(): DataList
     {

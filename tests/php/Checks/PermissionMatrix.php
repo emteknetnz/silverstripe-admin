@@ -118,7 +118,7 @@ trait PermissionMatrix
     private function linkRelationChild(array $route, string $url): void
     {
         $isDelete = $route['method'] === 'DELETE' && str_contains($route['template'], '/{child}');
-        $isPatch = $route['method'] === 'PATCH' && ($route['schema'] ?? '') === 'plain-list';
+        $isPatch = $route['method'] === 'PATCH' && ($route['schema'] ?? '') === 'relation-batch-result';
         $isRelationUrl = preg_match('#^admin/api/([^/]+/[^/]+)/(\d+)/([a-z-]+)(?:/(\d+))?#', $url, $matches);
         if (!($isDelete || $isPatch) || !$isRelationUrl) {
             return;

@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "ID": 1,
+      "Title": "Row 1",
+      "Price": 12.5,
+      "Note": null,
+      "meta": {
+        "className": "Row",
+        "can": {
+          "edit": true,
+          "delete": false
+        },
+        "etag": "\"a1b2c3\""
+      },
+      "links": {
+        "self": "/admin/api/framework/rows/1",
+        "schema": "/admin/api/framework/rows/1/schema"
+      }
+    },
+    {
+      "ID": 2,
+      "Title": "Row 2",
+      "Price": 3,
+      "Note": null,
+      "meta": {
+        "className": "Row",
+        "can": {
+          "edit": true,
+          "delete": false
+        },
+        "etag": "\"a1b2c3\""
+      },
+      "links": {
+        "self": "/admin/api/framework/rows/2",
+        "schema": "/admin/api/framework/rows/2/schema"
+      }
+    }
+  ]
+}

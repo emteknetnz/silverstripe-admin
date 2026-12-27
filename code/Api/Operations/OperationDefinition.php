@@ -16,7 +16,7 @@ class OperationDefinition
     use Injectable;
 
     /**
-     * @param array{name?: string, classes?: string[], can?: string, permission?: string, handler?: string, fields?: string[], needs_body?: bool, collection?: bool, writes_live?: bool, confirm?: string, variant?: string} $config
+     * @param array{name?: string, classes?: string[], can?: string, permission?: string, handler?: string, fields?: string[], needs_body?: bool, collection?: bool, writes_live?: bool, batch?: bool, confirm?: string, variant?: string} $config
      * @throws LogicException When the entry is not valid
      */
     public function __construct(private array $config)
@@ -140,6 +140,14 @@ class OperationDefinition
     public function needsBody(): bool
     {
         return (bool) ($this->config['needs_body'] ?? true);
+    }
+
+    /**
+     * @return bool Whether POST /<resource>:<operation> runs the operation on each record of a batch
+     */
+    public function isBatchable(): bool
+    {
+        return (bool) ($this->config['batch'] ?? true);
     }
 
     public function isWritingLive(): bool

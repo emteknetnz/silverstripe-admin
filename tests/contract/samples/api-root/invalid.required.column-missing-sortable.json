@@ -25,6 +25,7 @@
               "title": "Title"
             }
           ],
+          "versioned": true,
           "operations": ["publish", "unpublish"],
           "extensions": [],
           "collectionOperations": [

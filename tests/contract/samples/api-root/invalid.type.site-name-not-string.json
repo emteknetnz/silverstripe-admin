@@ -26,6 +26,7 @@
               "sortable": true
             }
           ],
+          "versioned": true,
           "operations": ["publish", "unpublish"],
           "extensions": ["/_resources/vendor/acme/cms/client/dist/pages-list.js"],
           "collectionOperations": [

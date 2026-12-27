@@ -2,6 +2,7 @@
 
 namespace SilverStripe\Admin\Tests\Api\WriteTest;
 
+use SilverStripe\Dev\TestOnly;
 use SilverStripe\Forms\FileHandleField;
 use SilverStripe\Forms\FormField;
 use SilverStripe\ORM\DataList;
@@ -11,7 +12,7 @@ use SilverStripe\ORM\DataObjectInterface;
 /**
  * Stands in for the CMS 6 upload field, which admin does not require
  */
-class WriteUploadField extends FormField implements FileHandleField
+class WriteUploadField extends FormField implements FileHandleField, TestOnly
 {
     protected $schemaDataType = FormField::SCHEMA_DATA_TYPE_CUSTOM;
 

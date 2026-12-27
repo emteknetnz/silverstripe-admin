@@ -7,7 +7,7 @@ import { FormStateProvider } from '../../../../lib/form/FormStateProvider';
 import type { SubmitResult, Submission } from '../../../../lib/form/context';
 import { buildDefaultValues } from '../recordValues';
 import { SchemaForm } from '../SchemaForm';
-import { Submit, fieldImporter } from './formHarness';
+import { QueryHost, Submit, fieldImporter } from './formHarness';
 
 afterEach(() => {
   cleanup();
@@ -72,10 +72,12 @@ const renderAnswer = (
   onSubmit: (submission: Submission) => Promise<SubmitResult> = () => Promise.resolve(undefined),
 ) =>
   render(
-    <FormStateProvider defaultValues={buildDefaultValues(answer)} onSubmit={onSubmit}>
-      <SchemaForm schema={answer} importer={fieldImporter} />
-      <Submit />
-    </FormStateProvider>,
+    <QueryHost>
+      <FormStateProvider defaultValues={buildDefaultValues(answer)} onSubmit={onSubmit}>
+        <SchemaForm schema={answer} importer={fieldImporter} />
+        <Submit />
+      </FormStateProvider>
+    </QueryHost>,
   );
 
 const getTab = (name: string) => screen.getByRole('tab', { name: new RegExp(`^${name}`) });

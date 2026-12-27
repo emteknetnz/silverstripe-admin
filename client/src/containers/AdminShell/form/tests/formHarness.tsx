@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import type { ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { FormSchemaAnswer } from '../../../../contract/types';
 import ApiMultiPicker from '../../../../fields/ApiMultiPicker';
 import ApiSinglePicker from '../../../../fields/ApiSinglePicker';
+import ApiUploadPicker from '../../../../fields/ApiUploadPicker';
 import CheckboxField from '../../../../fields/CheckboxField';
 import CheckboxSetField from '../../../../fields/CheckboxSetField';
 import CurrencyField from '../../../../fields/CurrencyField';
@@ -57,6 +60,7 @@ const components: Record<string, unknown> = {
   SearchableDropdownField,
   ApiSinglePicker,
   ApiMultiPicker,
+  ApiUploadPicker,
   UnsupportedField,
   RelationGrid: () => null,
 };
@@ -83,6 +87,14 @@ export const Submit = () => {
   );
 };
 
+/** The edit forms hold fields that read through TanStack Query, so every host has a client */
+export const QueryHost = ({ children }: { children: ReactNode }) => {
+  const [queryClient] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+  );
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+};
+
 export const FormHost = ({
   answer,
   onSubmit = () => Promise.resolve(undefined),
@@ -92,7 +104,9 @@ export const FormHost = ({
   onSubmit?: (submission: Submission) => Promise<SubmitResult>;
   children: ReactNode;
 }) => (
-  <FormStateProvider defaultValues={buildDefaults(answer)} onSubmit={onSubmit}>
-    {children}
-  </FormStateProvider>
+  <QueryHost>
+    <FormStateProvider defaultValues={buildDefaults(answer)} onSubmit={onSubmit}>
+      {children}
+    </FormStateProvider>
+  </QueryHost>
 );

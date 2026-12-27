@@ -37,6 +37,7 @@ export interface ApiRoot {
             needsBody: boolean;
           }[];
           extensions: string[];
+          versioned: boolean;
         };
       };
     };
@@ -343,6 +344,7 @@ export interface Relation {
   extensions: string[];
   editable: RelationEditable[];
   foreignKey: string | null;
+  versioned: boolean;
 }
 
 export interface RelationData {
@@ -454,6 +456,15 @@ export interface ApiRecord {
     [k: string]: unknown;
   };
   [k: string]: AnyValue;
+}
+
+export interface RelationBatchResult {
+  items: {
+    ID: number;
+    meta?: Meta;
+    links?: RecordLinks;
+    [k: string]: AnyValue;
+  }[];
 }
 
 export interface RemovedRecord {

@@ -49,8 +49,6 @@ class ApiRoutesTest extends SapphireTest
             'POST /admin/api/framework/groups/{id}/members',
             'GET /admin/api/framework/groups/{id}/members/types',
             'PATCH /admin/api/framework/groups/{id}/members',
-            'POST /admin/api/framework/members:change-password',
-            'POST /admin/api/framework/members:set-password',
             'POST /admin/api/framework/members:unlock',
             'GET /admin/api/cms/pages/types',
             'GET /admin/api/cms/pages/{id}/types',
@@ -116,6 +114,8 @@ class ApiRoutesTest extends SapphireTest
             'GET /admin/api/siteconfig/site-config/viewer-groups',
             'GET /admin/api/framework/groups/{id}/members/new/schema',
             'GET /admin/api/cms/pages/new/schema?variant=settings',
+            'POST /admin/api/framework/members:change-password',
+            'POST /admin/api/framework/members:set-password',
         ];
         $this->assertSame([], array_values(array_intersect($forbidden, $this->labels())));
     }
@@ -136,7 +136,7 @@ class ApiRoutesTest extends SapphireTest
             $entries["GET $base/$segment$suffix"] = ['schema' => 'paged-list', 'isList' => true, 'body' => null, 'writesLive' => false, 'writesLiveLike' => null];
             $entries["POST $base/$segment$suffix"] = ['schema' => 'record', 'isList' => false, 'body' => 'record', 'writesLive' => null, 'writesLiveLike' => null];
             $entries["GET $base/$segment/types$suffix"] = ['schema' => 'type-list', 'isList' => false, 'body' => null, 'writesLive' => false, 'writesLiveLike' => null];
-            $entries["PATCH $base/$segment$suffix"] = ['schema' => 'plain-list', 'isList' => false, 'body' => 'items', 'writesLive' => null, 'writesLiveLike' => null];
+            $entries["PATCH $base/$segment$suffix"] = ['schema' => 'relation-batch-result', 'isList' => false, 'body' => 'items', 'writesLive' => null, 'writesLiveLike' => null];
             $entries["PUT $base/$segment/{child}$suffix"] = ['schema' => 'record', 'isList' => false, 'body' => null, 'writesLive' => null, 'writesLiveLike' => null];
             $entries["DELETE $base/$segment/{child}$suffix"] = ['schema' => 'record', 'isList' => false, 'body' => null, 'writesLive' => null, 'writesLiveLike' => null];
         };
@@ -290,10 +290,8 @@ class ApiRoutesTest extends SapphireTest
             'GET /admin/api/framework/groups/{id}/members' => 'paged-list',
             'POST /admin/api/framework/groups/{id}/members' => 'record',
             'GET /admin/api/framework/groups/{id}/members/types' => 'type-list',
-            'PATCH /admin/api/framework/groups/{id}/members' => 'plain-list',
+            'PATCH /admin/api/framework/groups/{id}/members' => 'relation-batch-result',
             'POST /admin/api/framework/members:unlock' => 'batch-operation-result',
-            'POST /admin/api/framework/members:change-password' => 'batch-operation-result',
-            'POST /admin/api/framework/members:set-password' => 'batch-operation-result',
             'GET /admin/api/cms/pages/types' => 'type-list',
             'GET /admin/api/cms/pages/{id}/types' => 'type-list',
             'GET /admin/api/cms/pages/{id}/children' => 'paged-list',
@@ -423,7 +421,7 @@ class ApiRoutesTest extends SapphireTest
             $this->assertFalse($route['list']);
             $checked++;
         }
-        $this->assertSame(6, $checked);
+        $this->assertSame(4, $checked);
     }
 
     public function testTheListHoldsTheSchemaAndValidateRouteOfEachLinkForm(): void

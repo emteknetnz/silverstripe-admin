@@ -1,0 +1,26 @@
+.upload-picker__file {
+  display: flex;
+  align-items: center;
+  gap: var(--ss-space-2);
+  margin-block-end: var(--ss-space-2);
+}
+
+.upload-picker__thumbnail {
+  max-width: 5rem;
+  max-height: 5rem;
+  border: 1px solid var(--ss-color-border);
+  border-radius: var(--ss-radius);
+}
+
+.upload-picker__note,
+.upload-picker__error {
+  margin: var(--ss-space-1) 0 0;
+}
+
+.upload-picker__note {
+  color: var(--ss-color-text-muted);
+}
+
+.upload-picker__error {
+  color: var(--ss-color-danger);
+}

@@ -36,6 +36,7 @@ export const ListScreen = ({ section, resource, module, title, resources }: List
         listUrl={`${getApiUrl()}/${module}/${resource}`}
         columns={listed.columns}
         editPath={`/${section}/${resource}`}
+        resource={`${module}/${resource}`}
         list={listed}
       />
     </>

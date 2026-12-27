@@ -956,6 +956,50 @@
                 "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/SearchableDropdownField.js?h=000000000000"
               },
               {
+                "name": "ImageID",
+                "id": "Form_ApiForm_fields-records_new_Image",
+                "type": "file",
+                "schemaType": "Custom",
+                "component": "ApiUploadPicker",
+                "holderId": "Form_ApiForm_fields-records_new_Image_Holder",
+                "title": "Image",
+                "source": null,
+                "extraClass": "entwine-uploadfield uploadfield",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "entwine-uploadfield uploadfield"
+                },
+                "autoFocus": false,
+                "data": {
+                  "endpoints": {
+                    "createFile": {
+                      "url": "/admin/api/admin/fields-records/field/Image/upload?stage=Stage",
+                      "method": "post",
+                      "payloadFormat": "urlencoded"
+                    }
+                  },
+                  "maxFilesize": 0,
+                  "maxFiles": null,
+                  "maxParallelUploads": 2,
+                  "multi": false,
+                  "parentid": 9,
+                  "canUpload": true,
+                  "canAttach": true,
+                  "picker": {
+                    "kind": "upload",
+                    "multiple": false,
+                    "list": "/admin/api/assets/files",
+                    "selected": []
+                  }
+                },
+                "fieldClass": "SilverStripe\\AssetAdmin\\Forms\\UploadField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/ApiUploadPicker.js?h=000000000000"
+              },
+              {
                 "name": "KindsHeader",
                 "id": "Form_ApiForm_fields-records_new_KindsHeader",
                 "type": "text",
@@ -1354,6 +1398,15 @@
           "multi": false,
           "placeholder": "Select or type to search...",
           "searchable": true
+        }
+      },
+      {
+        "name": "ImageID",
+        "id": "Form_ApiForm_fields-records_new_Image",
+        "value": 0,
+        "message": null,
+        "data": {
+          "files": []
         }
       },
       {

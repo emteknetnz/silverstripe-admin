@@ -7,11 +7,11 @@ test('buildDefaultValues gives the group Permissions its own list, and no struct
   const values = buildDefaultValues(readFixture<FormSchemaAnswer>('form-schema.security-group'));
   expect(values).toEqual({
     Title: 'Editors team',
-    ParentID: 1,
+    ParentID: 2,
     Description: '',
     Permissions: [],
     Roles: [],
-    ID: 2,
+    ID: 1,
   });
   expect(Object.keys(values)).not.toContain('');
   expect(Object.keys(values)).not.toContain('Members');
@@ -49,6 +49,7 @@ test('buildDefaultValues leaves out a relation grid and a layout entry', () => {
     Cost: 0,
     ListPrice: { Currency: null, Amount: 0 },
     Grade: 'A',
+    ImageID: 0,
     Shipping: 'Standard',
     Region: '',
     ReleaseDate: '',
@@ -87,6 +88,7 @@ test('buildDefaultValues on the plain edit form holds one value per field', () =
     Cost: 12.5,
     ListPrice: { Currency: 'NZD', Amount: 20 },
     Grade: 'B',
+    ImageID: 2,
     Shipping: 'Express',
     Region: 'south',
     ReleaseDate: '2026-03-04',

@@ -53,6 +53,8 @@ export const collectFiles = (fields: FormField[]): string[] =>
     ...collectFiles(field.children ?? []),
   ]);
 
+const emptyImporter = () => Promise.resolve({ default: () => null });
+
 /** Puts the field files of the schemas in the cache of the module copies loaded after a module reset */
 export const seedFreshFieldFiles = async (...schemas: FormSchemaAnswer[]) => {
   const { loadModule } = await import('../../../lib/modules/moduleLoader');
@@ -60,7 +62,10 @@ export const seedFreshFieldFiles = async (...schemas: FormSchemaAnswer[]) => {
   await Promise.all(
     schemas
       .flatMap((schema) => collectFiles(schema.schema.fields))
-      .map((url) => loadModule(url, fieldImporter)),
+      // A layout entry file is no field file, so it gets an empty component
+      .map((url) =>
+        loadModule(url, /\/fields\/[A-Za-z]+\.js/.test(url) ? fieldImporter : emptyImporter),
+      ),
   );
   await Promise.all(
     (RECORD.meta.slots?.['form-top'] ?? []).map((url) =>

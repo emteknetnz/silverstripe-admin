@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "ID": 12,
+      "Title": "Row",
+      "links": {
+        "schema": "/admin/api/framework/rows/12/schema"
+      }
+    }
+  ]
+}

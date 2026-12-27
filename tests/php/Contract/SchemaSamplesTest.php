@@ -10,7 +10,7 @@ class SchemaSamplesTest extends SapphireTest
 {
     protected $usesDatabase = false;
 
-    private const SCHEMA_NAMES = ['error', 'paged-list', 'type-list', 'plain-list', 'batch-operation-result', 'list-batch-result', 'tree-node', 'tree-children', 'ss-boot', 'api-root', 'menu', 'form-schema', 'record', 'sudo-mode', 'candidate-list', 'password-strength', 'list-item', 'api-token', 'api-token-list', 'url-segment', 'anchor-list', 'version-list', 'archive-list', 'archive-restore', 'login-session-list', 'usage-list', 'report-detail', 'report-rows', 'form-values', 'removed-record'];
+    private const SCHEMA_NAMES = ['error', 'paged-list', 'type-list', 'plain-list', 'batch-operation-result', 'list-batch-result', 'relation-batch-result', 'tree-node', 'tree-children', 'ss-boot', 'api-root', 'menu', 'form-schema', 'record', 'sudo-mode', 'candidate-list', 'password-strength', 'list-item', 'api-token', 'api-token-list', 'url-segment', 'anchor-list', 'version-list', 'archive-list', 'archive-restore', 'login-session-list', 'usage-list', 'report-detail', 'report-rows', 'form-values', 'removed-record'];
 
     private const VALID_PATTERN = '/^valid\.[a-z0-9-]+\.json$/';
 
@@ -128,6 +128,10 @@ class SchemaSamplesTest extends SapphireTest
                 'file' => 'invalid.required.collection-operation-missing-needs-body.json',
                 'expected' => [['required', '/modules/cms/resources/pages/collectionOperations/0']],
             ],
+            'resource missing versioned' => [
+                'file' => 'invalid.required.resource-missing-versioned.json',
+                'expected' => [['required', '/modules/cms/resources/pages']],
+            ],
             'column missing title' => [
                 'file' => 'invalid.required.column-missing-title.json',
                 'expected' => [['required', '/modules/cms/resources/pages/columns/0']],
@@ -228,6 +232,16 @@ class SchemaSamplesTest extends SapphireTest
     public function testFormSchemaRelationMissingForeignKeySample(): void
     {
         $json = file_get_contents(self::getSamplesDir() . '/form-schema/invalid.required.relation-missing-foreign-key.json');
+        $result = (new ContractValidator())->validate($json, 'form-schema');
+        $this->assertSame(
+            [['required', '/schema/fields/0/data/relation']],
+            array_map(fn (array $error) => [$error['keyword'], $error['path']], $result)
+        );
+    }
+
+    public function testFormSchemaRelationMissingVersionedSample(): void
+    {
+        $json = file_get_contents(self::getSamplesDir() . '/form-schema/invalid.required.relation-missing-versioned.json');
         $result = (new ContractValidator())->validate($json, 'form-schema');
         $this->assertSame(
             [['required', '/schema/fields/0/data/relation']],

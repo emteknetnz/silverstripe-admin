@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { _t, inject } from '../../../lib/i18n';
+import { _t } from '../../../lib/i18n';
 import { ListToolbarItems, type ListToolbarItem } from './ListBulk';
 import type { ListContext } from './ListContext';
 import recordEditorSupport from './record-editor-support.json';
@@ -13,14 +13,39 @@ export const toPlaceholders = (support: Record<string, string>): string[] =>
 
 const placeholders = toPlaceholders(recordEditorSupport);
 
+const markerLabels: Record<string, () => string> = {
+  GridFieldArchiveAction: () =>
+    _t('ListGrid.ARCHIVE_NOT_SUPPORTED', 'Archive is not supported yet'),
+  GridFieldImportButton: () => _t('ListGrid.IMPORT_NOT_SUPPORTED', 'Import is not supported yet'),
+};
+
+/** The resources that have no import, because they are never imported from a file */
+const NO_IMPORT_RESOURCES = ['framework/members', 'framework/groups'];
+
+export type MarkerList = {
+  /** The resource address, `<module>/<resource>` */
+  resource: string;
+  isVersioned: boolean;
+};
+
+/** Keeps the markers that apply to the list: archive on a versioned list, import everywhere but members and groups */
+export const selectMarkers = (names: string[], { resource, isVersioned }: MarkerList): string[] =>
+  names.filter((className) => {
+    if (className === 'GridFieldArchiveAction') {
+      return isVersioned;
+    }
+    if (className === 'GridFieldImportButton') {
+      return !NO_IMPORT_RESOURCES.includes(resource);
+    }
+    return true;
+  });
+
 /** One unsupported marker per placeholder component */
 export const UnsupportedMarkers = ({ names }: { names: string[] }) => (
   <>
     {names.map((className) => (
       <div key={className} className="unsupported-field">
-        {inject(_t('ListGrid.UNSUPPORTED_COMPONENT', '{className} is not supported yet'), {
-          className,
-        })}
+        {markerLabels[className]?.() ?? className}
       </div>
     ))}
   </>
@@ -58,13 +83,14 @@ export const ListSearch = ({ q, onSearch, hasPlaceholder = false }: ListSearchPr
   );
 };
 
-export type ListToolbarProps = ListSearchProps & {
-  canCreate: boolean;
-  addPath: string;
-  /** The items of `updateListToolbar`, after the search form and Add */
-  items: ListToolbarItem[];
-  context: ListContext;
-};
+export type ListToolbarProps = ListSearchProps &
+  MarkerList & {
+    canCreate: boolean;
+    addPath: string;
+    /** The items of `updateListToolbar`, after the search form and Add */
+    items: ListToolbarItem[];
+    context: ListContext;
+  };
 
 export const ListToolbar = ({
   q,
@@ -72,6 +98,8 @@ export const ListToolbar = ({
   addPath,
   items,
   context,
+  resource,
+  isVersioned,
   onSearch,
 }: ListToolbarProps) => (
   <div className="list-screen__toolbar">
@@ -82,6 +110,6 @@ export const ListToolbar = ({
       </Link>
     )}
     <ListToolbarItems items={items} context={context} />
-    <UnsupportedMarkers names={placeholders} />
+    <UnsupportedMarkers names={selectMarkers(placeholders, { resource, isVersioned })} />
   </div>
 );

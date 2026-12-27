@@ -31,6 +31,7 @@
           "relation": {
             "name": "Tags",
             "title": "Tags",
+            "versioned": false,
             "kind": "many_many",
             "list": "/admin/api/admin/fields-records/1/tags",
             "resource": "admin/fields-tags",

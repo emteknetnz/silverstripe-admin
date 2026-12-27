@@ -6,15 +6,15 @@ type Column: { name: string; title: string; sortable: boolean; }
 type Extension: { [x: string]: unknown; }
 type FieldProps: Omit<FormField, "source"> & { value: unknown; onChange: (value: unknown) => void; onBlur: () => void; message: string | null; readOnly: boolean; describedBy: string | undefined; record?: string | undefined; }
 type FieldState: { value: unknown; onChange: (value: unknown) => void; onBlur: () => void; error: string | null; isDirty: boolean; }
-FormEditScreen: ({ recordUrl, schemaUrl, createUrl, className, canDelete, omitFieldName, onSaved, onDeleted, }: FormEditScreenProps) => Element
-type FormEditScreenProps: { recordUrl: string | null; schemaUrl?: string | undefined; createUrl?: string | undefined; className?: string | undefined; canDelete?: boolean | undefined; omitFieldName?: string | null | undefined; onSaved?: ((record: ApiRecord) => void) | undefined; onDeleted?: (() => void) | undefined; }
+FormEditScreen: ({ recordUrl, schemaUrl, createUrl, className, canDelete, omitFieldName, isReadOnly, onSaved, onDeleted, }: FormEditScreenProps) => Element
+type FormEditScreenProps: { recordUrl: string | null; schemaUrl?: string | undefined; createUrl?: string | undefined; className?: string | undefined; canDelete?: boolean | undefined; omitFieldName?: string | null | undefined; isReadOnly?: boolean | undefined; onSaved?: ((record: ApiRecord) => void) | undefined; onDeleted?: (() => void) | undefined; }
 type FormState: { isDirty: boolean; dirtyNames: string[]; isSubmitting: boolean; errors: ErrorItem[]; submit: () => Promise<void>; reset: (values: FormValues) => void; mergeDefaults: (values: FormValues) => void; removeFields: (names: string[]) => void; setErrors: (items: ErrorItem[]) => void; setValues: (values: FormValues) => void; }
 type FormValues: { [x: string]: unknown; }
 type ListBulkAction: { name: string; label: string; onClick: (rows: readonly LightItem[]) => void | Promise<void>; disabled?: boolean | undefined; }
 type ListCellItem: { name: string; content: ReactNode; }
 type ListContext: { list: string; query: { q: string; sort: string; }; selection: readonly LightItem[]; refresh: () => Promise<void>; clearSelection: () => void; }
-ListGrid: ({ title, listUrl, columns, editPath, list }: ListGridProps) => Element
-type ListGridProps: { title: string; listUrl: string; columns: { name: string; title: string; sortable: boolean; }[]; editPath: string; list: { can: CollectionCan; columns: { name: string; title: string; sortable: boolean; }[]; operations: string[]; collectionOperations: { name: string; needsBody: boolean; }[]; extensions: string[]; }; }
+ListGrid: ({ title, listUrl, columns, editPath, resource, list }: ListGridProps) => Element
+type ListGridProps: { title: string; listUrl: string; columns: { name: string; title: string; sortable: boolean; }[]; editPath: string; resource: string; list: { can: CollectionCan; columns: { name: string; title: string; sortable: boolean; }[]; operations: string[]; collectionOperations: { name: string; needsBody: boolean; }[]; extensions: string[]; versioned: boolean; }; }
 type ListState: { offset: number; sort: string; q: string; setState: (changes: ListChanges) => void; }
 ListTable: ({ title, columns, items, offset, sort, total, pageSize, onPage, onSort, renderCell, renderActions, selection, rowStart, afterRows, captionRef, }: ListTableProps) => Element
 type ListTableProps: { title: string; columns: { name: string; title: string; sortable: boolean; }[]; items: LightItem[]; offset: number; sort: string; total: number; pageSize: number; onPage: (offset: number) => void; onSort: (sort: string) => void; renderCell?: ((item: LightItem, column: { name: string; title: string; sortable: boolean; }, index: number) => ReactNode) | undefined; renderActions: (item: LightItem, index: number) => ReactNode; selection?: ListSelection | undefined; rowStart?: ((item: LightItem) => ListCellItem[]) | undefined; afterRows?: ListCellItem[] | undefined; captionRef?: RefObject<HTMLElement> | undefined; }
@@ -29,7 +29,9 @@ applyExtensions: <T>(extensions: readonly Extension[], method: string, value: T,
 bootShell: () => void
 callApi: <T>(method: string, url: string, options?: CallApiOptions) => Promise<T | null>
 inject: (s: string, map: Record<string, string | number>) => string
+openModal: <P extends object>(Component: ComponentType<P & { onClose: () => void; }>, props: P) => Promise<void>
 sprintf: (s: string, ...params: (string | number)[]) => string
+toast: (message: string) => void
 useDirtyRegistry: () => DirtyRegistry
 useExtensions: (urls: string[], importer?: Importer) => Extension[] | null
 useField: (name: string) => FieldState & { schema: FieldSchema | undefined; }
@@ -260,10 +262,8 @@ POST /admin/api/framework/members
 POST /admin/api/framework/members/{id}:change-password
 POST /admin/api/framework/members/{id}:set-password
 POST /admin/api/framework/members/{id}:unlock
-POST /admin/api/framework/members:change-password
 POST /admin/api/framework/members:export
 POST /admin/api/framework/members:password-strength
-POST /admin/api/framework/members:set-password
 POST /admin/api/framework/members:unlock
 POST /admin/api/framework/permission-roles
 POST /admin/api/framework/permission-roles:export

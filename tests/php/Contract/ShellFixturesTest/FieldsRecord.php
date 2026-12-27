@@ -3,6 +3,8 @@
 namespace SilverStripe\Admin\Tests\Contract\ShellFixturesTest;
 
 use SilverStripe\Admin\Forms\DependentCompositeField;
+use SilverStripe\AssetAdmin\Forms\UploadField;
+use SilverStripe\Assets\Image;
 use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\Dev\TestOnly;
 use SilverStripe\Forms\CompositeField;
@@ -58,6 +60,7 @@ use SilverStripe\Security\Permission;
  * @property string $OpensAt
  * @property string $LastChecked
  * @property int $FeaturedTag
+ * @method Image Image()
  * @method HasManyList<FieldsRow> Rows()
  * @method ManyManyList<FieldsTag> Tags()
  */
@@ -92,6 +95,10 @@ class FieldsRecord extends DataObject implements TestOnly
         'FeaturedTag' => 'Int',
     ];
 
+    private static array $has_one = [
+        'Image' => Image::class,
+    ];
+
     private static array $has_many = [
         'Rows' => FieldsRow::class,
     ];
@@ -103,7 +110,7 @@ class FieldsRecord extends DataObject implements TestOnly
     public function getCMSFields()
     {
         $fields = parent::getCMSFields();
-        $fields->removeByName(['Rows', 'Tags', 'Code', 'Supplier', 'Delivery', 'PostCode', 'PickupStore', 'Warranty', 'Colour', 'Finish', 'Email', 'Website', 'Cost', 'ListPrice', 'Grade', 'Shipping', 'Region', 'ReleaseDate', 'OpensAt', 'LastChecked', 'FeaturedTag']);
+        $fields->removeByName(['Image', 'ImageID', 'Rows', 'Tags', 'Code', 'Supplier', 'Delivery', 'PostCode', 'PickupStore', 'Warranty', 'Colour', 'Finish', 'Email', 'Website', 'Cost', 'ListPrice', 'Grade', 'Shipping', 'Region', 'ReleaseDate', 'OpensAt', 'LastChecked', 'FeaturedTag']);
         $fields->addFieldsToTab('Root.Main', [
             GridField::create('Rows', 'Rows', $this->Rows()),
             GridField::create('Tags', 'Tags', $this->Tags()),
@@ -137,6 +144,7 @@ class FieldsRecord extends DataObject implements TestOnly
             TimeField::create('OpensAt', 'Opens at'),
             DatetimeField::create('LastChecked', 'Last checked'),
             SearchableDropdownField::create('FeaturedTag', 'Featured tag', FieldsTag::get()),
+            UploadField::create('Image', 'Image')->setIsMultiUpload(false),
             HeaderField::create('KindsHeader', 'Other kinds', 3),
             LabelField::create('KindsNote', 'Every other kind of field'),
             HTMLReadonlyField::create('Preview', 'Preview', '<p>Ships <strong>fast</strong></p>'),

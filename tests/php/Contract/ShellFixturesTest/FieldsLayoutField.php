@@ -2,10 +2,11 @@
 
 namespace SilverStripe\Admin\Tests\Contract\ShellFixturesTest;
 
+use SilverStripe\Dev\TestOnly;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Security\Member;
 
-class FieldsLayoutField extends FormField
+class FieldsLayoutField extends FormField implements TestOnly
 {
     public function hasData()
     {

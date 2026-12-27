@@ -9,17 +9,21 @@ use SilverStripe\Admin\Api\ApiRootBuilder;
 use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\ComponentRegistry;
+use SilverStripe\Admin\Tests\Api\ApiRootTest\RootAddKeyExtension;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootContextRecord;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootHiddenRecord;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootOpenRecord;
+use SilverStripe\Admin\Tests\Api\ApiRootTest\RootRemoveKeyExtension;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootSiteNameExtension;
 use SilverStripe\Admin\Tests\Api\ApiRootTest\RootSecuredRecord;
+use SilverStripe\Admin\Tests\Api\ApiRootTest\RootVersionedRecord;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Environment;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Api\Records\RecordLister;
+use LogicException;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Security;
 use stdClass;
@@ -33,6 +37,7 @@ class ApiRootTest extends ApiTestCase
         RootHiddenRecord::class,
         RootContextRecord::class,
         RootSecuredRecord::class,
+        RootVersionedRecord::class,
     ];
 
     private const OPEN = ['class' => RootOpenRecord::class, 'module' => 'root-test', 'name' => 'open-records'];
@@ -202,9 +207,10 @@ class ApiRootTest extends ApiTestCase
             ksort($can);
             $this->assertSame(['create' => true, 'view' => true], $can);
             $this->assertSame(
-                ['can', 'collectionOperations', 'columns', 'extensions', 'operations'],
+                ['can', 'collectionOperations', 'columns', 'extensions', 'operations', 'versioned'],
                 $this->sortedKeys($resource)
             );
+            $this->assertFalse($resource['versioned']);
             $this->assertSame([], $resource['extensions']);
             $this->assertSame([], $resource['operations']);
             $this->assertSame([], $resource['collectionOperations']);
@@ -322,5 +328,41 @@ class ApiRootTest extends ApiTestCase
         Config::modify()->set(ApiRootBuilder::class, 'default_site_name', 'Jig default');
         $body = $this->readRoot('administrator');
         $this->assertSame('Jig default for ' . Security::getCurrentUser()->ID, $body['config']['siteName']);
+    }
+
+    public function testUpdateApiRootConfigHookThatAddsAKeyThrowsNamingEachKey(): void
+    {
+        Config::modify()->set(ApiRootBuilder::class, 'extensions', [RootAddKeyExtension::class]);
+        $member = $this->createMemberWithPermission('ADMIN');
+        try {
+            ApiRootBuilder::create()->build($member);
+            $this->fail('The build did not stop on the added keys.');
+        } catch (LogicException $e) {
+            $this->assertStringContainsString('jigExtra', $e->getMessage());
+            $this->assertStringContainsString('jigOther', $e->getMessage());
+        }
+    }
+
+    public function testUpdateApiRootConfigHookThatRemovesAKeyThrowsNamingTheKey(): void
+    {
+        Config::modify()->set(ApiRootBuilder::class, 'extensions', [RootRemoveKeyExtension::class]);
+        $member = $this->createMemberWithPermission('ADMIN');
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('logoutUrl');
+        ApiRootBuilder::create()->build($member);
+    }
+
+    public function testVersionedFollowsTheVersionedExtensionOfTheClass(): void
+    {
+        Config::modify()->set(ResourceRegistry::class, 'served_classes', [
+            ApiRootTest::OPEN,
+            ApiRootTest::HIDDEN,
+            ApiRootTest::CONTEXT,
+            ApiRootTest::SECURED,
+            ['class' => RootVersionedRecord::class, 'module' => 'root-versioned', 'name' => 'versioned-records'],
+        ]);
+        $modules = $this->readRoot('administrator')['modules'];
+        $this->assertTrue($modules['root-versioned']['resources']['versioned-records']['versioned']);
+        $this->assertFalse($modules['root-test']['resources']['open-records']['versioned']);
     }
 }

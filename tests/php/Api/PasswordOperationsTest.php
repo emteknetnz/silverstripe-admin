@@ -3,6 +3,7 @@
 namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\MemberPassword;
 use SilverStripe\Security\Validation\EntropyPasswordValidator;
@@ -523,28 +524,36 @@ class PasswordOperationsTest extends SecurityApiTestCase
         $this->assertFalse($this->passwordIsValid($this->plain, SecurityApiTestCase::NEW_PASSWORD));
     }
 
-    public function testSetPasswordBatchHoldingTheOwnIdFailsThatItemAlone(): void
+    public static function provideBothPasswordBatchesAnswerNotFound(): array
+    {
+        return [
+            'change-password' => [
+                'operation' => 'change-password',
+                'body' => ['current' => SecurityApiTestCase::OLD_PASSWORD, 'new' => SecurityApiTestCase::NEW_PASSWORD],
+            ],
+            'set-password' => [
+                'operation' => 'set-password',
+                'body' => ['new' => SecurityApiTestCase::NEW_PASSWORD],
+            ],
+        ];
+    }
+
+    #[DataProvider('provideBothPasswordBatchesAnswerNotFound')]
+    public function testBothPasswordBatchesAnswerNotFound(string $operation, array $body): void
     {
         $administrator = $this->logInAsRole('administrator');
         $this->setPassword($administrator, SecurityApiTestCase::OLD_PASSWORD);
         $this->setPassword($this->plain, SecurityApiTestCase::PLAIN_PASSWORD);
         $this->activateSudoMode();
-        $response = $this->sendToResource('POST', 'members:set-password', [
+        $response = $this->sendToResource('POST', "members:$operation", [
             'ids' => [$administrator->ID, $this->plain->ID],
-            'new' => SecurityApiTestCase::NEW_PASSWORD,
-        ], 'batch-operation-result');
-        $this->assertStatus(200, $response);
-        $body = $this->decode($response);
-        $this->assertCount(1, $body['items']);
-        $this->assertSame($this->plain->ID, $body['items'][0]['ID']);
-        $this->assertSame([], $body['removed']);
-        $this->assertCount(1, $body['errors']);
-        $this->assertSame($administrator->ID, $body['errors'][0]['id']);
-        $this->assertSame('forbidden', $body['errors'][0]['code']);
-        $this->assertSame('You cannot run this action.', $body['errors'][0]['value']);
+        ] + $body, 'batch-operation-result');
+        $this->assertSingleError(404, 'not_found', $response);
+        $this->assertSame('The address does not exist.', $this->decode($response)['errors'][0]['value']);
         $this->assertTrue($this->passwordIsValid($administrator, SecurityApiTestCase::OLD_PASSWORD));
+        $this->assertTrue($this->passwordIsValid($this->plain, SecurityApiTestCase::PLAIN_PASSWORD));
         $this->assertFalse($this->passwordIsValid($administrator, SecurityApiTestCase::NEW_PASSWORD));
-        $this->assertTrue($this->passwordIsValid($this->plain, SecurityApiTestCase::NEW_PASSWORD));
+        $this->assertFalse($this->passwordIsValid($this->plain, SecurityApiTestCase::NEW_PASSWORD));
     }
 
     public function testPasswordStrengthNeedsSudoMode(): void
@@ -761,5 +770,35 @@ class PasswordOperationsTest extends SecurityApiTestCase
         $field = $this->schemaField($this->decode($response), 'RequiresPasswordChangeOnNextLogin');
         $this->assertSame('Boolean', $field['schemaType']);
         $this->assertFalse($field['readOnly']);
+    }
+
+    public static function providePasswordBatchAnswersNotFoundWithoutSudoMode(): array
+    {
+        return static::provideBothPasswordBatchesAnswerNotFound();
+    }
+
+    #[DataProvider('providePasswordBatchAnswersNotFoundWithoutSudoMode')]
+    public function testPasswordBatchAnswersNotFoundWithoutSudoMode(string $operation, array $body): void
+    {
+        $this->logInAsRole('administrator');
+        $this->setPassword($this->plain, SecurityApiTestCase::PLAIN_PASSWORD);
+        $response = $this->sendToResource('POST', "members:$operation", [
+            'ids' => [$this->plain->ID],
+        ] + $body, 'batch-operation-result');
+        $this->assertSingleError(404, 'not_found', $response);
+        $this->assertTrue($this->passwordIsValid($this->plain, SecurityApiTestCase::PLAIN_PASSWORD));
+    }
+
+    public function testOnlyTheUnlockEntryIsBatchable(): void
+    {
+        $registry = OperationRegistry::singleton();
+        $this->assertSame(
+            ['change-password' => false, 'set-password' => false, 'unlock' => true],
+            [
+                'change-password' => $registry->findRecordOperation('change-password', Member::class)->isBatchable(),
+                'set-password' => $registry->findRecordOperation('set-password', Member::class)->isBatchable(),
+                'unlock' => $registry->findRecordOperation('unlock', Member::class)->isBatchable(),
+            ]
+        );
     }
 }

@@ -197,6 +197,7 @@ const readErrorCodes = (): string[] => {
 };
 
 // The routes come from the real route list, which the PHP checks own and RouteSourcesTest keeps sorted.
+// The generator copies the section as it is and says so when it writes; RouteSourcesTest checks it.
 const readRoutes = (): string[] => {
   const lines = fs.readFileSync(snapshotPath, 'utf8').split('\n');
   const start = lines.indexOf('# routes');
@@ -222,4 +223,7 @@ export const buildSnapshot = (): string => {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   fs.writeFileSync(snapshotPath, buildSnapshot());
+  process.stdout.write(
+    'snapshot: the # routes section is copied as it is; RouteSourcesTest checks it\n',
+  );
 }

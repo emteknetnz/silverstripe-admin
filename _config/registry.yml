@@ -23,6 +23,9 @@ SilverStripe\Admin\ComponentRegistry:
   SilverStripe\Admin\Api\Fields\ApiTreePicker:
     component: 'silverstripe/admin:client/dist/esm/fields/UnsupportedField.js'
     exact: true
+  SilverStripe\Admin\Api\Fields\ApiUploadPicker:
+    component: 'silverstripe/admin:client/dist/esm/fields/ApiUploadPicker.js'
+    exact: true
   SilverStripe\Admin\Api\Fields\RelationGridField:
     component: 'silverstripe/admin:client/dist/esm/fields/RelationGrid.js'
     exact: true

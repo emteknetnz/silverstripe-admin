@@ -99,10 +99,11 @@ test('the relation fixture set is recorded and passes the contract', () => {
       'record.fields-row.json',
       'form-schema.fields-row-edit.json',
       'error.fields-row-delete-not-found.json',
-      'plain-list.fields-rows-batch.json',
+      'relation-batch-result.fields-rows-batch.json',
       'error.fields-rows-batch.json',
       'batch-operation-result.fields-records-touch.json',
     ]),
   );
+  expect(fs.readdirSync(fixtureDir)).not.toContain('plain-list.fields-rows-batch.json');
   expect(checkFixtures(fixtureDir)).toEqual([]);
 });

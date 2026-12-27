@@ -2,6 +2,7 @@
 
 namespace SilverStripe\Admin\Tests\Api\SchemaFieldKindsTest;
 
+use SilverStripe\Dev\TestOnly;
 use SilverStripe\Forms\ListboxField;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObjectInterface;
@@ -9,7 +10,7 @@ use SilverStripe\ORM\DataObjectInterface;
 /**
  * Stands in for the tag field, whose own option keys the picker drops
  */
-class KindsTagField extends ListboxField
+class KindsTagField extends ListboxField implements TestOnly
 {
     protected $schemaComponent = 'TagField';
 

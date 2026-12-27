@@ -118,8 +118,9 @@ test('the API root resource entry and the batch result carry the operation names
     { name: string; title: string; sortable: boolean }[]
   >();
   expectTypeOf<ResourceEntry['extensions']>().toEqualTypeOf<string[]>();
+  expectTypeOf<ResourceEntry['versioned']>().toEqualTypeOf<boolean>();
   expectTypeOf<keyof ResourceEntry>().toEqualTypeOf<
-    'can' | 'columns' | 'operations' | 'collectionOperations' | 'extensions'
+    'can' | 'columns' | 'operations' | 'collectionOperations' | 'extensions' | 'versioned'
   >();
   expectTypeOf<keyof BatchOperationResult>().toEqualTypeOf<'items' | 'removed' | 'errors'>();
 });

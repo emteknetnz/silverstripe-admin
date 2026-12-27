@@ -4,6 +4,7 @@ namespace SilverStripe\Admin\Tests\Api\CandidateCheckTest;
 
 use SilverStripe\Core\Validation\FieldValidation\MultiOptionFieldValidator;
 use SilverStripe\Core\Validation\FieldValidation\OptionFieldValidator;
+use SilverStripe\Dev\TestOnly;
 use SilverStripe\Forms\ListboxField;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObjectInterface;
@@ -11,7 +12,7 @@ use SilverStripe\ORM\DataObjectInterface;
 /**
  * A tag field whose option validators are off, so only the candidate check judges an ID
  */
-class CheckTagField extends ListboxField
+class CheckTagField extends ListboxField implements TestOnly
 {
     private static array $field_validators = [
         OptionFieldValidator::class => null,

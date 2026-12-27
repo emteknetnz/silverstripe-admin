@@ -80,8 +80,11 @@ test('edit mode reads the record and its schema once each and shows the schema s
     'Beta',
   );
   expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: STOCK.title }).value).toBe('5');
-  expect(api.calls).toHaveLength(2);
+  await waitFor(() => expect(api.calls).toHaveLength(3));
   expect(api.calls.every((call) => call.method === 'GET')).toBe(true);
+  expect(api.calls.filter((call) => call.path.startsWith('/admin/api/assets/files/'))).toHaveLength(
+    1,
+  );
   expect(api.callsTo('GET', RECORD_URL)).toHaveLength(1);
   expect(api.callsTo('GET', SCHEMA_URL)).toHaveLength(1);
   expect(api.calls.some((call) => call.headers.has('X-Formschema-Request'))).toBe(false);
@@ -310,8 +313,8 @@ test('the form reports its dirty flag to the registry and a save clears it', asy
 test('window focus and reconnect do not refetch or reset the edit form', async () => {
   const { api, titleBox } = await open();
   type(titleBox, 'Typed title');
+  await waitFor(() => expect(api.calls).toHaveLength(3));
   const before = api.calls.length;
-  expect(before).toBe(2);
   act(() => {
     window.dispatchEvent(new Event('visibilitychange'));
     window.dispatchEvent(new Event('offline'));

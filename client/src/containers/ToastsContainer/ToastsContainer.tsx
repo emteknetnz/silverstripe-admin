@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { registerToaster } from '../AdminShell/services';
 import Toasts, { type ToastEntry } from '../../components/Toasts/Toasts';
 import type { ToastType } from '../../components/Toasts/Toast';
 import type { ToastActionDefinition } from '../../components/Toasts/ToastActions';
@@ -129,6 +130,13 @@ export const ToastsProvider = ({ children }: { children: ReactNode }) => {
       removing.forEach(clearTimeout);
     };
   }, []);
+
+  useEffect(() => {
+    registerToaster((message) => {
+      toast({ text: message });
+    });
+    return () => registerToaster(null);
+  }, [toast]);
 
   const value = useMemo(
     () => ({ toasts, toast, dismiss, pause, resume }),

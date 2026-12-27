@@ -8,8 +8,11 @@ use Psr\Log\LoggerInterface;
 use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ResourceRegistry;
+use SilverStripe\Admin\Api\Fields\LayoutEntryField;
+use SilverStripe\Admin\Api\Fields\RelationGridField;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Tests\Api\SchemaFieldKindsTest\KindsItem;
+use SilverStripe\Admin\Tests\Api\SchemaFieldKindsTest\KindsLayoutField;
 use SilverStripe\Admin\Tests\Api\SchemaFieldKindsTest\KindsLegacyField;
 use SilverStripe\Admin\Tests\Api\SchemaFieldKindsTest\KindsLegacyRecord;
 use SilverStripe\Admin\Tests\Api\SchemaFieldKindsTest\KindsNote;
@@ -24,6 +27,7 @@ use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Core\Kernel;
+use SilverStripe\Forms\TextField;
 use SilverStripe\Security\Group;
 
 class SchemaFieldKindsTest extends ApiTestCase
@@ -327,6 +331,54 @@ class SchemaFieldKindsTest extends ApiTestCase
         $this->assertFalse(array_key_exists('warnings', $answer['meta'] ?? []));
     }
 
+    public function testLayoutEntryTakesTheComponentAndSlotsOfTheFormFieldClass(): void
+    {
+        $resources = Director::baseURL() . '_resources/vendor/silverstripe/admin/tests/php/Api/SchemaFieldKindsTest/';
+        Config::modify()->merge(ComponentRegistry::class, 'declared_slots', [KindsLayoutField::class => ['toolbar']]);
+        Config::modify()->set(ComponentRegistry::class, KindsLayoutField::class, [
+            'component' => 'silverstripe/admin:tests/php/Api/SchemaFieldKindsTest/area-entry.js',
+            'slots' => [
+                'toolbar' => [
+                    'area-toolbar' => 'silverstripe/admin:tests/php/Api/SchemaFieldKindsTest/area-toolbar.js',
+                ],
+            ],
+        ]);
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $answer = $this->readSchema('admin/api/kinds-test/records/' . $record->ID . '/schema');
+        $area = $this->field($answer, 'Area');
+        $this->assertSame($resources . 'area-entry.js', $area['componentFile']);
+        $this->assertSame(
+            ['layout' => ['area' => 5], 'slots' => ['toolbar' => [$resources . 'area-toolbar.js']]],
+            $area['data']
+        );
+        $this->assertSame('Structural', $area['schemaType']);
+        $this->assertSame(LayoutEntryField::class, $area['fieldClass']);
+    }
+
+    public function testLayoutEntryHasEveryDeclaredSlotOfTheFormFieldClassEvenWithNoEntry(): void
+    {
+        Config::modify()->merge(ComponentRegistry::class, 'declared_slots', [KindsLayoutField::class => ['toolbar']]);
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $answer = $this->readSchema('admin/api/kinds-test/records/' . $record->ID . '/schema');
+        $area = $this->field($answer, 'Area');
+        $this->assertSame(['layout' => ['area' => 5], 'slots' => ['toolbar' => []]], $area['data']);
+        $this->assertArrayNotHasKey('componentFile', $area);
+    }
+
+    public function testLayoutEntryCreatedFromAFieldTakesItsRegistryClass(): void
+    {
+        $entry = LayoutEntryField::createFrom(KindsLayoutField::create('Area'), ['area' => 5]);
+        $this->assertSame(KindsLayoutField::class, $entry->getRegistryClass());
+        $field = KindsLayoutField::create('Area');
+        $field->setRegistryClass(TextField::class);
+        $entry = LayoutEntryField::createFrom($field, ['area' => 5]);
+        $this->assertSame(TextField::class, $entry->getRegistryClass());
+        $entry = LayoutEntryField::createFrom(KindsLayoutField::create('Area'), ['area' => 5]);
+        $this->assertSame(KindsLayoutField::class, $entry->performReadonlyTransformation()->getRegistryClass());
+    }
+
     public function testLayoutEntryIsLeftOutWhenItIsEmptyForTheCurrentMember(): void
     {
         $this->actAs('editor');
@@ -369,6 +421,7 @@ class SchemaFieldKindsTest extends ApiTestCase
                 'extensions' => [],
                 'editable' => [],
                 'foreignKey' => 'RecordID',
+                'versioned' => false,
             ],
             'LinkedTags' => [
                 'name' => 'LinkedTags',
@@ -386,6 +439,7 @@ class SchemaFieldKindsTest extends ApiTestCase
                 'extensions' => [],
                 'editable' => [],
                 'foreignKey' => null,
+                'versioned' => false,
             ],
             'Favourites' => [
                 'name' => 'Favourites',
@@ -403,6 +457,7 @@ class SchemaFieldKindsTest extends ApiTestCase
                 'extensions' => [],
                 'editable' => [],
                 'foreignKey' => null,
+                'versioned' => false,
             ],
         ];
         foreach ($expected as $name => $relation) {
@@ -726,5 +781,35 @@ class SchemaFieldKindsTest extends ApiTestCase
         $metaKeys = array_keys($answer['meta']);
         sort($metaKeys);
         $this->assertSame(['extensions', 'slots', 'warnings'], $metaKeys);
+    }
+
+    public function testRelationsEntryReplacesTheRelationGridComponentFile(): void
+    {
+        $base = Director::baseURL() . 'admin/api/kinds-test/records/';
+        $resources = Director::baseURL() . '_resources/vendor/silverstripe/admin/tests/php/Api/SchemaFieldKindsTest/';
+        Config::modify()->set(ComponentRegistry::class, KindsRecord::class, [
+            'relations' => [
+                'LineItems' => 'silverstripe/admin:tests/php/Api/SchemaFieldKindsTest/line-items-editor.js',
+                'Tags' => 'silverstripe/admin:tests/php/Api/SchemaFieldKindsTest/tags-editor.js',
+            ],
+        ]);
+        $this->actAs('administrator');
+        $record = $this->createFullRecord();
+        $answer = $this->readSchema('admin/api/kinds-test/records/' . $record->ID . '/schema');
+        $lineItems = $this->field($answer, 'LineItems');
+        $this->assertSame($resources . 'line-items-editor.js', $lineItems['componentFile']);
+        $this->assertSame('RelationGrid', $lineItems['component']);
+        $this->assertSame(RelationGridField::class, $lineItems['fieldClass']);
+        $relation = $this->relationOf($answer, 'LineItems');
+        $this->assertSame('LineItems', $relation['name']);
+        $this->assertSame('has_many', $relation['kind']);
+        $this->assertSame($base . $record->ID . '/line-items', $relation['list']);
+        $this->assertSame('kinds-test/items', $relation['resource']);
+        $this->assertSame('RecordID', $relation['foreignKey']);
+        $linkedFile = $this->field($answer, 'LinkedTags')['componentFile'];
+        $this->assertNotSame($resources . 'line-items-editor.js', $linkedFile);
+        $this->assertStringContainsString('/client/dist/esm/fields/RelationGrid.js', $linkedFile);
+        $tags = $this->field($answer, 'Tags');
+        $this->assertNotSame($resources . 'tags-editor.js', $tags['componentFile'] ?? null);
     }
 }

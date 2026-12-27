@@ -41,7 +41,8 @@
           ],
           "operations": [],
           "collectionOperations": [],
-          "extensions": []
+          "extensions": [],
+          "versioned": false
         },
         "groups": {
           "can": {
@@ -62,7 +63,8 @@
           ],
           "operations": [],
           "collectionOperations": [],
-          "extensions": []
+          "extensions": [],
+          "versioned": false
         },
         "permission-roles": {
           "can": {
@@ -78,7 +80,8 @@
           ],
           "operations": [],
           "collectionOperations": [],
-          "extensions": []
+          "extensions": [],
+          "versioned": false
         }
       }
     },
@@ -123,7 +126,8 @@
           ],
           "operations": [],
           "collectionOperations": [],
-          "extensions": []
+          "extensions": [],
+          "versioned": true
         }
       }
     },
@@ -163,7 +167,8 @@
           ],
           "operations": [],
           "collectionOperations": [],
-          "extensions": []
+          "extensions": [],
+          "versioned": true
         }
       }
     },
@@ -188,7 +193,8 @@
           ],
           "operations": [],
           "collectionOperations": [],
-          "extensions": []
+          "extensions": [],
+          "versioned": false
         },
         "product-variants": {
           "can": {
@@ -209,7 +215,8 @@
           ],
           "operations": [],
           "collectionOperations": [],
-          "extensions": []
+          "extensions": [],
+          "versioned": false
         },
         "product-tags": {
           "can": {
@@ -225,7 +232,8 @@
           ],
           "operations": [],
           "collectionOperations": [],
-          "extensions": []
+          "extensions": [],
+          "versioned": false
         }
       }
     },
@@ -250,7 +258,8 @@
           ],
           "operations": [],
           "collectionOperations": [],
-          "extensions": []
+          "extensions": [],
+          "versioned": false
         },
         "fields-layout-records": {
           "can": {
@@ -266,7 +275,8 @@
           ],
           "operations": [],
           "collectionOperations": [],
-          "extensions": []
+          "extensions": [],
+          "versioned": false
         }
       }
     }

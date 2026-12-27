@@ -6,6 +6,8 @@ namespace SilverStripe\Admin\Api\Forms;
 
 use Psr\Log\LoggerInterface;
 use SilverStripe\Admin\Api\ApiContext;
+use SilverStripe\Admin\Api\Fields\LayoutEntryField;
+use SilverStripe\Admin\Api\Fields\RelationGridField;
 use SilverStripe\Admin\Api\Fields\UnsupportedField;
 use SilverStripe\Admin\Api\Records\RecordRepresenter;
 use SilverStripe\Admin\Api\Relations\RelationResolver;
@@ -14,6 +16,7 @@ use SilverStripe\Admin\Api\ServedClass;
 use SilverStripe\Admin\Api\Fields\ApiMultiPicker;
 use SilverStripe\Admin\Api\Fields\ApiSinglePicker;
 use SilverStripe\Admin\Api\Fields\ApiTreePicker;
+use SilverStripe\Admin\Api\Fields\ApiUploadPicker;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Injector\Injectable;
@@ -50,6 +53,7 @@ class ServedSchemaFactory
         'ApiSinglePicker' => ApiSinglePicker::class,
         'ApiMultiPicker' => ApiMultiPicker::class,
         'ApiTreePicker' => ApiTreePicker::class,
+        'ApiUploadPicker' => ApiUploadPicker::class,
     ];
 
     /**
@@ -245,12 +249,21 @@ class ServedSchemaFactory
     {
         foreach ($fields as $index => $field) {
             $formField = $this->findFormField($formFields, $field);
-            $componentFile = $formField ? ComponentRegistry::singleton()->resolveField($formField) : null;
+            $componentFile = $formField ? ComponentRegistry::singleton()->resolveField($formField, $record) : null;
+            if ($record && $formField instanceof RelationGridField) {
+                $componentFile = ComponentRegistry::singleton()->resolveRelation($record::class, $formField->getName()) ?? $componentFile;
+            }
             $field = $this->stripUrls($field, false);
             unset($field['validation'], $field['customValidationMessage']);
             $extras = array_diff_key($field, array_flip(ServedSchemaFactory::FIELD_KEYS));
             $field = array_diff_key($field, $extras);
             $field['data'] = $this->stripUrls($extras + ($field['data'] ?? []));
+            if ($formField instanceof LayoutEntryField) {
+                $slots = ComponentRegistry::singleton()->resolveSlots($formField->getRegistryClass());
+                if ($slots) {
+                    $field['data']['slots'] = $slots;
+                }
+            }
             $name = preg_replace('/\[\]$/', '', $field['name'] ?? '');
             if ($record && !isset($field['children']) && ($field['schemaType'] ?? '') !== 'Structural' && in_array($field['title'] ?? null, [null, false, ''], true)) {
                 $field['title'] = $record->fieldLabel($name);
@@ -318,7 +331,13 @@ class ServedSchemaFactory
         foreach ($form->Fields()->dataFields() as $field) {
             $name = preg_replace('/\[\]$/', '', $field->getName());
             $isTag = $field->hasMethod('saveApiIDs') && $field->hasMethod('getOptionSource');
-            if ($isTag) {
+            // A many-file upload field is already replaced by an unsupported field
+            $isUpload = $field->hasMethod('getIsMultiUpload');
+            if ($isUpload) {
+                [$relation, $targetClass] = $this->findRelationTarget($record, $name);
+                $target = $targetClass ? $this->findEntryForClass($targetClass) : null;
+                $isMultiple = false;
+            } elseif ($isTag) {
                 $source = $field->getOptionSource();
                 $target = $source instanceof DataList ? $this->findEntryForClass($source->dataClass()) : null;
                 $relation = $name;
@@ -333,6 +352,19 @@ class ServedSchemaFactory
                 $target = $targetClass ? $this->findEntryForClass($targetClass) : null;
             }
             if (!$target || !isset($keys[$name])) {
+                continue;
+            }
+            if ($isUpload) {
+                $pickers[$keys[$name]] = [
+                    'component' => 'ApiUploadPicker',
+                    'picker' => [
+                        'kind' => 'upload',
+                        'multiple' => false,
+                        'list' => $target->getLink(),
+                        'selected' => $this->readSelected($record, $relation, false),
+                    ],
+                    'isTag' => false,
+                ];
                 continue;
             }
             $pickerContext = ['record' => $address, 'relation' => $relation];

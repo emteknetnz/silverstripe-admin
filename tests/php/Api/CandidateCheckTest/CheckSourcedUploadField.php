@@ -2,9 +2,10 @@
 
 namespace SilverStripe\Admin\Tests\Api\CandidateCheckTest;
 
+use SilverStripe\Dev\TestOnly;
 use SilverStripe\ORM\DataList;
 
-class CheckSourcedUploadField extends CheckUploadField
+class CheckSourcedUploadField extends CheckUploadField implements TestOnly
 {
     public function getOptionSource(): DataList
     {

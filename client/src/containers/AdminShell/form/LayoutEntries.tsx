@@ -28,7 +28,11 @@ export const LayoutEntries = ({ schema, importer }: LayoutEntriesProps) => (
             <LoadedFile
               url={entry.componentFile}
               importer={importer}
-              fileProps={{ layout: entry.data.layout, field: entry }}
+              fileProps={{
+                layout: entry.data.layout,
+                field: entry,
+                slots: entry.data.slots ?? {},
+              }}
             />
           </Suspense>
         </ComponentBoundary>

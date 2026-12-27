@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SilverStripe\Admin\Api;
 
 use Composer\InstalledVersions;
+use LogicException;
 use SilverStripe\Admin\AdminRootController;
 use SilverStripe\Admin\Api\Operations\OperationDefinition;
 use SilverStripe\Admin\Api\Operations\OperationRegistry;
@@ -17,6 +18,7 @@ use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Security;
 use SilverStripe\Security\SecurityToken;
+use SilverStripe\Versioned\Versioned;
 use stdClass;
 
 /**
@@ -50,6 +52,7 @@ class ApiRootBuilder
                 'operations' => $this->createOperationNames($entry),
                 'collectionOperations' => $this->createCollectionOperations($entry),
                 'extensions' => $registry->resolveExtensions($entry->getClassName()),
+                'versioned' => $entry->getClassName()::has_extension(Versioned::class),
             ];
         }
         $config = [
@@ -64,7 +67,17 @@ class ApiRootBuilder
                 Controller::join_links(Director::baseURL(), (string) Security::config()->get('logout_url'))
             ),
         ];
+        $keys = array_keys($config);
         $this->extend('updateApiRootConfig', $config, $member);
+        $added = array_diff(array_keys($config), $keys);
+        $removed = array_diff($keys, array_keys($config));
+        if ($added || $removed) {
+            throw new LogicException(
+                'An updateApiRootConfig hook can change the value of a config key but not add or remove one.'
+                . ($added ? ' Added: ' . implode(', ', $added) . '.' : '')
+                . ($removed ? ' Removed: ' . implode(', ', $removed) . '.' : '')
+            );
+        }
         return [
             // FunctionalTest swaps SecurityToken::inst() for a null token, so the API owns its instance
             'csrfToken' => SecurityToken::create()->getValue(),

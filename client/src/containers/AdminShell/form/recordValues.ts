@@ -24,6 +24,19 @@ export const omitField = (answer: FormSchemaAnswer, name: string): FormSchemaAns
   schema: { ...answer.schema, fields: filterFields(answer.schema.fields, name) },
 });
 
+const markReadOnly = (fields: FormField[]): FormField[] =>
+  fields.map((field) => ({
+    ...field,
+    readOnly: true,
+    ...(field.children ? { children: markReadOnly(field.children) } : {}),
+  }));
+
+/** The answer with every field read-only, at any depth */
+export const makeReadOnly = (answer: FormSchemaAnswer): FormSchemaAnswer => ({
+  ...answer,
+  schema: { ...answer.schema, fields: markReadOnly(answer.schema.fields) },
+});
+
 export const isSendable = (field: FormField): boolean =>
   !field.readOnly &&
   !field.data.layout &&

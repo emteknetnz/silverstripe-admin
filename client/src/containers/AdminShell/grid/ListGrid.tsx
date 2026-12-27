@@ -21,11 +21,13 @@ export type ListGridProps = {
   columns: Column[];
   /** The router path of the resource, which the edit pages sit under */
   editPath: string;
+  /** The resource address, `<module>/<resource>` */
+  resource: string;
   /** The API root's resource entry of the list, which holds the list's extensions */
   list: ApiRoot['modules'][string]['resources'][string];
 };
 
-export const ListGrid = ({ title, listUrl, columns, editPath, list }: ListGridProps) => {
+export const ListGrid = ({ title, listUrl, columns, editPath, resource, list }: ListGridProps) => {
   const { search: listSearch } = useLocation();
   const state = useUrlListState();
   const { offset, sort, q, setState } = state;
@@ -185,6 +187,8 @@ export const ListGrid = ({ title, listUrl, columns, editPath, list }: ListGridPr
         addPath={`${editPath}/new`}
         items={toolbarItems}
         context={context}
+        resource={resource}
+        isVersioned={list.versioned}
         onSearch={(text) => setState({ offset: 0, q: text })}
       />
       <ListBulkActions actions={bulkActions} rows={selection.rows} context={context} />

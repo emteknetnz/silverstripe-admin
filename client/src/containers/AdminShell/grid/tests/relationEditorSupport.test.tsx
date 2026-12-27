@@ -25,12 +25,28 @@ const TAGS_URL = '/admin/api/admin/fields-records/1/tags';
 const ROWS_LIST = readFixture<PagedList>('paged-list.fields-rows');
 const TAGS_LIST = readFixture<PagedList>('paged-list.fields-record-tags');
 
-const PLAIN_ROWS: FormField = {
-  ...ROWS_FIELD,
+const withVersioned = (field: FormField, versioned: boolean): FormField => ({
+  ...field,
   data: {
-    ...ROWS_FIELD.data,
-    relation: { ...Object(ROWS_FIELD.data?.relation), editable: [] },
+    ...field.data,
+    relation: { ...Object(field.data?.relation), versioned },
   },
+});
+
+const PLAIN_ROWS: FormField = withVersioned(
+  {
+    ...ROWS_FIELD,
+    data: {
+      ...ROWS_FIELD.data,
+      relation: { ...Object(ROWS_FIELD.data?.relation), editable: [] },
+    },
+  },
+  true,
+);
+
+const STUB_TEXTS: Record<string, string> = {
+  'ListGrid.ARCHIVE_NOT_SUPPORTED': 'Archivage pas encore pris en charge',
+  'ListGrid.IMPORT_NOT_SUPPORTED': 'Importation pas encore prise en charge',
 };
 
 beforeEach(() => {
@@ -60,9 +76,6 @@ const keysWith = (value: string) =>
     .filter(([, entry]) => entry === value)
     .map(([name]) => name)
     .sort();
-
-const placeholderTexts = () =>
-  keysWith('placeholder').map((name) => `${name} is not supported yet`);
 
 const markerTexts = () =>
   [...document.querySelectorAll('.unsupported-field')].map((marker) => marker.textContent?.trim());
@@ -135,10 +148,9 @@ test('the relation support map holds the pinned partition', () => {
 
 test('the grid renders one marker per placeholder, above the table, and none for a dropped entry', async () => {
   stubApi({ [answerKey('GET', TAGS_URL)]: answer(TAGS_LIST) });
-  renderGrid(TAGS_FIELD);
+  renderGrid(withVersioned(TAGS_FIELD, true));
   await waitFor(() => expect(bodyRows()).toHaveLength(2));
-  expect(markerTexts().sort()).toEqual(placeholderTexts());
-  expect(markerTexts().sort()).toEqual(['GridFieldArchiveAction is not supported yet']);
+  expect(markerTexts()).toEqual(['Archive is not supported yet']);
   for (const text of markerTexts()) {
     expect(text).not.toContain('GridFieldExportButton');
     expect(text).not.toContain('GridFieldPrintButton');
@@ -153,7 +165,7 @@ test('the grid renders one marker per placeholder, above the table, and none for
 test.each([
   {
     name: 'a read-only grid',
-    field: getFixtureField('Tags', READ_ONLY).field,
+    field: withVersioned(getFixtureField('Tags', READ_ONLY).field, true),
     url: TAGS_URL,
     list: TAGS_LIST,
     ready: () => expect(bodyRows()).toHaveLength(2),
@@ -169,5 +181,22 @@ test.each([
   stubApi({ [answerKey('GET', url)]: answer(list) });
   renderGrid(field);
   await waitFor(ready);
-  expect(markerTexts().sort()).toEqual(['GridFieldArchiveAction is not supported yet']);
+  expect(markerTexts()).toEqual(['Archive is not supported yet']);
+});
+
+test('a relation grid over an unversioned child shows no marker', async () => {
+  stubApi({ [answerKey('GET', TAGS_URL)]: answer(TAGS_LIST) });
+  renderGrid(withVersioned(TAGS_FIELD, false));
+  await waitFor(() => expect(bodyRows()).toHaveLength(2));
+  expect(document.querySelectorAll('.unsupported-field')).toHaveLength(0);
+});
+
+test('the relation marker shows the translated text of its key', async () => {
+  vi.stubGlobal('ss', {
+    i18n: { _t: (key: string, fallback: string) => STUB_TEXTS[key] ?? fallback },
+  });
+  stubApi({ [answerKey('GET', TAGS_URL)]: answer(TAGS_LIST) });
+  renderGrid(withVersioned(TAGS_FIELD, true));
+  await waitFor(() => expect(bodyRows()).toHaveLength(2));
+  expect(markerTexts()).toEqual(['Archivage pas encore pris en charge']);
 });

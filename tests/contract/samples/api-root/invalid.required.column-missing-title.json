@@ -25,6 +25,7 @@
               "sortable": true
             }
           ],
+          "versioned": true,
           "operations": ["publish", "unpublish"],
           "extensions": [],
           "collectionOperations": [

@@ -57,6 +57,15 @@ trait ContractAssertions
         return $dir ? (string) $dir : __DIR__ . '/../../fixtures/api';
     }
 
+    /**
+     * The `value` of a form state entry named like a has_one key (ImageID) is a record ID, as the `ID` in a picker is
+     */
+    private function fixtureChildKey(stdClass $parent, string $key): string
+    {
+        $name = $parent->name ?? null;
+        return $key === 'value' && is_string($name) && str_ends_with($name, 'ID') ? 'ID' : $key;
+    }
+
     private function collectFixtureIds(mixed $value, array &$idMap, string $key = ''): void
     {
         if (is_int($value)) {
@@ -77,7 +86,7 @@ trait ContractAssertions
         }
         if ($value instanceof stdClass) {
             foreach (get_object_vars($value) as $childKey => $child) {
-                $this->collectFixtureIds($child, $idMap, (string) $childKey);
+                $this->collectFixtureIds($child, $idMap, $this->fixtureChildKey($value, (string) $childKey));
             }
         } elseif (is_array($value)) {
             foreach ($value as $child) {
@@ -99,7 +108,7 @@ trait ContractAssertions
         if ($value instanceof stdClass) {
             $result = new stdClass();
             foreach (get_object_vars($value) as $childKey => $child) {
-                $result->{$childKey} = $this->normaliseFixtureValue($child, $idMap, (string) $childKey);
+                $result->{$childKey} = $this->normaliseFixtureValue($child, $idMap, $this->fixtureChildKey($value, (string) $childKey));
             }
             return $result;
         }

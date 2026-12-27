@@ -66,7 +66,7 @@ class RelationBatchTest extends ApiTestCase
 
     private function batch(BatchParent $parent, string $segment, array $body): HTTPResponse
     {
-        return $this->send('PATCH', "admin/api/relation-batch-test/parents/{$parent->ID}/$segment", $body, 'plain-list');
+        return $this->send('PATCH', "admin/api/relation-batch-test/parents/{$parent->ID}/$segment", $body, 'relation-batch-result');
     }
 
     private function decode(HTTPResponse $response): array

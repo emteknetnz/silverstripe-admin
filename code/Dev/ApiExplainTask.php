@@ -125,7 +125,7 @@ class ApiExplainTask extends BuildTask
         $registry = ComponentRegistry::create();
         foreach ($writable as $key) {
             $field = ApiKeyMapper::singleton()->findField($form, $map, $key);
-            $file = $field ? $registry->resolveField($field) : null;
+            $file = $field ? $registry->resolveField($field, $context->getRecord()) : null;
             $output->writeln("component: $key " . ($file ?? 'none'));
         }
     }

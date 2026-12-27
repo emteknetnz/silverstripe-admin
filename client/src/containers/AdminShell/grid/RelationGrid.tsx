@@ -4,7 +4,7 @@ import type { LightItem, Relation } from '../../../contract/types';
 import { callApi, getApiUrl } from '../../../lib/api/api';
 import type { FieldProps } from '../../../fields/types';
 import { _t, inject } from '../../../lib/i18n';
-import { RelationAdd, RelationEditDialog } from './RelationDialogs';
+import { RelationAdd, RelationEditDialog, RelationViewDialog } from './RelationDialogs';
 import { useListContext } from './ListContext';
 import { ListGridRowActions, type RowAction } from './ListGridRowActions';
 import {
@@ -15,7 +15,7 @@ import {
   type ListBulkAction,
 } from './ListBulk';
 import { ListTable } from './ListTable';
-import { ListSearch, toPlaceholders, UnsupportedMarkers } from './ListToolbar';
+import { ListSearch, selectMarkers, toPlaceholders, UnsupportedMarkers } from './ListToolbar';
 import { RelationGridEditor, type CellRenderer } from './RelationGridEditor';
 import { RelationLink } from './RelationLink';
 import { useBulkRemove } from './useBulkRemove';
@@ -63,6 +63,7 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
   const { offset, sort, q, setState } = state;
   const [confirmingId, setConfirmingId] = useState<number | null>(null);
   const [editing, setEditing] = useState<{ id: number; label: string } | null>(null);
+  const [viewing, setViewing] = useState<{ id: number; label: string } | null>(null);
   const [status, setStatus] = useState('');
   const [removeErrors, setRemoveErrors] = useState<string[]>([]);
   const captionRef = useRef<HTMLElement>(null);
@@ -153,6 +154,13 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
     setEditing(null);
   };
 
+  const closeView = () => {
+    if (viewing) {
+      pendingFocus.current = `${viewing.id}:view`;
+    }
+    setViewing(null);
+  };
+
   const ask = (id: number) => {
     setRemoveErrors([]);
     setConfirmingId(id);
@@ -205,6 +213,15 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
   ];
 
   const toActions = (item: LightItem, index: number): RowAction[] => {
+    if (readOnly) {
+      return [
+        {
+          name: 'view',
+          label: _t('RelationGrid.VIEW', 'View'),
+          onClick: () => setViewing({ id: item.ID, label: toRowLabel(item, columns) }),
+        },
+      ];
+    }
     if (confirmingId === item.ID) {
       return [
         {
@@ -254,17 +271,15 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
       pageSize={PAGE_SIZE}
       onPage={(next) => setState({ offset: next })}
       onSort={(next) => setState({ offset: 0, sort: next })}
-      renderActions={(item, index) =>
-        readOnly ? null : (
-          <ListGridRowActions
-            item={item}
-            actions={toActions(item, index)}
-            context={context}
-            isConfirming={confirmingId === item.ID}
-            registerButton={registerButton}
-          />
-        )
-      }
+      renderActions={(item, index) => (
+        <ListGridRowActions
+          item={item}
+          actions={toActions(item, index)}
+          context={context}
+          isConfirming={confirmingId === item.ID}
+          registerButton={registerButton}
+        />
+      )}
       selection={
         bulkActions.length > 0
           ? {
@@ -317,7 +332,12 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
               />
             )}
             <ListToolbarItems items={points.toolbarItems} context={context} />
-            <UnsupportedMarkers names={placeholders} />
+            <UnsupportedMarkers
+              names={selectMarkers(placeholders, {
+                resource: relation.resource,
+                isVersioned: relation.versioned,
+              })}
+            />
           </div>
           {removeErrors.length > 0 && (
             <div role="alert">
@@ -364,6 +384,14 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
             // The row's Edit button is gone, so focus goes to the caption, as after a remove
             setTimeout(() => captionRef.current?.focus());
           }}
+        />
+      )}
+      {viewing && (
+        <RelationViewDialog
+          recordUrl={`${getApiUrl()}/${resource}/${viewing.id}`}
+          label={viewing.label}
+          omitFieldName={relation.foreignKey}
+          onClose={closeView}
         />
       )}
     </div>

@@ -2,6 +2,7 @@
 
 namespace SilverStripe\Admin\Tests\Api\WriteTest;
 
+use SilverStripe\Dev\TestOnly;
 use SilverStripe\Forms\ListboxField;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObjectInterface;
@@ -9,7 +10,7 @@ use SilverStripe\ORM\DataObjectInterface;
 /**
  * Stands in for the tag field, whose saveInto() creates a record for each value
  */
-class WriteTagField extends ListboxField
+class WriteTagField extends ListboxField implements TestOnly
 {
     protected $schemaComponent = 'TagField';
 

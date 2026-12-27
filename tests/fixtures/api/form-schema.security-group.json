@@ -208,7 +208,8 @@
                     ],
                     "extensions": [],
                     "editable": [],
-                    "foreignKey": null
+                    "foreignKey": null,
+                    "versioned": false
                   }
                 },
                 "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\RelationGridField",
@@ -428,7 +429,7 @@
       {
         "name": "ParentID",
         "id": "Form_ApiForm_groups_1_ParentID",
-        "value": 1,
+        "value": 2,
         "message": null,
         "data": {},
         "source": [
@@ -658,7 +659,7 @@
       {
         "name": "ID",
         "id": "Form_ApiForm_groups_1_ID",
-        "value": 2,
+        "value": 1,
         "message": null,
         "data": {}
       }

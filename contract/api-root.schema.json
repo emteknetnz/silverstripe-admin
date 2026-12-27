@@ -119,9 +119,19 @@
                   "items": {
                     "type": "string"
                   }
+                },
+                "versioned": {
+                  "type": "boolean"
                 }
               },
-              "required": ["can", "columns", "operations", "collectionOperations", "extensions"],
+              "required": [
+                "can",
+                "columns",
+                "operations",
+                "collectionOperations",
+                "extensions",
+                "versioned"
+              ],
               "additionalProperties": false
             }
           }

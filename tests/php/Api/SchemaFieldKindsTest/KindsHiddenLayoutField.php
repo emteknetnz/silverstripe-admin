@@ -2,10 +2,11 @@
 
 namespace SilverStripe\Admin\Tests\Api\SchemaFieldKindsTest;
 
+use SilverStripe\Dev\TestOnly;
 use SilverStripe\Forms\FormField;
 use SilverStripe\Security\Member;
 
-class KindsHiddenLayoutField extends FormField
+class KindsHiddenLayoutField extends FormField implements TestOnly
 {
     public function hasData()
     {

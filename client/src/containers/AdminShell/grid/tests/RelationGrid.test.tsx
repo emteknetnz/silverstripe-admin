@@ -330,15 +330,16 @@ test.each([
   { name: 'Rows', url: ROWS_URL, list: ROWS_LIST, count: 20 },
   { name: 'Tags', url: TAGS_URL, list: TAGS_LIST, count: 2 },
 ])(
-  'the read-only $name grid lists its rows with no action and no types request',
+  'the read-only $name grid lists its rows with no write action and no types request',
   async ({ name, url, list, count }) => {
     const api = stubApi({ [answerKey('GET', url)]: answer(list) });
     renderGrid(getFixtureField(name, READ_ONLY).field);
     await waitForRows(count);
     for (const row of bodyRows()) {
       const cell = actionsCell(row);
-      expect(cell.textContent).toBe('');
-      expect(within(cell).queryByRole('button')).toBeNull();
+      for (const button of within(cell).queryAllByRole('button')) {
+        expect(button.textContent).toBe('View');
+      }
     }
     for (const label of [
       'Delete',

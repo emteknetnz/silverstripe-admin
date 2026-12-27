@@ -12,6 +12,7 @@ const schemaNames = [
   'plain-list',
   'batch-operation-result',
   'list-batch-result',
+  'relation-batch-result',
   'tree-node',
   'tree-children',
   'ss-boot',
@@ -152,6 +153,7 @@ test('the version history schemas carry the type names', () => {
 test('the operation result schemas and recordLinks carry the type names', () => {
   expect(readSchema('batch-operation-result.schema.json').title).toBe('BatchOperationResult');
   expect(readSchema('list-batch-result.schema.json').title).toBe('ListBatchResult');
+  expect(readSchema('relation-batch-result.schema.json').title).toBe('RelationBatchResult');
   const defs = readDefs(readSchema('common.schema.json'));
   expect(readDefTitle(defs, 'recordLinks')).toBe('RecordLinks');
 });

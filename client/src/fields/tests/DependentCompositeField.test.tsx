@@ -6,7 +6,11 @@ import { FormStateProvider } from '../../lib/form/FormStateProvider';
 import type { SubmitResult, Submission } from '../../lib/form/context';
 import { buildDefaultValues } from '../../containers/AdminShell/form/recordValues';
 import { SchemaForm } from '../../containers/AdminShell/form/SchemaForm';
-import { Submit, fieldImporter } from '../../containers/AdminShell/form/tests/formHarness';
+import {
+  QueryHost,
+  Submit,
+  fieldImporter,
+} from '../../containers/AdminShell/form/tests/formHarness';
 import { getFixtureField } from './fixtureField';
 
 afterEach(cleanup);
@@ -45,13 +49,15 @@ const renderAnswer = (
   onSubmit?: (s: Submission) => Promise<SubmitResult>,
 ) =>
   render(
-    <FormStateProvider
-      defaultValues={buildDefaultValues(answer)}
-      onSubmit={onSubmit ?? (() => Promise.resolve(undefined))}
-    >
-      <SchemaForm schema={answer} importer={fieldImporter} />
-      <Submit />
-    </FormStateProvider>,
+    <QueryHost>
+      <FormStateProvider
+        defaultValues={buildDefaultValues(answer)}
+        onSubmit={onSubmit ?? (() => Promise.resolve(undefined))}
+      >
+        <SchemaForm schema={answer} importer={fieldImporter} />
+        <Submit />
+      </FormStateProvider>
+    </QueryHost>,
   );
 
 const openKindsTab = async (answer: FormSchemaAnswer) => {

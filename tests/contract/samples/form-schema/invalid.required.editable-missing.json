@@ -31,6 +31,7 @@
           "relation": {
             "name": "Rows",
             "title": "Rows",
+            "versioned": false,
             "kind": "has_many",
             "list": "/admin/api/admin/fields-records/1/rows",
             "resource": "admin/fields-rows",

@@ -19,7 +19,7 @@ const ROWS_LIST = readFixture<PagedList>('paged-list.fields-rows');
 const ROWS_PAGE_2 = readFixture<PagedList>('paged-list.fields-rows-page-2');
 const TAGS_LIST = readFixture<PagedList>('paged-list.fields-record-tags');
 const TYPES = readFixture<PagedList>('type-list.fields-rows');
-const BATCH = readFixture<PagedList>('plain-list.fields-rows-batch');
+const BATCH = readFixture<PagedList>('relation-batch-result.fields-rows-batch');
 const NOT_FOUND = readFixture<ErrorEnvelope>('error.fields-row-delete-not-found');
 
 /** A copy of a recorded field whose relation has these keys changed */

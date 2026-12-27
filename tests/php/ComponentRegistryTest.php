@@ -14,17 +14,26 @@ use SilverStripe\Admin\Api\Fields\UnsupportedField;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\ImportMapBuilder;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryChild;
+use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryCompositeField;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryComponentField;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryDropdownField;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryField;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryGrandChild;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryParent;
+use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryRow;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistrySubField;
+use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryTab;
+use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryTabSet;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\CheckboxSetField;
+use SilverStripe\Forms\CompositeField;
+use SilverStripe\Forms\FieldGroup;
+use SilverStripe\Forms\FormField;
+use SilverStripe\Forms\Tab;
+use SilverStripe\Forms\TabSet;
 use SilverStripe\Forms\ConfirmedPasswordField;
 use SilverStripe\Forms\DropdownField;
 use SilverStripe\Forms\CurrencyField;
@@ -319,6 +328,10 @@ class ComponentRegistryTest extends SapphireTest
                 'entry' => ['slots' => ['form-top' => ['s' => $resource . 'missing-slot.js']]],
                 'file' => $resource . 'missing-slot.js',
             ],
+            'within' => [
+                'entry' => ['within' => [RegistryChild::class => $resource . 'missing-within.js']],
+                'file' => $resource . 'missing-within.js',
+            ],
         ];
     }
 
@@ -547,5 +560,338 @@ class ComponentRegistryTest extends SapphireTest
         $pattern = '#^' . preg_quote($base . 'PasswordField.js', '#') . '(\?h=[0-9a-f]{12})?$#';
         $field = PasswordEntryField::createFrom(ConfirmedPasswordField::create('Password', 'Password'), 'set-password');
         $this->assertMatchesRegularExpression($pattern, (string) $registry->resolveField($field));
+    }
+
+    public function testResolveFieldWithinAParentCompositeField(): void
+    {
+        $this->setEntry(TextField::class, [
+            'component' => self::RESOURCE . 'text.js',
+            'within' => [RegistryCompositeField::class => self::RESOURCE . 'comp.js'],
+        ]);
+        $registry = ComponentRegistry::create(false);
+        $a = RegistryField::create('A');
+        RegistryCompositeField::create($a);
+        $b = RegistryField::create('B');
+        CompositeField::create($b);
+        $c = RegistryField::create('C');
+        RegistryCompositeField::create(CompositeField::create($c));
+        $this->assertSame($this->unhashed('comp.js'), $registry->resolveField($a));
+        $this->assertSame($this->unhashed('text.js'), $registry->resolveField($b));
+        $this->assertSame($this->unhashed('comp.js'), $registry->resolveField($c));
+    }
+
+    public function testResolveFieldWithinTheRecord(): void
+    {
+        $this->setEntry(TextField::class, [
+            'component' => self::RESOURCE . 'text.js',
+            'within' => [RegistryParent::class => self::RESOURCE . 'record.js'],
+        ]);
+        $registry = ComponentRegistry::create(false);
+        $field = RegistryField::create('A');
+        CompositeField::create($field);
+        $this->assertSame($this->unhashed('record.js'), $registry->resolveField($field, RegistryParent::create()));
+        $this->assertSame($this->unhashed('record.js'), $registry->resolveField($field, RegistryGrandChild::create()));
+        $this->assertSame($this->unhashed('text.js'), $registry->resolveField($field, Member::create()));
+    }
+
+    public function testResolveFieldWithinTheNearestLevelWins(): void
+    {
+        $this->setEntry(TextField::class, [
+            'component' => self::RESOURCE . 'text.js',
+            'within' => [
+                FieldGroup::class => self::RESOURCE . 'group.js',
+                RegistryCompositeField::class => self::RESOURCE . 'comp.js',
+                RegistryParent::class => self::RESOURCE . 'record.js',
+            ],
+        ]);
+        $registry = ComponentRegistry::create(false);
+        $record = RegistryParent::create();
+        $a = RegistryField::create('A');
+        FieldGroup::create(RegistryCompositeField::create($a));
+        $b = RegistryField::create('B');
+        RegistryCompositeField::create(FieldGroup::create($b));
+        $c = RegistryField::create('C');
+        CompositeField::create($c);
+        $this->assertSame($this->unhashed('comp.js'), $registry->resolveField($a, $record));
+        $this->assertSame($this->unhashed('group.js'), $registry->resolveField($b, $record));
+        $this->assertSame($this->unhashed('record.js'), $registry->resolveField($c, $record));
+    }
+
+    public static function provideResolveFieldWithinTieGoesToTheMoreSpecificKey(): array
+    {
+        return [
+            'general first' => [
+                'within' => [
+                    RegistryParent::class => self::RESOURCE . 'general.js',
+                    RegistryChild::class => self::RESOURCE . 'specific.js',
+                ],
+            ],
+            'specific first' => [
+                'within' => [
+                    RegistryChild::class => self::RESOURCE . 'specific.js',
+                    RegistryParent::class => self::RESOURCE . 'general.js',
+                ],
+            ],
+        ];
+    }
+
+    #[DataProvider('provideResolveFieldWithinTieGoesToTheMoreSpecificKey')]
+    public function testResolveFieldWithinTieGoesToTheMoreSpecificKey(array $within): void
+    {
+        $this->setEntry(TextField::class, ['component' => self::RESOURCE . 'text.js', 'within' => $within]);
+        $registry = ComponentRegistry::create(false);
+        $this->assertSame(
+            $this->unhashed('specific.js'),
+            $registry->resolveField(RegistryField::create('A'), RegistryGrandChild::create())
+        );
+    }
+
+    public function testResolveFieldWithinMatchBeatsANearerPlainComponent(): void
+    {
+        $this->setEntry(RegistrySubField::class, ['component' => self::RESOURCE . 'sub.js']);
+        $this->setEntry(TextField::class, [
+            'component' => self::RESOURCE . 'text.js',
+            'within' => [RegistryParent::class => self::RESOURCE . 'record.js'],
+        ]);
+        $registry = ComponentRegistry::create(false);
+        $field = RegistrySubField::create('A');
+        $this->assertSame($this->unhashed('record.js'), $registry->resolveField($field, RegistryParent::create()));
+        $this->assertSame($this->unhashed('sub.js'), $registry->resolveField($field));
+    }
+
+    public function testResolveFieldExactCoversWithin(): void
+    {
+        $this->setEntry(TextField::class, [
+            'component' => self::RESOURCE . 'text.js',
+            'exact' => true,
+            'within' => [RegistryParent::class => self::RESOURCE . 'record.js'],
+        ]);
+        $registry = ComponentRegistry::create(false);
+        $this->assertSame(
+            $this->unhashed('record.js'),
+            $registry->resolveField(TextField::create('X'), RegistryParent::create())
+        );
+        $this->assertNull($registry->resolveField(RegistryField::create('Y'), RegistryParent::create()));
+    }
+
+    public function testResolveFieldWithinWalkSkipsTabAndTabSet(): void
+    {
+        $this->setEntry(TextField::class, [
+            'component' => self::RESOURCE . 'text.js',
+            'within' => [
+                RegistryTab::class => self::RESOURCE . 'tab.js',
+                RegistryTabSet::class => self::RESOURCE . 'tabset.js',
+                RegistryParent::class => self::RESOURCE . 'record.js',
+            ],
+        ]);
+        $registry = ComponentRegistry::create(false);
+        $field = RegistryField::create('A');
+        $tab = RegistryTab::create('Main', $field);
+        RegistryTabSet::create('Root', $tab);
+        $this->assertSame($this->unhashed('record.js'), $registry->resolveField($field, RegistryParent::create()));
+        $this->assertSame($this->unhashed('text.js'), $registry->resolveField($field));
+    }
+
+    public static function provideForbiddenWithinKeyThrows(): array
+    {
+        return [
+            'tab' => ['key' => Tab::class],
+            'tab set' => ['key' => TabSet::class],
+            'composite field' => ['key' => CompositeField::class],
+            'form field' => ['key' => FormField::class],
+        ];
+    }
+
+    #[DataProvider('provideForbiddenWithinKeyThrows')]
+    public function testForbiddenWithinKeyThrows(string $key): void
+    {
+        $this->setEntry(RegistryField::class, [
+            'component' => self::RESOURCE . 'field.js',
+            'within' => [$key => self::RESOURCE . 'w.js'],
+        ]);
+        $registry = ComponentRegistry::create(false);
+        try {
+            $registry->resolveClass(RegistryParent::class);
+            $this->fail('Expected a LogicException');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString($key, $exception->getMessage());
+        }
+    }
+
+    public function testWithinKeyThatIsNotAClassThrows(): void
+    {
+        $this->setEntry(RegistryField::class, [
+            'component' => self::RESOURCE . 'field.js',
+            'within' => ['App\NoSuch\MissingParent' => self::RESOURCE . 'w.js'],
+        ]);
+        $registry = ComponentRegistry::create(false);
+        try {
+            $registry->resolveClass(RegistryParent::class);
+            $this->fail('Expected a LogicException');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString('App\NoSuch\MissingParent', $exception->getMessage());
+        }
+    }
+
+    public function testCheckedWithinFileResolvesWithItsContentHash(): void
+    {
+        $this->removeShippedEntries();
+        $this->createTemporaryFiles(['comp.js', 'within.js']);
+        $this->setEntry(RegistryField::class, [
+            'component' => $this->temporaryResource('comp.js'),
+            'within' => [RegistryParent::class => $this->temporaryResource('within.js')],
+        ]);
+        $registry = ComponentRegistry::create(true);
+        $url = $registry->resolveField(RegistryField::create('A'), RegistryParent::create());
+        $this->assertSame(ImportMapBuilder::create()->urlFor($this->temporaryResource('within.js')), $url);
+        $this->assertMatchesRegularExpression('#\?h=[0-9a-f]{12}$#', $url);
+    }
+
+    public function testResolveFieldWithASetRegistryClassResolvesThatClassesEntry(): void
+    {
+        $this->setEntry(RegistryField::class, [
+            'component' => self::RESOURCE . 'field.js',
+            'exact' => true,
+            'within' => [RegistryParent::class => self::RESOURCE . 'record.js'],
+        ]);
+        $this->setEntry(TextField::class, ['component' => self::RESOURCE . 'text.js']);
+        $registry = ComponentRegistry::create(false);
+        $field = TextField::create('A')->setRegistryClass(RegistryField::class);
+        $this->assertSame($this->unhashed('field.js'), $registry->resolveField($field));
+        $this->assertSame($this->unhashed('record.js'), $registry->resolveField($field, RegistryParent::create()));
+    }
+
+    public function testResolveFieldWithNoRecordWalksTheParentFieldsOnly(): void
+    {
+        $this->setEntry(TextField::class, [
+            'component' => self::RESOURCE . 'text.js',
+            'within' => [
+                RegistryParent::class => self::RESOURCE . 'record.js',
+                RegistryCompositeField::class => self::RESOURCE . 'comp.js',
+            ],
+        ]);
+        $registry = ComponentRegistry::create(false);
+        $a = RegistryField::create('A');
+        CompositeField::create($a);
+        $b = RegistryField::create('B');
+        RegistryCompositeField::create($b);
+        $this->assertSame($this->unhashed('text.js'), $registry->resolveField($a));
+        $this->assertSame($this->unhashed('text.js'), $registry->resolveField($a, null));
+        $this->assertSame($this->unhashed('comp.js'), $registry->resolveField($b));
+    }
+
+    public function testResolveClassIgnoresWithin(): void
+    {
+        $this->setEntry(RegistryParent::class, ['within' => [RegistryChild::class => self::RESOURCE . 'w.js']]);
+        $this->setEntry(RegistryChild::class, [
+            'component' => self::RESOURCE . 'child.js',
+            'within' => [RegistryParent::class => self::RESOURCE . 'w2.js'],
+        ]);
+        $registry = ComponentRegistry::create(false);
+        $this->assertNull($registry->resolveClass(RegistryParent::class));
+        $this->assertSame($this->unhashed('child.js'), $registry->resolveClass(RegistryChild::class));
+    }
+
+    public function testResolveRelationNearestEntryInTheClassChainWins(): void
+    {
+        $this->setEntry(RegistryParent::class, [
+            'relations' => ['Rows' => self::RESOURCE . 'parent-rows.js', 'Tags' => self::RESOURCE . 'parent-tags.js'],
+        ]);
+        $this->setEntry(RegistryChild::class, ['relations' => ['Rows' => self::RESOURCE . 'child-rows.js']]);
+        $registry = ComponentRegistry::create(false);
+        $this->assertSame($this->unhashed('parent-rows.js'), $registry->resolveRelation(RegistryParent::class, 'Rows'));
+        $this->assertSame($this->unhashed('child-rows.js'), $registry->resolveRelation(RegistryChild::class, 'Rows'));
+        $this->assertSame($this->unhashed('child-rows.js'), $registry->resolveRelation(RegistryGrandChild::class, 'Rows'));
+        $this->assertSame($this->unhashed('parent-tags.js'), $registry->resolveRelation(RegistryGrandChild::class, 'Tags'));
+    }
+
+    public function testResolveRelationSubclassInheritsTheParentEntry(): void
+    {
+        $this->setEntry(RegistryParent::class, ['relations' => ['Tags' => self::RESOURCE . 'tags.js']]);
+        $registry = ComponentRegistry::create(false);
+        $this->assertSame($this->unhashed('tags.js'), $registry->resolveRelation(RegistryChild::class, 'Tags'));
+        $this->assertSame($this->unhashed('tags.js'), $registry->resolveRelation(RegistryGrandChild::class, 'Tags'));
+    }
+
+    public function testResolveRelationWithNoEntryIsNull(): void
+    {
+        $this->setEntry(RegistryParent::class, [
+            'component' => self::RESOURCE . 'parent.js',
+            'relations' => ['Rows' => self::RESOURCE . 'rows.js'],
+        ]);
+        $registry = ComponentRegistry::create(false);
+        $this->assertNull($registry->resolveRelation(RegistryParent::class, 'Tags'));
+        $this->assertNull($registry->resolveRelation(RegistryChild::class, 'Tags'));
+        $this->assertNull($registry->resolveRelation(Member::class, 'Groups'));
+        $this->assertSame($this->unhashed('rows.js'), $registry->resolveRelation(RegistryParent::class, 'Rows'));
+    }
+
+    public function testRelationsEntryOnANonDataObjectClassThrows(): void
+    {
+        $this->setEntry(RegistryField::class, [
+            'component' => self::RESOURCE . 'field.js',
+            'relations' => ['Rows' => self::RESOURCE . 'rows.js'],
+        ]);
+        $registry = ComponentRegistry::create(false);
+        try {
+            $registry->resolveClass(RegistryParent::class);
+            $this->fail('Expected a LogicException');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString(RegistryField::class, $exception->getMessage());
+            $this->assertStringContainsString('Rows', $exception->getMessage());
+        }
+    }
+
+    public static function provideRelationsEntryWithABadNameThrows(): array
+    {
+        return [
+            'has one' => [
+                'class' => RegistryRow::class,
+                'relation' => 'Parent',
+            ],
+            'unknown name' => [
+                'class' => RegistryParent::class,
+                'relation' => 'NoSuchRelation',
+            ],
+            'db field' => [
+                'class' => RegistryParent::class,
+                'relation' => 'ClassName',
+            ],
+        ];
+    }
+
+    #[DataProvider('provideRelationsEntryWithABadNameThrows')]
+    public function testRelationsEntryWithABadNameThrows(string $class, string $relation): void
+    {
+        $this->setEntry($class, ['relations' => [$relation => self::RESOURCE . 'editor.js']]);
+        $registry = ComponentRegistry::create(false);
+        try {
+            $registry->resolveClass(RegistryParent::class);
+            $this->fail('Expected a LogicException');
+        } catch (LogicException $exception) {
+            $this->assertStringContainsString($class, $exception->getMessage());
+            $this->assertStringContainsString($relation, $exception->getMessage());
+        }
+    }
+
+    public function testRelationsEntryNamingAHasManyOrManyManyPassesTheCheck(): void
+    {
+        $this->setEntry(RegistryChild::class, [
+            'relations' => ['Rows' => self::RESOURCE . 'rows.js', 'Tags' => self::RESOURCE . 'tags.js'],
+        ]);
+        $registry = ComponentRegistry::create(false);
+        $this->assertSame($this->unhashed('rows.js'), $registry->resolveRelation(RegistryChild::class, 'Rows'));
+        $this->assertSame($this->unhashed('tags.js'), $registry->resolveRelation(RegistryChild::class, 'Tags'));
+    }
+
+    public function testCheckedRelationFileResolvesWithItsContentHash(): void
+    {
+        $this->removeShippedEntries();
+        $this->createTemporaryFiles(['rows.js']);
+        $this->setEntry(RegistryParent::class, ['relations' => ['Rows' => $this->temporaryResource('rows.js')]]);
+        $registry = ComponentRegistry::create(true);
+        $url = $registry->resolveRelation(RegistryParent::class, 'Rows');
+        $this->assertSame(ImportMapBuilder::create()->urlFor($this->temporaryResource('rows.js')), $url);
+        $this->assertMatchesRegularExpression('#\?h=[0-9a-f]{12}$#', $url);
     }
 }

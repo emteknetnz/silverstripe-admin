@@ -118,9 +118,15 @@
                 "data": {
                   "layout": {
                     "area": 5
+                  },
+                  "slots": {
+                    "toolbar": [
+                      "/_resources/vendor/silverstripe/admin/tests/php/Contract/ShellFixturesTest/fields-layout-toolbar.js"
+                    ]
                   }
                 },
-                "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\LayoutEntryField"
+                "fieldClass": "SilverStripe\\Admin\\Api\\Fields\\LayoutEntryField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/tests/php/Contract/ShellFixturesTest/fields-layout-entry.js"
               }
             ],
             "fieldClass": "SilverStripe\\Forms\\Tab"

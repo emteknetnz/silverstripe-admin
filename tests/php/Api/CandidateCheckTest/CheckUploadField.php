@@ -2,6 +2,7 @@
 
 namespace SilverStripe\Admin\Tests\Api\CandidateCheckTest;
 
+use SilverStripe\Dev\TestOnly;
 use SilverStripe\Forms\FileHandleField;
 use SilverStripe\Forms\FormField;
 use SilverStripe\ORM\DataObject;
@@ -10,7 +11,7 @@ use SilverStripe\ORM\DataObjectInterface;
 /**
  * An upload field with no candidate source
  */
-class CheckUploadField extends FormField implements FileHandleField
+class CheckUploadField extends FormField implements FileHandleField, TestOnly
 {
     protected $schemaDataType = FormField::SCHEMA_DATA_TYPE_CUSTOM;
 

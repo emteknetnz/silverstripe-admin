@@ -107,7 +107,7 @@ class OperationRouteHandler
      */
     private function runBatchOperation(HTTPRequest $request, ServedClass $entry, string $name): HTTPResponse
     {
-        if ($entry->isSingleton() || !OperationRegistry::singleton()->isRecordOperationOfResource($name, $entry->getClassName())) {
+        if ($entry->isSingleton() || !$this->isBatchOperationOfResource($name, $entry)) {
             throw $this->controller->createNotFound();
         }
         $this->controller->checkSudoMode($request, DataObject::singleton($entry->getClassName()));
@@ -122,6 +122,16 @@ class OperationRouteHandler
             fn (DataObject $record) => $this->controller->checkSudoMode($request, $record)
         );
         return $this->controller->createJsonResponse(200, $answer)->addHeader('Cache-Control', 'no-store');
+    }
+
+    private function isBatchOperationOfResource(string $name, ServedClass $entry): bool
+    {
+        foreach (OperationRegistry::singleton()->findForResource($entry->getClassName(), false) as $definition) {
+            if ($definition->getName() === $name) {
+                return $definition->isBatchable();
+            }
+        }
+        return false;
     }
 
     /**

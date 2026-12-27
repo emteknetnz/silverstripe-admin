@@ -246,7 +246,7 @@ class RelationFixturesTest extends ApiTestCase
         $this->assertSame(204, $response->getStatusCode());
         $this->assertSame(3, FieldsRecord::get()->byID($this->firstID)->Tags()->count());
         $url = $this->firstUrl() . '/rows';
-        $response = $this->write('PATCH', $url, 'plain-list', ['items' => [
+        $response = $this->write('PATCH', $url, 'relation-batch-result', ['items' => [
             ['ID' => $this->rowIDs[1], 'Title' => 'Row 1 changed'],
             ['ID' => $this->rowIDs[21], 'Price' => 99.5],
         ]], 'fields-rows-batch');

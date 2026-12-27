@@ -7,6 +7,7 @@ export { default as ModalCloseButton } from '../components/Modal/ModalCloseButto
 export { _t, sprintf, inject } from '../lib/i18n';
 export { callApi, ApiError } from '../lib/api/api';
 export { useQuery, useQueryClient } from '@tanstack/react-query';
+export { toast, openModal } from '../containers/AdminShell/services';
 export { Slot } from '../containers/AdminShell/Slot';
 export { applyExtensions, useExtensions } from '../lib/modules/extensions';
 export { useField, useFieldValue, useFormState, useFormValues } from '../lib/form/hooks';

@@ -101,7 +101,6 @@ class ApiRoutes
      * operation's validation. A rollback names version 1, which the sample page has in the matrix data.
      */
     private const BATCH_BODIES = [
-        'set-password' => ['new' => 'Conformance2!'],
         'move' => ['ParentID' => 0],
         'rollback' => ['version' => 1],
     ];
@@ -272,7 +271,7 @@ class ApiRoutes
                     ApiRoutes::createRoute('GET', "$base/{id}/$segment$suffix", 'paged-list', null, true),
                     ApiRoutes::createRoute('POST', "$base/{id}/$segment$suffix", 'record', $relation['body'], false, $isLive),
                     ApiRoutes::createRoute('GET', "$base/{id}/$segment/types$suffix", 'type-list'),
-                    ApiRoutes::createRoute('PATCH', "$base/{id}/$segment$suffix", 'plain-list', ['items' => [['ID' => $relation['item']]]], false, $isLive),
+                    ApiRoutes::createRoute('PATCH', "$base/{id}/$segment$suffix", 'relation-batch-result', ['items' => [['ID' => $relation['item']]]], false, $isLive),
                     ApiRoutes::createRoute('PUT', "$base/{id}/$segment/{child}$suffix", 'record', null, false, $isLive, $samples),
                     ApiRoutes::createRoute('DELETE', "$base/{id}/$segment/{child}$suffix", 'record', null, false, $isLive, $samples)
                 );
@@ -322,6 +321,9 @@ class ApiRoutes
         $id = (int) (ApiRoutes::readSamples()["{id}@$address"] ?? throw new LogicException("Served resource $address has no sample ID"));
         $routes = [];
         foreach (OperationRegistry::singleton()->findForResource($entry->getClassName(), false) as $definition) {
+            if (!$definition->isBatchable()) {
+                continue;
+            }
             $routes[] = ApiRoutes::createRoute('POST', "$base:" . $definition->getName(), 'batch-operation-result', ['ids' => [$id]] + (ApiRoutes::BATCH_BODIES[$definition->getName()] ?? []), false, $definition->isWritingLive());
         }
         $routes[] = ApiRoutes::createRoute('PATCH', $base, 'list-batch-result', ['items' => [['ID' => $id]]], false, $isLive);

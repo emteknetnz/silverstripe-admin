@@ -3,9 +3,11 @@ import { resolve } from 'node:path';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { readFixture } from '../../../../contract/tests/readFixture';
-import type { PagedList } from '../../../../contract/types';
+import type { ApiRoot, PagedList } from '../../../../contract/types';
 import {
+  API_URL,
   FIELDS,
+  ROOT,
   RECORDS,
   addressOf,
   installShell,
@@ -39,14 +41,12 @@ const readSupportMap = (): Record<string, unknown> => {
   return typeof map === 'object' && map !== null ? { ...map } : {};
 };
 
-const placeholderTexts = () =>
-  Object.entries(readSupportMap())
-    .filter(([, value]) => value === 'placeholder')
-    .map(([name]) => `${name} is not supported yet`)
-    .sort();
-
 const boot = async (list: PagedList) => {
   const shell = installShell(RECORDS_ROUTE);
+  const root: ApiRoot = structuredClone(ROOT);
+  const resource = root.modules.admin.resources[RECORDS];
+  root.modules.admin.resources[RECORDS] = { ...resource, versioned: false };
+  shell.answerWith(API_URL, () => json(200, root));
   const original = shell.fetchMock.getMockImplementation();
   shell.fetchMock.mockImplementation(async (input, init) => {
     const url = new URL(urlOf(input), 'http://x');
@@ -108,7 +108,7 @@ test('the grid renders one unsupported marker per placeholder, above the table',
       screen.queryAllByRole('row').filter((row) => within(row).queryAllByRole('cell').length > 0),
     ).toHaveLength(2),
   );
-  expect(markerTexts().sort()).toEqual(placeholderTexts());
+  expect(markerTexts()).toEqual(['Import is not supported yet']);
   const table = screen.getByRole('table');
   for (const marker of document.querySelectorAll('.unsupported-field')) {
     expect(marker.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
@@ -119,10 +119,6 @@ test('the grid renders one unsupported marker per placeholder, above the table',
 test('the markers show for a list with no rows and no create permission', async () => {
   await boot({ ...LIST, items: [], total: 0, can: { view: true, create: false } });
   await waitFor(() => expect(screen.getByText('No items')).toBeTruthy());
-  expect(markerTexts().sort()).toEqual(placeholderTexts());
-  expect(markerTexts().sort()).toEqual([
-    'GridFieldArchiveAction is not supported yet',
-    'GridFieldImportButton is not supported yet',
-  ]);
+  expect(markerTexts()).toEqual(['Import is not supported yet']);
   expect(screen.queryByRole('link', { name: 'Add' })).toBeNull();
 });

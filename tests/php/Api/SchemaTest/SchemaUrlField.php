@@ -2,9 +2,10 @@
 
 namespace SilverStripe\Admin\Tests\Api\SchemaTest;
 
+use SilverStripe\Dev\TestOnly;
 use SilverStripe\Forms\TextField;
 
-class SchemaUrlField extends TextField
+class SchemaUrlField extends TextField implements TestOnly
 {
     public function getSchemaDataDefaults()
     {

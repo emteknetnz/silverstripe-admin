@@ -15,6 +15,7 @@ import {
   useLocalListState,
   useUrlListState,
 } from '../../containers/AdminShell/grid/useList';
+import { openModal, toast } from '../../containers/AdminShell/services';
 import { FormEditScreen } from '../../containers/AdminShell/FormEditScreen';
 import { useDirtyRegistry, useReportDirty } from '../../lib/form/dirty';
 import { useField, useFieldValue, useFormState, useFormValues } from '../../lib/form/hooks';
@@ -131,4 +132,9 @@ test('a list built only from library exports renders rows and sorts', async () =
   await waitFor(() =>
     expect(urls.some((url) => url.searchParams.get('sort') === 'Title')).toBe(true),
   );
+});
+
+test('the library exports the shell own services', () => {
+  expect(library.toast).toBe(toast);
+  expect(library.openModal).toBe(openModal);
 });

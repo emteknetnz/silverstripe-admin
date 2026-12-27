@@ -14,6 +14,7 @@ use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\DataObjectSchema;
+use SilverStripe\Versioned\Versioned;
 
 /**
  * Stands in for a GridField over a has_many or many_many of the record. It holds no value and carries the relation
@@ -55,6 +56,7 @@ class RelationGridField extends FormField
             'extensions' => ComponentRegistry::singleton()->resolveExtensions($childEntry->getClassName()),
             'editable' => $canEdit ? RelationGridField::createEditable($parentEntry, $childEntry, $name) : [],
             'foreignKey' => RelationWriter::singleton()->findForeignKeys($record, $name)[0] ?? null,
+            'versioned' => $childEntry->getClassName()::has_extension(Versioned::class),
         ];
         return $field;
     }

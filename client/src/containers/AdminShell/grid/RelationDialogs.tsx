@@ -41,6 +41,31 @@ export const RelationEditDialog = ({
   </Modal>
 );
 
+export type RelationViewDialogProps = {
+  recordUrl: string;
+  label: string;
+  omitFieldName: string | null;
+  onClose: () => void;
+};
+
+/** The child's screen read-only on its own record address, in a modal */
+export const RelationViewDialog = ({
+  recordUrl,
+  label,
+  omitFieldName,
+  onClose,
+}: RelationViewDialogProps) => (
+  <Modal
+    isOpen
+    onClosed={onClose}
+    title={inject(_t('RelationGrid.VIEW_TITLE', 'View {label}'), { label })}
+  >
+    <ModalBody>
+      <FormEditScreen recordUrl={recordUrl} omitFieldName={omitFieldName} isReadOnly />
+    </ModalBody>
+  </Modal>
+);
+
 export type RelationAddProps = {
   relation: Relation;
   onSaved: () => void;

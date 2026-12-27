@@ -79,19 +79,6 @@ class OperationRegistry
     }
 
     /**
-     * Whether a record operation of that name applies to some record of the resource's class.
-     */
-    public function isRecordOperationOfResource(string $name, string $className): bool
-    {
-        foreach ($this->findForResource($className, false) as $definition) {
-            if ($definition->getName() === $name) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
      * The record operations that cover a record of the class.
      *
      * @return OperationDefinition[]

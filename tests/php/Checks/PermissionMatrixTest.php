@@ -251,12 +251,10 @@ class PermissionMatrixTest extends ApiTestCase
             'GET /admin/api/framework/permission-roles administrator 200 ids=' . $this->sortedIDs(PermissionRole::class),
             'POST /admin/api/cms/pages:move administrator 200',
             'POST /admin/api/cms/pages:rollback administrator 200',
-            'POST /admin/api/framework/members:set-password administrator 200',
             'PATCH /admin/api/app/products viewer 200 errors=forbidden',
             'PATCH /admin/api/app/products editor 200',
             'PATCH /admin/api/assets/files editor 200 errors=forbidden',
             'PATCH /admin/api/assets/files viewer 200 errors=forbidden',
-            'POST /admin/api/framework/members:change-password administrator 200 errors=forbidden',
             'DELETE /admin/api/framework/groups/{id}/members/{child} administrator 204',
             'DELETE /admin/api/framework/groups/{id}/roles/{child} administrator 204',
             'PATCH /admin/api/framework/groups/{id}/members administrator 200',
@@ -264,6 +262,10 @@ class PermissionMatrixTest extends ApiTestCase
         ]);
         foreach ($expected as $line) {
             $this->assertContains($line, $lines);
+        }
+        foreach ($lines as $line) {
+            $this->assertStringStartsNotWith('POST /admin/api/framework/members:change-password ', $line);
+            $this->assertStringStartsNotWith('POST /admin/api/framework/members:set-password ', $line);
         }
         $visible = $samples['{id}@cms/pages'];
         $hiddenPage = $samples['{hidden}@cms/pages'];
@@ -289,7 +291,6 @@ class PermissionMatrixTest extends ApiTestCase
         $batchTemplates = [
             '/admin/api/cms/pages:move',
             '/admin/api/cms/pages:rollback',
-            '/admin/api/framework/members:set-password',
         ];
         foreach ($lines as $line) {
             $fields = explode(' ', $line);

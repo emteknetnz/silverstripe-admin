@@ -11,7 +11,11 @@ use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Manifest\ModuleResourceLoader;
+use SilverStripe\Forms\CompositeField;
 use SilverStripe\Forms\FormField;
+use SilverStripe\Forms\Tab;
+use SilverStripe\Forms\TabSet;
+use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\Connect\TempDatabase;
 
 /**
@@ -27,7 +31,7 @@ class ComponentRegistry
     private ?bool $checkFiles;
 
     /**
-     * @var array<string, array{component?: ?string, exact?: bool, extensions?: array<string, ?string>, slots?: array<string, array<string, ?string>>}>|null
+     * @var array<string, array{component?: ?string, exact?: bool, extensions?: array<string, ?string>, within?: array<string, ?string>, relations?: array<string, string>, slots?: array<string, array<string, ?string>>}>|null
      */
     private ?array $entries = null;
 
@@ -39,18 +43,68 @@ class ComponentRegistry
         $this->checkFiles = $checkFiles;
     }
 
-    public function resolveField(FormField $field): ?string
+    /**
+     * @param DataObject|null $record The record of the form being built, the last level of the `within` walk
+     */
+    public function resolveField(FormField $field, ?DataObject $record = null): ?string
     {
+        $registryClass = $field->getRegistryClass();
         $hasSchemaComponent = $field->getSchemaComponent() !== null;
-        foreach ($this->classChain($field::class) as $class) {
+        $chain = $this->classChain($registryClass);
+        foreach ($this->listLevels($field, $record) as $level) {
+            foreach ($chain as $class) {
+                $entry = $this->getEntries()[$class] ?? [];
+                if ($class !== $registryClass && ($hasSchemaComponent || ($entry['exact'] ?? false))) {
+                    continue;
+                }
+                $file = $this->findWithin($entry['within'] ?? [], $level);
+                if ($file !== null) {
+                    return $this->urlFor($file);
+                }
+            }
+        }
+        foreach ($chain as $class) {
             $entry = $this->getEntries()[$class] ?? [];
-            $isOwn = $class === $field::class;
+            $isOwn = $class === $registryClass;
             if (!isset($entry['component']) || (!$isOwn && ($hasSchemaComponent || ($entry['exact'] ?? false)))) {
                 continue;
             }
             return $this->urlFor($entry['component']);
         }
         return null;
+    }
+
+    /**
+     * @return object[] The parent fields nearest first, without tabs, then the record
+     */
+    private function listLevels(FormField $field, ?DataObject $record): array
+    {
+        $levels = [];
+        $parent = $field->getContainerFieldList()?->getContainerField();
+        while ($parent) {
+            if (!$parent instanceof Tab && !$parent instanceof TabSet) {
+                $levels[] = $parent;
+            }
+            $parent = $parent->getContainerFieldList()?->getContainerField();
+        }
+        return $record ? array_merge($levels, [$record]) : $levels;
+    }
+
+    /**
+     * @param array<string, ?string> $within
+     */
+    private function findWithin(array $within, object $level): ?string
+    {
+        $file = null;
+        $depth = -1;
+        foreach ($within as $key => $candidate) {
+            if ($candidate === null || !$level instanceof $key || count(ClassInfo::ancestry($key)) <= $depth) {
+                continue;
+            }
+            $file = $candidate;
+            $depth = count(ClassInfo::ancestry($key));
+        }
+        return $file;
     }
 
     public function resolveClass(string $class): ?string
@@ -61,6 +115,20 @@ class ComponentRegistry
                 continue;
             }
             return $this->urlFor($entry['component']);
+        }
+        return null;
+    }
+
+    /**
+     * @return string|null The URL of the editor file for a relation of a record class, from the nearest class in its chain
+     */
+    public function resolveRelation(string $class, string $relation): ?string
+    {
+        foreach ($this->classChain($class) as $ancestor) {
+            $file = $this->getEntries()[$ancestor]['relations'][$relation] ?? null;
+            if ($file !== null) {
+                return $this->urlFor($file);
+            }
         }
         return null;
     }
@@ -208,6 +276,27 @@ class ComponentRegistry
     {
         $files = isset($entry['component']) ? [$entry['component']] : [];
         $files = array_merge($files, array_filter($entry['extensions'] ?? []));
+        foreach ($entry['within'] ?? [] as $key => $file) {
+            if (!class_exists($key)) {
+                throw new LogicException("The within key $key of $class is not a class");
+            }
+            if (in_array(ClassInfo::class_name($key), [Tab::class, TabSet::class, CompositeField::class, FormField::class], true)) {
+                throw new LogicException("The within key $key of $class is too general to name a parent");
+            }
+            if ($file !== null) {
+                $files[] = $file;
+            }
+        }
+        foreach ($entry['relations'] ?? [] as $relation => $file) {
+            if (!is_a($class, DataObject::class, true)) {
+                throw new LogicException("The relations entry $relation of $class is not on a DataObject class");
+            }
+            $schema = DataObject::getSchema();
+            if ($schema->hasManyComponent($class, $relation) === null && $schema->manyManyComponent($class, $relation) === null) {
+                throw new LogicException("The relations entry $relation of $class is not a has_many or many_many of the class");
+            }
+            $files[] = $file;
+        }
         $declared = $this->declaredSlots($class);
         foreach ($entry['slots'] ?? [] as $slot => $slotFiles) {
             if (!in_array($slot, $declared, true)) {

@@ -15,6 +15,7 @@ import {
   buildDefaultValues,
   collectLeaves,
   isSendable,
+  makeReadOnly,
   omitField,
   toFormValue,
 } from './form/recordValues';
@@ -34,6 +35,8 @@ export type FormEditScreenProps = {
   canDelete?: boolean;
   /** The name of a field to leave out of the form, so it renders no field of that name and sends no such key */
   omitFieldName?: string | null;
+  /** Renders every field read-only and gives the save bar no actions */
+  isReadOnly?: boolean;
   onSaved?: (record: ApiRecord) => void;
   onDeleted?: () => void;
 };
@@ -49,6 +52,7 @@ type RecordFormProps = {
   extensions: readonly Extension[];
   className?: string;
   canDelete: boolean;
+  isReadOnly: boolean;
   onSaved?: (record: ApiRecord) => void;
   onDeleted?: () => void;
 };
@@ -62,6 +66,7 @@ const RecordForm = ({
   extensions,
   className,
   canDelete,
+  isReadOnly,
   onSaved,
   onDeleted,
 }: RecordFormProps) => {
@@ -200,18 +205,20 @@ const RecordForm = ({
         record={recordUrl === null ? undefined : recordUrl.slice(getApiUrl().length + 1)}
       />
       <FormSlot name="form-bottom" urls={slots['form-bottom']} record={record} />
-      <SaveBar
-        extensions={extensions}
-        record={record}
-        actionUrls={slots.actions}
-        isCreate={isCreate}
-        canEdit={record?.meta.can.edit !== false}
-        canDelete={canDelete && record?.meta.can.delete === true}
-        conflict={conflict}
-        onTakeToken={takeToken}
-        onReload={reload}
-        onDelete={remove}
-      />
+      {!isReadOnly && (
+        <SaveBar
+          extensions={extensions}
+          record={record}
+          actionUrls={slots.actions}
+          isCreate={isCreate}
+          canEdit={record?.meta.can.edit !== false}
+          canDelete={canDelete && record?.meta.can.delete === true}
+          conflict={conflict}
+          onTakeToken={takeToken}
+          onReload={reload}
+          onDelete={remove}
+        />
+      )}
       <LayoutEntries schema={schema} />
     </FormStateProvider>
   );
@@ -228,6 +235,7 @@ export const FormEditScreen = ({
   className,
   canDelete = true,
   omitFieldName = null,
+  isReadOnly = false,
   onSaved,
   onDeleted,
 }: FormEditScreenProps) => {
@@ -241,10 +249,10 @@ export const FormEditScreen = ({
   const recordQuery = useQuery({ ...recordQueryOptions(recordUrl ?? ''), enabled: isEdit });
   const schemaQuery = useQuery(schemaQueryOptions(readUrl));
   const answer = schemaQuery.data;
-  const schema = useMemo(
-    () => (answer && omitFieldName !== null ? omitField(answer, omitFieldName) : answer),
-    [answer, omitFieldName],
-  );
+  const schema = useMemo(() => {
+    const kept = answer && omitFieldName !== null ? omitField(answer, omitFieldName) : answer;
+    return kept && isReadOnly ? makeReadOnly(kept) : kept;
+  }, [answer, omitFieldName, isReadOnly]);
   const record = isEdit ? (recordQuery.data ?? null) : null;
   const meta = isEdit ? recordQuery.data?.meta : schemaQuery.data?.meta;
   const extensions = useExtensions(meta?.extensions ?? []);
@@ -266,6 +274,7 @@ export const FormEditScreen = ({
       extensions={extensions}
       className={className}
       canDelete={canDelete}
+      isReadOnly={isReadOnly}
       onSaved={onSaved}
       onDeleted={onDeleted}
     />

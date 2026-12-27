@@ -29,7 +29,7 @@ const ROW_URL = '/admin/api/admin/fields-rows/1';
 export const ROWS_LIST = readFixture<PagedList>('paged-list.fields-rows');
 export const RECORDED_PAGE_2 = readFixture<PagedList>('paged-list.fields-rows-page-2');
 export const TYPES = readFixture<PagedList>('type-list.fields-rows');
-export const RECORDED_OK = readFixture<PagedList>('plain-list.fields-rows-batch');
+export const RECORDED_OK = readFixture<PagedList>('relation-batch-result.fields-rows-batch');
 export const RECORDED_422 = readFixture<ErrorEnvelope>('error.fields-rows-batch');
 export const RECORDED_NOT_FOUND = readFixture<ErrorEnvelope>('error.fields-row-delete-not-found');
 

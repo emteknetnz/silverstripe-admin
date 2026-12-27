@@ -20,6 +20,8 @@ class LayoutEntryField extends FormField
     {
         $entry = new static($field->getName(), $field->Title());
         $entry->layout = $layout;
+        // The registry gives the entry the component and the slots of the form field it stands in for
+        $entry->setRegistryClass($field->getRegistryClass());
         return $entry;
     }
 

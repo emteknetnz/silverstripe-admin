@@ -4,6 +4,7 @@ import { expectConsole } from '../../../../../../../../../tests/setup/console-gu
 import type { FormField, FormSchemaAnswer } from '../../../../contract/types';
 import { readFixture } from '../../../../contract/tests/readFixture';
 import type { Importer } from '../../../../lib/modules/moduleLoader';
+import { Slot } from '../../Slot';
 import { LayoutEntries } from '../LayoutEntries';
 import { fieldImporter } from './formHarness';
 
@@ -108,4 +109,43 @@ test('LayoutEntries shows the placeholder for an entry with no file and still re
   for (const call of importer.mock.calls) {
     expect(call[0]).toBe('/le-fine-2.js');
   }
+});
+
+test('LayoutEntries gives the entry component its slots and the component renders a slot component with Slot', async () => {
+  const { answer, area } = layoutAnswer();
+  area.componentFile = '/le-slot-entry.js';
+  area.data.slots = { toolbar: ['/le-toolbar.js'] };
+  const Toolbar = ({ area: areaNumber }: { area: number }) => (
+    // eslint-disable-next-line react/jsx-no-literals -- test text, not a user-facing string
+    <button type="button">{`Toolbar of area ${areaNumber}`}</button>
+  );
+  const Entry = ({
+    layout,
+    slots,
+  }: {
+    layout: { area: number };
+    slots?: Record<string, string[]>;
+  }) => <Slot urls={slots?.toolbar ?? []} slotProps={{ area: layout.area }} importer={importer} />;
+  const importer: Importer = (url) =>
+    Promise.resolve({ default: url === '/le-toolbar.js' ? Toolbar : Entry });
+  render(<LayoutEntries schema={answer} importer={importer} />);
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the fixture's layout is { area: number }
+  const layout = area.data.layout as { area: number };
+  expect(
+    await screen.findByRole('button', { name: `Toolbar of area ${layout.area}` }),
+  ).toBeTruthy();
+  expect(screen.queryByText(/The component here/)).toBeNull();
+});
+
+test('LayoutEntries gives the entry component an empty slots map when the entry has no data.slots', async () => {
+  const { answer, area } = layoutAnswer();
+  area.componentFile = '/le-no-slots.js';
+  delete area.data.slots;
+  const Entry = ({ slots }: { slots?: unknown }) => (
+    // eslint-disable-next-line react/jsx-no-literals -- test text, not a user-facing string
+    <p>{`Slots ${slots === undefined ? 'missing' : JSON.stringify(slots)}`}</p>
+  );
+  const importer: Importer = () => Promise.resolve({ default: Entry });
+  render(<LayoutEntries schema={answer} importer={importer} />);
+  expect(await screen.findByText('Slots {}')).toBeTruthy();
 });

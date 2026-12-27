@@ -4,14 +4,18 @@ namespace SilverStripe\Admin\Tests\Contract;
 
 use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ApiController;
+use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Api\MenuBuilder;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\CMSMenu;
 use SilverStripe\Admin\SecurityAdmin;
 use SilverStripe\Admin\Tests\Contract\ShellFixturesTest\FieldsAdmin;
+use SilverStripe\Admin\Tests\Contract\ShellFixturesTest\FieldsLayoutField;
 use SilverStripe\Admin\Tests\Contract\ShellFixturesTest\FieldsLayoutRecord;
 use SilverStripe\Admin\Tests\Contract\ShellFixturesTest\FieldsRecord;
 use SilverStripe\Admin\Tests\Contract\ShellFixturesTest\FieldsTag;
+use SilverStripe\Assets\Dev\TestAssetStore;
+use SilverStripe\Assets\Image;
 use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Config\Config;
@@ -35,6 +39,7 @@ class ShellFixturesTest extends ApiTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        TestAssetStore::activate(static::class);
         DBDatetime::set_mock_now('2000-01-01 00:00:00');
         Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(MenuBuilder::class, 'served_model_admins', [SecurityAdmin::class, FieldsAdmin::class]);
@@ -68,6 +73,10 @@ class ShellFixturesTest extends ApiTestCase
             'Shipping' => 'Express',
             'Region' => 'south',
         ]);
+        $image = Image::create(['Title' => 'Fields image']);
+        $image->setFromLocalFile(dirname(__DIR__, 5) . '/silverstripe/asset-admin/tests/php/Forms/fixtures/testimage.png', 'fields-image.png');
+        $image->write();
+        $first->ImageID = $image->ID;
         $first->write();
         $this->firstID = (int) $first->ID;
         FieldsRecord::create([
@@ -84,6 +93,7 @@ class ShellFixturesTest extends ApiTestCase
 
     protected function tearDown(): void
     {
+        TestAssetStore::reset();
         CMSMenu::clear_menu();
         CMSMenu::populate_menu();
         parent::tearDown();
@@ -239,7 +249,7 @@ class ShellFixturesTest extends ApiTestCase
         $this->assertSame(['etag', 'meta', 'schema', 'state'], $keys);
         $this->assertNotSame('', $answer['etag']);
         $this->assertSame($response->getHeader('ETag'), $answer['etag']);
-        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Finish', 'Grade', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
+        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Finish', 'Grade', 'ImageID', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
         $this->assertIsArray($answer['meta']['extensions']);
         $this->assertCount(1, $answer['meta']['slots']['form-top']);
         $this->assertMatchesRegularExpression('#client/dist/esm/slots/RecordStatus\.js(\?h=[0-9a-f]+)?$#', $answer['meta']['slots']['form-top'][0]);
@@ -256,7 +266,7 @@ class ShellFixturesTest extends ApiTestCase
         $response = $this->apiRequest('GET', $this->firstUrl() . '/schema', 'form-schema', fixture: 'fields-record-readonly');
         $this->assertSame(200, $response->getStatusCode());
         $answer = $this->decode($response);
-        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Finish', 'Grade', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
+        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Finish', 'Grade', 'ImageID', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
         foreach ($this->leafFields($answer) as $field) {
             $this->assertTrue($field['readOnly']);
         }
@@ -271,7 +281,36 @@ class ShellFixturesTest extends ApiTestCase
         sort($keys);
         $this->assertSame(['meta', 'schema', 'state'], $keys);
         $this->assertSame(Director::baseURL() . 'admin/api/admin/fields-records', $answer['schema']['action']);
-        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Finish', 'Grade', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
+        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Finish', 'Grade', 'ImageID', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
+    }
+
+    public function testFormSchemaFieldsRecordServesTheImageAsAnUploadPickerWithTheFileSelected(): void
+    {
+        $response = $this->apiRequest('GET', $this->firstUrl() . '/schema', 'form-schema');
+        $this->assertSame(200, $response->getStatusCode());
+        $answer = $this->decode($response);
+        $imageID = (string) FieldsRecord::get()->byID($this->firstID)->ImageID;
+        $this->assertNotEmpty($imageID);
+        $this->assertSame('Fields image', Image::get()->byID($imageID)->Title);
+        $kinds = array_values(array_filter(
+            $this->allFields($answer['schema']['fields']),
+            fn (array $field) => $field['id'] === 'Root_Kinds'
+        ));
+        $this->assertCount(1, $kinds);
+        $images = array_values(array_filter(
+            $this->allFields($kinds[0]['children']),
+            fn (array $field) => ($field['name'] ?? null) === 'ImageID'
+        ));
+        $this->assertCount(1, $images);
+        $this->assertSame('ApiUploadPicker', $images[0]['component']);
+        $this->assertSame('upload', $images[0]['data']['picker']['kind']);
+        $this->assertFalse($images[0]['data']['picker']['multiple']);
+        $selected = $images[0]['data']['picker']['selected'];
+        $this->assertCount(1, $selected);
+        $this->assertSame($imageID, (string) $selected[0]['ID']);
+        $this->assertSame('Fields image', $selected[0]['Title']);
+        $entries = array_values(array_filter($answer['state']['fields'], fn (array $entry) => $entry['name'] === 'ImageID'));
+        $this->assertSame($imageID, (string) $entries[0]['value']);
     }
 
     public function testFormSchemaFieldsRecordKindsTab(): void
@@ -603,6 +642,15 @@ class ShellFixturesTest extends ApiTestCase
 
     public function testFormSchemaFieldsRecordLayout(): void
     {
+        Config::modify()->merge(ComponentRegistry::class, 'declared_slots', [FieldsLayoutField::class => ['toolbar']]);
+        Config::modify()->set(ComponentRegistry::class, FieldsLayoutField::class, [
+            'component' => 'silverstripe/admin:tests/php/Contract/ShellFixturesTest/fields-layout-entry.js',
+            'slots' => [
+                'toolbar' => [
+                    'fields-layout-toolbar' => 'silverstripe/admin:tests/php/Contract/ShellFixturesTest/fields-layout-toolbar.js',
+                ],
+            ],
+        ]);
         $layout = FieldsLayoutRecord::create();
         $layout->write();
         $url = $this->layoutUrl() . '/' . $layout->ID . '/schema';
@@ -617,6 +665,17 @@ class ShellFixturesTest extends ApiTestCase
         $this->assertSame('Structural', $layoutFields[0]['schemaType']);
         $this->assertIsArray($layoutFields[0]['data']['layout']);
         $this->assertNotEmpty($layoutFields[0]['data']['layout']);
+        $this->assertMatchesRegularExpression(
+            '#/_resources/vendor/silverstripe/admin/tests/php/Contract/ShellFixturesTest/fields-layout-entry\.js(\?h=[0-9a-f]+)?$#',
+            $layoutFields[0]['componentFile']
+        );
+        $this->assertEqualsCanonicalizing(['layout', 'slots'], array_keys($layoutFields[0]['data']));
+        $this->assertSame(['toolbar'], array_keys($layoutFields[0]['data']['slots']));
+        $this->assertCount(1, $layoutFields[0]['data']['slots']['toolbar']);
+        $this->assertMatchesRegularExpression(
+            '#/_resources/vendor/silverstripe/admin/tests/php/Contract/ShellFixturesTest/fields-layout-toolbar\.js(\?h=[0-9a-f]+)?$#',
+            $layoutFields[0]['data']['slots']['toolbar'][0]
+        );
     }
 
     public function testRecordFieldsRecord(): void

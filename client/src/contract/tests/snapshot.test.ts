@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -91,7 +92,9 @@ const valueNames = [
   'bootShell',
   'callApi',
   'inject',
+  'openModal',
   'sprintf',
+  'toast',
   'useDirtyRegistry',
   'useExtensions',
   'useField',
@@ -127,7 +130,7 @@ const typeNames = [
 
 test('every name of esm/library.ts has exactly one line in the exports section', () => {
   const lines = sectionLines(buildSnapshot(), '# exports');
-  expect(lines).toHaveLength(43);
+  expect(lines).toHaveLength(45);
   for (const name of valueNames) {
     expect(lines.filter((line) => line.startsWith(`${name}: `))).toHaveLength(1);
     expect(lines.filter((line) => line.startsWith(`type ${name}: `))).toHaveLength(0);
@@ -385,4 +388,37 @@ test('the real snapshot has a referenced types section with the named types, eac
     expect(names).not.toContain(name);
   }
   expect(lines).toEqual(readReferencedTypes(libraryPath));
+});
+
+test('running the generator prints that the routes section is copied', () => {
+  const before = fs.readFileSync(snapshotPath);
+  try {
+    const result = spawnSync(
+      process.execPath,
+      [
+        '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
+        path.resolve(import.meta.dirname, '../snapshot.ts'),
+      ],
+      { encoding: 'utf8', timeout: 60_000 },
+    );
+    expect(result.status).toBe(0);
+    expect(result.stdout.split('\n')).toContain(
+      'snapshot: the # routes section is copied as it is; RouteSourcesTest checks it',
+    );
+  } finally {
+    if (!fs.readFileSync(snapshotPath).equals(before)) fs.writeFileSync(snapshotPath, before);
+  }
+  expect(fs.readFileSync(snapshotPath).equals(before)).toBe(true);
+});
+
+test('the snapshot lists toast and openModal with their signatures', () => {
+  const lines = sectionLines(buildSnapshot(), '# exports');
+  expect(lines.filter((line) => line === 'toast: (message: string) => void')).toHaveLength(1);
+  const modal = lines.filter(
+    (line) =>
+      line.startsWith('openModal: <P extends object>(Component: ') &&
+      line.endsWith(') => Promise<void>') &&
+      line.includes('onClose: () => void'),
+  );
+  expect(modal).toHaveLength(1);
 });
