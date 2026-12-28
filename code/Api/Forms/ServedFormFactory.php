@@ -103,7 +103,8 @@ class ServedFormFactory
         $this->replaceMemberGroupsField($fields, $record);
         $this->replaceRelationGrids($fields, $context);
         $this->replaceLayoutFields($fields, $context);
-        $this->replaceUnsupportedFields($fields, $record);
+        $this->prepareUploadFields($fields, $record);
+        $this->replaceUnsupportedFields($fields);
         return $fields;
     }
 
@@ -283,15 +284,31 @@ class ServedFormFactory
     }
 
     /**
+     * Gives each upload field, nested ones included, the record and no folder name.
+     */
+    private function prepareUploadFields(FieldList $fields, DataObject $record): void
+    {
+        $fields->recursiveWalk(function (FormField $field) use ($record) {
+            if (!$field->hasMethod('getIsMultiUpload')) {
+                return;
+            }
+            // The field guesses single or many from its record, which a field outside a form does not have
+            $field->setRecord($record);
+            // The API serves no upload folder, and the schema of a field with a folder name makes the folder on a read
+            $field->setFolderName('');
+        });
+    }
+
+    /**
      * A field with a value and no schema form, or a many-file upload field, is served as unsupported. Any other field with no schema form,
      * such as a grid with no relation, holds no value and is left out.
      */
-    private function replaceUnsupportedFields(FieldList $fields, DataObject $record): void
+    private function replaceUnsupportedFields(FieldList $fields): void
     {
         $unsupported = $this->collectFields(
             $fields,
             fn (FormField $field) => (!$field->getSchemaDataType() && !$field->getSchemaComponent())
-                || $this->isManyFileUploadField($field, $record)
+                || $this->isManyFileUploadField($field)
         );
         foreach ($unsupported as $field) {
             if ($field instanceof GridField || !$field->hasData()) {
@@ -310,16 +327,9 @@ class ServedFormFactory
     /**
      * An upload field that holds many files, which the API serves as unsupported: only a single-file one is a picker.
      */
-    private function isManyFileUploadField(FormField $field, DataObject $record): bool
+    private function isManyFileUploadField(FormField $field): bool
     {
-        if (!$field->hasMethod('getIsMultiUpload')) {
-            return false;
-        }
-        // The field guesses single or many from its record, which a field outside a form does not have
-        $field->setRecord($record);
-        // The API serves no upload folder, and the schema of a field with a folder name makes the folder on a read
-        $field->setFolderName('');
-        return (bool) $field->getIsMultiUpload();
+        return $field->hasMethod('getIsMultiUpload') && $field->getIsMultiUpload();
     }
 
     /**

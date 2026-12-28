@@ -36,12 +36,13 @@ const isRelation = (value: unknown): value is Relation =>
   Array.isArray(value.columns);
 
 /** A relation grid: lists the rows of `data.relation` and removes or unlinks them through the relation routes */
-export const RelationGrid = ({ data }: FieldProps) => {
+export const RelationGrid = ({ data, readOnly }: FieldProps) => {
   const { relation } = data;
   if (!isRelation(relation)) {
     throw new Error('The RelationGrid field has no data.relation');
   }
-  return <RelationTable relation={relation} />;
+  // The View dialog sets the field's flag, while data.relation says only whether the user can edit the child
+  return <RelationTable relation={{ ...relation, readOnly: readOnly || relation.readOnly }} />;
 };
 
 const RelationTable = ({ relation }: { relation: Relation }) => {

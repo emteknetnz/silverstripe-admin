@@ -26,8 +26,9 @@ class CheckTagField extends ListboxField implements TestOnly
         parent::__construct($name, $title, CheckTagField::activeLabels()->map('ID', 'Title'));
     }
 
-    public function getOptionSource(): DataList
+    public function getOptionSource(?array $ids = null): DataList
     {
+        CheckRecord::$sourceCalls[] = $ids;
         return CheckTagField::activeLabels();
     }
 

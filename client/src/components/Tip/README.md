@@ -1,7 +1,7 @@
 ## Tip
 
 The Tip UI allows you to provide extra context on the purpose of a field. It is designed to be applied to an InputGroup.
-You can use it with an `InputField` by passing the relevant configuration in the `tip` prop.
+You can use it with an input by passing the relevant configuration to the `Tip` component.
 
 **Note:** The Tip UI will visually conflict with prefix / suffix rendering, as they use the same input-grou
 functionality and this can't be stacked.

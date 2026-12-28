@@ -22,6 +22,11 @@ class CheckRecord extends DataObject implements TestOnly
 {
     public static int $candidateCalls = 0;
 
+    /**
+     * The IDs that each call of a field's option source received
+     */
+    public static array $sourceCalls = [];
+
     private static string $table_name = 'CheckRecord';
 
     private static array $db = [

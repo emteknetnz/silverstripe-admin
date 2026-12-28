@@ -60,6 +60,7 @@ class CandidateCheckTest extends ApiTestCase
             }
         }
         CheckRecord::$candidateCalls = 0;
+        CheckRecord::$sourceCalls = [];
     }
 
     private function idOf(string $class, string $title): int
@@ -351,5 +352,35 @@ class CandidateCheckTest extends ApiTestCase
         $this->actAs('editor');
         $this->assertStatus(200, $this->send('PATCH', $this->recordUrl($record), ['Title' => 'Plain']));
         $this->assertSame(0, CheckRecord::$candidateCalls);
+    }
+
+    public static function provideSaveAsksTheFieldSourceForOnlyTheNewIDs(): array
+    {
+        return [
+            'new file' => [
+                'body' => ['PhotoID' => '@file:two.jpg'],
+                'ids' => ['@file:two.jpg'],
+            ],
+            'held file' => [
+                'body' => ['PhotoID' => '@file:old.jpg'],
+                'ids' => [],
+            ],
+            'held and new label' => [
+                'body' => ['Labels' => ['@label:Old', '@label:Small']],
+                'ids' => ['@label:Small'],
+            ],
+        ];
+    }
+
+    #[DataProvider('provideSaveAsksTheFieldSourceForOnlyTheNewIDs')]
+    public function testSaveAsksTheFieldSourceForOnlyTheNewIDs(array $body, array $ids): void
+    {
+        $record = $this->createStandard();
+        $this->actAs('editor');
+        CheckRecord::$sourceCalls = [];
+        $this->assertStatus(200, $this->send('PATCH', $this->recordUrl($record), $this->resolveIDs($body)));
+        $this->assertNotEmpty(CheckRecord::$sourceCalls);
+        $this->assertNotContains(null, CheckRecord::$sourceCalls);
+        $this->assertSame($this->resolveIDs($ids), array_map('intval', array_merge([], ...CheckRecord::$sourceCalls)));
     }
 }

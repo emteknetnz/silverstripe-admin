@@ -9,6 +9,7 @@ use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Tests\Api\SchemaUploadPickerTest\UploadGalleryRecord;
 use SilverStripe\Admin\Tests\Api\SchemaUploadPickerTest\UploadPickerRecord;
+use SilverStripe\Admin\Tests\Api\SchemaUploadPickerTest\UploadTabRecord;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\AssetAdmin\Forms\UploadField;
 use SilverStripe\Assets\Dev\TestAssetStore;
@@ -27,6 +28,7 @@ class SchemaUploadPickerTest extends ApiTestCase
     protected static $extra_dataobjects = [
         UploadPickerRecord::class,
         UploadGalleryRecord::class,
+        UploadTabRecord::class,
     ];
 
     protected function setUp(): void
@@ -37,6 +39,7 @@ class SchemaUploadPickerTest extends ApiTestCase
         Config::modify()->set(ResourceRegistry::class, 'served_classes', array_merge($served, [
             ['class' => UploadPickerRecord::class, 'module' => 'upload-test', 'name' => 'records'],
             ['class' => UploadGalleryRecord::class, 'module' => 'upload-test', 'name' => 'galleries'],
+            ['class' => UploadTabRecord::class, 'module' => 'upload-test', 'name' => 'tab-records'],
         ]));
         $this->excludeTestOnlySubclasses(File::class);
     }
@@ -243,5 +246,34 @@ class SchemaUploadPickerTest extends ApiTestCase
         $this->actAs('editor');
         $this->assertRefusedAsNotAllowed($this->patch($record, (int) $notes->ID));
         $this->assertStatus(200, $this->patch($record, (int) $image->ID));
+    }
+
+    public static function provideSchemaReadOfAnUploadFieldInsideATabMakesNoFolder(): array
+    {
+        return [
+            'saved record with no image' => [
+                'isNew' => false,
+            ],
+            'new record' => [
+                'isNew' => true,
+            ],
+        ];
+    }
+
+    #[DataProvider('provideSchemaReadOfAnUploadFieldInsideATabMakesNoFolder')]
+    public function testSchemaReadOfAnUploadFieldInsideATabMakesNoFolder(bool $isNew): void
+    {
+        $this->actAs('administrator');
+        $id = 'new';
+        if (!$isNew) {
+            $record = UploadTabRecord::create(['Title' => 'Tabbed']);
+            $record->write();
+            $id = (string) $record->ID;
+        }
+        $folderCount = Folder::get()->count();
+        $answer = $this->readSchema('admin/api/upload-test/tab-records/' . $id . '/schema');
+        $this->assertSame('ApiUploadPicker', $this->field($answer, 'ImageID')['component']);
+        $this->assertSame($folderCount, Folder::get()->count());
+        $this->assertSame(0, Folder::get()->filter('Name', 'Schema read')->count());
     }
 }

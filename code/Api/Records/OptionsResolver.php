@@ -94,11 +94,12 @@ class OptionsResolver
                 continue;
             }
             $field = $this->findRelationField($form, $relation, $kind);
-            $candidates = $field ? $this->findCandidates($record, $field, $relation, $targetClass) : null;
+            $new = array_values(array_diff($ids, $this->readHeldIDs($record, $relation, $kind)));
+            // Looked up even with no new ID, because a field with no source refuses an ID the record holds
+            $candidates = $field ? $this->findCandidates($record, $field, $relation, $targetClass, $new) : null;
             if (!$candidates) {
                 throw $this->createNotAllowed($key);
             }
-            $new = array_values(array_diff($ids, $this->readHeldIDs($record, $relation, $kind)));
             if ($new && count($candidates->filter('ID', $new)->column('ID')) !== count($new)) {
                 throw $this->createNotAllowed($key);
             }
@@ -107,12 +108,19 @@ class OptionsResolver
 
     /**
      * The list of candidates of a relation, null when the model and the field have no source for it.
+     *
+     * @param int[]|null $ids The only IDs the caller asks about, which the field's source may narrow to
      */
-    private function findCandidates(DataObject $record, FormField $field, string $relation, string $targetClass): ?DataList
-    {
+    private function findCandidates(
+        DataObject $record,
+        FormField $field,
+        string $relation,
+        string $targetClass,
+        ?array $ids = null
+    ): ?DataList {
         $supplied = $record->hasMethod('getRelationCandidates') ? $record->getRelationCandidates($relation) : null;
         if ($supplied === null) {
-            $supplied = $this->readFieldSource($field);
+            $supplied = $this->readFieldSource($field, $ids);
         }
         return $supplied === null ? null : $this->createList($supplied, $targetClass);
     }
@@ -143,12 +151,13 @@ class OptionsResolver
     /**
      * The records a field offers: its own option source, the list of a searchable field, or the IDs of a select's options.
      *
+     * @param int[]|null $ids
      * @return SS_List|int[]|null
      */
-    private function readFieldSource(FormField $field): SS_List|array|null
+    private function readFieldSource(FormField $field, ?array $ids): SS_List|array|null
     {
         if ($field->hasMethod('getOptionSource')) {
-            return $field->getOptionSource();
+            return $field->getOptionSource($ids);
         }
         if ($field->hasMethod('getSourceList') && $field->getSourceList()) {
             return $field->getSourceList();

@@ -975,18 +975,11 @@
                 },
                 "autoFocus": false,
                 "data": {
-                  "endpoints": {
-                    "createFile": {
-                      "url": "/admin/api/admin/fields-records/field/Image/upload?stage=Stage",
-                      "method": "post",
-                      "payloadFormat": "urlencoded"
-                    }
-                  },
                   "maxFilesize": 0,
                   "maxFiles": null,
                   "maxParallelUploads": 2,
                   "multi": false,
-                  "parentid": 9,
+                  "parentid": 0,
                   "canUpload": true,
                   "canAttach": true,
                   "picker": {

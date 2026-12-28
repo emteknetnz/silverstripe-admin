@@ -7,8 +7,9 @@ use SilverStripe\ORM\DataList;
 
 class CheckSourcedUploadField extends CheckUploadField implements TestOnly
 {
-    public function getOptionSource(): DataList
+    public function getOptionSource(?array $ids = null): DataList
     {
+        CheckRecord::$sourceCalls[] = $ids;
         return CheckFile::get()->filter('IsActive', true);
     }
 }

@@ -8,10 +8,12 @@ import { API_URL, ROOT } from '../../../../esm/tests/shellHarness';
 import { getFixtureField } from '../../../../fields/tests/fixtureField';
 import { configureApi } from '../../../../lib/api/api';
 import { DirtyRegistryProvider } from '../../../../lib/form/dirty';
+import { loadModule } from '../../../../lib/modules/moduleLoader';
 import { ToastsProvider } from '../../../ToastsContainer/ToastsContainer';
 import {
   answer,
   answerKey,
+  findField,
   seedFieldFiles,
   stubApi,
   type Answers,
@@ -42,6 +44,22 @@ const withRelation = (field: FormField, changes: Record<string, unknown>): FormF
   }
   return { ...field, data: { ...field.data, relation: { ...relation, ...changes } } };
 };
+
+const WRITE_BUTTON_NAMES = [
+  'Edit',
+  'Delete',
+  'Unlink',
+  'Add',
+  'Find',
+  'Confirm delete',
+  'Confirm unlink',
+  'Move up',
+  'Move down',
+  'Delete selected',
+  'Unlink selected',
+  'Save changes',
+  'Discard changes',
+];
 
 const PLAIN_ROWS = withRelation(ROWS_FIELD, { editable: [] });
 
@@ -205,3 +223,118 @@ test('an editable grid shows no View button', async () => {
     expect(within(actionsCell(row)).getAllByRole('button', { name: 'Edit' })).toHaveLength(1);
   }
 });
+
+test.each([
+  { name: 'Rows', url: ROWS_URL, list: ROWS_LIST, count: 20 },
+  { name: 'Tags', url: TAGS_URL, list: TAGS_LIST, count: 2 },
+])(
+  'the $name grid with a true readOnly prop and an editable relation is read-only',
+  async ({ name, url, list, count }) => {
+    const api = stubApi({
+      [answerKey('GET', url)]: answer(list),
+      [answerKey('GET', `${url}/types`)]: answer(TYPES),
+    });
+    const field = { ...getFixtureField(name, RELATIONS).field, readOnly: true };
+    expect(field.data?.relation).toMatchObject({ readOnly: false });
+    await renderGrid(field);
+    await waitForRows(count);
+    for (const row of bodyRows()) {
+      const buttons = within(actionsCell(row)).getAllByRole('button');
+      expect(buttons).toHaveLength(1);
+      expect(within(actionsCell(row)).getByRole('button', { name: 'View' })).toBe(buttons[0]);
+    }
+    for (const label of WRITE_BUTTON_NAMES) {
+      expect(screen.queryByRole('button', { name: label })).toBeNull();
+    }
+    expect(screen.queryByRole('searchbox', { name: 'Link existing' })).toBeNull();
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(screen.queryAllByRole('textbox')).toHaveLength(0);
+    expect(screen.queryAllByRole('spinbutton')).toHaveLength(0);
+    expect(api.calls.some((call) => call.path.endsWith('/types'))).toBe(false);
+    expect(writes(api.calls)).toEqual([]);
+  },
+);
+
+test('a relation grid inside the View dialog shows no write control', async () => {
+  const nestedUrl = '/fields/NestedRelationGrid.js';
+  await loadModule(nestedUrl, () => Promise.resolve({ default: RelationGrid }));
+  const tags = getFixtureField('Tags', RELATIONS);
+  const schema = structuredClone(ROW_EDIT);
+  findField(schema.schema.fields, 'Main')!.children!.push({
+    ...withRelation(tags.field, { editable: [{ name: 'Title', input: 'text' }] }),
+    readOnly: false,
+    componentFile: nestedUrl,
+  });
+  schema.state.fields.push(tags.state);
+  const api = stubApi({
+    ...viewAnswers(),
+    [answerKey('GET', ROW_SCHEMA_URL)]: answer(schema),
+    [answerKey('GET', TAGS_URL)]: answer(TAGS_LIST),
+    [answerKey('GET', `${TAGS_URL}/types`)]: answer(TYPES),
+  });
+  await renderGrid(getFixtureField('Rows', READ_ONLY).field);
+  await waitForRows(20);
+  await userEvent.click(viewButton(0));
+  const dialog = await screen.findByRole('dialog', { name: 'View Row 1' });
+  const nestedRows = () =>
+    within(dialog)
+      .queryAllByRole('row')
+      .filter((row) => within(row).queryAllByRole('cell').length > 0);
+  await waitFor(() => expect(nestedRows()).toHaveLength(2));
+  for (const row of nestedRows()) {
+    const buttons = within(actionsCell(row)).getAllByRole('button');
+    expect(buttons).toHaveLength(1);
+    expect(within(actionsCell(row)).getByRole('button', { name: 'View' })).toBe(buttons[0]);
+  }
+  expect(nestedRows()[0].textContent).toContain('Alpha tag');
+  expect(nestedRows()[1].textContent).toContain('Beta tag');
+  for (const label of WRITE_BUTTON_NAMES) {
+    expect(within(dialog).queryByRole('button', { name: label })).toBeNull();
+  }
+  expect(within(dialog).queryByRole('searchbox', { name: 'Link existing' })).toBeNull();
+  expect(within(dialog).queryAllByRole('checkbox')).toHaveLength(0);
+  expect(within(dialog).queryByRole('textbox', { name: 'Title Alpha tag' })).toBeNull();
+  expect(api.calls.some((call) => call.path.endsWith('/types'))).toBe(false);
+  expect(writes(api.calls)).toEqual([]);
+});
+
+test.each([
+  {
+    name: 'Rows',
+    url: ROWS_URL,
+    list: ROWS_LIST,
+    count: 20,
+    removeLabel: 'Delete',
+    linkBoxes: 0,
+    hasTitleBox: true,
+  },
+  {
+    name: 'Tags',
+    url: TAGS_URL,
+    list: TAGS_LIST,
+    count: 2,
+    removeLabel: 'Unlink',
+    linkBoxes: 1,
+    hasTitleBox: false,
+  },
+])(
+  'the $name grid with both read-only flags false shows its write controls',
+  async ({ name, url, list, count, removeLabel, linkBoxes, hasTitleBox }) => {
+    stubApi({
+      [answerKey('GET', url)]: answer(list),
+      [answerKey('GET', `${url}/types`)]: answer(TYPES),
+    });
+    await renderGrid(getFixtureField(name, RELATIONS).field);
+    await waitForRows(count);
+    expect(await screen.findByRole('button', { name: 'Add' })).toBeTruthy();
+    expect(screen.queryAllByRole('checkbox').length).toBeGreaterThan(0);
+    for (const row of bodyRows()) {
+      const cell = within(actionsCell(row));
+      expect(cell.getByRole('button', { name: 'Edit' })).toBeTruthy();
+      expect(cell.getByRole('button', { name: removeLabel })).toBeTruthy();
+    }
+    expect(screen.queryAllByRole('button', { name: 'View' })).toHaveLength(0);
+    expect(screen.queryAllByRole('searchbox', { name: 'Link existing' })).toHaveLength(linkBoxes);
+    expect(screen.queryByRole('textbox', { name: 'Title Row 1' }) !== null).toBe(hasTitleBox);
+  },
+);

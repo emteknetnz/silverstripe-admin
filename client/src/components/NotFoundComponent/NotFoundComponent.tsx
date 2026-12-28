@@ -11,9 +11,8 @@ export type NotFoundComponentProps = {
 };
 
 /**
- * The placeholder for an unsupported or failed component. `className` is the
- * PHP class of the field and `title` its title. `itemName` is set by
- * lib/dependency-injection/loadComponent.js, whose `className` is a CSS class.
+ * The placeholder for an unsupported or failed component. `className` is the field's PHP class.
+ * `itemName`, when set, replaces it in the message and is also added as a CSS class.
  */
 const NotFoundComponent = ({ itemName, name, className, title, value }: NotFoundComponentProps) => (
   <div className={classnames(itemName, 'not-found-component')}>

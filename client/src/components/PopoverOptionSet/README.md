@@ -4,8 +4,6 @@ Generates a popover filled with buttons that can be filtered with a search.
 
 This component can be viewed in the bundled pattern library
 
-Additionally a toggle component is provided as a basic implementation or example to get started.
-
 ### Example
 
 ```js
@@ -114,35 +112,4 @@ clearButtonClassName: PropTypes.oneOfType([PropTypes.string, PropTypes.array, Pr
 buttonContainerClassName: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
 emptyResultClassName: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
 buttonClassName: PropTypes.oneOfType([PropTypes.string, PropTypes.array, PropTypes.object]),
-```
-
-## PopoverOptionSetToggle
-
-This component is provided to get started with a PopoverOptionSet
-
-### Example
-
-```js
-const buttons = [
-    {
-        content: 'Button A',
-        key: 'A',
-    },
-    {
-        content: 'Button B',
-        key: 'B',
-    },
-    {
-        content: 'Button C',
-        key: 'C',
-    },
-];
-
-<PopoverOptionSetToggle
-    buttons={buttons}
-    provideButtonClickHandler={(button) => (event) => {
-        console.log('Clicked button:', button);
-    }}
-    id="Sample"
-/>;
 ```

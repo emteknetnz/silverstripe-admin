@@ -46,7 +46,7 @@ export type TagListProps = {
  * * Delete is assume to remove a tag and move the focus forward.
  * * Arrow keys can be used to move the focus from tag to tag.
  *
- * @param TagPropType[] tags Data used to generated the tags.
+ * @param TagData[] tags Data used to generated the tags.
  * @param bool deletable Whatever the tags should have a delete action.
  * @param bool focusable Whatever the tags should be in the focus order.
  * @param func onTagDelete Handler for when the delete action of a tag is triggered. The key of the
