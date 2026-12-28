@@ -28,3 +28,13 @@ test('RecordStatus renders nothing for a null record', () => {
   const { container } = render(<RecordStatus {...slotProps(null)} />);
   expect(container.innerHTML).toBe('');
 });
+
+test.each([
+  { status: 'draft', label: 'Draft' },
+  { status: 'modified', label: 'Modified' },
+  { status: 'published', label: 'Published' },
+  { status: 'not_localised', label: 'Not localised' },
+])('RecordStatus labels the status $status as $label', ({ status, label }) => {
+  render(<RecordStatus {...slotProps({ ...RECORD, meta: { ...RECORD.meta, status } })} />);
+  expect(screen.getByText(label)).toBeTruthy();
+});

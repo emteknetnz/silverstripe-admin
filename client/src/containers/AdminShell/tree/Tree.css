@@ -1,0 +1,62 @@
+.tree {
+  height: var(--tree-height, 70vh);
+  overflow: auto;
+}
+
+.tree__dragline-anchor {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 0;
+}
+
+.tree__dragline {
+  height: 2px;
+  background: var(--ss-color-primary);
+}
+
+.tree__rows {
+  position: relative;
+  width: 100%;
+}
+
+.tree__row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--ss-space-1);
+  width: 100%;
+  padding-inline-start: calc(var(--tree-level) * var(--ss-space-3));
+  white-space: nowrap;
+  cursor: pointer;
+
+  &[aria-current='true'],
+  &[aria-selected='true'] {
+    font-weight: bold;
+  }
+
+  &:focus-visible {
+    outline: var(--ss-focus-ring);
+    outline-offset: -2px;
+  }
+}
+
+.tree__toggle {
+  flex: 0 0 1rem;
+  width: 1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.tree__toggle--closed::before {
+  content: '\25B8';
+}
+
+.tree__toggle--open::before {
+  content: '\25BE';
+}

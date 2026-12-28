@@ -4,10 +4,16 @@ import Select from 'react-select';
 import type { PagedList } from '../contract/types';
 import { callApi } from '../lib/api/api';
 import { _t, inject } from '../lib/i18n';
-import { SELECT_CLASS_PREFIX, isRecord, keepInputStyles, useDescribedInput } from './selectSupport';
+import {
+  SELECT_CLASS_PREFIX,
+  isPickerOption,
+  isRecord,
+  keepInputStyles,
+  readIds,
+  useDescribedInput,
+} from './selectSupport';
+import type { PickerOption } from './selectSupport';
 import type { FieldProps } from './types';
-
-type PickerOption = { ID: number; Title: string; text?: string };
 
 type ListPickerProps = FieldProps & { multiple: boolean };
 
@@ -21,9 +27,6 @@ type Picker = {
 const CANDIDATE_LIMIT = 20;
 const SEARCH_PAUSE_MS = 300;
 const CREATE_ID = -1;
-
-const isPickerOption = (item: unknown): item is PickerOption =>
-  isRecord(item) && typeof item.ID === 'number' && typeof item.Title === 'string';
 
 const readPicker = (data: FieldProps['data']): Picker => {
   const picker: Record<string, unknown> = isRecord(data.picker) ? data.picker : {};
@@ -45,13 +48,6 @@ const createListUrl = (picker: Picker, q: string): string => {
 
 const singleOption = (change: unknown): PickerOption | undefined =>
   isPickerOption(change) ? change : undefined;
-
-const readIds = (value: unknown, multiple: boolean): number[] => {
-  const items = multiple ? value : [value];
-  return Array.isArray(items)
-    ? items.filter((item): item is number => typeof item === 'number' && item > 0)
-    : [];
-};
 
 /** The client of a picker of kind `list`: candidates are read when the menu opens, and again as the user types */
 export const ListPicker = ({

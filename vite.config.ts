@@ -33,6 +33,7 @@ export default defineConfig(({ mode }) => ({
       'fields/SearchableDropdownField': 'client/src/fields/SearchableDropdownField.tsx',
       'fields/ApiSinglePicker': 'client/src/fields/ApiSinglePicker.tsx',
       'fields/ApiMultiPicker': 'client/src/fields/ApiMultiPicker.tsx',
+      'fields/ApiTreePicker': 'client/src/fields/ApiTreePicker.tsx',
       'fields/ApiUploadPicker': 'client/src/fields/ApiUploadPicker.tsx',
       'fields/UnsupportedField': 'client/src/fields/UnsupportedField.tsx',
     },

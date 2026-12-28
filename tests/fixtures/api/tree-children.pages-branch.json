@@ -1,0 +1,138 @@
+{
+  "items": [
+    {
+      "ID": 1,
+      "Title": "History",
+      "MenuTitle": null,
+      "URLSegment": "history",
+      "ParentID": 2,
+      "Sort": 1,
+      "ShowInMenus": true,
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": true,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "duplicate": true,
+          "move": true,
+          "rollback": true,
+          "addChildren": true
+        },
+        "title": "History",
+        "status": "published",
+        "ownedChanges": false,
+        "extensions": [],
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "hasChildren": true
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/1"
+      }
+    },
+    {
+      "ID": 3,
+      "Title": "Team",
+      "MenuTitle": null,
+      "URLSegment": "team",
+      "ParentID": 2,
+      "Sort": 2,
+      "ShowInMenus": true,
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": true,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "duplicate": true,
+          "move": true,
+          "rollback": true,
+          "addChildren": true
+        },
+        "title": "Team",
+        "status": "published",
+        "ownedChanges": false,
+        "extensions": [],
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "hasChildren": false
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/3"
+      }
+    },
+    {
+      "ID": 4,
+      "Title": "Careers",
+      "MenuTitle": null,
+      "URLSegment": "careers",
+      "ParentID": 2,
+      "Sort": 3,
+      "ShowInMenus": true,
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": true,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "duplicate": true,
+          "move": true,
+          "rollback": true,
+          "addChildren": true
+        },
+        "title": "Careers",
+        "status": "published",
+        "ownedChanges": false,
+        "extensions": [],
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "hasChildren": false
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/4"
+      }
+    }
+  ],
+  "total": 3,
+  "limit": 20,
+  "offset": 0,
+  "meta": {
+    "ancestors": [
+      {
+        "ID": 2,
+        "Title": "About us"
+      }
+    ]
+  }
+}

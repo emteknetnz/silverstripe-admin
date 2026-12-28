@@ -83,9 +83,13 @@ class AdminShellControllerTest extends FunctionalTest
         ]);
         $body = $this->getShellBody();
         $links = $this->parseStylesheetLinks($body);
-        $this->assertSame($this->expectedUrl('client/dist/esm/shell.css'), $links[1]['href']);
-        $this->assertSame($this->expectedUrl('tests/php/ImportMapBuilderTest/styles.css'), $links[2]['href']);
-        $this->assertLessThan(strpos($body, 'id="ss-boot"'), $links[2]['offset']);
+        $hrefs = array_column($links, 'href');
+        $this->assertStringContainsString('client/static/styles/bundle.css', $hrefs[0]);
+        $this->assertSame($this->expectedUrl('client/dist/esm/shell.css'), $hrefs[1]);
+        $position = array_search($this->expectedUrl('tests/php/ImportMapBuilderTest/styles.css'), $hrefs, true);
+        $this->assertIsInt($position);
+        $this->assertGreaterThan(1, $position);
+        $this->assertLessThan(strpos($body, 'id="ss-boot"'), $links[$position]['offset']);
     }
 
     public function testProjectStylesheetIsLinkedLastAfterShellCss(): void
@@ -97,14 +101,19 @@ class AdminShellControllerTest extends FunctionalTest
         $body = $this->getShellBody();
         $links = $this->parseStylesheetLinks($body);
         $bootOffset = strpos($body, 'id="ss-boot"');
-        $this->assertCount(4, $links);
-        $this->assertSame($this->expectedUrl('client/dist/esm/shell.css'), $links[1]['href']);
-        $this->assertSame($this->expectedUrl('tests/php/ImportMapBuilderTest/styles.css'), $links[2]['href']);
-        $this->assertSame($this->expectedUrl('tests/php/AdminShellControllerTest/admin-theme.css'), $links[3]['href']);
-        $this->assertLessThan($bootOffset, $links[3]['offset']);
+        $hrefs = array_column($links, 'href');
+        $last = $links[array_key_last($links)];
+        $this->assertStringContainsString('client/static/styles/bundle.css', $hrefs[0]);
+        $this->assertSame($this->expectedUrl('client/dist/esm/shell.css'), $hrefs[1]);
+        $position = array_search($this->expectedUrl('tests/php/ImportMapBuilderTest/styles.css'), $hrefs, true);
+        $this->assertIsInt($position);
+        $this->assertGreaterThan(1, $position);
+        $this->assertLessThan(array_key_last($links), $position);
+        $this->assertSame($this->expectedUrl('tests/php/AdminShellControllerTest/admin-theme.css'), $last['href']);
+        $this->assertLessThan($bootOffset, $last['offset']);
         $this->assertSame(
             0,
-            substr_count(substr($body, $links[3]['offset'] + 1, $bootOffset - $links[3]['offset'] - 1), '<link rel="stylesheet"')
+            substr_count(substr($body, $last['offset'] + 1, $bootOffset - $last['offset'] - 1), '<link rel="stylesheet"')
         );
     }
 

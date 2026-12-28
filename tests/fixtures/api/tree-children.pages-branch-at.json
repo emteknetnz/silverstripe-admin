@@ -1,0 +1,56 @@
+{
+  "items": [
+    {
+      "ID": 1,
+      "Title": "Careers",
+      "MenuTitle": null,
+      "URLSegment": "careers",
+      "ParentID": 2,
+      "Sort": 3,
+      "ShowInMenus": true,
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": true,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "duplicate": true,
+          "move": true,
+          "rollback": true,
+          "addChildren": true
+        },
+        "title": "Careers",
+        "status": "published",
+        "ownedChanges": false,
+        "extensions": [],
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "hasChildren": false
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/1"
+      }
+    }
+  ],
+  "total": 3,
+  "limit": 2,
+  "offset": 2,
+  "meta": {
+    "ancestors": [
+      {
+        "ID": 2,
+        "Title": "About us"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+.tree-picker__control {
+  display: flex;
+  align-items: center;
+  gap: var(--ss-space-2);
+}
+
+.tree-picker__panel {
+  --tree-height: 20rem;
+
+  margin-block-start: var(--ss-space-1);
+  padding: var(--ss-space-1);
+  border: 1px solid var(--ss-color-border);
+  border-radius: var(--ss-radius);
+  background: var(--ss-color-surface);
+}

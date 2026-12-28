@@ -9,6 +9,7 @@ use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Api\Fields\ApiMultiPicker;
 use SilverStripe\Admin\Api\Fields\ApiSinglePicker;
+use SilverStripe\Admin\Api\Fields\ApiTreePicker;
 use SilverStripe\Admin\Api\Fields\UnsupportedField;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Admin\Tests\Api\SchemaTest\SchemaFile;
@@ -718,7 +719,7 @@ class SchemaTest extends ApiTestCase
         return $matching[0];
     }
 
-    public static function provideEachPickerIsServedWithTheUnsupportedFile(): array
+    public static function provideEachPickerIsServedWithItsOwnFile(): array
     {
         return [
             'single' => [
@@ -742,8 +743,8 @@ class SchemaTest extends ApiTestCase
         ];
     }
 
-    #[DataProvider('provideEachPickerIsServedWithTheUnsupportedFile')]
-    public function testEachPickerIsServedWithTheUnsupportedFile(
+    #[DataProvider('provideEachPickerIsServedWithItsOwnFile')]
+    public function testEachPickerIsServedWithItsOwnFile(
         string $component,
         string $kind,
         bool $multiple,
@@ -755,12 +756,10 @@ class SchemaTest extends ApiTestCase
         $expectedFile = match ($component) {
             'ApiSinglePicker' => $registry->resolveClass(ApiSinglePicker::class),
             'ApiMultiPicker' => $registry->resolveClass(ApiMultiPicker::class),
-            default => $unsupported,
+            'ApiTreePicker' => $registry->resolveClass(ApiTreePicker::class),
         };
         $this->assertNotNull($expectedFile);
-        if ($component !== 'ApiTreePicker') {
-            $this->assertNotSame($unsupported, $expectedFile);
-        }
+        $this->assertNotSame($unsupported, $expectedFile);
         $this->serveExtraClasses([
             ['class' => SchemaFile::class, 'module' => 'schema-test', 'name' => 'files'],
             ['class' => SchemaTag::class, 'module' => 'schema-test', 'name' => 'tags'],

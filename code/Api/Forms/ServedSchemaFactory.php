@@ -83,7 +83,7 @@ class ServedSchemaFactory
         $schema['fields'] = $this->prepareFields($schema['fields'], $keys, $clashes, $keysByID, $formFields, $record);
         $schema['actions'] = $this->prepareFields($schema['actions'], [], [], $keysByID, $formFields);
         $state['fields'] = $this->prepareStates($state['fields'], $keysByID, $clashes, $values, $form);
-        $pickers = $this->readListPickers($form, $context, $keys);
+        $pickers = $this->readListPickers($form, $context, $keys) + $this->readTreePickers($form, $keys);
         $schema['fields'] = $this->markListPickers($schema['fields'], $pickers);
         $state['fields'] = $this->cleanPickerStates($state['fields'], $pickers);
         foreach ($state['fields'] as $index => $entry) {
@@ -120,7 +120,9 @@ class ServedSchemaFactory
         $schema['fields'] = $this->prepareFields($schema['fields'], [], [], $keysByID, $formFields);
         $schema['actions'] = $this->prepareFields($schema['actions'], [], [], $keysByID, $formFields);
         $state['fields'] = $this->prepareStates($state['fields'], $keysByID, [], [], $form);
-        $schema['fields'] = $this->markListPickers($schema['fields'], $this->readTreePickers($form));
+        $pickers = $this->readTreePickers($form);
+        $schema['fields'] = $this->markListPickers($schema['fields'], $pickers);
+        $state['fields'] = $this->cleanPickerStates($state['fields'], $pickers);
         foreach ($state['fields'] as $index => $entry) {
             $state['fields'][$index]['data'] = $entry['data'] ?: new stdClass();
         }
@@ -128,35 +130,58 @@ class ServedSchemaFactory
     }
 
     /**
-     * A tree dropdown over a served hierarchy is a tree picker. It has no context, and its selected list holds the
-     * page the field's value names when the user may view it.
+     * A tree dropdown or tree multi select over a served hierarchy is a tree picker, except a multi select of groups.
+     * It has no context, and its selected list holds each record of the field's value that the user may view.
      *
-     * @return array<string, array{component: string, picker: array, isTag: bool}>
+     * @param array<string, string> $keys API key by form field name. A field with no key keeps its own name
+     * @return array<string, array{component: string, picker: array, isTag: bool, value?: int[]}>
      */
-    private function readTreePickers(Form $form): array
+    private function readTreePickers(Form $form, array $keys = []): array
     {
         $pickers = [];
         foreach ($form->Fields()->dataFields() as $field) {
-            if (!$field instanceof TreeDropdownField || $field instanceof TreeMultiselectField) {
+            if (!$field instanceof TreeDropdownField) {
+                continue;
+            }
+            $isMultiple = $field instanceof TreeMultiselectField;
+            // A tree multi select of groups is a list picker, from readListPickers()
+            if ($isMultiple && is_a($field->getSourceObject(), Group::class, true)) {
                 continue;
             }
             $target = $this->findEntryForClass($field->getSourceObject());
             if (!$target || !$target->isHierarchy()) {
                 continue;
             }
-            $record = DataObject::get_by_id($field->getSourceObject(), $field->getValue());
-            $pickers[preg_replace('/\[\]$/', '', $field->getName())] = [
+            $items = $isMultiple
+                ? $field->getItems()
+                : [DataObject::get_by_id($field->getSourceObject(), $field->getValue())];
+            $ids = [];
+            $selected = [];
+            foreach ($items as $item) {
+                if (!$item) {
+                    continue;
+                }
+                $ids[] = (int) $item->ID;
+                if ($item->canView()) {
+                    $selected[] = ['ID' => (int) $item->ID, 'Title' => (string) $item->getTitle()];
+                }
+            }
+            $name = preg_replace('/\[\]$/', '', $field->getName());
+            $picker = [
                 'component' => 'ApiTreePicker',
                 'picker' => [
                     'kind' => 'tree',
-                    'multiple' => false,
+                    'multiple' => $isMultiple,
                     'list' => $target->getLink(),
-                    'selected' => $record && $record->canView()
-                        ? [['ID' => (int) $record->ID, 'Title' => (string) $record->getTitle()]]
-                        : [],
+                    'selected' => $selected,
                 ],
                 'isTag' => false,
             ];
+            // The field's own state value is a word when empty, and a record-less form has no representation
+            if ($isMultiple) {
+                $picker['value'] = $ids;
+            }
+            $pickers[$keys[$name] ?? $name] = $picker;
         }
         return $pickers;
     }
@@ -455,13 +480,26 @@ class ServedSchemaFactory
         return $fields;
     }
 
+    /**
+     * The picker holds the selected titles, so the field's own option keys and value objects go from the state.
+     */
     private function cleanPickerStates(array $states, array $pickers): array
     {
         foreach ($states as $index => $state) {
-            if (isset($pickers[$state['name']]) && $pickers[$state['name']]['isTag']) {
-                unset($state['data']['options'], $state['data']['optionUrl'], $state['data']['creatable']);
-                $states[$index] = $state;
+            $picker = $pickers[$state['name']] ?? null;
+            if (!$picker) {
+                continue;
             }
+            if ($picker['isTag']) {
+                unset($state['data']['options'], $state['data']['optionUrl'], $state['data']['creatable']);
+            }
+            if ($picker['component'] === 'ApiTreePicker') {
+                unset($state['data']['valueObject'], $state['data']['valueObjects']);
+            }
+            if (isset($picker['value'])) {
+                $state['value'] = $picker['value'];
+            }
+            $states[$index] = $state;
         }
         return $states;
     }

@@ -16,7 +16,14 @@ export const SECTION_NOT_YET = 'This section is not available yet.';
 export const SCREEN_NOT_YET = 'This screen is not available yet.';
 
 export const ROOT = readFixture<ApiRoot>('api-root.shell');
-export const MENU = readFixture<Menu>('menu.shell');
+const RECORDED_MENU = readFixture<Menu>('menu.shell');
+// The Pages section file is built in cms, so the harness keeps Pages a placeholder, which Vitest need not import
+export const MENU: Menu = {
+  ...RECORDED_MENU,
+  items: RECORDED_MENU.items.map((item) =>
+    item.title === 'Pages' ? { ...item, componentFile: undefined } : item,
+  ),
+};
 
 const entryTitled = (title: string): MenuEntry => {
   const entry = MENU.items.find((item) => item.title === title);

@@ -1,5 +1,10 @@
 import path from 'node:path';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  QueryClient,
+  QueryClientProvider,
+  keepPreviousData,
+  useMutation,
+} from '@tanstack/react-query';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement } from 'react';
@@ -17,9 +22,10 @@ import {
 } from '../../containers/AdminShell/grid/useList';
 import { openModal, toast } from '../../containers/AdminShell/services';
 import { FormEditScreen } from '../../containers/AdminShell/FormEditScreen';
+import { Tree } from '../../containers/AdminShell/tree/Tree';
 import { useDirtyRegistry, useReportDirty } from '../../lib/form/dirty';
 import { useField, useFieldValue, useFormState, useFormValues } from '../../lib/form/hooks';
-import { configureApi } from '../../lib/api/api';
+import { configureApi, getApiUrl } from '../../lib/api/api';
 import * as library from '../library';
 import { API_URL, ROOT, json, urlOf } from './shellHarness';
 
@@ -138,3 +144,19 @@ test('the library exports the shell own services', () => {
   expect(library.toast).toBe(toast);
   expect(library.openModal).toBe(openModal);
 });
+
+test('the library exports the shell own tree and the query helpers', () => {
+  expect(library.Tree).toBe(Tree);
+  expect(library.getApiUrl).toBe(getApiUrl);
+  expect(library.useMutation).toBe(useMutation);
+  expect(library.keepPreviousData).toBe(keepPreviousData);
+});
+
+test('the library exports the types a tree screen needs', () => {
+  const lines = readExports(path.resolve(import.meta.dirname, '../library.ts'));
+  for (const name of ['TreeProps', 'TreeItem', 'TreeItemNode', 'MovePosition', 'ApiRecord']) {
+    const typeLines = lines.filter((line) => line.startsWith(`type ${name}: `));
+    expect(typeLines, name).toHaveLength(1);
+    expect(typeLines[0], name).not.toBe(`type ${name}: ${name}`);
+  }
+}, 60_000);

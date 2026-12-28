@@ -1,0 +1,10 @@
+{
+  "status": "error",
+  "errors": [
+    {
+      "type": "error",
+      "code": "invalid_parent",
+      "value": "A page cannot be moved below itself."
+    }
+  ]
+}

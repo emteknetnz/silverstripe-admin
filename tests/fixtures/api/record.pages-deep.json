@@ -1,0 +1,60 @@
+{
+  "ID": 1,
+  "Title": "Founders",
+  "URLSegment": "founders",
+  "MenuTitle": null,
+  "Content": null,
+  "MetaDescription": null,
+  "ExtraMeta": null,
+  "meta": {
+    "className": "Page",
+    "can": {
+      "edit": true,
+      "delete": true,
+      "publish": true,
+      "unpublish": true,
+      "archive": true,
+      "duplicate": true,
+      "move": true,
+      "rollback": true,
+      "addChildren": true
+    },
+    "title": "Founders",
+    "status": "published",
+    "ownedChanges": false,
+    "hasChildren": false,
+    "ancestors": [
+      {
+        "ID": 2,
+        "Title": "About us"
+      },
+      {
+        "ID": 3,
+        "Title": "History"
+      }
+    ],
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    },
+    "access": {
+      "view": {
+        "type": "Anyone",
+        "from": "/admin/api/siteconfig/site-config"
+      },
+      "edit": {
+        "type": "LoggedInUsers",
+        "from": "/admin/api/siteconfig/site-config"
+      }
+    },
+    "etag": "<etag>"
+  },
+  "links": {
+    "self": "/admin/api/cms/pages/1",
+    "schema": "/admin/api/cms/pages/1/schema"
+  }
+}

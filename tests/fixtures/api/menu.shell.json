@@ -4,6 +4,7 @@
       "code": "SilverStripe-CMS-Controllers-CMSMain",
       "title": "Pages",
       "url": "/admin/pages/",
+      "componentFile": "/_resources/vendor/silverstripe/cms/client/dist/esm/sections/PagesSection.js?h=000000000000",
       "type": "placeholder",
       "resources": [
         {

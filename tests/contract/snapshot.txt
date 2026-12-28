@@ -1,5 +1,6 @@
 # exports
 ApiError: typeof ApiError
+type ApiRecord: { ID: number; meta: Meta & { [k: string]: unknown; can: { [k: string]: unknown; }; }; links: RecordLinks & { [k: string]: unknown; }; [key: string]: unknown; }
 BackButton: ({ className, noText, icon, children, ...props }: ButtonProps) => Element
 Button: ({ icon, className, noText, children, ...props }: ButtonProps) => Element
 type Column: { name: string; title: string; sortable: boolean; }
@@ -20,15 +21,22 @@ ListTable: ({ title, columns, items, offset, sort, total, pageSize, onPage, onSo
 type ListTableProps: { title: string; columns: { name: string; title: string; sortable: boolean; }[]; items: LightItem[]; offset: number; sort: string; total: number; pageSize: number; onPage: (offset: number) => void; onSort: (sort: string) => void; renderCell?: ((item: LightItem, column: { name: string; title: string; sortable: boolean; }, index: number) => ReactNode) | undefined; renderActions: (item: LightItem, index: number) => ReactNode; selection?: ListSelection | undefined; rowStart?: ((item: LightItem) => ListCellItem[]) | undefined; afterRows?: ListCellItem[] | undefined; captionRef?: RefObject<HTMLElement | null> | undefined; }
 type ListToolbarItem: { name: string; label: string; onClick: () => void | Promise<void>; disabled?: boolean | undefined; }
 ModalCloseButton: ({ onClosed, classNames }: ModalCloseButtonProps) => Element
+type MovePosition: "before" | "after" | "inside"
 RelationGrid: ({ data, readOnly }: FieldProps) => Element
 type RowAction: { name: string; label: string; onClick: () => void | Promise<void>; disabled?: boolean | undefined; }
 Slot: ({ urls, slotProps, importer }: SlotProps) => Element
+Tree: ({ listUrl, label, queryKeyPrefix, activeId, ancestors, onAction, renderLabel, selectionMode, selectedIds, onSelectionChange, onMove, }: TreeProps) => Element
+type TreeItem: { ID: number; Title: string; meta: { hasChildren: boolean; status?: string | null | undefined; } & Record<string, unknown>; } & Record<string, unknown>
+type TreeItemNode: { id: number; title: string; level: number; hasChildren: boolean; isExpanded: boolean; isLoading: boolean; posInSet: number; setSize: number; parentId: number; item: TreeItem; }
+type TreeProps: { listUrl: string; label: string; queryKeyPrefix?: string[] | undefined; activeId?: number | null | undefined; ancestors?: number[] | undefined; onAction?: ((item: TreeItem) => void) | undefined; renderLabel?: ((item: TreeItem) => ReactNode) | undefined; selectionMode?: "none" | "single" | "multiple" | undefined; selectedIds?: number[] | undefined; onSelectionChange?: ((ids: number[], item: TreeItem) => void) | undefined; onMove?: ((dragged: TreeItemNode, target: TreeItemNode, position: MovePosition) => void) | undefined; }
 type UseListOptions: { listUrl: string; state: ListState; pageSize: number; }
 _t: (key: string, fallback: string) => string
 applyExtensions: <T>(extensions: readonly Extension[], method: string, value: T, args: unknown[], isValid?: ((value: unknown) => value is T) | undefined) => T
 bootShell: () => void
 callApi: <T>(method: string, url: string, options?: CallApiOptions) => Promise<T | null>
+getApiUrl: () => string
 inject: (s: string, map: Record<string, string | number>) => string
+keepPreviousData: <T>(previousData: T | undefined) => T | undefined
 openModal: <P extends object>(Component: ComponentType<P & { onClose: () => void; }>, props: P) => Promise<void>
 sprintf: (s: string, ...params: (string | number)[]) => string
 toast: (message: string) => void
@@ -40,6 +48,7 @@ useFormState: () => FormState
 useFormValues: () => FormValues
 useList: ({ listUrl, state, pageSize }: UseListOptions) => { data: PagedList | undefined; error: Error | null; isPlaceholderData: boolean; isFetching: boolean; total: number; }
 useLocalListState: () => ListState
+useMutation: <TData = unknown, TError = Error, TVariables = void, TOnMutateResult = unknown>(options: UseMutationOptions<TData, TError, TVariables, TOnMutateResult>, queryClient?: QueryClient | undefined) => UseMutationResult<TData, TError, TVariables, TOnMutateResult>
 useQuery: { <TQueryFnData = unknown, TError = Error, TData = TQueryFnData, TQueryKey extends QueryKey = readonly unknown[]>(options: DefinedInitialDataOptions<TQueryFnData, TError, TData, TQueryKey>, queryClient?: QueryClient | undefined): DefinedUseQueryResult<TData, TError>; <TQueryFnData = unknown, TError = Error, TData = TQueryFnData, TQueryKey extends QueryKey = readonly unknown[]>(options: UndefinedInitialDataOptions<TQueryFnData, TError, TData, TQueryKey>, queryClient?: QueryClient | undefined): UseQueryResult<TData, TError>; <TQueryFnData = unknown, TError = Error, TData = TQueryFnData, TQueryKey extends QueryKey = readonly unknown[]>(options: UseQueryOptions<TQueryFnData, TError, TData, TQueryKey>, queryClient?: QueryClient | undefined): UseQueryResult<TData, TError>; }
 useQueryClient: (queryClient?: QueryClient | undefined) => QueryClient
 useReportDirty: (id: string, isDirty: boolean) => void
@@ -47,7 +56,6 @@ useUrlListState: () => ListState
 
 # referenced types
 type Ancestor: { ID: number; Title: string; }
-type ApiRecord: { ID: number; meta: Meta & { [k: string]: unknown; can: { [k: string]: unknown; }; }; links: RecordLinks & { [k: string]: unknown; }; [key: string]: unknown; }
 type ButtonProps: Omit<ButtonProps, "children" | "className"> & { noText?: boolean | undefined; icon?: string | undefined; className?: string | undefined; children?: ReactNode; }
 type CallApiOptions: { body?: unknown; headers?: Record<string, string> | undefined; signal?: AbortSignal | undefined; raw?: boolean | undefined; }
 type CastHtml: string & { readonly __brand: "CastHtml"; }

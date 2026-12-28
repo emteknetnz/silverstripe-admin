@@ -1,8 +1,7 @@
 # Status Badge Component
 
 Badge component for displaying one status flag of a record, such as "Draft" or "Modified". The status flags of a
-record come from `getStatusFlags()`. A flag key is not a `status` value: map each key to a `status` first, as
-`TreeView` does.
+record come from `getStatusFlags()`. A flag key is not a `status` value: map each key to a `status` first.
 
 ## Example
 

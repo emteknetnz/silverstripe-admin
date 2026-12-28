@@ -1,0 +1,164 @@
+{
+  "schema": {
+    "name": "ApiForm_tree-picker-records_1",
+    "id": "Form_ApiForm_tree-picker-records_1",
+    "action": "/admin/api/admin/tree-picker-records/1",
+    "method": "POST",
+    "attributes": {
+      "id": "Form_ApiForm_tree-picker-records_1",
+      "action": "/admin/api/admin/tree-picker-records/1",
+      "method": "POST",
+      "enctype": "application/x-www-form-urlencoded",
+      "class": ""
+    },
+    "data": {},
+    "fields": [
+      {
+        "name": "Title",
+        "id": "Form_ApiForm_tree-picker-records_1_Title",
+        "type": "text",
+        "schemaType": "Text",
+        "component": null,
+        "holderId": "Form_ApiForm_tree-picker-records_1_Title_Holder",
+        "title": "Title",
+        "source": null,
+        "extraClass": "text",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "text"
+        },
+        "autoFocus": false,
+        "data": {
+          "maxlength": null
+        },
+        "fieldClass": "SilverStripe\\Forms\\TextField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+      },
+      {
+        "name": "LinkedID",
+        "id": "Form_ApiForm_tree-picker-records_1_LinkedID",
+        "type": "text",
+        "schemaType": "SingleSelect",
+        "component": "ApiTreePicker",
+        "holderId": "Form_ApiForm_tree-picker-records_1_LinkedID_Holder",
+        "title": "Linked page",
+        "source": null,
+        "extraClass": "treedropdown single searchable",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "treedropdown single searchable"
+        },
+        "autoFocus": false,
+        "data": {
+          "showSearch": true,
+          "treeBaseId": 0,
+          "emptyString": "(Search or choose Page)",
+          "hasEmptyDefault": false,
+          "multiple": false,
+          "picker": {
+            "kind": "tree",
+            "multiple": false,
+            "list": "/admin/api/cms/pages",
+            "selected": [
+              {
+                "ID": 1,
+                "Title": "About us"
+              }
+            ]
+          }
+        },
+        "fieldClass": "SilverStripe\\Forms\\TreeDropdownField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/ApiTreePicker.js?h=000000000000"
+      },
+      {
+        "name": "LinkedPages",
+        "id": "Form_ApiForm_tree-picker-records_1_LinkedPages",
+        "type": "text",
+        "schemaType": "SingleSelect",
+        "component": "ApiTreePicker",
+        "holderId": "Form_ApiForm_tree-picker-records_1_LinkedPages_Holder",
+        "title": "Linked pages",
+        "source": null,
+        "extraClass": "treemultiselect multiple searchable",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "treemultiselect multiple searchable"
+        },
+        "autoFocus": false,
+        "data": {
+          "showSearch": true,
+          "treeBaseId": 0,
+          "emptyString": "(Search or choose Page)",
+          "hasEmptyDefault": false,
+          "multiple": true,
+          "picker": {
+            "kind": "tree",
+            "multiple": true,
+            "list": "/admin/api/cms/pages",
+            "selected": []
+          }
+        },
+        "fieldClass": "SilverStripe\\Forms\\TreeMultiselectField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/ApiTreePicker.js?h=000000000000"
+      }
+    ],
+    "actions": []
+  },
+  "state": {
+    "id": "Form_ApiForm_tree-picker-records_1",
+    "fields": [
+      {
+        "name": "Title",
+        "id": "Form_ApiForm_tree-picker-records_1_Title",
+        "value": "Tree picker record",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "LinkedID",
+        "id": "Form_ApiForm_tree-picker-records_1_LinkedID",
+        "value": 1,
+        "message": null,
+        "data": {
+          "cacheKey": "2000-01-01 00:00:00",
+          "showSelectedPath": false
+        }
+      },
+      {
+        "name": "LinkedPages",
+        "id": "Form_ApiForm_tree-picker-records_1_LinkedPages",
+        "value": [],
+        "message": null,
+        "data": {
+          "cacheKey": "2000-01-01 00:00:00",
+          "showSelectedPath": false
+        }
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  },
+  "etag": "<etag>",
+  "meta": {
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    }
+  }
+}

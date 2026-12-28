@@ -520,7 +520,7 @@ class ComponentRegistryTest extends SapphireTest
         $expected = [
             ApiSinglePicker::class => 'ApiSinglePicker.js',
             ApiMultiPicker::class => 'ApiMultiPicker.js',
-            ApiTreePicker::class => 'UnsupportedField.js',
+            ApiTreePicker::class => 'ApiTreePicker.js',
         ];
         foreach ($expected as $class => $file) {
             $pattern = '#^' . preg_quote($base . $file, '#') . '(\?h=[0-9a-f]{12})?$#';

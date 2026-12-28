@@ -1,25 +1,10 @@
-import { _t } from '../lib/i18n';
 import { getRecordMeta } from '../lib/modules/recordMeta';
+import { getStatusLabel } from '../lib/modules/statusLabel';
 
 export type RecordStatusProps = {
   record: unknown;
   values?: unknown;
   dirty?: boolean;
-};
-
-const getStatusLabel = (status: string): string => {
-  switch (status) {
-    case 'draft':
-      return _t('Admin.RECORD_STATUS_DRAFT', 'Draft');
-    case 'modified':
-      return _t('Admin.RECORD_STATUS_MODIFIED', 'Modified');
-    case 'published':
-      return _t('Admin.RECORD_STATUS_PUBLISHED', 'Published');
-    case 'not_localised':
-      return _t('Admin.RECORD_STATUS_NOT_LOCALISED', 'Not localised');
-    default:
-      return status;
-  }
 };
 
 const RecordStatus = ({ record }: RecordStatusProps) => {

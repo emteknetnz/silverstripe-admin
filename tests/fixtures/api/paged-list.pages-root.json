@@ -1,0 +1,216 @@
+{
+  "items": [
+    {
+      "ID": 1,
+      "Title": "Home",
+      "MenuTitle": null,
+      "URLSegment": "home",
+      "ParentID": 0,
+      "Sort": 1,
+      "ShowInMenus": true,
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": true,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "duplicate": true,
+          "move": true,
+          "rollback": true,
+          "addChildren": true
+        },
+        "title": "Home",
+        "status": "published",
+        "ownedChanges": false,
+        "extensions": [],
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "hasChildren": false
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/1"
+      }
+    },
+    {
+      "ID": 2,
+      "Title": "About us",
+      "MenuTitle": null,
+      "URLSegment": "about-us",
+      "ParentID": 0,
+      "Sort": 2,
+      "ShowInMenus": true,
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": true,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "duplicate": true,
+          "move": true,
+          "rollback": true,
+          "addChildren": true
+        },
+        "title": "About us",
+        "status": "published",
+        "ownedChanges": false,
+        "extensions": [],
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "hasChildren": true
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/2"
+      }
+    },
+    {
+      "ID": 3,
+      "Title": "Draft news",
+      "MenuTitle": null,
+      "URLSegment": "draft-news",
+      "ParentID": 0,
+      "Sort": 3,
+      "ShowInMenus": true,
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": true,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "duplicate": true,
+          "move": true,
+          "rollback": true,
+          "addChildren": true
+        },
+        "title": "Draft news",
+        "status": "draft",
+        "ownedChanges": true,
+        "extensions": [],
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "hasChildren": false
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/3"
+      }
+    },
+    {
+      "ID": 4,
+      "Title": "Contact us",
+      "MenuTitle": null,
+      "URLSegment": "contact",
+      "ParentID": 0,
+      "Sort": 4,
+      "ShowInMenus": true,
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": true,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "duplicate": true,
+          "move": true,
+          "rollback": true,
+          "addChildren": true
+        },
+        "title": "Contact us",
+        "status": "modified",
+        "ownedChanges": true,
+        "extensions": [],
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "hasChildren": false
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/4"
+      }
+    },
+    {
+      "ID": 5,
+      "Title": "Privacy",
+      "MenuTitle": null,
+      "URLSegment": "privacy",
+      "ParentID": 0,
+      "Sort": 5,
+      "ShowInMenus": true,
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": true,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "duplicate": true,
+          "move": true,
+          "rollback": true,
+          "addChildren": true
+        },
+        "title": "Privacy",
+        "status": "published",
+        "ownedChanges": false,
+        "extensions": [],
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "hasChildren": false
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/5"
+      }
+    }
+  ],
+  "total": 5,
+  "limit": 100,
+  "offset": 0,
+  "can": {
+    "view": true,
+    "create": true
+  }
+}

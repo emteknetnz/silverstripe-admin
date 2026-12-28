@@ -21,7 +21,7 @@ SilverStripe\Admin\ComponentRegistry:
     component: 'silverstripe/admin:client/dist/esm/fields/ApiMultiPicker.js'
     exact: true
   SilverStripe\Admin\Api\Fields\ApiTreePicker:
-    component: 'silverstripe/admin:client/dist/esm/fields/UnsupportedField.js'
+    component: 'silverstripe/admin:client/dist/esm/fields/ApiTreePicker.js'
     exact: true
   SilverStripe\Admin\Api\Fields\ApiUploadPicker:
     component: 'silverstripe/admin:client/dist/esm/fields/ApiUploadPicker.js'

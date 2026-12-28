@@ -1,0 +1,235 @@
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { useQueries, useQueryClient } from '@tanstack/react-query';
+import type { QueryKey, UseQueryResult } from '@tanstack/react-query';
+import type { PagedList } from '../../../contract/types';
+import { ApiError, callApi } from '../../../lib/api/api';
+
+/** A list item of any hierarchy resource, as the API sent it */
+export type TreeItem = {
+  ID: number;
+  Title: string;
+  meta: { hasChildren: boolean; status?: string | null } & Record<string, unknown>;
+} & Record<string, unknown>;
+
+export type TreeItemNode = {
+  id: number;
+  title: string;
+  level: number;
+  hasChildren: boolean;
+  isExpanded: boolean;
+  isLoading: boolean;
+  posInSet: number;
+  setSize: number;
+  parentId: number;
+  item: TreeItem;
+};
+
+export type LoadMoreNode = { type: 'loadMore'; parentId: number; level: number };
+
+export type TreeRow = TreeItemNode | LoadMoreNode;
+
+export type UseTreeDataOptions = {
+  listUrl: string;
+  queryKeyPrefix?: string[];
+  activeId?: number | null;
+  /** The IDs from the root down to the parent of `activeId` */
+  ancestors?: number[];
+};
+
+type TreePage = Omit<PagedList, 'items'> & { items: TreeItem[] };
+
+type Branch = { pages: TreePage[] };
+
+const PAGE_SIZE = 100;
+const ROOT_ID = 0;
+
+const getPageEnd = (page: TreePage): number => page.offset + page.items.length;
+
+const fetchPage = async (
+  listUrl: string,
+  parentId: number,
+  paging: { at?: number; offset?: number } = {},
+): Promise<TreePage> => {
+  const base =
+    parentId === ROOT_ID
+      ? `${listUrl}?filter[ParentID]=0&limit=${PAGE_SIZE}`
+      : `${listUrl}/${parentId}/children?limit=${PAGE_SIZE}`;
+  const at = paging.at === undefined ? '' : `&at=${paging.at}`;
+  const offset = paging.offset ? `&offset=${paging.offset}` : '';
+  const page = await callApi<TreePage>('GET', `${base}${at}${offset}`);
+  if (page === null) {
+    throw new Error(`The API sent no body for ${base}`);
+  }
+  return page;
+};
+
+const readFirstTime = async (
+  listUrl: string,
+  parentId: number,
+  at: number | undefined,
+): Promise<TreePage> => {
+  try {
+    return await fetchPage(listUrl, parentId, { at });
+  } catch (error) {
+    // The chain has a gap when the user cannot view an ancestor, so `at` is not in this list
+    if (at !== undefined && error instanceof ApiError && error.code === 'invalid_paging') {
+      return fetchPage(listUrl, parentId);
+    }
+    throw error;
+  }
+};
+
+// Never sends `at`: after a move the active item may have left the branch
+const reread = async (listUrl: string, parentId: number, offset: number): Promise<TreePage> => {
+  const page = await fetchPage(listUrl, parentId, { offset });
+  return offset > 0 && page.items.length === 0 ? fetchPage(listUrl, parentId) : page;
+};
+
+// Must be a stable reference, so that useQueries keeps the combined result between renders
+const combineBranches = (results: UseQueryResult<Branch>[]) =>
+  results.map(({ data, error, isPending }) => ({ data, error, isPending }));
+
+/** The one data layer of the tree: the visible rows of a hierarchy resource, read branch by branch */
+export const useTreeData = ({
+  listUrl,
+  queryKeyPrefix = ['tree', listUrl],
+  activeId = null,
+  ancestors = [],
+}: UseTreeDataOptions) => {
+  const queryClient = useQueryClient();
+  const chain = activeId === null ? [] : ancestors;
+  const revealKey = activeId === null ? '' : [...chain, activeId].join(',');
+  const [state, setState] = useState(() => ({ revealKey, expanded: new Set(chain) }));
+  if (state.revealKey !== revealKey) {
+    setState({ revealKey, expanded: new Set([...state.expanded, ...chain]) });
+  }
+  const { expanded } = state;
+  const [loadMoreError, setLoadMoreError] = useState<Error | null>(null);
+  const loadingMore = useRef(new Set<string>());
+
+  const getQueryKey = (parentId: number): QueryKey =>
+    parentId === ROOT_ID ? [...queryKeyPrefix, 'root'] : [...queryKeyPrefix, 'children', parentId];
+
+  // The record to read each branch of the chain at: the next one down, ending with the active item
+  const revealByParent = new Map<number, number>();
+  if (activeId !== null) {
+    const targets = [...chain, activeId];
+    [ROOT_ID, ...chain].forEach((parentId, index) => revealByParent.set(parentId, targets[index]));
+  }
+
+  const branchIds = useMemo(() => [ROOT_ID, ...expanded], [expanded]);
+  const branches = useQueries({
+    queries: branchIds.map((parentId) => {
+      const queryKey = getQueryKey(parentId);
+      return {
+        queryKey,
+        queryFn: async (): Promise<Branch> => {
+          const loaded = queryClient.getQueryData<Branch>(queryKey);
+          const page = loaded
+            ? await reread(listUrl, parentId, loaded.pages[0].offset)
+            : await readFirstTime(listUrl, parentId, revealByParent.get(parentId));
+          return { pages: [page] };
+        },
+        // A refetch drops the extra pages of a branch, so only an invalidation may cause one
+        retry: false,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+        staleTime: Infinity,
+      };
+    }),
+    combine: combineBranches,
+  });
+
+  const nodes = useMemo(() => {
+    const branchById = new Map(branchIds.map((parentId, index) => [parentId, branches[index]]));
+    const rows: TreeRow[] = [];
+    const addBranch = (parentId: number, level: number) => {
+      const pages = branchById.get(parentId)?.data?.pages ?? [];
+      const last = pages.at(-1);
+      if (last === undefined) {
+        return;
+      }
+      pages.forEach(({ items, offset }) => {
+        items.forEach((item, index) => {
+          const { hasChildren } = item.meta;
+          const isExpanded = hasChildren && expanded.has(item.ID);
+          rows.push({
+            id: item.ID,
+            title: item.Title,
+            level,
+            hasChildren,
+            isExpanded,
+            isLoading: isExpanded && (branchById.get(item.ID)?.isPending ?? false),
+            posInSet: offset + index + 1,
+            setSize: last.total,
+            parentId,
+            item,
+          });
+          if (isExpanded) {
+            addBranch(item.ID, level + 1);
+          }
+        });
+      });
+      if (getPageEnd(last) < last.total) {
+        rows.push({ type: 'loadMore', parentId, level });
+      }
+    };
+    addBranch(ROOT_ID, 1);
+    return rows;
+  }, [branches, branchIds, expanded]);
+
+  const expand = useCallback((id: number) => {
+    setState((previous) =>
+      previous.expanded.has(id)
+        ? previous
+        : { ...previous, expanded: new Set([...previous.expanded, id]) },
+    );
+  }, []);
+
+  const collapse = useCallback((id: number) => {
+    setState((previous) => {
+      const next = new Set(previous.expanded);
+      next.delete(id);
+      return { ...previous, expanded: next };
+    });
+  }, []);
+
+  const loadMore = (parentId: number) => {
+    const queryKey = getQueryKey(parentId);
+    const hash = JSON.stringify(queryKey);
+    const loaded = queryClient.getQueryData<Branch>(queryKey);
+    const pages = loaded?.pages ?? [];
+    const last = pages.at(-1);
+    if (!last || getPageEnd(last) >= last.total || loadingMore.current.has(hash)) {
+      return;
+    }
+    const isInvalidated = () => queryClient.getQueryState(queryKey)?.isInvalidated ?? false;
+    const wasInvalidated = isInvalidated();
+    loadingMore.current.add(hash);
+    setLoadMoreError(null);
+    fetchPage(listUrl, parentId, { offset: getPageEnd(last) })
+      .then((page) => {
+        // A reread since the request began replaced the pages, so this one may no longer follow them.
+        // A closed branch is not reread until it opens: setting its data would cancel that reread.
+        const isOutdated = !wasInvalidated && isInvalidated();
+        if (!isOutdated && queryClient.getQueryData(queryKey) === loaded) {
+          queryClient.setQueryData<Branch>(queryKey, { pages: [...pages, page] });
+        }
+      })
+      .catch((error: unknown) => {
+        setLoadMoreError(error instanceof Error ? error : new Error(String(error)));
+      })
+      .finally(() => loadingMore.current.delete(hash));
+  };
+
+  const error = branches.find((branch) => branch.error)?.error ?? loadMoreError;
+
+  return {
+    nodes,
+    expand,
+    collapse,
+    loadMore,
+    isLoading: branches[0].isPending,
+    error,
+  };
+};

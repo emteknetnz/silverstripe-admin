@@ -51,32 +51,8 @@ const isTypeReference = (type: ts.Type): type is ts.TypeReference => 'target' in
 
 const isTypeOnly = (target: ts.Symbol): boolean => !(target.flags & ts.SymbolFlags.Value);
 
-const formatExports = ({ checker, exportSymbols }: Library): string[] =>
-  exportSymbols
-    .map(({ name, target }) => {
-      // A type-only export is written out one level: its plain declared type prints as its own name.
-      const isType = isTypeOnly(target);
-      const type = isType
-        ? checker.getDeclaredTypeOfSymbol(target)
-        : checker.getTypeOfSymbol(target);
-      const flags = isType
-        ? ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias
-        : ts.TypeFormatFlags.NoTruncation;
-      return {
-        name,
-        line: `${isType ? 'type ' : ''}${name}: ${checker.typeToString(type, undefined, flags)}`,
-      };
-    })
-    .sort((a, b) => compareNames(a.name, b.name))
-    .map(({ line }) => line);
-
-// Writes out the named types that the export lines use, so a change inside one changes the snapshot.
-// Types from node_modules (and the TypeScript lib) print by name and are not walked into.
-const formatReferencedTypes = ({ program, checker, exportSymbols }: Library): string[] => {
-  const exported = new Set(exportSymbols.map(({ target }) => target));
-  const seenTypes = new Set<ts.Type>();
-  const written = new Map<ts.Symbol, string>();
-
+// An interface prints as its own name, so its own members are written out by hand.
+const createDescriber = (program: ts.Program, checker: ts.TypeChecker) => {
   const isExternal = (symbol: ts.Symbol): boolean =>
     (symbol.declarations ?? []).every((declaration) => {
       const file = declaration.getSourceFile();
@@ -87,43 +63,9 @@ const formatReferencedTypes = ({ program, checker, exportSymbols }: Library): st
       );
     });
 
-  const namedSymbolOf = (type: ts.Type): ts.Symbol | undefined => {
-    if (type.aliasSymbol) {
-      return type.aliasSymbol;
-    }
-    const symbol = type.getSymbol();
-    return symbol && symbol.flags & (ts.SymbolFlags.Interface | ts.SymbolFlags.Class)
-      ? symbol
-      : undefined;
-  };
-
-  const typeArgumentsOf = (type: ts.Type): readonly ts.Type[] =>
-    type.aliasTypeArguments ?? (isTypeReference(type) ? checker.getTypeArguments(type) : []);
-
   const ownProperties = (type: ts.Type): ts.Symbol[] =>
     checker.getPropertiesOfType(type).filter((property) => !isExternal(property));
 
-  const walkStructure = (type: ts.Type): void => {
-    if (type.isUnionOrIntersection()) {
-      type.types.forEach(visit);
-    }
-    if (!(type.flags & ts.TypeFlags.Object)) {
-      return;
-    }
-    ownProperties(type).forEach((property) => visit(checker.getTypeOfSymbol(property)));
-    [ts.SignatureKind.Call, ts.SignatureKind.Construct].forEach((kind) =>
-      checker.getSignaturesOfType(type, kind).forEach((signature) => {
-        signature.getParameters().forEach((parameter) => visit(checker.getTypeOfSymbol(parameter)));
-        visit(checker.getReturnTypeOfSignature(signature));
-      }),
-    );
-    checker.getIndexInfosOfType(type).forEach((info) => {
-      visit(info.keyType);
-      visit(info.type);
-    });
-  };
-
-  // An interface prints as its own name, so its own members are written out by hand.
   const describe = (symbol: ts.Symbol): string => {
     const declared = checker.getDeclaredTypeOfSymbol(symbol);
     if (!(symbol.flags & (ts.SymbolFlags.Interface | ts.SymbolFlags.Class))) {
@@ -146,6 +88,73 @@ const formatReferencedTypes = ({ program, checker, exportSymbols }: Library): st
         ),
     ];
     return `{ ${members.map((member) => `${member}; `).join('')}}`;
+  };
+
+  return { isExternal, ownProperties, describe };
+};
+
+const formatExports = ({ program, checker, exportSymbols }: Library): string[] => {
+  const { describe } = createDescriber(program, checker);
+  return exportSymbols
+    .map(({ name, target }) => {
+      // A type-only export is written out one level: its plain declared type prints as its own name.
+      const isType = isTypeOnly(target);
+      const type = isType
+        ? checker.getDeclaredTypeOfSymbol(target)
+        : checker.getTypeOfSymbol(target);
+      const flags = isType
+        ? ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias
+        : ts.TypeFormatFlags.NoTruncation;
+      const text =
+        isType && target.flags & ts.SymbolFlags.Interface
+          ? describe(target)
+          : checker.typeToString(type, undefined, flags);
+      return { name, line: `${isType ? 'type ' : ''}${name}: ${text}` };
+    })
+    .sort((a, b) => compareNames(a.name, b.name))
+    .map(({ line }) => line);
+};
+
+// Writes out the named types that the export lines use, so a change inside one changes the snapshot.
+// Types from node_modules (and the TypeScript lib) print by name and are not walked into.
+const formatReferencedTypes = ({ program, checker, exportSymbols }: Library): string[] => {
+  const exported = new Set(exportSymbols.map(({ target }) => target));
+  const seenTypes = new Set<ts.Type>();
+  const written = new Map<ts.Symbol, string>();
+
+  const { isExternal, ownProperties, describe } = createDescriber(program, checker);
+
+  const namedSymbolOf = (type: ts.Type): ts.Symbol | undefined => {
+    if (type.aliasSymbol) {
+      return type.aliasSymbol;
+    }
+    const symbol = type.getSymbol();
+    return symbol && symbol.flags & (ts.SymbolFlags.Interface | ts.SymbolFlags.Class)
+      ? symbol
+      : undefined;
+  };
+
+  const typeArgumentsOf = (type: ts.Type): readonly ts.Type[] =>
+    type.aliasTypeArguments ?? (isTypeReference(type) ? checker.getTypeArguments(type) : []);
+
+  const walkStructure = (type: ts.Type): void => {
+    if (type.isUnionOrIntersection()) {
+      type.types.forEach(visit);
+    }
+    if (!(type.flags & ts.TypeFlags.Object)) {
+      return;
+    }
+    ownProperties(type).forEach((property) => visit(checker.getTypeOfSymbol(property)));
+    [ts.SignatureKind.Call, ts.SignatureKind.Construct].forEach((kind) =>
+      checker.getSignaturesOfType(type, kind).forEach((signature) => {
+        signature.getParameters().forEach((parameter) => visit(checker.getTypeOfSymbol(parameter)));
+        visit(checker.getReturnTypeOfSignature(signature));
+      }),
+    );
+    checker.getIndexInfosOfType(type).forEach((info) => {
+      visit(info.keyType);
+      visit(info.type);
+    });
   };
 
   const visit = (type: ts.Type): void => {

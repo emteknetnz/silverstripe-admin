@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { expect, test, vi } from 'vitest';
+import { typeNames, valueNames } from './libraryNames';
 import { buildSnapshot, readExports, readReferencedTypes } from '../snapshot';
 
 vi.setConfig({ testTimeout: 60_000 });
@@ -77,60 +78,9 @@ test('the snapshot has the exact section layout with the routes section last', (
   expect(text).toContain('\n\n# error codes\n');
 });
 
-const valueNames = [
-  'ApiError',
-  'BackButton',
-  'Button',
-  'FormEditScreen',
-  'ListGrid',
-  'ListTable',
-  'ModalCloseButton',
-  'RelationGrid',
-  'Slot',
-  '_t',
-  'applyExtensions',
-  'bootShell',
-  'callApi',
-  'inject',
-  'openModal',
-  'sprintf',
-  'toast',
-  'useDirtyRegistry',
-  'useExtensions',
-  'useField',
-  'useFieldValue',
-  'useFormState',
-  'useFormValues',
-  'useList',
-  'useLocalListState',
-  'useQuery',
-  'useQueryClient',
-  'useReportDirty',
-  'useUrlListState',
-];
-
-const typeNames = [
-  'Column',
-  'Extension',
-  'FieldProps',
-  'FieldState',
-  'FormEditScreenProps',
-  'FormState',
-  'FormValues',
-  'ListBulkAction',
-  'ListCellItem',
-  'ListContext',
-  'ListGridProps',
-  'ListState',
-  'ListTableProps',
-  'ListToolbarItem',
-  'RowAction',
-  'UseListOptions',
-];
-
 test('every name of esm/library.ts has exactly one line in the exports section', () => {
   const lines = sectionLines(buildSnapshot(), '# exports');
-  expect(lines).toHaveLength(45);
+  expect(lines).toHaveLength(54);
   for (const name of valueNames) {
     expect(lines.filter((line) => line.startsWith(`${name}: `))).toHaveLength(1);
     expect(lines.filter((line) => line.startsWith(`type ${name}: `))).toHaveLength(0);
@@ -421,4 +371,10 @@ test('the snapshot lists toast and openModal with their signatures', () => {
       line.includes('onClose: () => void'),
   );
   expect(modal).toHaveLength(1);
+});
+
+test('readExports() writes an exported interface out', () => {
+  expect(exportsOf({ 'lib.ts': 'export interface Shape { a: string; b?: number }\n' })).toEqual([
+    'type Shape: { a: string; b?: number | undefined; }',
+  ]);
 });
