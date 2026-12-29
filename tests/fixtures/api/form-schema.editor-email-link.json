@@ -1,0 +1,124 @@
+{
+  "schema": {
+    "name": "ApiForm_forms_editor-email-link",
+    "id": "Form_ApiForm_forms_editor-email-link",
+    "action": "/admin/api/admin/forms/editor-email-link:validate",
+    "method": "POST",
+    "attributes": {
+      "id": "Form_ApiForm_forms_editor-email-link",
+      "action": "/admin/api/admin/forms/editor-email-link:validate",
+      "method": "POST",
+      "enctype": "application/x-www-form-urlencoded",
+      "class": "form--no-dividers"
+    },
+    "data": {},
+    "fields": [
+      {
+        "name": "Link",
+        "id": "Form_ApiForm_forms_editor-email-link_Link",
+        "type": "email",
+        "schemaType": "Text",
+        "component": null,
+        "holderId": "Form_ApiForm_forms_editor-email-link_Link_Holder",
+        "title": "Email address",
+        "source": null,
+        "extraClass": "email text",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "email text",
+          "required": "required",
+          "aria-required": "true"
+        },
+        "autoFocus": false,
+        "data": {
+          "maxlength": null
+        },
+        "fieldClass": "SilverStripe\\Forms\\EmailField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/EmailField.js?h=000000000000"
+      },
+      {
+        "name": "Subject",
+        "id": "Form_ApiForm_forms_editor-email-link_Subject",
+        "type": "text",
+        "schemaType": "Text",
+        "component": null,
+        "holderId": "Form_ApiForm_forms_editor-email-link_Subject_Holder",
+        "title": "Subject",
+        "source": null,
+        "extraClass": "text",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "text"
+        },
+        "autoFocus": false,
+        "data": {
+          "maxlength": null
+        },
+        "fieldClass": "SilverStripe\\Forms\\TextField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+      },
+      {
+        "name": "Description",
+        "id": "Form_ApiForm_forms_editor-email-link_Description",
+        "type": "text",
+        "schemaType": "Text",
+        "component": null,
+        "holderId": "Form_ApiForm_forms_editor-email-link_Description_Holder",
+        "title": "Link description",
+        "source": null,
+        "extraClass": "text",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "text"
+        },
+        "autoFocus": false,
+        "data": {
+          "maxlength": null
+        },
+        "fieldClass": "SilverStripe\\Forms\\TextField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+      }
+    ],
+    "actions": []
+  },
+  "state": {
+    "id": "Form_ApiForm_forms_editor-email-link",
+    "fields": [
+      {
+        "name": "Link",
+        "id": "Form_ApiForm_forms_editor-email-link_Link",
+        "value": "",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Subject",
+        "id": "Form_ApiForm_forms_editor-email-link_Subject",
+        "value": "",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Description",
+        "id": "Form_ApiForm_forms_editor-email-link_Description",
+        "value": "",
+        "message": null,
+        "data": {}
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  }
+}

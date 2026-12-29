@@ -4,6 +4,7 @@ type ShowToast = (message: string) => void;
 type OpenModal = <P extends object>(
   Component: ComponentType<P & { onClose: () => void }>,
   props: P,
+  options: { title: string },
 ) => Promise<void>;
 
 let showToast: ShowToast | null = null;
@@ -25,15 +26,16 @@ export const toast = (message: string): void => {
   showToast(message);
 };
 
-/** Renders `Component` with `props` and an `onClose` in a modal. Resolves when the modal closes */
+/** Renders `Component` with `props` and an `onClose` in a modal headed by `title`. Resolves when the modal closes */
 export const openModal = <P extends object>(
   Component: ComponentType<P & { onClose: () => void }>,
   props: P,
+  options: { title: string },
 ): Promise<void> => {
   if (!openInHost) {
     return Promise.reject(
       new Error('The admin shell is not mounted, so openModal() cannot open a modal'),
     );
   }
-  return openInHost(Component, props);
+  return openInHost(Component, props, options);
 };

@@ -1,6 +1,5 @@
 import { Fragment } from 'react';
-import { ModalBody, ModalFooter, ModalHeader } from 'reactstrap';
-import ModalCloseButton from '../../components/Modal/ModalCloseButton';
+import { ModalBody, ModalFooter } from 'reactstrap';
 import { _t } from '../../lib/i18n';
 import { openModal } from './services';
 
@@ -11,10 +10,12 @@ export type ConfirmOptions = {
   isDangerous?: boolean;
 };
 
-type ConfirmDialogProps = ConfirmOptions & { onConfirm: () => void; onClose: () => void };
+type ConfirmDialogProps = Omit<ConfirmOptions, 'title'> & {
+  onConfirm: () => void;
+  onClose: () => void;
+};
 
 const ConfirmDialog = ({
-  title,
   message,
   confirmLabel,
   isDangerous = false,
@@ -22,7 +23,6 @@ const ConfirmDialog = ({
   onClose,
 }: ConfirmDialogProps) => (
   <>
-    <ModalHeader close={<ModalCloseButton onClosed={onClose} />}>{title}</ModalHeader>
     <ModalBody>
       {message.split('\n').map((line, index) => (
         // The key is the position, because two lines can hold the same text
@@ -51,13 +51,17 @@ const ConfirmDialog = ({
 );
 
 /** Asks one question in a modal. True only when the user chooses the confirm button */
-export const openConfirm = async (options: ConfirmOptions): Promise<boolean> => {
+export const openConfirm = async ({ title, ...options }: ConfirmOptions): Promise<boolean> => {
   let isConfirmed = false;
-  await openModal(ConfirmDialog, {
-    ...options,
-    onConfirm: () => {
-      isConfirmed = true;
+  await openModal(
+    ConfirmDialog,
+    {
+      ...options,
+      onConfirm: () => {
+        isConfirmed = true;
+      },
     },
-  });
+    { title },
+  );
   return isConfirmed;
 };

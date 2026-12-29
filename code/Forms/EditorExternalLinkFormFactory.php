@@ -36,10 +36,11 @@ class EditorExternalLinkFormFactory extends LinkFormFactory
 
     protected function getValidator($controller, $name, $context)
     {
+        $required = ['Link'];
         if ($context['RequireLinkText']) {
-            return RequiredFieldsValidator::create('Text');
+            $required[] = 'Text';
         }
 
-        return null;
+        return RequiredFieldsValidator::create($required);
     }
 }

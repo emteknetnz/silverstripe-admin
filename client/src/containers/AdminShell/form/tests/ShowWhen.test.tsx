@@ -218,7 +218,11 @@ const DialogForm = ({ answer }: { answer: FormSchemaAnswer; onClose: () => void 
 test('a field follows the choice in a dialog', async () => {
   render(<ModalHost />);
   act(() => {
-    void openModal(DialogForm, { answer: buildEdit('Stock', 'Category', ['Alpha', 'Gamma']) });
+    void openModal(
+      DialogForm,
+      { answer: buildEdit('Stock', 'Category', ['Alpha', 'Gamma']) },
+      { title: 'Choose a category' },
+    );
   });
   const dialog = within(await screen.findByRole('dialog'));
   const category = await dialog.findByRole('combobox', { name: 'Category' });

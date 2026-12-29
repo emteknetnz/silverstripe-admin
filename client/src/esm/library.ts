@@ -10,6 +10,7 @@ export { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 export { Tree } from '../containers/AdminShell/tree/Tree';
 export { toast, openModal } from '../containers/AdminShell/services';
 export { openConfirm } from '../containers/AdminShell/openConfirm';
+export { RecordlessForm } from '../containers/AdminShell/RecordlessForm';
 export { useDocumentTitle } from '../containers/AdminShell/useDocumentTitle';
 export { useApiRoot } from '../containers/AdminShell/ApiRootContext';
 export { default as ApiTreePicker } from '../fields/ApiTreePicker';
@@ -24,6 +25,7 @@ export { ListTable } from '../containers/AdminShell/grid/ListTable';
 export { ListGrid } from '../containers/AdminShell/grid/ListGrid';
 export { RelationGrid } from '../containers/AdminShell/grid/RelationGrid';
 export type { FieldProps } from '../fields/types';
+export type { RecordlessFormProps } from '../containers/AdminShell/RecordlessForm';
 export type { RowAction } from '../containers/AdminShell/grid/ListGridRowActions';
 export type { Extension } from '../lib/modules/extensions';
 export type { FormEditScreenProps } from '../containers/AdminShell/FormEditScreen';

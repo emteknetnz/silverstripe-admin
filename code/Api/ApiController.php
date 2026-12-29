@@ -18,6 +18,7 @@ use SilverStripe\Control\HTTPResponse_Exception;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Core\Validation\ValidationResult;
+use SilverStripe\Forms\HTMLEditor\HTMLEditorConfig;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Authenticator;
 use SilverStripe\Security\Security;
@@ -132,14 +133,18 @@ class ApiController extends Controller
             $handle = function () use ($request): HTTPResponse {
                 $this->isBearerRequest = false;
                 $previousUser = Security::getCurrentUser();
+                $previousEditorConfig = HTMLEditorConfig::get_active_identifier();
                 try {
                     $this->authenticate($request);
+                    // Forms use the editor config of the user's groups, so it is chosen before any form is built
+                    HTMLEditorConfig::set_active_identifier(Security::getCurrentUser()->getHtmlEditorConfigForCMS());
                     // Jig sabotage switch, removed before the pull requests (see Sabotage)
                     if (!$this->isBearerRequest && !Sabotage::isOn('no-csrf') && !in_array($request->httpMethod(), ['GET', 'HEAD'], true)) {
                         $this->checkValidCsrfToken($request);
                     }
                     return parent::handleRequest($request);
                 } finally {
+                    HTMLEditorConfig::set_active_identifier($previousEditorConfig);
                     if ($this->isBearerRequest) {
                         Security::setCurrentUser($previousUser);
                     }

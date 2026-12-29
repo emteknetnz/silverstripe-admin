@@ -5,6 +5,8 @@ namespace SilverStripe\Admin\Tests\Contract;
 use LogicException;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\Control\Director;
+use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Environment;
 use SilverStripe\Dev\SapphireTest;
 
@@ -162,6 +164,56 @@ class ContractAssertionsTest extends SapphireTest
             $this->assertSame($default, realpath($this->getContractFixtureDir()));
         } finally {
             Environment::setEnv('SS_CONTRACT_FIXTURE_DIR', $originalDir === false ? '' : $originalDir);
+        }
+    }
+
+    public function testTheOptionsInDataConfigAreStableAcrossSitesAndBuilds(): void
+    {
+        $originalRecord = Environment::getEnv('SS_CONTRACT_RECORD');
+        $originalDir = Environment::getEnv('SS_CONTRACT_FIXTURE_DIR');
+        $dir = sys_get_temp_dir() . '/contract-options-' . uniqid();
+        $files = [
+            'options-one' => ['base' => 'http://one.example', 'stamp' => '1700000001'],
+            'options-two' => ['base' => 'https://two.example', 'stamp' => '1700000002'],
+        ];
+        try {
+            Environment::setEnv('SS_CONTRACT_RECORD', '1');
+            Environment::setEnv('SS_CONTRACT_FIXTURE_DIR', $dir);
+            foreach ($files as $label => ['base' => $base, 'stamp' => $stamp]) {
+                Config::modify()->set(Director::class, 'alternate_base_url', "$base/");
+                $document = json_decode(file_get_contents(__DIR__ . '/../../fixtures/api/form-schema.page-settings.json'));
+                $options = [
+                    'document_base_url' => "$base/",
+                    'language_url' => "$base/_resources/de.js?m=$stamp",
+                    'content_css' => ["/_resources/editor.css?m=$stamp"],
+                    'body_class' => 'typography',
+                ];
+                $document->state->fields[0]->data = (object) [
+                    'attributes' => (object) ['data-config' => json_encode($options)],
+                ];
+                $this->recordContractFixture(json_encode($document), 'form-schema', $label);
+            }
+            $first = file_get_contents("$dir/form-schema.options-one.json");
+            $this->assertSame($first, file_get_contents("$dir/form-schema.options-two.json"));
+            $config = json_decode($first, true)['state']['fields'][0]['data']['attributes']['data-config'];
+            $this->assertIsString($config);
+            $recorded = json_decode($config, true);
+            $this->assertSame(['document_base_url', 'language_url', 'content_css', 'body_class'], array_keys($recorded));
+            $this->assertSame('typography', $recorded['body_class']);
+            $this->assertStringStartsWith('/_resources/editor.css', $recorded['content_css'][0]);
+            $this->assertStringNotContainsString('one.example', $first);
+            $this->assertStringNotContainsString('1700000001', $first);
+        } finally {
+            Environment::setEnv('SS_CONTRACT_RECORD', $originalRecord === false ? '' : $originalRecord);
+            Environment::setEnv('SS_CONTRACT_FIXTURE_DIR', $originalDir === false ? '' : $originalDir);
+            foreach (array_keys($files) as $label) {
+                if (file_exists("$dir/form-schema.$label.json")) {
+                    unlink("$dir/form-schema.$label.json");
+                }
+            }
+            if (is_dir($dir)) {
+                rmdir($dir);
+            }
         }
     }
 

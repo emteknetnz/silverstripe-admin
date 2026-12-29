@@ -29,6 +29,7 @@ use SilverStripe\Forms\ChildFieldManager;
 use SilverStripe\Forms\CompositeField;
 use SilverStripe\Forms\Form;
 use SilverStripe\Forms\FormField;
+use SilverStripe\Forms\HTMLEditor\HTMLEditorField_Readonly;
 use SilverStripe\Forms\HTMLReadonlyField;
 use SilverStripe\Forms\LiteralField;
 use SilverStripe\Forms\Schema\FormSchema;
@@ -88,7 +89,7 @@ class ServedSchemaFactory
         $schema['actions'] = $this->prepareFields($schema['actions'], [], [], $keysByID, $formFields);
         $state['fields'] = $this->prepareStates($state['fields'], $keysByID, $clashes, $values, $form);
         $pickers = $this->readListPickers($form, $context, $keys)
-            + $this->markOperations($this->readTreePickers($form, $keys), $context);
+            + $this->markOperations($this->readTreePickers($form, $keys), $form, $context);
         $schema['fields'] = $this->markListPickers($schema['fields'], $pickers);
         $state['fields'] = $this->cleanPickerStates($state['fields'], $pickers);
         foreach ($state['fields'] as $index => $entry) {
@@ -198,7 +199,7 @@ class ServedSchemaFactory
      * @param array<string, array{component: string, picker: array, isTag: bool, value?: int[]}> $pickers
      * @return array<string, array{component: string, picker: array, isTag: bool, value?: int[]}>
      */
-    private function markOperations(array $pickers, ApiContext $context): array
+    private function markOperations(array $pickers, Form $form, ApiContext $context): array
     {
         $record = $context->getRecord();
         $isStoredVersion = $record->getSourceQueryParam('Versioned.mode') === 'version';
@@ -207,7 +208,7 @@ class ServedSchemaFactory
         }
         foreach (OperationRegistry::singleton()->findRecordOperationsFor($record::class) as $definition) {
             $keys = array_intersect($definition->getFields(), array_keys($pickers));
-            if (!$keys || !$this->isOperationAllowed($definition, $context)) {
+            if (!$keys || !$this->isOperationAllowed($definition, $form, $context)) {
                 continue;
             }
             foreach ($keys as $key) {
@@ -220,14 +221,37 @@ class ServedSchemaFactory
     /**
      * The check of the operation route: the can*() method and the declared fields in the form of the operation
      */
-    private function isOperationAllowed(OperationDefinition $definition, ApiContext $context): bool
+    private function isOperationAllowed(OperationDefinition $definition, Form $form, ApiContext $context): bool
     {
         try {
-            OperationRunner::singleton()->checkRecordAllowed($definition, $context);
+            $writableKeys = $this->readServedWritableKeys($definition, $form, $context);
+            OperationRunner::singleton()->checkRecordAllowed($definition, $context, $writableKeys);
         } catch (ApiException $exception) {
             return false;
         }
         return true;
+    }
+
+    /**
+     * The writable keys of the served form, so the check builds no second form. Null when the check of the operation
+     * would not build the same form: another variant or entry, or a model with its own getApiWritableFields()
+     *
+     * @return string[]|null
+     */
+    private function readServedWritableKeys(OperationDefinition $definition, Form $form, ApiContext $context): ?array
+    {
+        $record = $context->getRecord();
+        $lockedNames = $context->getLockedFieldNames();
+        $entry = ResourceRegistry::singleton()->findForClass($record::class);
+        if ($lockedNames === null
+            || $definition->getVariant() !== $context->getVariant()
+            || $entry?->getClassName() !== $context->getEntry()->getClassName()
+            // False for the method of WritableFieldsExtension, so true only when the model defines its own
+            || method_exists($record, 'getApiWritableFields')
+        ) {
+            return null;
+        }
+        return ServedFormFactory::singleton()->findWritableKeys($form, $lockedNames);
     }
 
     /**
@@ -363,6 +387,8 @@ class ServedSchemaFactory
                 // A field with no such text can give false, where the contract has null
                 $field[$text] = is_string($field[$text] ?? null) || is_array($field[$text] ?? null) ? $field[$text] : null;
             }
+            // The editor options hold URLs, so they are in the state entry only
+            unset($field['attributes']['data-config']);
             $field['attributes'] = $this->stringAttributes($field['attributes'] ?? []);
             $fields[$index] = $field;
         }
@@ -559,8 +585,9 @@ class ServedSchemaFactory
     {
         $literals = [];
         $form->Fields()->recursiveWalk(function ($field) use (&$literals) {
-            // An HTMLReadonlyField casts its value as HTML; a subclass keeps its own value form
-            if ($field instanceof LiteralField || get_class($field) === HTMLReadonlyField::class) {
+            // These fields cast their value as HTML; any other subclass keeps its own value form
+            $htmlClasses = [HTMLReadonlyField::class, HTMLEditorField_Readonly::class];
+            if ($field instanceof LiteralField || in_array(get_class($field), $htmlClasses, true)) {
                 $literals[$field->ID()] = true;
             }
         });

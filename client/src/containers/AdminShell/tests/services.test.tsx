@@ -63,7 +63,7 @@ test('openModal() renders the component with its props in a dialog and resolves 
   let isSettled = false;
   let closed!: Promise<void>;
   act(() => {
-    closed = openModal(Probe, { greeting: 'Hello' });
+    closed = openModal(Probe, { greeting: 'Hello' }, { title: 'Greeting' });
   });
   void closed.then(() => {
     isSettled = true;
@@ -83,7 +83,7 @@ test('Escape closes the modal and resolves its promise', async () => {
   render(<ModalHost />);
   let closed!: Promise<void>;
   act(() => {
-    closed = openModal(Probe, { greeting: 'Hello' });
+    closed = openModal(Probe, { greeting: 'Hello' }, { title: 'Greeting' });
   });
   await screen.findByRole('dialog');
   // user-event sends keyCode 0 and reactstrap closes on keyCode 27, so the key press is fired by hand
@@ -96,7 +96,7 @@ test('Escape closes the modal and resolves its promise', async () => {
 test('openModal() returns a rejected promise when no shell was ever mounted', async () => {
   vi.resetModules();
   const { openModal: freshOpen } = await import('../services');
-  const result = freshOpen(Probe, { greeting: 'Hello' });
+  const result = freshOpen(Probe, { greeting: 'Hello' }, { title: 'Greeting' });
   expect(result).toBeInstanceOf(Promise);
   const error: unknown = await result.then(
     () => null,
@@ -110,8 +110,24 @@ test('openModal() returns a rejected promise when no shell was ever mounted', as
 test('openModal() rejects after the modal host unmounts', async () => {
   const { unmount } = render(<ModalHost />);
   unmount();
-  const result = openModal(Probe, { greeting: 'Hello' });
+  const result = openModal(Probe, { greeting: 'Hello' }, { title: 'Greeting' });
   await expect(result).rejects.toThrow(NO_MODAL_SHELL);
+});
+
+test('openModal() names the dialog by its title, which is its one heading', async () => {
+  render(<ModalHost />);
+  let closed!: Promise<void>;
+  act(() => {
+    closed = openModal(Probe, { greeting: 'Hello' }, { title: 'Say <b>hello</b>' });
+  });
+  const dialog = await screen.findByRole('dialog', { name: 'Say <b>hello</b>' });
+  const headings = within(dialog).getAllByRole('heading');
+  expect(headings).toHaveLength(1);
+  expect(headings[0].textContent).toContain('Say <b>hello</b>');
+  expect(within(dialog).getAllByRole('button', { name: 'Close' })).toHaveLength(1);
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+  await expect(closed).resolves.toBeUndefined();
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 
 test('the booted shell registers both services, reached through the library', async () => {
@@ -127,7 +143,11 @@ test('the booted shell registers both services, reached through the library', as
     await screen.findByText('From an extension');
     let closed!: Promise<void>;
     act(() => {
-      closed = library.openModal(Probe, { greeting: 'Hello from the shell' });
+      closed = library.openModal(
+        Probe,
+        { greeting: 'Hello from the shell' },
+        { title: 'Greeting' },
+      );
     });
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText('Hello from the shell')).toBeTruthy();

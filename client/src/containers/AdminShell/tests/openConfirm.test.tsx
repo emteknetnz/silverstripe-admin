@@ -54,6 +54,13 @@ test('openConfirm() shows the question and answers true only when the confirm bu
   await waitForNoDialog();
 });
 
+test('openConfirm() names its dialog by its title and has one heading', async () => {
+  await ask();
+  const dialog = screen.getByRole('dialog', { name: 'Unpublish page' });
+  expect(within(dialog).getAllByRole('heading')).toHaveLength(1);
+  expect(within(dialog).getAllByRole('button', { name: 'Close' })).toHaveLength(1);
+});
+
 test.each([
   { way: 'the Cancel button', dismiss: () => clickButton('Cancel') },
   { way: 'the close button', dismiss: () => clickButton('Close') },

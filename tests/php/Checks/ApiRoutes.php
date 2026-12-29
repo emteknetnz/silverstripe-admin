@@ -192,8 +192,8 @@ class ApiRoutes
         'editor-external-link' => ['Link' => 'https://example.com'],
         'editor-email-link' => ['Link' => 'someone@example.com'],
         'editor-phone-link' => ['Link' => '+64 21 123'],
-        'editor-internal-link' => ['Description' => 'Conformance'],
-        'editor-anchor-link' => ['Description' => 'Conformance'],
+        'editor-internal-link' => ['PageID' => 1, 'Description' => 'Conformance'],
+        'editor-anchor-link' => ['PageID' => 1, 'Description' => 'Conformance'],
     ];
 
     public static function routes(): array

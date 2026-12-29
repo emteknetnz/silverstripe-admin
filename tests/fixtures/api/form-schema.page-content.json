@@ -172,7 +172,7 @@
                 "id": "Form_ApiForm_pages_1_Content",
                 "type": "text",
                 "schemaType": "HTML",
-                "component": "TextField",
+                "component": "TinyMceHtmlEditorField",
                 "holderId": "Form_ApiForm_pages_1_Content_Holder",
                 "title": "Content",
                 "source": null,
@@ -186,7 +186,7 @@
                   "class": "htmleditor stacked",
                   "rows": "20",
                   "cols": "20",
-                  "data-editor": "textarea"
+                  "data-editor": "tinyMCE"
                 },
                 "autoFocus": false,
                 "data": {
@@ -194,7 +194,8 @@
                   "columns": 20,
                   "maxlength": null
                 },
-                "fieldClass": "SilverStripe\\Forms\\HTMLEditor\\HTMLEditorField"
+                "fieldClass": "SilverStripe\\Forms\\HTMLEditor\\HTMLEditorField",
+                "componentFile": "/_resources/vendor/silverstripe/htmleditor-tinymce/client/dist/esm/fields/HtmlEditorField.js?h=000000000000"
               },
               {
                 "name": "Metadata",
@@ -365,10 +366,36 @@
         "message": null,
         "data": {
           "attributes": {
-            "data-editor": "textarea",
-            "rows": 20
+            "data-editor": "tinyMCE",
+            "data-config": "{\"fix_list_elements\":true,\"formats\":{\"alignleft\":[{\"selector\":\"p,h1,h2,h3,h4,h5,h6,td,th,li\",\"classes\":\"text-left\"},{\"selector\":\"div,ul,ol,table,img,figure\",\"classes\":\"left\"}],\"aligncenter\":[{\"selector\":\"p,h1,h2,h3,h4,h5,h6,td,th,li\",\"classes\":\"text-center\"},{\"selector\":\"div,ul,ol,table,img,figure\",\"classes\":\"center\"}],\"alignright\":[{\"selector\":\"p,h1,h2,h3,h4,h5,h6,td,th,li\",\"classes\":\"text-right\"},{\"selector\":\"div,ul,ol,table,img,figure\",\"classes\":\"right\"}],\"alignjustify\":[{\"selector\":\"p,h1,h2,h3,h4,h5,h6,td,th,li\",\"classes\":\"text-justify\"}]},\"friendly_name\":\"Default CMS\",\"priority\":\"50\",\"browser_spellcheck\":true,\"body_class\":\"typography\",\"statusbar\":true,\"elementpath\":true,\"relative_urls\":true,\"remove_script_host\":true,\"convert_urls\":false,\"menubar\":false,\"branding\":false,\"promotion\":false,\"upload_folder_id\":null,\"link_default_target\":\"_blank\",\"convert_unsafe_embeds\":true,\"valid_elements\":\"@[id|class|style|title],strong\\/b,em\\/i,a[accesskey|class|dir|href|id|name|rel|rev|target|tabindex|title|type],address[class|align],-blockquote[dir|class],br,caption[id|dir|class],-cite[dir|class|id|title],dd[id|class|title|dir],-div[id|dir|class|align|style],dl[id|class|title|dir],dt[id|class|title|dir],-em[class],-h1[id|dir|class|align|style],-h2[id|dir|class|align|style],-h3[id|dir|class|align|style],-h4[id|dir|class|align|style],-h5[id|dir|class|align|style],-h6[id|dir|class|align|style],hr[class],img[id|dir|longdesc|usemap|class|src|border|alt=|title|hspace|vspace|width|height|align|name|data*],-li[class],-ol[class],p[align|class|dir|id|style],-pre[class|align],-span[class|align|style],-strike[class],-strong[class],-sub[class],-sup[class],-table[cellspacing|cellpadding|width|height|class|align|summary|dir|id|style],tbody[id|class|style],td[id|dir|class|colspan|rowspan|width|height|align|valign|scope|style],th[id|dir|class|colspan|rowspan|width|height|align|valign|scope|style],thead[id|class|style],tfoot[id|class|style],-tr[id|dir|class|rowspan|width|height|align|valign|bgcolor|background|bordercolor|style],-u[class],-ul[class],iframe[align|frameborder|height|marginheight|marginwidth|name|scrolling|src|width],object[data|height|type|width],param[name|value],map[class|id|name],area[alt|coords|href|shape|target]\",\"extended_valid_elements\":\"\",\"editorIdentifier\":\"cms\",\"skin\":\"silverstripe\",\"contextmenu\":\"searchreplace | sslink anchor ssmedia ssembed inserttable | cell row column deletetable\",\"use_native_selects\":false,\"height\":\"auto\",\"row_height\":\"400px\",\"document_base_url\":\"<base>\\/\",\"baseURL\":\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/tinymce\",\"external_plugins\":{\"anchor\":\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/tinymce\\/plugins\\/anchor\\/plugin.min.js\",\"table\":\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/tinymce\\/plugins\\/table\\/plugin.min.js\",\"emoticons\":\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/tinymce\\/plugins\\/emoticons\\/plugin.min.js\",\"code\":\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/tinymce\\/plugins\\/code\\/plugin.min.js\",\"image\":\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/tinymce\\/plugins\\/image\\/plugin.min.js\",\"importcss\":\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/tinymce\\/plugins\\/importcss\\/plugin.min.js\",\"lists\":\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/tinymce\\/plugins\\/lists\\/plugin.min.js\",\"autolink\":\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/tinymce\\/plugins\\/autolink\\/plugin.min.js\",\"searchreplace\":\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/tinymce\\/plugins\\/searchreplace\\/plugin.min.js\",\"visualblocks\":\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/tinymce\\/plugins\\/visualblocks\\/plugin.min.js\",\"wordcount\":\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/tinymce\\/plugins\\/wordcount\\/plugin.min.js\",\"help\":\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/tinymce\\/plugins\\/help\\/plugin.min.js\"},\"toolbar\":[\"bold italic underline removeformat | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent\",\"blocks | pastetext | table ssmedia ssembed sslink anchor unlink | code visualblocks\"],\"content_css\":[\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/styles\\/editor.css?m=0\",\"\\/_resources\\/themes\\/startup-theme\\/css\\/editor.css?m=0\"],\"theme_url\":\"\\/_resources\\/vendor\\/silverstripe\\/htmleditor-tinymce\\/client\\/dist\\/tinymce\\/themes\\/silver\\/theme.min.js\",\"image_size_presets\":[{\"width\":600,\"i18n\":\"SilverStripe\\\\TinyMCE\\\\TinyMCEConfig.BEST_FIT\",\"text\":\"Best fit\",\"name\":\"bestfit\",\"default\":true},{\"i18n\":\"SilverStripe\\\\TinyMCE\\\\TinyMCEConfig.ORIGINAL\",\"text\":\"Original\",\"name\":\"originalsize\"}],\"language\":\"en\"}"
           },
-          "editorjs": null
+          "linkMenu": [
+            {
+              "name": "internal",
+              "title": "Page on this site",
+              "form": "editor-internal-link"
+            },
+            {
+              "name": "external",
+              "title": "Link to external URL",
+              "form": "editor-external-link"
+            },
+            {
+              "name": "anchor",
+              "title": "Anchor on a page",
+              "form": "editor-anchor-link"
+            },
+            {
+              "name": "email",
+              "title": "Link to email address",
+              "form": "editor-email-link"
+            },
+            {
+              "name": "phone",
+              "title": "Link to phone number",
+              "form": "editor-phone-link"
+            }
+          ]
         }
       },
       {

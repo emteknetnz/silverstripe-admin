@@ -3,6 +3,7 @@
 namespace SilverStripe\Admin\Tests\Contract;
 
 use InvalidArgumentException;
+use SilverStripe\Control\Director;
 use SilverStripe\Core\Environment;
 use stdClass;
 
@@ -123,6 +124,9 @@ trait ContractAssertions
         if ($key === 'csrfToken' || $key === 'etag') {
             return "<$key>";
         }
+        if ($key === 'data-config') {
+            return $this->normaliseEditorOptions($value);
+        }
         if ($key === 'logoutUrl') {
             return preg_replace('/SecurityID=[^&#]*/', 'SecurityID=<SecurityID>', $value);
         }
@@ -150,5 +154,23 @@ trait ContractAssertions
             );
         }
         return $value;
+    }
+
+    /**
+     * The editor options are a JSON string that holds the site's address and file modification times
+     */
+    private function normaliseEditorOptions(string $json): string
+    {
+        $options = json_decode($json, true);
+        if (!is_array($options)) {
+            return $json;
+        }
+        $base = rtrim(Director::absoluteBaseURL(), '/');
+        array_walk_recursive($options, function (mixed &$option) use ($base) {
+            if (is_string($option)) {
+                $option = preg_replace('/\?m=\d+/', '?m=0', str_replace($base, '<base>', $option));
+            }
+        });
+        return json_encode($options);
     }
 }

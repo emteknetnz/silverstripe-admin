@@ -6,11 +6,9 @@ namespace SilverStripe\Admin\Api\Extensions;
 
 use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\Forms\ServedFormFactory;
-use SilverStripe\Admin\Api\Records\ApiKeyMapper;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Control\Controller;
 use SilverStripe\Core\Extension;
-use SilverStripe\Forms\GridField\GridField;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Security;
@@ -45,14 +43,6 @@ class WritableFieldsExtension extends Extension
         } finally {
             Security::setCurrentUser($previousUser);
         }
-        $map = ApiKeyMapper::singleton()->map($form);
-        $keys = [];
-        foreach ($form->Fields()->getDataFields(true) as $field) {
-            $name = preg_replace('/\[\]$/', '', $field->getName());
-            if (isset($map[$name]) && !$field instanceof GridField && !$field->isReadonly() && !$field->isDisabled()) {
-                $keys[] = $map[$name];
-            }
-        }
-        return $keys;
+        return ServedFormFactory::singleton()->findWritableKeys($form);
     }
 }

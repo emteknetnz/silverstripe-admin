@@ -13,6 +13,7 @@ export type ModalComponentProps = {
   modalClassName?: string;
   size?: string;
   fade?: boolean;
+  backdrop?: boolean | 'static';
   labelledBy?: string;
   trapFocus?: boolean;
   returnFocusAfterClose?: boolean;
@@ -61,6 +62,22 @@ const parseTitle = (title: ModalTitle): string => {
   return '';
 };
 
+type FocusTrap = { trapFocus: (event: FocusEvent) => void };
+
+// Not in the types of reactstrap. Its constructor binds the method of the subclass
+// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- the type is as the source of reactstrap has it
+const { trapFocus } = ReactStrapModal.prototype as unknown as FocusTrap;
+
+/** TinyMCE puts its menus and dialogs on `body`, so the focus trap must leave focus in them */
+class ShellModal extends ReactStrapModal {
+  trapFocus(event: FocusEvent) {
+    if (event.target instanceof Element && event.target.closest('.tox-tinymce-aux')) {
+      return;
+    }
+    trapFocus.call(this, event);
+  }
+}
+
 /**
  * Component to render a modal
  */
@@ -70,7 +87,7 @@ const Modal = ({
   fade = true,
   isOpen = false,
   modalClassName,
-  ModalComponent = ReactStrapModal,
+  ModalComponent = ShellModal,
   ModalHeaderComponent = ReactStrapModalHeader,
   ModalCloseButtonComponent = ModalCloseButton,
   onClosed,
@@ -89,6 +106,8 @@ const Modal = ({
       modalClassName={modalClassName}
       size={size}
       fade={fade}
+      // A stray click outside must not lose what the user typed. Escape still closes it
+      backdrop="static"
       labelledBy={hasTitle && titleText ? titleId : undefined}
       trapFocus
       returnFocusAfterClose

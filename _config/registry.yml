@@ -59,6 +59,9 @@ SilverStripe\Admin\ComponentRegistry:
   SilverStripe\Forms\HTMLReadonlyField:
     component: 'silverstripe/admin:client/dist/esm/fields/HtmlReadonlyField.js'
     exact: true
+  SilverStripe\Forms\HTMLEditor\HTMLEditorField_Readonly:
+    component: 'silverstripe/admin:client/dist/esm/fields/HtmlReadonlyField.js'
+    exact: true
   SilverStripe\Forms\LookupField:
     component: 'silverstripe/admin:client/dist/esm/fields/LookupField.js'
     exact: true

@@ -248,6 +248,21 @@ test('Escape calls onClosed', () => {
   expect(props.onClosed).toHaveBeenCalledTimes(1);
 });
 
+test('a click outside the dialog leaves it open with what the user typed', async () => {
+  const user = userEvent.setup();
+  const props = baseProps();
+  render(
+    <Modal {...props} fade={false}>
+      <input aria-label={contentText} />
+    </Modal>,
+  );
+  const input = screen.getByRole<HTMLInputElement>('textbox', { name: contentText });
+  await user.type(input, 'Typed');
+  await user.dblClick(screen.getByRole('dialog'));
+  expect(props.onClosed).not.toHaveBeenCalled();
+  expect(input.value).toBe('Typed');
+});
+
 test('focus returns to the trigger after the dialog closes', async () => {
   const user = userEvent.setup();
   render(<OpenHarness />);
@@ -267,4 +282,31 @@ test('the dialog is named by its title', () => {
     </Modal>,
   );
   expect(screen.getByRole('dialog', { name: titleText })).toBeTruthy();
+});
+
+test('the focus trap leaves focus in a menu that TinyMCE puts on body, and takes it from elsewhere', () => {
+  stubStrings();
+  render(
+    <Modal {...baseProps()} fade={false}>
+      <button type="button">{contentText}</button>
+    </Modal>,
+  );
+  const addOnBody = (className: string) => {
+    const holder = document.createElement('div');
+    holder.className = className;
+    const button = document.createElement('button');
+    holder.append(button);
+    document.body.append(holder);
+    return button;
+  };
+  const menuItem = addOnBody('tox-tinymce-aux');
+  const elsewhere = addOnBody('elsewhere');
+
+  act(() => menuItem.focus());
+  expect(document.activeElement).toBe(menuItem);
+  act(() => elsewhere.focus());
+  expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true);
+
+  menuItem.parentElement?.remove();
+  elsewhere.parentElement?.remove();
 });

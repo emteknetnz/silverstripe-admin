@@ -6,6 +6,7 @@ namespace SilverStripe\Admin\Api\Forms;
 
 use ReflectionProperty;
 use SilverStripe\Admin\Api\ApiContext;
+use SilverStripe\Admin\Api\Records\ApiKeyMapper;
 use SilverStripe\Admin\Api\Fields\LayoutEntryField;
 use SilverStripe\Admin\Api\Fields\MemberGroupsField;
 use SilverStripe\Admin\Api\Fields\PasswordEntryField;
@@ -60,9 +61,31 @@ class ServedFormFactory
         if ($record->exists() && !$context->canEdit()) {
             $showWhen = $this->readShowWhen($form->Fields());
             $form->makeReadonly();
+            // No field of this form is writable, whatever the read_only list locked
+            $context->setLockedFieldNames([]);
             $this->restoreShowWhen($form->Fields(), $showWhen);
         }
         return $form;
+    }
+
+    /**
+     * The API keys of the model fields of a record's form that are present and writable
+     *
+     * @param string[] $lockedNames Form field names that count as writable although the form serves them locked
+     * @return string[]
+     */
+    public function findWritableKeys(Form $form, array $lockedNames = []): array
+    {
+        $map = ApiKeyMapper::singleton()->map($form);
+        $keys = [];
+        foreach ($form->Fields()->getDataFields(true) as $field) {
+            $name = preg_replace('/\[\]$/', '', $field->getName());
+            $isWritable = in_array($name, $lockedNames, true) || !$field->isReadonly() && !$field->isDisabled();
+            if (isset($map[$name]) && !$field instanceof GridField && $isWritable) {
+                $keys[] = $map[$name];
+            }
+        }
+        return $keys;
     }
 
     /**
@@ -137,11 +160,18 @@ class ServedFormFactory
         $this->prepareUploadFields($fields, $record);
         $record->extend('updateApiFormFields', $fields, $member, $variantName);
         $showWhen = $this->readShowWhen($fields);
+        $lockedNames = [];
         foreach ($context->isReadOnlyListIgnored() ? [] : ($variant['read_only'] ?? []) as $name) {
-            if ($fields->dataFieldByName($name)) {
-                $fields->makeFieldReadonly($name);
+            $field = $fields->dataFieldByName($name);
+            if (!$field) {
+                continue;
             }
+            if (!$field->isReadonly() && !$field->isDisabled()) {
+                $lockedNames[] = $name;
+            }
+            $fields->makeFieldReadonly($name);
         }
+        $context->setLockedFieldNames($lockedNames);
         $this->restoreShowWhen($fields, $showWhen);
         return $fields;
     }

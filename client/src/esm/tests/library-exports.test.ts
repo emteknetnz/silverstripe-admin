@@ -175,3 +175,17 @@ test('the library exports the shell own status badge', () => {
   expect(library).toHaveProperty('StatusBadge');
   expect(Reflect.get(library, 'StatusBadge')).toBe(StatusBadge);
 });
+
+test('the library exports the shell own record-less form and its props type', async () => {
+  const modulePath = '../../containers/AdminShell/RecordlessForm';
+  const loaded: unknown = await import(/* @vite-ignore */ modulePath);
+  expect(typeof Reflect.get(library, 'RecordlessForm')).toBe('function');
+  expect(Reflect.get(library, 'RecordlessForm')).toBe(
+    Reflect.get(Object(loaded), 'RecordlessForm'),
+  );
+  const lines = readExports(path.resolve(import.meta.dirname, '../library.ts'));
+  const typeLines = lines.filter((line) => line.startsWith('type RecordlessFormProps: '));
+  expect(typeLines).toHaveLength(1);
+  expect(typeLines[0]).not.toBe('type RecordlessFormProps: RecordlessFormProps');
+  expect(typeLines[0]).toContain('submitLabel: string');
+}, 60_000);

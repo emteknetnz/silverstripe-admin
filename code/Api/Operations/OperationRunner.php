@@ -26,9 +26,11 @@ class OperationRunner
     /**
      * Runs the can*() method of a record operation and then its declared fields, before anything changes.
      *
+     * @param string[]|null $writableKeys The writable keys of the form of the operation's variant when the caller has
+     * them, else the record is asked
      * @throws ApiException 403, with the field when the record's form does not offer a declared field as writable
      */
-    public function checkRecordAllowed(OperationDefinition $definition, ApiContext $context): void
+    public function checkRecordAllowed(OperationDefinition $definition, ApiContext $context, ?array $writableKeys = null): void
     {
         if (!$this->isAllowed($context->getEntry(), $definition, $context->getRecord(), $context->getMember())) {
             throw $this->createForbidden();
@@ -37,9 +39,9 @@ class OperationRunner
         if (!$declared) {
             return;
         }
-        $writable = $context->getRecord()->getApiWritableFields($context->getMember(), $definition->getVariant(), true);
+        $writableKeys ??= $context->getRecord()->getApiWritableFields($context->getMember(), $definition->getVariant(), true);
         foreach ($declared as $field) {
-            if (!in_array($field, $writable, true)) {
+            if (!in_array($field, $writableKeys, true)) {
                 throw $this->createForbidden($field);
             }
         }

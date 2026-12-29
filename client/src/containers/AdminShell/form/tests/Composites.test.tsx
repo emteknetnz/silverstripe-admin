@@ -130,8 +130,8 @@ test('a CompositeField with no legend takes its title as the legend', async () =
   renderAnswer(buildCompositeAnswer({ title: 'Supplier details', legend: null }));
   const group = await screen.findByRole('group', { name: 'Supplier details' });
   expect(group.tagName).toBe('FIELDSET');
-  expect(within(group).getByRole('textbox', { name: code.title })).toBeTruthy();
-  expect(within(group).getByRole('textbox', { name: supplier.title })).toBeTruthy();
+  expect(await within(group).findByRole('textbox', { name: code.title })).toBeTruthy();
+  expect(await within(group).findByRole('textbox', { name: supplier.title })).toBeTruthy();
 });
 
 test('a CompositeField with neither a legend nor a title renders a plain group with no fieldset', async () => {

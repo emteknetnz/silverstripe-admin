@@ -193,6 +193,7 @@ test('the library exports bootShell and the names other modules import', async (
     'ListGrid',
     'ListTable',
     'ModalCloseButton',
+    'RecordlessForm',
     'RelationGrid',
     'Slot',
     'StatusBadge',

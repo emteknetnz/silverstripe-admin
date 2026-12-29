@@ -54,19 +54,22 @@ class SchemaTest extends ApiTestCase
 
     private string $editorIdentifier = '';
 
+    /**
+     * @var array<string, HTMLEditorConfig>
+     */
+    private array $editorConfigs = [];
+
     protected function setUp(): void
     {
         parent::setUp();
-        // The editor's client/dist is not built here, and each file it names that is missing is a PHP notice.
-        // The default config names the link plugins in that folder, so the fields use a config with no plugin files.
         $this->editorIdentifier = HTMLEditorConfig::get_active_identifier();
+        // The API takes the only registered config, whatever the groups of the user name
+        foreach (array_keys(HTMLEditorConfig::get_available_configs_map()) as $identifier) {
+            $this->editorConfigs[$identifier] = HTMLEditorConfig::get($identifier);
+            HTMLEditorConfig::set_config($identifier);
+        }
         HTMLEditorConfig::set_config('schema-test', TinyMCEConfig::create());
         HTMLEditorConfig::set_active_identifier('schema-test');
-        Config::modify()->set(
-            TinyMCEConfig::class,
-            'base_dir',
-            'silverstripe/htmleditor-tinymce:tests/php/TinyMCECombinedGeneratorTest/tinymce'
-        );
         Config::modify()->set(TinyMCEConfig::class, 'editor_css', []);
         Config::modify()->set(OperationRegistry::class, 'operations', []);
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
@@ -88,6 +91,10 @@ class SchemaTest extends ApiTestCase
 
     protected function tearDown(): void
     {
+        HTMLEditorConfig::set_config('schema-test');
+        foreach ($this->editorConfigs as $identifier => $config) {
+            HTMLEditorConfig::set_config($identifier, $config);
+        }
         HTMLEditorConfig::set_active_identifier($this->editorIdentifier);
         parent::tearDown();
     }
@@ -613,19 +620,23 @@ class SchemaTest extends ApiTestCase
             'Intro' => 'LiteralField',
         ];
         $base = Director::baseURL() . '_resources/vendor/silverstripe/admin/client/dist/esm/fields/';
+        $files = array_map(fn (string $class) => $base . $class . '.js', $expected);
+        // The HTML editor's component is the file of its own module
+        $files['Body'] = Director::baseURL()
+            . '_resources/vendor/silverstripe/htmleditor-tinymce/client/dist/esm/fields/HtmlEditorField.js';
         $fields = $this->walkFields($answer['schema']['fields']);
         $this->assertNotEmpty($fields);
         foreach ($fields as $field) {
-            if (array_key_exists('children', $field) || !isset($expected[$field['name']])) {
+            if (array_key_exists('children', $field) || !isset($files[$field['name']])) {
                 $this->assertArrayNotHasKey('componentFile', $field);
                 continue;
             }
-            $pattern = '#^' . preg_quote($base . $expected[$field['name']] . '.js', '#') . '(\?h=[0-9a-f]{12})?$#';
+            $pattern = '#^' . preg_quote($files[$field['name']], '#') . '(\?h=[0-9a-f]{12})?$#';
             $this->assertMatchesRegularExpression($pattern, $field['componentFile'] ?? '');
         }
         $named = array_column($this->leafFields($answer), 'name');
-        $named = array_values(array_intersect($named, array_keys($expected)));
-        $this->assertEqualsCanonicalizing(array_keys($expected), $named);
+        $named = array_values(array_intersect($named, array_keys($files)));
+        $this->assertEqualsCanonicalizing(array_keys($files), $named);
     }
 
     public static function provideEachFieldHasItsFormFieldClass(): array

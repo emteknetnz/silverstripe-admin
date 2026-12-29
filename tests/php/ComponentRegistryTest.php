@@ -19,11 +19,13 @@ use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryComponentField;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryDropdownField;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryField;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryGrandChild;
+use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryHtmlReadonlyField;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryParent;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryRow;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistrySubField;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryTab;
 use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryTabSet;
+use SilverStripe\Admin\Tests\ComponentRegistryTest\RegistryTextareaField;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\SapphireTest;
@@ -46,7 +48,6 @@ use SilverStripe\Forms\TimeField;
 use SilverStripe\Forms\TimeField_Readonly;
 use SilverStripe\Forms\EmailField;
 use SilverStripe\Forms\GroupedDropdownField;
-use SilverStripe\Forms\HTMLEditor\HTMLEditorField;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorField_Readonly;
 use SilverStripe\Forms\HTMLReadonlyField;
 use SilverStripe\Forms\HeaderField;
@@ -444,7 +445,7 @@ class ComponentRegistryTest extends SapphireTest
             'TextareaField' => [
                 'class' => TextareaField::class,
                 'shortName' => 'TextareaField',
-                'subclass' => HTMLEditorField::class,
+                'subclass' => RegistryTextareaField::class,
             ],
             'CheckboxField' => ['class' => CheckboxField::class, 'shortName' => 'CheckboxField', 'subclass' => null],
             'DropdownField' => [
@@ -496,7 +497,12 @@ class ComponentRegistryTest extends SapphireTest
             'HTMLReadonlyField' => [
                 'class' => HTMLReadonlyField::class,
                 'shortName' => 'HtmlReadonlyField',
-                'subclass' => HTMLEditorField_Readonly::class,
+                'subclass' => RegistryHtmlReadonlyField::class,
+            ],
+            'HTMLEditorField_Readonly' => [
+                'class' => HTMLEditorField_Readonly::class,
+                'shortName' => 'HtmlReadonlyField',
+                'subclass' => null,
             ],
         ];
     }

@@ -46,6 +46,8 @@ const LeafHolder = ({
   onBlur: () => void;
   error: string | null;
 }) => {
+  // The state entry carries what the schema may not, such as editor options that hold URLs
+  const data = { ...field.data, ...entry?.data };
   if (field.component && NO_HOLDER.includes(field.component)) {
     return (
       <FieldComponent
@@ -53,6 +55,7 @@ const LeafHolder = ({
         importer={importer}
         record={record}
         source={entry?.source}
+        data={data}
         value={value}
         onChange={onChange}
         onBlur={onBlur}
@@ -77,6 +80,7 @@ const LeafHolder = ({
             importer={importer}
             record={record}
             source={entry?.source}
+            data={data}
             value={value}
             onChange={onChange}
             onBlur={onBlur}

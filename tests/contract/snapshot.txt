@@ -25,6 +25,8 @@ ModalCloseButton: ({ onClosed, classNames }: ModalCloseButtonProps) => Element
 type MovePosition: "before" | "after" | "inside"
 type RecordActionTools: { save: () => Promise<boolean>; refreshRecord: () => Promise<void>; reload: () => Promise<void>; discardChanges: () => void; run: (name: string, work: () => Promise<void>) => Promise<void>; isBusy: (name: string) => boolean; }
 type RecordActionsProps: { record: ApiRecord; extensions: readonly Extension[]; tools: RecordActionTools; }
+RecordlessForm: ({ name, context, ...props }: RecordlessFormProps) => Element
+type RecordlessFormProps: { name: string; context?: Record<string, string> | undefined; values?: Record<string, unknown> | undefined; fieldData?: Record<string, Record<string, unknown>> | undefined; submitLabel: string; onSubmit: (values: Record<string, unknown>) => void; onCancel: () => void; }
 RelationGrid: ({ data, readOnly }: FieldProps) => Element
 type RowAction: { name: string; label: string; onClick: () => void | Promise<false | void>; disabled?: boolean | undefined; }
 Slot: ({ urls, slotProps, importer }: SlotProps) => Element
@@ -41,8 +43,8 @@ callApi: <T>(method: string, url: string, options?: CallApiOptions) => Promise<T
 getApiUrl: () => string
 inject: (s: string, map: Record<string, string | number>) => string
 keepPreviousData: <T>(previousData: T | undefined) => T | undefined
-openConfirm: (options: ConfirmOptions) => Promise<boolean>
-openModal: <P extends object>(Component: ComponentType<P & { onClose: () => void; }>, props: P) => Promise<void>
+openConfirm: ({ title, ...options }: ConfirmOptions) => Promise<boolean>
+openModal: <P extends object>(Component: ComponentType<P & { onClose: () => void; }>, props: P, options: { title: string; }) => Promise<void>
 sprintf: (s: string, ...params: (string | number)[]) => string
 toast: (message: string) => void
 useApiRoot: () => ApiRoot

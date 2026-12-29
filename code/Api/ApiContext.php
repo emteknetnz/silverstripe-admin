@@ -15,6 +15,9 @@ class ApiContext
 {
     use Injectable;
 
+    /** @var string[]|null */
+    private ?array $lockedFieldNames = null;
+
     public function __construct(
         private Member $member,
         private ServedClass $entry,
@@ -60,6 +63,26 @@ class ApiContext
     public function isReadOnlyListIgnored(): bool
     {
         return $this->isReadOnlyListIgnored;
+    }
+
+    /**
+     * Names of the writable form fields that the read_only list of the variant locked in the last build of the form.
+     * Null when no form was built for this context
+     *
+     * @return string[]|null
+     */
+    public function getLockedFieldNames(): ?array
+    {
+        return $this->lockedFieldNames;
+    }
+
+    /**
+     * @param string[] $names
+     */
+    public function setLockedFieldNames(array $names): static
+    {
+        $this->lockedFieldNames = $names;
+        return $this;
     }
 
     public function canEdit(): bool

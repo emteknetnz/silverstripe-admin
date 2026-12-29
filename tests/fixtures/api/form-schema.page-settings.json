@@ -585,6 +585,11 @@
             "disabled": false
           },
           {
+            "value": "SilverStripe\\Admin\\Tests\\Api\\SchemaFormBuildTest\\OwnKeysPage",
+            "title": "Own Keys Page",
+            "disabled": false
+          },
+          {
             "value": "SilverStripe\\CMS\\Tests\\Api\\PageAccessTest\\OwnRulePage",
             "title": "Own Rule Page",
             "disabled": false

@@ -1,0 +1,133 @@
+{
+  "schema": {
+    "name": "ApiForm_forms_editor-internal-link",
+    "id": "Form_ApiForm_forms_editor-internal-link",
+    "action": "/admin/api/admin/forms/editor-internal-link:validate",
+    "method": "POST",
+    "attributes": {
+      "id": "Form_ApiForm_forms_editor-internal-link",
+      "action": "/admin/api/admin/forms/editor-internal-link:validate",
+      "method": "POST",
+      "enctype": "application/x-www-form-urlencoded",
+      "class": "form--no-dividers"
+    },
+    "data": {},
+    "fields": [
+      {
+        "name": "PageID",
+        "id": "Form_ApiForm_forms_editor-internal-link_PageID",
+        "type": "text",
+        "schemaType": "SingleSelect",
+        "component": "ApiTreePicker",
+        "holderId": "Form_ApiForm_forms_editor-internal-link_PageID_Holder",
+        "title": "Select a page",
+        "source": null,
+        "extraClass": "treedropdown single searchable",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "treedropdown single searchable"
+        },
+        "autoFocus": false,
+        "data": {
+          "showSearch": true,
+          "treeBaseId": 0,
+          "emptyString": "(Search or choose Page)",
+          "hasEmptyDefault": true,
+          "multiple": false,
+          "picker": {
+            "kind": "tree",
+            "multiple": false,
+            "list": "/admin/api/cms/pages",
+            "selected": []
+          }
+        },
+        "fieldClass": "SilverStripe\\Forms\\TreeDropdownField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/ApiTreePicker.js?h=000000000000"
+      },
+      {
+        "name": "Description",
+        "id": "Form_ApiForm_forms_editor-internal-link_Description",
+        "type": "text",
+        "schemaType": "Text",
+        "component": null,
+        "holderId": "Form_ApiForm_forms_editor-internal-link_Description_Holder",
+        "title": "Link description",
+        "source": null,
+        "extraClass": "text",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "text"
+        },
+        "autoFocus": false,
+        "data": {
+          "maxlength": null
+        },
+        "fieldClass": "SilverStripe\\Forms\\TextField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+      },
+      {
+        "name": "TargetBlank",
+        "id": "Form_ApiForm_forms_editor-internal-link_TargetBlank",
+        "type": "text",
+        "schemaType": "Boolean",
+        "component": null,
+        "holderId": "Form_ApiForm_forms_editor-internal-link_TargetBlank_Holder",
+        "title": "Open in new window/tab",
+        "source": null,
+        "extraClass": "checkbox",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "checkbox"
+        },
+        "autoFocus": false,
+        "data": {},
+        "fieldClass": "SilverStripe\\Forms\\CheckboxField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/CheckboxField.js?h=000000000000"
+      }
+    ],
+    "actions": []
+  },
+  "state": {
+    "id": "Form_ApiForm_forms_editor-internal-link",
+    "fields": [
+      {
+        "name": "PageID",
+        "id": "Form_ApiForm_forms_editor-internal-link_PageID",
+        "value": 0,
+        "message": null,
+        "data": {
+          "cacheKey": null,
+          "showSelectedPath": false
+        }
+      },
+      {
+        "name": "Description",
+        "id": "Form_ApiForm_forms_editor-internal-link_Description",
+        "value": "",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "TargetBlank",
+        "id": "Form_ApiForm_forms_editor-internal-link_TargetBlank",
+        "value": 0,
+        "message": null,
+        "data": {}
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  }
+}
