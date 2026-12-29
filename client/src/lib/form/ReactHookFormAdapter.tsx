@@ -131,6 +131,18 @@ export const ReactHookFormAdapter = ({
     methods.reset(baseline.current, { keepDirtyValues: true, keepErrors: true });
   };
 
+  const markSaved = (values: FormValues) => {
+    const written = Object.entries(mapKeys(values, encodeName)).filter(
+      ([name]) => name in baseline.current,
+    );
+    if (written.length === 0) {
+      return;
+    }
+    baseline.current = { ...baseline.current, ...Object.fromEntries(written) };
+    // RHF works the dirty fields out again, against the new saved values
+    methods.reset(baseline.current, { keepValues: true, keepErrors: true });
+  };
+
   const removeFields = (names: string[]) => {
     const encoded = names.map(encodeName).filter((name) => name in baseline.current);
     if (encoded.length === 0) {
@@ -153,10 +165,13 @@ export const ReactHookFormAdapter = ({
     setErrors([]);
     setIsSubmitting(true);
     try {
-      const result = await onSubmit({
-        values: mapKeys(methods.getValues(), decodeName),
-        dirtyNames: selectDirtyNames(methods.formState.dirtyFields),
-      });
+      const result = await onSubmit(
+        {
+          values: mapKeys(methods.getValues(), decodeName),
+          dirtyNames: selectDirtyNames(methods.formState.dirtyFields),
+        },
+        markSaved,
+      );
       setErrors((result && result.errors) || []);
     } finally {
       setIsSubmitting(false);

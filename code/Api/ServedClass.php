@@ -30,6 +30,7 @@ class ServedClass
      *     permission?: string|string[],
      *     owner?: string,
      *     context_only?: bool,
+     *     deletable?: bool,
      *     singleton?: bool,
      *     record_method?: string,
      *     list_fields?: string[],
@@ -151,6 +152,14 @@ class ServedClass
     public function isContextOnly(): bool
     {
         return (bool) ($this->config['context_only'] ?? false);
+    }
+
+    /**
+     * Whether a client may delete the records of the entry. An operation that asks canDelete() does not depend on it.
+     */
+    public function isDeletable(): bool
+    {
+        return (bool) ($this->config['deletable'] ?? true);
     }
 
     public function isSingleton(): bool

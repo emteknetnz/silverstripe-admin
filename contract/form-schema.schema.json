@@ -109,7 +109,10 @@
         "attributes": { "type": "object" },
         "data": {
           "type": "object",
-          "properties": { "helper": { "$ref": "#/$defs/helper" } }
+          "properties": {
+            "helper": { "$ref": "#/$defs/helper" },
+            "showWhen": { "$ref": "#/$defs/showWhen" }
+          }
         },
         "titleTip": { "$ref": "#/$defs/titleTip" },
         "children": {
@@ -157,6 +160,16 @@
         "attributes",
         "data"
       ],
+      "additionalProperties": false
+    },
+    "showWhen": {
+      "title": "ShowWhen",
+      "type": "object",
+      "properties": {
+        "field": { "type": "string" },
+        "values": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["field", "values"],
       "additionalProperties": false
     },
     "relationColumn": {

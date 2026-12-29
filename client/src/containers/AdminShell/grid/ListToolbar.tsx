@@ -61,6 +61,12 @@ export type ListSearchProps = {
 
 export const ListSearch = ({ q, onSearch, hasPlaceholder = false }: ListSearchProps) => {
   const [text, setText] = useState(q);
+  // Not a `key` on the form, which would drop the focus of a search from this box
+  const [shownQ, setShownQ] = useState(q);
+  if (shownQ !== q) {
+    setShownQ(q);
+    setText(q);
+  }
 
   const submitSearch = (event: FormEvent) => {
     event.preventDefault();
@@ -86,7 +92,8 @@ export const ListSearch = ({ q, onSearch, hasPlaceholder = false }: ListSearchPr
 export type ListToolbarProps = ListSearchProps &
   MarkerList & {
     canCreate: boolean;
-    addPath: string;
+    /** `null` shows no add link */
+    addPath: string | null;
     /** The items of `updateListToolbar`, after the search form and Add */
     items: ListToolbarItem[];
     context: ListContext;
@@ -104,7 +111,7 @@ export const ListToolbar = ({
 }: ListToolbarProps) => (
   <div className="list-screen__toolbar">
     <ListSearch q={q} onSearch={onSearch} />
-    {canCreate && (
+    {canCreate && addPath !== null && (
       <Link className="list-screen__add btn btn-primary" to={addPath}>
         {_t('Admin.LIST_ADD', 'Add')}
       </Link>

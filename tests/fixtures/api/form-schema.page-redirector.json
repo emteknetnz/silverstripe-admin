@@ -1,0 +1,488 @@
+{
+  "schema": {
+    "name": "ApiForm_pages_1",
+    "id": "Form_ApiForm_pages_1",
+    "action": "/admin/api/cms/pages/1",
+    "method": "POST",
+    "attributes": {
+      "id": "Form_ApiForm_pages_1",
+      "action": "/admin/api/cms/pages/1",
+      "method": "POST",
+      "enctype": "application/x-www-form-urlencoded",
+      "class": ""
+    },
+    "data": {},
+    "fields": [
+      {
+        "name": "Root",
+        "id": "Root",
+        "type": "text",
+        "schemaType": "Structural",
+        "component": "Tabs",
+        "holderId": "Form_ApiForm_pages_1_Root_Holder",
+        "title": "Root",
+        "source": null,
+        "extraClass": "field CompositeField tabset",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "field CompositeField tabset"
+        },
+        "autoFocus": false,
+        "data": {
+          "tag": "div",
+          "legend": null,
+          "inherited": {
+            "data": {
+              "fieldholder": "small"
+            }
+          }
+        },
+        "children": [
+          {
+            "name": "Main",
+            "id": "Root_Main",
+            "type": "text",
+            "schemaType": "Structural",
+            "component": "TabItem",
+            "holderId": "Form_ApiForm_pages_1_Main_Holder",
+            "title": "Main content",
+            "source": null,
+            "extraClass": "",
+            "description": null,
+            "rightTitle": null,
+            "leftTitle": null,
+            "readOnly": false,
+            "disabled": false,
+            "attributes": {
+              "class": "tab "
+            },
+            "autoFocus": false,
+            "data": {
+              "tag": "div",
+              "legend": null,
+              "inherited": {
+                "data": {
+                  "fieldholder": "small"
+                }
+              }
+            },
+            "children": [
+              {
+                "name": "Title",
+                "id": "Form_ApiForm_pages_1_Title",
+                "type": "text",
+                "schemaType": "Text",
+                "component": null,
+                "holderId": "Form_ApiForm_pages_1_Title_Holder",
+                "title": "Page name",
+                "source": null,
+                "extraClass": "text",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "text",
+                  "maxLength": "255",
+                  "size": "30"
+                },
+                "autoFocus": false,
+                "data": {
+                  "maxlength": 255
+                },
+                "fieldClass": "SilverStripe\\Forms\\TextField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+              },
+              {
+                "name": "URLSegment",
+                "id": "Form_ApiForm_pages_1_URLSegment",
+                "type": "text",
+                "schemaType": "Text",
+                "component": null,
+                "holderId": "Form_ApiForm_pages_1_URLSegment_Holder",
+                "title": "URL segment",
+                "source": null,
+                "extraClass": "text urlsegment ",
+                "description": "Special characters are automatically converted or removed.",
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "text urlsegment ",
+                  "data-prefix": "http://localhost/",
+                  "data-suffix": "?stage=Stage",
+                  "data-default-url": "new-redirector-page"
+                },
+                "autoFocus": false,
+                "data": {
+                  "maxlength": null,
+                  "helper": {
+                    "kind": "url-segment",
+                    "resource": "cms/pages",
+                    "operation": "suggest-url-segment",
+                    "parent": 0,
+                    "id": 1
+                  },
+                  "segment": {
+                    "prefix": "http://localhost/",
+                    "suffix": "?stage=Stage",
+                    "defaultUrl": "new-redirector-page",
+                    "isPublished": true,
+                    "isHomePage": false
+                  }
+                },
+                "fieldClass": "SilverStripe\\CMS\\Forms\\SiteTreeURLSegmentField",
+                "componentFile": "/_resources/vendor/silverstripe/cms/client/dist/esm/fields/SiteTreeURLSegmentField.js?h=000000000000"
+              },
+              {
+                "name": "MenuTitle",
+                "id": "Form_ApiForm_pages_1_MenuTitle",
+                "type": "text",
+                "schemaType": "Text",
+                "component": null,
+                "holderId": "Form_ApiForm_pages_1_MenuTitle_Holder",
+                "title": "Navigation label",
+                "source": null,
+                "extraClass": "text",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "text",
+                  "maxLength": "100",
+                  "size": "30"
+                },
+                "autoFocus": false,
+                "data": {
+                  "maxlength": 100
+                },
+                "fieldClass": "SilverStripe\\Forms\\TextField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+              },
+              {
+                "name": "RedirectorDescHeader",
+                "id": "Form_ApiForm_pages_1_RedirectorDescHeader",
+                "type": "text",
+                "schemaType": "Structural",
+                "component": "HeaderField",
+                "holderId": "Form_ApiForm_pages_1_RedirectorDescHeader_Holder",
+                "title": "This page will redirect users to another page",
+                "source": null,
+                "extraClass": "",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": ""
+                },
+                "autoFocus": false,
+                "data": {
+                  "headingLevel": 2
+                },
+                "fieldClass": "SilverStripe\\Forms\\HeaderField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/HeaderField.js?h=000000000000"
+              },
+              {
+                "name": "RedirectionType",
+                "id": "Form_ApiForm_pages_1_RedirectionType",
+                "type": "text",
+                "schemaType": "SingleSelect",
+                "component": "OptionsetField",
+                "holderId": "Form_ApiForm_pages_1_RedirectionType_Holder",
+                "title": "Redirection type",
+                "source": null,
+                "extraClass": "optionset",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "optionset",
+                  "role": "listbox"
+                },
+                "autoFocus": false,
+                "data": {
+                  "hasEmptyDefault": false,
+                  "emptyString": null
+                },
+                "fieldClass": "SilverStripe\\Forms\\OptionsetField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/OptionsetField.js?h=000000000000"
+              },
+              {
+                "name": "ExternalURL",
+                "id": "Form_ApiForm_pages_1_ExternalURL",
+                "type": "text",
+                "schemaType": "Text",
+                "component": null,
+                "holderId": "Form_ApiForm_pages_1_ExternalURL_Holder",
+                "title": "External URL",
+                "source": null,
+                "extraClass": "text url",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "text url"
+                },
+                "autoFocus": false,
+                "data": {
+                  "maxlength": null,
+                  "showWhen": {
+                    "field": "RedirectionType",
+                    "values": [
+                      "External"
+                    ]
+                  }
+                },
+                "fieldClass": "SilverStripe\\Forms\\UrlField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/UrlField.js?h=000000000000"
+              },
+              {
+                "name": "LinkToID",
+                "id": "Form_ApiForm_pages_1_LinkToID",
+                "type": "text",
+                "schemaType": "SingleSelect",
+                "component": "ApiTreePicker",
+                "holderId": "Form_ApiForm_pages_1_LinkToID_Holder",
+                "title": "Link to",
+                "source": null,
+                "extraClass": "treedropdown single searchable",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "treedropdown single searchable"
+                },
+                "autoFocus": false,
+                "data": {
+                  "showSearch": true,
+                  "treeBaseId": 0,
+                  "emptyString": "(Search or choose Page)",
+                  "hasEmptyDefault": false,
+                  "multiple": false,
+                  "showWhen": {
+                    "field": "RedirectionType",
+                    "values": [
+                      "Internal"
+                    ]
+                  },
+                  "picker": {
+                    "kind": "tree",
+                    "multiple": false,
+                    "list": "/admin/api/cms/pages",
+                    "selected": []
+                  }
+                },
+                "fieldClass": "SilverStripe\\Forms\\TreeDropdownField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/ApiTreePicker.js?h=000000000000"
+              },
+              {
+                "name": "LinkToFileID",
+                "id": "Form_ApiForm_pages_1_LinkToFile",
+                "type": "file",
+                "schemaType": "Custom",
+                "component": "ApiUploadPicker",
+                "holderId": "Form_ApiForm_pages_1_LinkToFile_Holder",
+                "title": "Link to file",
+                "source": null,
+                "extraClass": "entwine-uploadfield uploadfield",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "entwine-uploadfield uploadfield"
+                },
+                "autoFocus": false,
+                "data": {
+                  "maxFilesize": 0,
+                  "maxFiles": 1,
+                  "maxParallelUploads": 2,
+                  "multi": false,
+                  "parentid": 0,
+                  "canUpload": true,
+                  "canAttach": true,
+                  "showWhen": {
+                    "field": "RedirectionType",
+                    "values": [
+                      "File"
+                    ]
+                  },
+                  "picker": {
+                    "kind": "upload",
+                    "multiple": false,
+                    "list": "/admin/api/assets/files",
+                    "selected": []
+                  }
+                },
+                "fieldClass": "SilverStripe\\AssetAdmin\\Forms\\UploadField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/ApiUploadPicker.js?h=000000000000"
+              }
+            ],
+            "fieldClass": "SilverStripe\\Forms\\Tab"
+          }
+        ],
+        "fieldClass": "SilverStripe\\Forms\\TabSet"
+      },
+      {
+        "name": "LiveLink",
+        "id": "Form_ApiForm_pages_1_LiveLink",
+        "type": "hidden",
+        "schemaType": "Hidden",
+        "component": null,
+        "holderId": "Form_ApiForm_pages_1_LiveLink_Holder",
+        "title": "Live link",
+        "source": null,
+        "extraClass": "hidden",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "hidden"
+        },
+        "autoFocus": false,
+        "data": {},
+        "fieldClass": "SilverStripe\\Forms\\HiddenField"
+      }
+    ],
+    "actions": []
+  },
+  "state": {
+    "id": "Form_ApiForm_pages_1",
+    "fields": [
+      {
+        "name": "Root",
+        "id": "Root",
+        "value": null,
+        "message": null,
+        "data": {},
+        "hideNav": false
+      },
+      {
+        "name": "Main",
+        "id": "Root_Main",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Title",
+        "id": "Form_ApiForm_pages_1_Title",
+        "value": "Old address",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "URLSegment",
+        "id": "Form_ApiForm_pages_1_URLSegment",
+        "value": "old-address",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "MenuTitle",
+        "id": "Form_ApiForm_pages_1_MenuTitle",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "RedirectorDescHeader",
+        "id": "Form_ApiForm_pages_1_RedirectorDescHeader",
+        "value": null,
+        "message": null,
+        "data": {
+          "title": "This page will redirect users to another page"
+        }
+      },
+      {
+        "name": "RedirectionType",
+        "id": "Form_ApiForm_pages_1_RedirectionType",
+        "value": "External",
+        "message": null,
+        "data": {},
+        "source": [
+          {
+            "value": "Internal",
+            "title": "A page on your website",
+            "disabled": false
+          },
+          {
+            "value": "External",
+            "title": "Another website",
+            "disabled": false
+          },
+          {
+            "value": "File",
+            "title": "A file on your website",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "name": "ExternalURL",
+        "id": "Form_ApiForm_pages_1_ExternalURL",
+        "value": "https://example.com/",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "LinkToID",
+        "id": "Form_ApiForm_pages_1_LinkToID",
+        "value": 0,
+        "message": null,
+        "data": {
+          "cacheKey": "2000-01-01 00:00:00",
+          "showSelectedPath": false
+        }
+      },
+      {
+        "name": "LinkToFileID",
+        "id": "Form_ApiForm_pages_1_LinkToFile",
+        "value": 0,
+        "message": null,
+        "data": {
+          "files": []
+        }
+      },
+      {
+        "name": "LiveLink",
+        "id": "Form_ApiForm_pages_1_LiveLink",
+        "value": "https://example.com/?stage=Live",
+        "message": null,
+        "data": {}
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  },
+  "etag": "<etag>",
+  "meta": {
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    }
+  }
+}

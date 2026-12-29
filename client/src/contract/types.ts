@@ -140,6 +140,13 @@ export interface Meta {
       from: string;
     };
   };
+  typeTitle?: string;
+  page?: {
+    lastEdited: string;
+    lastPublished: string | null;
+    liveVersion: number | null;
+    previewUrl: string;
+  };
   thumbnail?: string;
   locale?: {
     code: string;
@@ -258,6 +265,7 @@ export interface FormField {
   };
   data: {
     helper?: Helper;
+    showWhen?: ShowWhen;
     [k: string]: unknown;
   };
   titleTip?: TitleTip;
@@ -270,6 +278,11 @@ export interface Helper {
   resource?: string;
   id?: string | number;
   parent?: string | number;
+}
+
+export interface ShowWhen {
+  field: string;
+  values: string[];
 }
 
 export interface TitleTip {
@@ -523,6 +536,7 @@ export interface TreeNode {
   ParentID: number;
   Sort: number;
   ShowInMenus: boolean;
+  LastEdited: string;
   meta: Meta & {
     can: {
       [k: string]: unknown;

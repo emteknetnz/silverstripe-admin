@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "className": "Page",
+      "title": "Page",
+      "description": "Generic content page"
+    },
+    {
+      "className": "SilverStripe\\ErrorPage\\ErrorPage",
+      "title": "Error Page",
+      "description": "Custom content for different error cases (e.g. \"Page not found\")"
+    },
+    {
+      "className": "SilverStripe\\CMS\\Model\\RedirectorPage",
+      "title": "Redirector Page",
+      "description": "Redirects requests to another location"
+    },
+    {
+      "className": "SilverStripe\\CMS\\Model\\VirtualPage",
+      "title": "Virtual Page",
+      "description": "Displays the content of another page"
+    }
+  ],
+  "total": 4
+}

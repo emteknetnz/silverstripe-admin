@@ -28,6 +28,7 @@ const ApiTreePicker = ({
   readOnly,
   disabled,
   describedBy,
+  message,
 }: FieldProps) => {
   const { list, selected, isMultiple } = readPicker(data);
   // Only the choices made here: `selected` changes when the schema is read again
@@ -77,6 +78,8 @@ const ApiTreePicker = ({
     <div className="tree-picker" onKeyDown={handleKeyDown} onKeyUp={handleKeyUp}>
       <div className="tree-picker__control">
         <span>{shown || emptyText}</span>
+        {/* The save bar focuses the first [aria-invalid="true"] after a failed save */}
+        {/* eslint-disable-next-line jsx-a11y/role-supports-aria-props */}
         <button
           type="button"
           ref={buttonRef}
@@ -88,6 +91,7 @@ const ApiTreePicker = ({
           })}
           aria-expanded={isShown}
           aria-describedby={describedBy}
+          aria-invalid={message !== null}
           onClick={() => (isOpen ? close() : setIsOpen(true))}
         >
           {_t('Admin.TREE_PICKER_CHOOSE', 'Choose')}

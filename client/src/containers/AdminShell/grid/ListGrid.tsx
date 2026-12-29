@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ApiRoot, LightItem } from '../../../contract/types';
@@ -6,7 +6,7 @@ import { callApi } from '../../../lib/api/api';
 import { _t, inject } from '../../../lib/i18n';
 import { toErrorMessages, toRowLabel } from './listText';
 import { ListGridRowActions, type RowAction } from './ListGridRowActions';
-import { ListBulkActions, useListPoints, useSelection } from './ListBulk';
+import { ListBulkActions, useListPoints, useSelection, type ListBulkAction } from './ListBulk';
 import { useListContext } from './ListContext';
 import { ListTable, toCellText, type Column } from './ListTable';
 import { useList, useUrlListState } from './useList';
@@ -25,9 +25,28 @@ export type ListGridProps = {
   resource: string;
   /** The API root's resource entry of the list, which holds the list's extensions */
   list: ApiRoot['modules'][string]['resources'][string];
+  /** The list filters of every read, the export and the print */
+  filter?: Record<string, string>;
+  /** The core list that `updateBulkActions` receives */
+  bulkActions?: ListBulkAction[];
+  /** Where "Add" goes, `<editPath>/new` when not given; `null` shows no add link */
+  addPath?: string | null;
+  /** The content of one cell; `undefined` keeps the grid's own */
+  renderCell?: (item: LightItem, column: Column, index: number) => ReactNode | undefined;
 };
 
-export const ListGrid = ({ title, listUrl, columns, editPath, resource, list }: ListGridProps) => {
+export const ListGrid = ({
+  title,
+  listUrl,
+  columns,
+  editPath,
+  resource,
+  list,
+  filter,
+  bulkActions: coreBulkActions = [],
+  addPath = `${editPath}/new`,
+  renderCell: renderHostCell,
+}: ListGridProps) => {
   const { search: listSearch } = useLocation();
   const state = useUrlListState();
   const { offset, sort, q, setState } = state;
@@ -39,15 +58,17 @@ export const ListGrid = ({ title, listUrl, columns, editPath, resource, list }: 
   const pendingFocus = useRef<string | null>(null);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const { data, error } = useList({ listUrl, state, pageSize: PAGE_SIZE });
-  const exportPrint = useListExportPrint({ listUrl, title, columns, sort, q });
-  const selection = useSelection(data?.items ?? []);
+  const { data, error } = useList({ listUrl, state, pageSize: PAGE_SIZE, filter });
+  const exportPrint = useListExportPrint({ listUrl, title, columns, sort, q, filter });
+  const filterParams = new URLSearchParams(filter);
+  filterParams.sort();
+  const selection = useSelection(data?.items ?? [], filterParams.toString());
   const context = useListContext(listUrl, { q, sort }, selection);
   const { toolbarItems, bulkActions, rowStart, afterRows } = useListPoints(
     list.extensions,
     list,
     context,
-    [],
+    coreBulkActions,
     exportPrint.items,
   );
 
@@ -132,17 +153,19 @@ export const ListGrid = ({ title, listUrl, columns, editPath, resource, list }: 
     return actions;
   };
 
-  const renderCell = useCallback(
-    (item: LightItem, column: Column, index: number) =>
-      index === 0 ? (
-        <Link to={`${editPath}/${item.ID}`} state={{ listSearch }}>
-          {toCellText(item[column.name])}
-        </Link>
-      ) : (
-        toCellText(item[column.name])
-      ),
-    [editPath, listSearch],
-  );
+  const renderCell = (item: LightItem, column: Column, index: number) => {
+    const custom = renderHostCell?.(item, column, index);
+    if (custom !== undefined) {
+      return custom;
+    }
+    return index === 0 ? (
+      <Link to={`${editPath}/${item.ID}`} state={{ listSearch }}>
+        {toCellText(item[column.name])}
+      </Link>
+    ) : (
+      toCellText(item[column.name])
+    );
+  };
 
   const alertMessages = [...deleteErrors, ...exportPrint.errors];
   const statusElement = (
@@ -184,7 +207,7 @@ export const ListGrid = ({ title, listUrl, columns, editPath, resource, list }: 
       <ListToolbar
         q={q}
         canCreate={data.can?.create === true}
-        addPath={`${editPath}/new`}
+        addPath={addPath}
         items={toolbarItems}
         context={context}
         resource={resource}

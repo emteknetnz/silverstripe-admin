@@ -208,6 +208,28 @@
           "required": ["view", "edit"],
           "additionalProperties": false
         },
+        "typeTitle": {
+          "type": "string"
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "lastEdited": {
+              "type": "string"
+            },
+            "lastPublished": {
+              "type": ["string", "null"]
+            },
+            "liveVersion": {
+              "type": ["integer", "null"]
+            },
+            "previewUrl": {
+              "type": "string"
+            }
+          },
+          "required": ["lastEdited", "lastPublished", "liveVersion", "previewUrl"],
+          "additionalProperties": false
+        },
         "thumbnail": {
           "type": "string"
         },

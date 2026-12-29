@@ -143,6 +143,8 @@ export const useTreeData = ({
   const nodes = useMemo(() => {
     const branchById = new Map(branchIds.map((parentId, index) => [parentId, branches[index]]));
     const rows: TreeRow[] = [];
+    // While the branches are read again after a move, the old and the new branch can both hold the item
+    const shown = new Set<number>();
     const addBranch = (parentId: number, level: number) => {
       const pages = branchById.get(parentId)?.data?.pages ?? [];
       const last = pages.at(-1);
@@ -151,6 +153,10 @@ export const useTreeData = ({
       }
       pages.forEach(({ items, offset }) => {
         items.forEach((item, index) => {
+          if (shown.has(item.ID)) {
+            return;
+          }
+          shown.add(item.ID);
           const { hasChildren } = item.meta;
           const isExpanded = hasChildren && expanded.has(item.ID);
           rows.push({
@@ -222,7 +228,15 @@ export const useTreeData = ({
       .finally(() => loadingMore.current.delete(hash));
   };
 
-  const error = branches.find((branch) => branch.error)?.error ?? loadMoreError;
+  // A branch whose item left the tree, such as below an archived record, has no error to show
+  const shownIds = new Set([ROOT_ID]);
+  nodes.forEach((node) => {
+    if (!('type' in node) && node.isExpanded) {
+      shownIds.add(node.id);
+    }
+  });
+  const failed = branches.find((branch, index) => branch.error && shownIds.has(branchIds[index]));
+  const error = failed?.error ?? loadMoreError;
 
   return {
     nodes,

@@ -1,3 +1,4 @@
+import type { QueryClient } from '@tanstack/react-query';
 import type { ApiRecord, FormSchemaAnswer } from '../../contract/types';
 import { callApi } from '../../lib/api/api';
 
@@ -28,3 +29,30 @@ export const schemaQueryOptions = (schemaUrl: string) => ({
   queryKey: ['schema', schemaUrl],
   queryFn: ({ signal }: { signal: AbortSignal }) => fetchBody<FormSchemaAnswer>(schemaUrl, signal),
 });
+
+/** The address of a form variant of a record or its schema, the address itself for the default form */
+export const withVariant = (url: string, variant: string | undefined): string =>
+  variant === undefined ? url : `${url}?${new URLSearchParams({ variant })}`;
+
+const isFormOf = (url: unknown, formUrl: string): boolean =>
+  typeof url === 'string' && (url === formUrl || url.startsWith(`${formUrl}?`));
+
+/** Removes the cached record and schema of the other variants of a record that nothing reads */
+export const removeOtherVariants = (
+  queryClient: QueryClient,
+  recordUrl: string,
+  variant: string | undefined,
+): void => {
+  const forms = [
+    { key: 'record', url: recordUrl },
+    { key: 'schema', url: `${recordUrl}/schema` },
+  ];
+  forms.forEach(({ key, url }) => {
+    queryClient.removeQueries({
+      queryKey: [key],
+      type: 'inactive',
+      predicate: ({ queryKey }) =>
+        queryKey[1] !== withVariant(url, variant) && isFormOf(queryKey[1], url),
+    });
+  });
+};

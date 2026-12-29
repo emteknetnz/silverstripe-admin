@@ -3,35 +3,17 @@
 namespace SilverStripe\Admin;
 
 use LogicException;
-use SilverStripe\CMS\Controllers\CMSMain;
-use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Extension;
-use SilverStripe\Forms\FieldList;
-use SilverStripe\Forms\GridField\GridField;
-use SilverStripe\Forms\GridField\GridFieldDetailForm;
 use SilverStripe\ORM\DataObject;
 
 /**
- * An extension that automatically generates a CMS edit link for DataObjects even if
- * they are canonically edited in some nested {@link GridField}.
- * Designed to be used in conjunction with the {@link CMSPreviewable} interface.
+ * Gives a DataObject that is edited from a relation of another record the CMS edit link of that record, its owner.
  *
- * For nested relations (e.g. a DataObject managed in a GridField of another DataObject)
- * you can apply this extension to both the parent and the child object and the links
- * will chain down the nested `GridField`s to the root cms_edit_owner.
- *
- * You must set a cms_edit_owner config variable which defines the cms edit
- * owner for this class.
- * e.g. set this to a {@link LeftAndMain} class:
- * private static string cms_edit_owner = MyModelAdmin::class;
- * or to a has_one relation:
+ * Set the cms_edit_owner config to the has_one relation that points at the owner, or to a {@link LeftAndMain} class:
  * private static string cms_edit_owner = 'Parent';
  *
- * Note that the cms_edit_owner must implement a getCMSEditLinkForManagedDataObject() method.
- *
- * If the cms_edit_owner is a has_one relation, the class on the other end
- * of the relation must have a getCMSEditLink() method.
+ * The owner must have a getCMSEditLinkForManagedDataObject() method, which this extension gives a DataObject.
  *
  * @template T of LeftAndMain|DataObject
  * @extends Extension<T&static>
@@ -55,24 +37,22 @@ class CMSEditLinkExtension extends Extension
     }
 
     /**
-     * Get the link for editing an object from the CMS edit form of this object.
-     * @throws LogicException if a link cannot be established
-     * e.g. if the object is not in a has_many relation or not edited inside a GridField.
+     * Get the edit link of this record, the screen whose relation grid opens the object.
+     *
+     * @throws LogicException if no has_many of this record holds the object
      */
     public function getCMSEditLinkForManagedDataObject(DataObject $obj, string $reciprocalRelation): string
     {
-        $fields = $this->owner->getCMSFields();
-        $link = $this->getCMSEditLinkForRelation($this->owner->hasMany(false), $obj, $reciprocalRelation, $fields);
-        if (!$link) {
+        if (!$this->hasManyHolds($obj, $reciprocalRelation)) {
             throw new LogicException('Could not produce an edit link for the passed object.');
         }
-        return $link;
+        return (string) $this->owner->getCMSEditLink();
     }
 
     /**
      * Provide a link to edit this DataObject in the CMS if there isn't one already.
      * @throws LogicException if a link cannot be established
-     * e.g. if the object is not in a has_many relation or not edited inside a GridField.
+     * e.g. if the object is not in a has_many relation of its owner.
      */
     protected function updateCMSEditLink(?string &$link): void
     {
@@ -96,65 +76,21 @@ class CMSEditLinkExtension extends Extension
         } else {
             $relativeLink = $owner->getCMSEditLinkForManagedDataObject($this->owner);
         }
-        $link = Director::absoluteURL($relativeLink);
+        // An owner with no link gives "", which absoluteURL() would turn into the site root
+        if ($relativeLink) {
+            $link = Director::absoluteURL($relativeLink);
+        }
     }
 
-    private function getCMSEditLinkForRelation(array $componentConfig, DataObject $obj, string $reciprocalRelation, FieldList $fields): string
+    private function hasManyHolds(DataObject $obj, string $reciprocalRelation): bool
     {
-        $candidate = null;
-        foreach ($componentConfig as $relation => $class) {
-            // Check for dot notation being used to explicitly mark the reciprocal relation.
-            $remoteField = null;
-            if (strpos($class ?? '', '.') !== false) {
-                list($class, $remoteField) = explode('.', $class ?? '');
-            }
-
-            // We're only interested in relations to the $obj class.
-            if (!is_a($obj, $class)) {
-                continue;
-            }
-
-            if ($remoteField) {
-                if ($remoteField === $reciprocalRelation) {
-                    // We've found a direct reciprocal relation, so this is definitely correct.
-                    if ($this->relationIsEditable($relation, $fields)) {
-                        return $this->constructLink($relation, $obj->ID);
-                    }
-                    // If the relation isn't in a gridfield, we have no link for it.
-                    return '';
-                }
-                // We're not interested in unrelated relations.
-                continue;
-            }
-
-            // Check for relations that have gridfields we can build a link from.
-            if ($this->relationIsEditable($relation, $fields)) {
-                $candidate = $relation;
+        foreach ($this->owner->hasMany(false) as $class) {
+            // Dot notation names the has_one that points back
+            [$class, $remoteField] = array_pad(explode('.', $class), 2, null);
+            if (is_a($obj, $class) && ($remoteField === null || $remoteField === $reciprocalRelation)) {
+                return true;
             }
         }
-
-        // Only do this if we didn't find a direct reciprocal relation.
-        return $candidate ? $this->constructLink($candidate, $obj->ID) : '';
-    }
-
-    private function relationIsEditable(string $relation, FieldList $fields): bool
-    {
-        $field = $fields->dataFieldByName($relation);
-        return $field
-            && $field instanceof GridField
-            && $field->getConfig()->getComponentByType(GridFieldDetailForm::class);
-    }
-
-    private function constructLink(string $relation, int $id): string
-    {
-        $ownerType = $this->owner->config()->get('cms_edit_owner');
-        $prefix = is_a($ownerType, CMSMain::class, true) ? 'field' : 'ItemEditForm/field';
-        return Controller::join_links(
-            $this->owner->getCMSEditLink(),
-            $prefix,
-            $relation,
-            'item',
-            $id
-        );
+        return false;
     }
 }

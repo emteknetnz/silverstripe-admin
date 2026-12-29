@@ -8,6 +8,7 @@
       "ParentID": 2,
       "Sort": 1,
       "ShowInMenus": false,
+      "LastEdited": "2026-01-15 10:00:00",
       "meta": {
         "className": "Page",
         "status": "draft",
@@ -39,6 +40,7 @@
       "ParentID": 2,
       "Sort": 2,
       "ShowInMenus": true,
+      "LastEdited": "2026-01-15 10:00:00",
       "meta": {
         "className": "Page",
         "status": "modified",

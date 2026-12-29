@@ -6,9 +6,13 @@ namespace SilverStripe\Admin\Api\Forms;
 
 use Psr\Log\LoggerInterface;
 use SilverStripe\Admin\Api\ApiContext;
+use SilverStripe\Admin\Api\ApiException;
 use SilverStripe\Admin\Api\Fields\LayoutEntryField;
 use SilverStripe\Admin\Api\Fields\RelationGridField;
 use SilverStripe\Admin\Api\Fields\UnsupportedField;
+use SilverStripe\Admin\Api\Operations\OperationDefinition;
+use SilverStripe\Admin\Api\Operations\OperationRegistry;
+use SilverStripe\Admin\Api\Operations\OperationRunner;
 use SilverStripe\Admin\Api\Records\RecordRepresenter;
 use SilverStripe\Admin\Api\Relations\RelationResolver;
 use SilverStripe\Admin\Api\ResourceRegistry;
@@ -83,7 +87,8 @@ class ServedSchemaFactory
         $schema['fields'] = $this->prepareFields($schema['fields'], $keys, $clashes, $keysByID, $formFields, $record);
         $schema['actions'] = $this->prepareFields($schema['actions'], [], [], $keysByID, $formFields);
         $state['fields'] = $this->prepareStates($state['fields'], $keysByID, $clashes, $values, $form);
-        $pickers = $this->readListPickers($form, $context, $keys) + $this->readTreePickers($form, $keys);
+        $pickers = $this->readListPickers($form, $context, $keys)
+            + $this->markOperations($this->readTreePickers($form, $keys), $context);
         $schema['fields'] = $this->markListPickers($schema['fields'], $pickers);
         $state['fields'] = $this->cleanPickerStates($state['fields'], $pickers);
         foreach ($state['fields'] as $index => $entry) {
@@ -184,6 +189,45 @@ class ServedSchemaFactory
             $pickers[$keys[$name] ?? $name] = $picker;
         }
         return $pickers;
+    }
+
+    /**
+     * A tree picker over a field that an operation changes names that operation, when this user may run it on this
+     * record. A new record, a live read and a stored version name none, because no operation runs on them.
+     *
+     * @param array<string, array{component: string, picker: array, isTag: bool, value?: int[]}> $pickers
+     * @return array<string, array{component: string, picker: array, isTag: bool, value?: int[]}>
+     */
+    private function markOperations(array $pickers, ApiContext $context): array
+    {
+        $record = $context->getRecord();
+        $isStoredVersion = $record->getSourceQueryParam('Versioned.mode') === 'version';
+        if (!$pickers || !$record->exists() || $context->isLive() || $isStoredVersion) {
+            return $pickers;
+        }
+        foreach (OperationRegistry::singleton()->findRecordOperationsFor($record::class) as $definition) {
+            $keys = array_intersect($definition->getFields(), array_keys($pickers));
+            if (!$keys || !$this->isOperationAllowed($definition, $context)) {
+                continue;
+            }
+            foreach ($keys as $key) {
+                $pickers[$key]['picker']['operation'] = $definition->getName();
+            }
+        }
+        return $pickers;
+    }
+
+    /**
+     * The check of the operation route: the can*() method and the declared fields in the form of the operation
+     */
+    private function isOperationAllowed(OperationDefinition $definition, ApiContext $context): bool
+    {
+        try {
+            OperationRunner::singleton()->checkRecordAllowed($definition, $context);
+        } catch (ApiException $exception) {
+            return false;
+        }
+        return true;
     }
 
     /**
@@ -354,6 +398,10 @@ class ServedSchemaFactory
         $address = $entry->getAddress() . ($entry->isSingleton() ? '' : '/' . ($record->exists() ? $record->ID : 'new'));
         $pickers = [];
         foreach ($form->Fields()->dataFields() as $field) {
+            // A version diff's setFailover() makes hasMethod() answer for the wrapped class on every diff field
+            if ($field instanceof HTMLReadonlyField) {
+                continue;
+            }
             $name = preg_replace('/\[\]$/', '', $field->getName());
             $isTag = $field->hasMethod('saveApiIDs') && $field->hasMethod('getOptionSource');
             // A many-file upload field is already replaced by an unsupported field
@@ -474,6 +522,9 @@ class ServedSchemaFactory
                     unset($field['data']['options'], $field['data']['optionUrl'], $field['data']['creatable'], $field['data']['value']);
                 }
                 $field['data']['picker'] = $picker['picker'];
+                if (isset($picker['picker']['operation'])) {
+                    $field['readOnly'] = false;
+                }
             }
             $fields[$index] = $field;
         }

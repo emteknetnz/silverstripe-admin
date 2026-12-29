@@ -25,6 +25,9 @@
     "ShowInMenus": {
       "type": "boolean"
     },
+    "LastEdited": {
+      "type": "string"
+    },
     "meta": {
       "allOf": [
         {
@@ -54,6 +57,7 @@
     "ParentID",
     "Sort",
     "ShowInMenus",
+    "LastEdited",
     "meta",
     "links"
   ],

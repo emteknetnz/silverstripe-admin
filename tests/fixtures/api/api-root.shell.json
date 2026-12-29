@@ -122,6 +122,11 @@
               "name": "ShowInMenus",
               "title": "Show in menus?",
               "sortable": true
+            },
+            {
+              "name": "LastEdited",
+              "title": "Last edited",
+              "sortable": true
             }
           ],
           "operations": [],

@@ -1,6 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import {
-  flexRender,
   getCoreRowModel,
   useReactTable,
   type ColumnDef,
@@ -96,15 +95,13 @@ export const ListTable = ({
 
   const columnDefs = useMemo<ColumnDef<LightItem>[]>(
     () =>
-      columns.map((column, index) => ({
+      columns.map((column) => ({
         id: column.name,
         header: column.title,
         accessorFn: (item) => toCellText(item[column.name]),
         enableSorting: column.sortable,
-        cell: ({ row, getValue }) =>
-          renderCell ? renderCell(row.original, column, index) : String(getValue()),
       })),
-    [columns, renderCell],
+    [columns],
   );
 
   // eslint-disable-next-line react-hooks/incompatible-library -- the table is not passed to memoised children
@@ -205,8 +202,13 @@ export const ListTable = ({
                     />
                   </td>
                 )}
-                {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>
+                {/* Not flexRender, which mounts a cell function as a component: a new one would replace the cell */}
+                {columns.map((column, columnIndex) => (
+                  <td key={column.name}>
+                    {renderCell
+                      ? renderCell(row.original, column, columnIndex)
+                      : toCellText(row.original[column.name])}
+                  </td>
                 ))}
                 <td>{renderActions(row.original, index)}</td>
               </tr>

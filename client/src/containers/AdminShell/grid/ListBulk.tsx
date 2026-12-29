@@ -9,13 +9,13 @@ import type { ListCellItem } from './ListTable';
 export type ListToolbarItem = {
   name: string;
   label: string;
-  onClick: () => void | Promise<void>;
+  onClick: () => void | Promise<void | false>;
   disabled?: boolean;
 };
 export type ListBulkAction = {
   name: string;
   label: string;
-  onClick: (rows: readonly LightItem[]) => void | Promise<void>;
+  onClick: (rows: readonly LightItem[]) => void | Promise<void | false>;
   disabled?: boolean;
 };
 
@@ -87,9 +87,15 @@ export const useListPoints = (
   };
 };
 
-/** The checked rows of the page shown, kept by ID */
-export const useSelection = (items: LightItem[]) => {
+/** The checked rows of the page shown, kept by ID. A new `resetKey` unchecks them all */
+export const useSelection = (items: LightItem[], resetKey = '') => {
   const [checkedIds, setCheckedIds] = useState<ReadonlySet<number>>(new Set());
+  const [checkedKey, setCheckedKey] = useState(resetKey);
+  // Set during render, so no frame shows the old selection against the new key
+  if (checkedKey !== resetKey) {
+    setCheckedKey(resetKey);
+    setCheckedIds(new Set());
+  }
   const isChecked = (item: LightItem) => checkedIds.has(item.ID);
   const areAllChecked = items.length > 0 && items.every(isChecked);
   const toggle = (item: LightItem) => {

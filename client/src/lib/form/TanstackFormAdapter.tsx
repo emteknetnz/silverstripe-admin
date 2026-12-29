@@ -137,13 +137,31 @@ export const TanstackFormAdapter = ({
     setFormErrors(unmatched);
   };
 
+  const markSaved = (values: FormValues, target: Form) => {
+    const written = mapKeys(
+      Object.fromEntries(Object.entries(values).filter(([name]) => held.current.has(name))),
+      encodeName,
+    );
+    if (Object.keys(written).length === 0) {
+      return;
+    }
+    const typed = target.state.values;
+    setBaseline((current) => ({ ...current, ...written }));
+    target.update({
+      ...target.options,
+      defaultValues: { ...target.options.defaultValues, ...written },
+    });
+    // The update takes the new defaults as the values of an untouched form
+    target.baseStore.setState((current) => ({ ...current, values: typed }));
+  };
+
   const form: Form = useForm({
     defaultValues: baseline,
     onSubmit: async ({ value, formApi }) => {
-      const result = await onSubmit({
-        values: mapKeys(value, decodeName),
-        dirtyNames: selectDirtyNames(formApi),
-      });
+      const result = await onSubmit(
+        { values: mapKeys(value, decodeName), dirtyNames: selectDirtyNames(formApi) },
+        (written) => markSaved(written, formApi),
+      );
       setErrors((result && result.errors) || [], formApi);
     },
   });

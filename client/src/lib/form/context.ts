@@ -7,9 +7,15 @@ export type Submission = { values: FormValues; dirtyNames: string[] };
 
 export type SubmitResult = { errors?: ErrorItem[] } | void;
 
+/**
+ * Makes these the saved values of the fields they name and keeps every value and error,
+ * for a submit that wrote some of the values and then failed
+ */
+export type MarkSaved = (values: FormValues) => void;
+
 export type FormStateProviderProps = {
   defaultValues: FormValues;
-  onSubmit: (submission: Submission) => Promise<SubmitResult>;
+  onSubmit: (submission: Submission, markSaved: MarkSaved) => Promise<SubmitResult>;
   adapter?: FormAdapterComponent;
   children: ReactNode;
 };

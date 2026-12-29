@@ -1,0 +1,857 @@
+{
+  "schema": {
+    "name": "ApiForm_pages_1",
+    "id": "Form_ApiForm_pages_1",
+    "action": "/admin/api/cms/pages/1",
+    "method": "POST",
+    "attributes": {
+      "id": "Form_ApiForm_pages_1",
+      "action": "/admin/api/cms/pages/1",
+      "method": "POST",
+      "enctype": "application/x-www-form-urlencoded",
+      "class": ""
+    },
+    "data": {},
+    "fields": [
+      {
+        "name": "Root",
+        "id": "Root",
+        "type": "text",
+        "schemaType": "Structural",
+        "component": "Tabs",
+        "holderId": "Form_ApiForm_pages_1_Root_Holder",
+        "title": "Root",
+        "source": null,
+        "extraClass": "field CompositeField tabset",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "field CompositeField tabset"
+        },
+        "autoFocus": false,
+        "data": {
+          "tag": "div",
+          "legend": null,
+          "inherited": {
+            "data": {
+              "fieldholder": "small"
+            }
+          }
+        },
+        "children": [
+          {
+            "name": "Settings",
+            "id": "Root_Settings",
+            "type": "text",
+            "schemaType": "Structural",
+            "component": "TabItem",
+            "holderId": "Form_ApiForm_pages_1_Settings_Holder",
+            "title": "Behavior",
+            "source": null,
+            "extraClass": "",
+            "description": null,
+            "rightTitle": null,
+            "leftTitle": null,
+            "readOnly": false,
+            "disabled": false,
+            "attributes": {
+              "class": "tab "
+            },
+            "autoFocus": false,
+            "data": {
+              "tag": "div",
+              "legend": null,
+              "inherited": {
+                "data": {
+                  "fieldholder": "small"
+                }
+              }
+            },
+            "children": [
+              {
+                "name": "ClassName",
+                "id": "Form_ApiForm_pages_1_ClassName",
+                "type": "text",
+                "schemaType": "SingleSelect",
+                "component": null,
+                "holderId": "Form_ApiForm_pages_1_ClassName_Holder",
+                "title": "Page type",
+                "source": null,
+                "extraClass": "dropdown",
+                "description": "The page type will be updated after the page is saved",
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "dropdown"
+                },
+                "autoFocus": false,
+                "data": {
+                  "hasEmptyDefault": false,
+                  "emptyString": null
+                },
+                "fieldClass": "SilverStripe\\Forms\\DropdownField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/DropdownField.js?h=000000000000"
+              },
+              {
+                "name": "ParentTypeParentID",
+                "id": "Form_ApiForm_pages_1_ParentTypeParentID",
+                "type": "text",
+                "schemaType": "Structural",
+                "component": "CompositeField",
+                "holderId": "Form_ApiForm_pages_1_ParentTypeParentID_Holder",
+                "title": "Page location",
+                "source": null,
+                "extraClass": "field CompositeField composite parentTypeSelector",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "field CompositeField composite parentTypeSelector"
+                },
+                "autoFocus": false,
+                "data": {
+                  "tag": "div",
+                  "legend": null,
+                  "inherited": {
+                    "data": {
+                      "fieldholder": "small"
+                    }
+                  }
+                },
+                "children": [
+                  {
+                    "name": "ParentType",
+                    "id": "Form_ApiForm_pages_1_ParentType",
+                    "type": "text",
+                    "schemaType": "SingleSelect",
+                    "component": null,
+                    "holderId": "Form_ApiForm_pages_1_ParentType_Holder",
+                    "title": "Page location",
+                    "source": null,
+                    "extraClass": "single-lookup readonly noborder",
+                    "description": null,
+                    "rightTitle": null,
+                    "leftTitle": null,
+                    "readOnly": true,
+                    "disabled": false,
+                    "attributes": {
+                      "class": "single-lookup readonly noborder"
+                    },
+                    "autoFocus": false,
+                    "data": {
+                      "hasEmptyDefault": false,
+                      "emptyString": null
+                    },
+                    "fieldClass": "SilverStripe\\Forms\\SingleLookupField",
+                    "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+                  },
+                  {
+                    "name": "ParentID",
+                    "id": "Form_ApiForm_pages_1_ParentID",
+                    "type": "text",
+                    "schemaType": "SingleSelect",
+                    "component": "ApiTreePicker",
+                    "holderId": "Form_ApiForm_pages_1_ParentID_Holder",
+                    "title": "Parent page",
+                    "source": null,
+                    "extraClass": "treedropdownfield_readonly single searchable",
+                    "description": null,
+                    "rightTitle": null,
+                    "leftTitle": null,
+                    "readOnly": false,
+                    "disabled": false,
+                    "attributes": {
+                      "class": "treedropdownfield_readonly single searchable"
+                    },
+                    "autoFocus": false,
+                    "data": {
+                      "showSearch": true,
+                      "treeBaseId": 0,
+                      "emptyString": "(Search or choose Page)",
+                      "hasEmptyDefault": false,
+                      "multiple": false,
+                      "picker": {
+                        "kind": "tree",
+                        "multiple": false,
+                        "list": "/admin/api/cms/pages",
+                        "selected": [],
+                        "operation": "move"
+                      }
+                    },
+                    "fieldClass": "SilverStripe\\Forms\\TreeDropdownField_Readonly",
+                    "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/ApiTreePicker.js?h=000000000000"
+                  }
+                ],
+                "fieldClass": "SilverStripe\\Forms\\CompositeField"
+              },
+              {
+                "name": "Visibility",
+                "id": "Form_ApiForm_pages_1_Visibility",
+                "type": "text",
+                "schemaType": "Structural",
+                "component": "FieldGroup",
+                "holderId": "Form_ApiForm_pages_1_Visibility_Holder",
+                "title": "Visibility",
+                "source": null,
+                "extraClass": "field CompositeField fieldgroup",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "field CompositeField fieldgroup"
+                },
+                "autoFocus": false,
+                "data": {
+                  "tag": "div",
+                  "legend": null,
+                  "inherited": {
+                    "data": {
+                      "fieldholder": "small"
+                    }
+                  }
+                },
+                "children": [
+                  {
+                    "name": "ShowInMenus",
+                    "id": "Form_ApiForm_pages_1_ShowInMenus",
+                    "type": "text",
+                    "schemaType": "Boolean",
+                    "component": null,
+                    "holderId": "Form_ApiForm_pages_1_ShowInMenus_Holder",
+                    "title": "Show in menus?",
+                    "source": null,
+                    "extraClass": "checkbox",
+                    "description": null,
+                    "rightTitle": null,
+                    "leftTitle": null,
+                    "readOnly": false,
+                    "disabled": false,
+                    "attributes": {
+                      "class": "checkbox",
+                      "checked": "checked"
+                    },
+                    "autoFocus": false,
+                    "data": {},
+                    "fieldClass": "SilverStripe\\Forms\\CheckboxField",
+                    "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/CheckboxField.js?h=000000000000"
+                  },
+                  {
+                    "name": "ShowInSearch",
+                    "id": "Form_ApiForm_pages_1_ShowInSearch",
+                    "type": "text",
+                    "schemaType": "Boolean",
+                    "component": null,
+                    "holderId": "Form_ApiForm_pages_1_ShowInSearch_Holder",
+                    "title": "Show in search?",
+                    "source": null,
+                    "extraClass": "checkbox",
+                    "description": null,
+                    "rightTitle": null,
+                    "leftTitle": null,
+                    "readOnly": false,
+                    "disabled": false,
+                    "attributes": {
+                      "class": "checkbox",
+                      "checked": "checked"
+                    },
+                    "autoFocus": false,
+                    "data": {},
+                    "fieldClass": "SilverStripe\\Forms\\CheckboxField",
+                    "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/CheckboxField.js?h=000000000000"
+                  }
+                ],
+                "fieldClass": "SilverStripe\\Forms\\FieldGroup"
+              },
+              {
+                "name": "CanViewType",
+                "id": "Form_ApiForm_pages_1_CanViewType",
+                "type": "text",
+                "schemaType": "SingleSelect",
+                "component": "OptionsetField",
+                "holderId": "Form_ApiForm_pages_1_CanViewType_Holder",
+                "title": "Who can view this page?",
+                "source": null,
+                "extraClass": "optionset",
+                "description": "The inherited rule is: Anyone",
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "optionset",
+                  "role": "listbox"
+                },
+                "autoFocus": false,
+                "data": {
+                  "hasEmptyDefault": false,
+                  "emptyString": null
+                },
+                "fieldClass": "SilverStripe\\Forms\\OptionsetField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/OptionsetField.js?h=000000000000"
+              },
+              {
+                "name": "ViewerGroups",
+                "id": "Form_ApiForm_pages_1_ViewerGroups",
+                "type": "text",
+                "schemaType": "SingleSelect",
+                "component": "ApiMultiPicker",
+                "holderId": "Form_ApiForm_pages_1_ViewerGroups_Holder",
+                "title": "Viewer Groups",
+                "source": null,
+                "extraClass": "treemultiselect multiple searchable",
+                "description": {
+                  "html": "Groups with global view permissions: ADMIN group, Jig administrator"
+                },
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "treemultiselect multiple searchable"
+                },
+                "autoFocus": false,
+                "data": {
+                  "showSearch": true,
+                  "treeBaseId": 0,
+                  "emptyString": "(Search or choose Group)",
+                  "hasEmptyDefault": false,
+                  "multiple": true,
+                  "showWhen": {
+                    "field": "CanViewType",
+                    "values": [
+                      "OnlyTheseUsers"
+                    ]
+                  },
+                  "picker": {
+                    "kind": "list",
+                    "multiple": true,
+                    "list": "/admin/api/framework/groups",
+                    "context": {
+                      "record": "cms/pages/22",
+                      "relation": "ViewerGroups",
+                      "variant": "settings"
+                    },
+                    "selected": []
+                  }
+                },
+                "fieldClass": "SilverStripe\\Forms\\TreeMultiselectField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/ApiMultiPicker.js?h=000000000000"
+              },
+              {
+                "name": "ViewerMembers",
+                "id": "Form_ApiForm_pages_1_ViewerMembers",
+                "type": "text",
+                "schemaType": "MultiSelect",
+                "component": "ApiMultiPicker",
+                "holderId": "Form_ApiForm_pages_1_ViewerMembers_Holder",
+                "title": "Viewer Users",
+                "source": null,
+                "extraClass": "searchablemultidropdown ss-searchable-dropdown-field",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "searchablemultidropdown ss-searchable-dropdown-field"
+                },
+                "autoFocus": false,
+                "data": {
+                  "lazyLoad": true,
+                  "clearable": true,
+                  "multi": true,
+                  "placeholder": "Type to search...",
+                  "searchable": true,
+                  "value": null,
+                  "showWhen": {
+                    "field": "CanViewType",
+                    "values": [
+                      "OnlyTheseMembers"
+                    ]
+                  },
+                  "picker": {
+                    "kind": "list",
+                    "multiple": true,
+                    "list": "/admin/api/framework/members",
+                    "context": {
+                      "record": "cms/pages/22",
+                      "relation": "ViewerMembers",
+                      "variant": "settings"
+                    },
+                    "selected": []
+                  }
+                },
+                "fieldClass": "SilverStripe\\Forms\\SearchableMultiDropdownField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/ApiMultiPicker.js?h=000000000000"
+              },
+              {
+                "name": "CanEditType",
+                "id": "Form_ApiForm_pages_1_CanEditType",
+                "type": "text",
+                "schemaType": "SingleSelect",
+                "component": "OptionsetField",
+                "holderId": "Form_ApiForm_pages_1_CanEditType_Holder",
+                "title": "Who can edit this page?",
+                "source": null,
+                "extraClass": "optionset",
+                "description": "The inherited rule is: Logged-in users",
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "optionset",
+                  "role": "listbox"
+                },
+                "autoFocus": false,
+                "data": {
+                  "hasEmptyDefault": false,
+                  "emptyString": null
+                },
+                "fieldClass": "SilverStripe\\Forms\\OptionsetField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/OptionsetField.js?h=000000000000"
+              },
+              {
+                "name": "EditorGroups",
+                "id": "Form_ApiForm_pages_1_EditorGroups",
+                "type": "text",
+                "schemaType": "SingleSelect",
+                "component": "ApiMultiPicker",
+                "holderId": "Form_ApiForm_pages_1_EditorGroups_Holder",
+                "title": "Editor Groups",
+                "source": null,
+                "extraClass": "treemultiselect multiple searchable",
+                "description": {
+                  "html": "Groups with global edit permissions: ADMIN group, Jig administrator"
+                },
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "treemultiselect multiple searchable"
+                },
+                "autoFocus": false,
+                "data": {
+                  "showSearch": true,
+                  "treeBaseId": 0,
+                  "emptyString": "(Search or choose Group)",
+                  "hasEmptyDefault": false,
+                  "multiple": true,
+                  "showWhen": {
+                    "field": "CanEditType",
+                    "values": [
+                      "OnlyTheseUsers"
+                    ]
+                  },
+                  "picker": {
+                    "kind": "list",
+                    "multiple": true,
+                    "list": "/admin/api/framework/groups",
+                    "context": {
+                      "record": "cms/pages/22",
+                      "relation": "EditorGroups",
+                      "variant": "settings"
+                    },
+                    "selected": []
+                  }
+                },
+                "fieldClass": "SilverStripe\\Forms\\TreeMultiselectField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/ApiMultiPicker.js?h=000000000000"
+              },
+              {
+                "name": "EditorMembers",
+                "id": "Form_ApiForm_pages_1_EditorMembers",
+                "type": "text",
+                "schemaType": "MultiSelect",
+                "component": "ApiMultiPicker",
+                "holderId": "Form_ApiForm_pages_1_EditorMembers_Holder",
+                "title": "Editor Users",
+                "source": null,
+                "extraClass": "searchablemultidropdown ss-searchable-dropdown-field",
+                "description": null,
+                "rightTitle": null,
+                "leftTitle": null,
+                "readOnly": false,
+                "disabled": false,
+                "attributes": {
+                  "class": "searchablemultidropdown ss-searchable-dropdown-field"
+                },
+                "autoFocus": false,
+                "data": {
+                  "lazyLoad": true,
+                  "clearable": true,
+                  "multi": true,
+                  "placeholder": "Type to search...",
+                  "searchable": true,
+                  "value": null,
+                  "showWhen": {
+                    "field": "CanEditType",
+                    "values": [
+                      "OnlyTheseMembers"
+                    ]
+                  },
+                  "picker": {
+                    "kind": "list",
+                    "multiple": true,
+                    "list": "/admin/api/framework/members",
+                    "context": {
+                      "record": "cms/pages/22",
+                      "relation": "EditorMembers",
+                      "variant": "settings"
+                    },
+                    "selected": []
+                  }
+                },
+                "fieldClass": "SilverStripe\\Forms\\SearchableMultiDropdownField",
+                "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/ApiMultiPicker.js?h=000000000000"
+              }
+            ],
+            "fieldClass": "SilverStripe\\Forms\\Tab"
+          }
+        ],
+        "fieldClass": "SilverStripe\\Forms\\TabSet"
+      }
+    ],
+    "actions": []
+  },
+  "state": {
+    "id": "Form_ApiForm_pages_1",
+    "fields": [
+      {
+        "name": "Root",
+        "id": "Root",
+        "value": null,
+        "message": null,
+        "data": {},
+        "hideNav": false
+      },
+      {
+        "name": "Settings",
+        "id": "Root_Settings",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "ClassName",
+        "id": "Form_ApiForm_pages_1_ClassName",
+        "value": "Page",
+        "message": null,
+        "data": {},
+        "source": [
+          {
+            "value": "Page",
+            "title": "Page",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Api\\PagesResourceTest\\ClassChangeHookPage",
+            "title": "Class Change Hook Page",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Controllers\\ContentControllerTestPage",
+            "title": "Content Controller Test Page",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Controllers\\ContentControllerTest_Page",
+            "title": "Content Controller Test Page",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Controllers\\ContentControllerTestPageWithoutController",
+            "title": "Content Controller Test Page Without Controller",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\ErrorPage\\ErrorPage",
+            "title": "Error Page",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\Reports\\Tests\\ExternalLinks\\Stubs\\ExternalLinksTestPage",
+            "title": "External Links Test Page",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Api\\PageAccessTest\\OwnRulePage",
+            "title": "Own Rule Page",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\CMSEditLinkExtensionTest\\PageWithChild",
+            "title": "Page With Child",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Model\\RedirectorPage",
+            "title": "Redirector Page",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Model\\SiteTreeTest_ClassA",
+            "title": "Site Tree Test Class A",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Model\\SiteTreeTest_ClassB",
+            "title": "Site Tree Test Class B",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Model\\SiteTreeTest_ClassC",
+            "title": "Site Tree Test Class C",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Model\\SiteTreeTest_ClassD",
+            "title": "Site Tree Test Class D",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Model\\SiteTreeTest_Conflicted",
+            "title": "Site Tree Test Conflicted",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Model\\SiteTreeTest_LegacyControllerName",
+            "title": "Site Tree Test Legacy Controller Name",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Page\\SiteTreeTest_NamespaceMapTestNode",
+            "title": "Site Tree Test Namespace Map Test Node",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Model\\SiteTreeTest_PageNode",
+            "title": "Site Tree Test Page Node",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Model\\VirtualPage",
+            "title": "Virtual Page",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Model\\VirtualPageTest_ClassA",
+            "title": "Virtual Page Test Class A",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Model\\VirtualPageTest_ClassB",
+            "title": "Virtual Page Test Class B",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Model\\VirtualPageTest_ClassC",
+            "title": "Virtual Page Test Class C",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Model\\VirtualPageTest_PageWithAllowedChildren",
+            "title": "Virtual Page Test Page With Allowed Children",
+            "disabled": false
+          },
+          {
+            "value": "SilverStripe\\CMS\\Tests\\Model\\VirtualPageTest_VirtualPageSub",
+            "title": "Virtual Page Test Virtual Page Sub",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "name": "ParentTypeParentID",
+        "id": "Form_ApiForm_pages_1_ParentTypeParentID",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "ParentType",
+        "id": "Form_ApiForm_pages_1_ParentType",
+        "value": "root",
+        "message": null,
+        "data": {},
+        "source": [
+          {
+            "value": "root",
+            "title": "Top-level page",
+            "disabled": false
+          },
+          {
+            "value": "subpage",
+            "title": "Sub-page underneath a parent page",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "name": "ParentID",
+        "id": "Form_ApiForm_pages_1_ParentID",
+        "value": 0,
+        "message": null,
+        "data": {
+          "cacheKey": "2000-01-01 00:00:00",
+          "showSelectedPath": false
+        }
+      },
+      {
+        "name": "Visibility",
+        "id": "Form_ApiForm_pages_1_Visibility",
+        "value": null,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "ShowInMenus",
+        "id": "Form_ApiForm_pages_1_ShowInMenus",
+        "value": true,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "ShowInSearch",
+        "id": "Form_ApiForm_pages_1_ShowInSearch",
+        "value": true,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "CanViewType",
+        "id": "Form_ApiForm_pages_1_CanViewType",
+        "value": "Inherit",
+        "message": null,
+        "data": {},
+        "source": [
+          {
+            "value": "Inherit",
+            "title": "Inherit from site access settings",
+            "disabled": false
+          },
+          {
+            "value": "Anyone",
+            "title": "Anyone",
+            "disabled": false
+          },
+          {
+            "value": "LoggedInUsers",
+            "title": "Logged-in users",
+            "disabled": false
+          },
+          {
+            "value": "OnlyTheseUsers",
+            "title": "Only these groups (choose from list)",
+            "disabled": false
+          },
+          {
+            "value": "OnlyTheseMembers",
+            "title": "Only these users (choose from list)",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "name": "ViewerGroups",
+        "id": "Form_ApiForm_pages_1_ViewerGroups",
+        "value": [],
+        "message": null,
+        "data": {
+          "cacheKey": "2000-01-01 00:00:00",
+          "showSelectedPath": false,
+          "valueObjects": []
+        }
+      },
+      {
+        "name": "ViewerMembers",
+        "id": "Form_ApiForm_pages_1_ViewerMembers",
+        "value": [],
+        "message": null,
+        "data": {
+          "lazyLoad": true,
+          "clearable": true,
+          "multi": true,
+          "placeholder": "Type to search...",
+          "searchable": true
+        }
+      },
+      {
+        "name": "CanEditType",
+        "id": "Form_ApiForm_pages_1_CanEditType",
+        "value": "Inherit",
+        "message": null,
+        "data": {},
+        "source": [
+          {
+            "value": "Inherit",
+            "title": "Inherit from site access settings",
+            "disabled": false
+          },
+          {
+            "value": "LoggedInUsers",
+            "title": "Logged-in users",
+            "disabled": false
+          },
+          {
+            "value": "OnlyTheseUsers",
+            "title": "Only these groups (choose from list)",
+            "disabled": false
+          },
+          {
+            "value": "OnlyTheseMembers",
+            "title": "Only these users (choose from list)",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "name": "EditorGroups",
+        "id": "Form_ApiForm_pages_1_EditorGroups",
+        "value": [],
+        "message": null,
+        "data": {
+          "cacheKey": "2000-01-01 00:00:00",
+          "showSelectedPath": false,
+          "valueObjects": []
+        }
+      },
+      {
+        "name": "EditorMembers",
+        "id": "Form_ApiForm_pages_1_EditorMembers",
+        "value": [],
+        "message": null,
+        "data": {
+          "lazyLoad": true,
+          "clearable": true,
+          "multi": true,
+          "placeholder": "Type to search...",
+          "searchable": true
+        }
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  },
+  "etag": "<etag>",
+  "meta": {
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    }
+  }
+}

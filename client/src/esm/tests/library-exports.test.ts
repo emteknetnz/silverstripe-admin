@@ -20,11 +20,14 @@ import {
   useLocalListState,
   useUrlListState,
 } from '../../containers/AdminShell/grid/useList';
+import { useApiRoot } from '../../containers/AdminShell/ApiRootContext';
 import { openModal, toast } from '../../containers/AdminShell/services';
 import { FormEditScreen } from '../../containers/AdminShell/FormEditScreen';
 import { Tree } from '../../containers/AdminShell/tree/Tree';
 import { useDirtyRegistry, useReportDirty } from '../../lib/form/dirty';
 import { useField, useFieldValue, useFormState, useFormValues } from '../../lib/form/hooks';
+import ApiTreePicker from '../../fields/ApiTreePicker';
+import StatusBadge from '../../components/StatusBadge/StatusBadge';
 import { configureApi, getApiUrl } from '../../lib/api/api';
 import * as library from '../library';
 import { API_URL, ROOT, json, urlOf } from './shellHarness';
@@ -160,3 +163,15 @@ test('the library exports the types a tree screen needs', () => {
     expect(typeLines[0], name).not.toBe(`type ${name}: ${name}`);
   }
 }, 60_000);
+
+test('the library exports the shell own tree picker and API root hook', () => {
+  expect(library).toHaveProperty('ApiTreePicker');
+  expect(library).toHaveProperty('useApiRoot');
+  expect(Reflect.get(library, 'ApiTreePicker')).toBe(ApiTreePicker);
+  expect(Reflect.get(library, 'useApiRoot')).toBe(useApiRoot);
+});
+
+test('the library exports the shell own status badge', () => {
+  expect(library).toHaveProperty('StatusBadge');
+  expect(Reflect.get(library, 'StatusBadge')).toBe(StatusBadge);
+});

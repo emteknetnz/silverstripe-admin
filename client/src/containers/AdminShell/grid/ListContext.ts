@@ -28,15 +28,15 @@ export const useListContext = (
   };
 };
 
-/**
- * What the grid does once an action's `onClick` has run: when it returned a promise, wait for it,
- * read the list again and, for a bulk action, clear the selection. A result that is no promise changes nothing.
- */
+/** After an action's `onClick` promise resolves, reads the list again; a bulk action also clears the selection */
 export const settleAction = async (result: unknown, context: ListContext, isBulk = false) => {
   if (!(result instanceof Promise)) {
     return;
   }
-  await result;
+  // `false` means the action did nothing, so the list and the selection stay
+  if ((await result) === false) {
+    return;
+  }
   await context.refresh();
   if (isBulk) {
     context.clearSelection();

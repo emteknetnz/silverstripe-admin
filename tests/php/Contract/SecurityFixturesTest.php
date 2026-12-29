@@ -4,6 +4,7 @@ namespace SilverStripe\Admin\Tests\Contract;
 
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Injector\Injector;
+use SilverStripe\Forms\HTMLEditor\HTMLEditorConfig;
 use SilverStripe\ORM\FieldType\DBDatetime;
 use SilverStripe\Security\Group;
 use SilverStripe\Security\Member;
@@ -28,6 +29,8 @@ class SecurityFixturesTest extends ApiTestCase
 
     private Member $administrator;
 
+    private array $editorConfigs = [];
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -37,6 +40,21 @@ class SecurityFixturesTest extends ApiTestCase
         $this->administrator->Password = SecurityFixturesTest::PASSWORD;
         $this->administrator->write();
         $this->logInAs($this->administrator);
+        // The group form offers a choice of editor configs, and an earlier test can register a second one
+        foreach (array_keys(HTMLEditorConfig::get_available_configs_map()) as $identifier) {
+            if ($identifier !== 'cms') {
+                $this->editorConfigs[$identifier] = HTMLEditorConfig::get($identifier);
+                HTMLEditorConfig::set_config($identifier);
+            }
+        }
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ($this->editorConfigs as $identifier => $config) {
+            HTMLEditorConfig::set_config($identifier, $config);
+        }
+        parent::tearDown();
     }
 
     private function send(string $method, string $path, string $schema, ?array $body, ?string $fixture): HTTPResponse

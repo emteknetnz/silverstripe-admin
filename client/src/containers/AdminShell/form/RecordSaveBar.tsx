@@ -1,15 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import type { ApiRecord } from '../../../contract/types';
-import { ApiError } from '../../../lib/api/api';
 import { useReportDirty } from '../../../lib/form/dirty';
 import { useFormState, useFormValues } from '../../../lib/form/hooks';
 import { _t } from '../../../lib/i18n';
 import { applyExtensions, type Extension } from '../../../lib/modules/extensions';
-import { logError } from '../../../lib/probe';
 import { isRowActions, type RowAction } from '../grid/ListGridRowActions';
 import { Slot } from '../Slot';
 import { DeleteDialog } from './DeleteDialog';
 import { ErrorList } from './ErrorList';
+import type { RecordActionTools, RecordActionsProps } from './recordActions';
+import { useBusyActions } from './useBusyActions';
+import { usePendingSubmit } from './usePendingSubmit';
 
 export const DirtyReporter = ({ id }: { id: string }) => {
   const { isDirty } = useFormState();
@@ -34,8 +35,14 @@ export type SaveBarProps = {
   canEdit: boolean;
   canDelete: boolean;
   conflict: boolean;
+  savedLabel?: string;
+  recordActions?: ComponentType<RecordActionsProps>;
+  /** True when the API refused the last submit */
+  isRefused: () => boolean;
   onTakeToken: () => Promise<void>;
+  onRefresh: () => Promise<void>;
   onReload: () => Promise<void>;
+  onDiscard: () => void;
   onDelete: () => Promise<void>;
 };
 
@@ -47,23 +54,40 @@ export const SaveBar = ({
   canEdit,
   canDelete,
   conflict,
+  savedLabel,
+  recordActions: RecordActions,
+  isRefused,
   onTakeToken,
+  onRefresh,
   onReload,
+  onDiscard,
   onDelete,
 }: SaveBarProps) => {
   const { errors, isDirty, isSubmitting, submit, setErrors } = useFormState();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [announcement, setAnnouncement] = useState('');
-  const [busyNames, setBusyNames] = useState<readonly string[]>([]);
-  const busyRef = useRef(new Set<string>());
+  const { run, isBusy, reportFailure } = useBusyActions(setErrors);
   const statusRef = useRef<HTMLDivElement>(null);
   const errorListRef = useRef<HTMLDivElement>(null);
+  const { trackSubmit, getPendingSubmit } = usePendingSubmit(isRefused);
   const submitAndReport = async () => {
     setAnnouncement('');
     await submit();
     setAttempt((count) => count + 1);
   };
+  const save = async () => {
+    const pending = getPendingSubmit();
+    if (pending) {
+      return pending;
+    }
+    return isDirty ? trackSubmit(submitAndReport) : true;
+  };
+  // An action may call `save` from an earlier render, which would see an old dirty flag
+  const latestSave = useRef(save);
+  useLayoutEffect(() => {
+    latestSave.current = save;
+  });
   // After a submit has rendered its errors, focus the first problem and announce field errors
   useEffect(() => {
     if (attempt === 0) {
@@ -84,8 +108,12 @@ export const SaveBar = ({
   }, [attempt]);
   const saveAction = {
     name: 'save',
-    label: _t('Admin.SAVE', 'Save'),
-    onClick: submitAndReport,
+    label:
+      savedLabel !== undefined && !isCreate && !isDirty ? savedLabel : _t('Admin.SAVE', 'Save'),
+    // An extension that wraps Save gets a promise of nothing
+    onClick: async () => {
+      await trackSubmit(submitAndReport);
+    },
     disabled: isSubmitting || (!isCreate && !isDirty),
   };
   const actions = applyExtensions<RowAction[]>(
@@ -95,35 +123,13 @@ export const SaveBar = ({
     [record],
     isRowActions,
   );
-  // A failed Overwrite or Delete shows as the form's own error
-  const reportFailure = async (work: () => Promise<void>) => {
-    try {
-      await work();
-    } catch (error) {
-      if (error instanceof ApiError) {
-        setErrors(error.errors);
-      } else {
-        logError('A record action failed', error);
-      }
-    }
-  };
-  // An action whose onClick returns a promise is busy until it settles
-  const runAction = async (name: string, onClick: RowAction['onClick']) => {
-    if (busyRef.current.has(name)) {
-      return;
-    }
-    const pending = onClick();
-    if (!(pending instanceof Promise)) {
-      return;
-    }
-    busyRef.current.add(name);
-    setBusyNames([...busyRef.current]);
-    try {
-      await reportFailure(() => pending);
-    } finally {
-      busyRef.current.delete(name);
-      setBusyNames([...busyRef.current]);
-    }
+  const tools: RecordActionTools = {
+    save: () => latestSave.current(),
+    refreshRecord: onRefresh,
+    reload: onReload,
+    discardChanges: onDiscard,
+    run,
+    isBusy,
   };
   return (
     <>
@@ -142,10 +148,12 @@ export const SaveBar = ({
             type="button"
             className="btn btn-secondary"
             onClick={() =>
-              void reportFailure(async () => {
-                await onTakeToken();
-                await submitAndReport();
-              })
+              void reportFailure(() =>
+                trackSubmit(async () => {
+                  await onTakeToken();
+                  await submitAndReport();
+                }),
+              )
             }
           >
             {_t('Admin.OVERWRITE', 'Overwrite')}
@@ -153,20 +161,23 @@ export const SaveBar = ({
         </div>
       )}
       {actions.map(({ name, label, onClick, disabled }) => {
-        const isBusy = busyNames.includes(name);
+        const isActionBusy = isBusy(name);
         return (
           <button
             key={name}
             type="button"
             className="btn btn-primary"
-            aria-disabled={disabled || isBusy ? true : undefined}
-            aria-busy={isBusy ? true : undefined}
-            onClick={disabled || isBusy ? undefined : () => void runAction(name, onClick)}
+            aria-disabled={disabled || isActionBusy ? true : undefined}
+            aria-busy={isActionBusy ? true : undefined}
+            onClick={disabled || isActionBusy ? undefined : () => void run(name, onClick)}
           >
             {label}
           </button>
         );
       })}
+      {RecordActions && record !== null && (
+        <RecordActions record={record} extensions={extensions} tools={tools} />
+      )}
       <div ref={statusRef} role="status" aria-label={_t('Admin.FORM_MESSAGES', 'Form messages')}>
         {announcement}
       </div>

@@ -167,8 +167,10 @@ class RoundTripTest extends ApiTestCase
         $names = [];
         $walk = function (array $fields) use (&$walk, &$names): void {
             foreach ($fields as $field) {
+                // A client writes a field with an operation through that operation, not the PATCH
                 if (!($field['readOnly'] ?? false)
                     && !($field['disabled'] ?? false)
+                    && !isset($field['data']['picker']['operation'])
                     && !in_array($field['schemaType'] ?? null, ['Structural', 'StructuralCustom'], true)
                     && isset($field['name'])
                 ) {

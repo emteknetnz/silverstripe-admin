@@ -1,0 +1,62 @@
+{
+  "ID": 1,
+  "Title": "About us",
+  "URLSegment": "about-us",
+  "MenuTitle": null,
+  "Content": null,
+  "MetaDescription": null,
+  "ExtraMeta": null,
+  "meta": {
+    "className": "Page",
+    "can": {
+      "edit": true,
+      "delete": false,
+      "publish": true,
+      "unpublish": true,
+      "archive": true,
+      "duplicate": true,
+      "move": true,
+      "rollback": true,
+      "addChildren": true
+    },
+    "title": "About us",
+    "status": "published",
+    "ownedChanges": false,
+    "confirm": {
+      "unpublish": "Are you sure you want to remove your page from the published site?\n\nThis page will still be available in the sitetree as draft.",
+      "archive": "Warning: This page will be unpublished before being sent to the archive.\n\nAre you sure you want to proceed?"
+    },
+    "hasChildren": false,
+    "ancestors": [],
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    },
+    "access": {
+      "view": {
+        "type": "Anyone",
+        "from": "/admin/api/siteconfig/site-config"
+      },
+      "edit": {
+        "type": "LoggedInUsers",
+        "from": "/admin/api/siteconfig/site-config"
+      }
+    },
+    "typeTitle": "Page",
+    "page": {
+      "lastEdited": "2000-01-01 00:00:00",
+      "lastPublished": "2000-01-01 00:00:00",
+      "liveVersion": 2,
+      "previewUrl": "http://localhost/about-us?stage=Stage&CMSPreview=1"
+    },
+    "etag": "<etag>"
+  },
+  "links": {
+    "self": "/admin/api/cms/pages/1",
+    "schema": "/admin/api/cms/pages/1/schema"
+  }
+}

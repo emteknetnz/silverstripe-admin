@@ -7,6 +7,7 @@ import { FieldComponent } from '../FieldComponent';
 import { FormFieldHolder } from './FormFieldHolder';
 import { Composite, FieldGroup, SelectionGroup, ToggleComposite } from './Composites';
 import { collectLeaves, isStructural } from './recordValues';
+import { ShowWhen } from './ShowWhen';
 import { TabSet } from './TabSet';
 
 export type SchemaFormProps = { schema: FormSchemaAnswer; importer?: Importer; record?: string };
@@ -96,16 +97,18 @@ const ValueLeaf = ({ field, states, importer, record }: RenderProps & { field: F
   const { value, onChange, onBlur, error } = useField(field.name);
   const entry = states.find((state) => state.id === field.id);
   return (
-    <LeafHolder
-      field={field}
-      entry={entry}
-      importer={importer}
-      record={record}
-      value={value}
-      onChange={onChange}
-      onBlur={onBlur}
-      error={error}
-    />
+    <ShowWhen data={field.data} error={error}>
+      <LeafHolder
+        field={field}
+        entry={entry}
+        importer={importer}
+        record={record}
+        value={value}
+        onChange={onChange}
+        onBlur={onBlur}
+        error={error}
+      />
+    </ShowWhen>
   );
 };
 
@@ -118,16 +121,18 @@ const StructuralLeaf = ({
 }: RenderProps & { field: FormField }) => {
   const entry = states.find((state) => state.id === field.id);
   return (
-    <LeafHolder
-      field={field}
-      entry={entry}
-      importer={importer}
-      record={record}
-      value={entry?.value}
-      onChange={noop}
-      onBlur={noop}
-      error={null}
-    />
+    <ShowWhen data={field.data} error={null}>
+      <LeafHolder
+        field={field}
+        entry={entry}
+        importer={importer}
+        record={record}
+        value={entry?.value}
+        onChange={noop}
+        onBlur={noop}
+        error={null}
+      />
+    </ShowWhen>
   );
 };
 

@@ -18,7 +18,12 @@ export type UseListOptions = {
   listUrl: string;
   state: ListState;
   pageSize: number;
+  /** Sent as `filter[<name>]=<value>` with every read */
+  filter?: Record<string, string>;
 };
+
+export const setFilterParams = (params: URLSearchParams, filter: Record<string, string> = {}) =>
+  Object.entries(filter).forEach(([name, value]) => params.set(`filter[${name}]`, value));
 
 /** The list state kept in the URL: a value at its default is left out, and a change replaces the history entry */
 export const useUrlListState = (): ListState => {
@@ -60,10 +65,10 @@ export const useLocalListState = (): ListState => {
   return { ...values, setState };
 };
 
-export const useList = ({ listUrl, state, pageSize }: UseListOptions) => {
+export const useList = ({ listUrl, state, pageSize, filter }: UseListOptions) => {
   const { offset, sort, q, setState } = state;
   const { data, error, isPlaceholderData, isFetching } = useQuery({
-    queryKey: ['list', listUrl, offset, q, sort],
+    queryKey: ['list', listUrl, offset, q, sort, ...(filter ? [filter] : [])],
     queryFn: async ({ signal }) => {
       const params = new URLSearchParams({
         limit: String(pageSize),
@@ -75,6 +80,7 @@ export const useList = ({ listUrl, state, pageSize }: UseListOptions) => {
       if (q !== '') {
         params.set('q', q);
       }
+      setFilterParams(params, filter);
       const body = await callApi<PagedList>('GET', `${listUrl}?${params.toString()}`, {
         signal,
       });

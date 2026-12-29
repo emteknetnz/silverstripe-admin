@@ -69,7 +69,7 @@ class ApiContext
 
     public function canDelete(): bool
     {
-        if ($this->isLive) {
+        if ($this->isLive || !$this->entry->isDeletable()) {
             return false;
         }
         // An owner source decides delete by its canEdit()

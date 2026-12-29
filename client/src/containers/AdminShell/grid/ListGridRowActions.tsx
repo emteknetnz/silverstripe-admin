@@ -21,7 +21,7 @@ const isDangerous = (name: string) => name === 'delete' || name === 'confirm';
 export type RowAction = {
   name: string;
   label: string;
-  onClick: () => void | Promise<void>;
+  onClick: () => void | Promise<void | false>;
   disabled?: boolean;
 };
 

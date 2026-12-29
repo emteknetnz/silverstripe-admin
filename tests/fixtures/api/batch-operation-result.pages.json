@@ -1,0 +1,55 @@
+{
+  "items": [
+    {
+      "ID": 1,
+      "Title": "News",
+      "MenuTitle": null,
+      "URLSegment": "news",
+      "ParentID": 0,
+      "Sort": 3,
+      "ShowInMenus": true,
+      "LastEdited": "2000-01-01 00:00:00",
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": false,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "duplicate": true,
+          "move": true,
+          "rollback": true,
+          "addChildren": true
+        },
+        "title": "News",
+        "status": "published",
+        "ownedChanges": false,
+        "extensions": [],
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "typeTitle": "Page"
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/1"
+      }
+    }
+  ],
+  "removed": [],
+  "errors": [
+    {
+      "type": "error",
+      "code": "forbidden",
+      "value": "You cannot run this action.",
+      "id": 2
+    }
+  ]
+}

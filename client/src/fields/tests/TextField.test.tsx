@@ -102,3 +102,46 @@ test('TextField sets aria-describedby on its control from describedBy, and nothi
   renderWith(undefined);
   expect(screen.getByRole('textbox', { name: title }).getAttribute('aria-describedby')).toBeNull();
 });
+
+test('TextField shows a number', () => {
+  const { field, title } = getFixtureField('Title');
+  render(
+    <>
+      <label htmlFor={field.id}>{title}</label>
+      <TextField
+        {...field}
+        value={404}
+        onChange={vi.fn()}
+        onBlur={vi.fn()}
+        message={null}
+        readOnly
+        describedBy={undefined}
+      />
+    </>,
+  );
+  expect(screen.getByRole<HTMLInputElement>('textbox', { name: title }).value).toBe('404');
+});
+
+test.each([
+  ['the title of the chosen option', 'south', 'South'],
+  ['a value with no option as it is', 'nowhere', 'nowhere'],
+  ['nothing for no value', null, ''],
+])('TextField of a read-only dropdown shows %s', (_name, value, shown) => {
+  const { field, state, title } = getFixtureField('Region', 'form-schema.fields-record-readonly');
+  render(
+    <>
+      <label htmlFor={field.id}>{title}</label>
+      <TextField
+        {...field}
+        source={state.source}
+        value={value}
+        onChange={vi.fn()}
+        onBlur={vi.fn()}
+        message={null}
+        readOnly
+        describedBy={undefined}
+      />
+    </>,
+  );
+  expect(screen.getByRole<HTMLInputElement>('textbox', { name: title }).value).toBe(shown);
+});

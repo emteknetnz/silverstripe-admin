@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SilverStripe\Admin\Api\Forms;
 
+use ReflectionProperty;
 use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\Fields\LayoutEntryField;
 use SilverStripe\Admin\Api\Fields\MemberGroupsField;
@@ -57,7 +58,9 @@ class ServedFormFactory
         $this->loadHasOneIDs($form, $record);
         // A new record has passed canCreate(), so its form is always editable
         if ($record->exists() && !$context->canEdit()) {
+            $showWhen = $this->readShowWhen($form->Fields());
             $form->makeReadonly();
+            $this->restoreShowWhen($form->Fields(), $showWhen);
         }
         return $form;
     }
@@ -126,13 +129,58 @@ class ServedFormFactory
         }
         $member = $context->getMember();
         $variantName = $context->getVariant();
+        if (!$factoryForm) {
+            // A hook may call setSchemaData(), which some fields, such as a tree dropdown, answer only with a form
+            Form::create(Controller::curr(), $this->createFormName($context), $fields)->setFormAction($context->getEntry()->getLink());
+        }
+        // Before the hook too: its setSchemaData() builds the schema, which makes an upload field's folder
+        $this->prepareUploadFields($fields, $record);
         $record->extend('updateApiFormFields', $fields, $member, $variantName);
+        $showWhen = $this->readShowWhen($fields);
         foreach ($context->isReadOnlyListIgnored() ? [] : ($variant['read_only'] ?? []) as $name) {
             if ($fields->dataFieldByName($name)) {
                 $fields->makeFieldReadonly($name);
             }
         }
+        $this->restoreShowWhen($fields, $showWhen);
         return $fields;
+    }
+
+    /**
+     * A read-only copy drops what setSchemaData() gave, so data.showWhen is read before and restored after
+     *
+     * @return array<string, array{field: string, values: string[]}> data.showWhen by field name
+     */
+    private function readShowWhen(FieldList $fields): array
+    {
+        // getSchemaData() would also build the defaults of every field, which can query
+        $property = new ReflectionProperty(FormField::class, 'schemaData');
+        $found = [];
+        // Not dataFields(), which caches a list that a later replaceField() in a composite does not clear
+        $fields->recursiveWalk(function (FormField $field) use ($property, &$found) {
+            $showWhen = $property->getValue($field)['data']['showWhen'] ?? null;
+            if ($showWhen !== null) {
+                $found[$field->getName()] = $showWhen;
+            }
+        });
+        return $found;
+    }
+
+    /**
+     * Writes only to a field that lost the key, because setSchemaData() replaces the whole of the custom data
+     *
+     * @param array<string, array{field: string, values: string[]}> $showWhenByName From readShowWhen()
+     */
+    private function restoreShowWhen(FieldList $fields, array $showWhenByName): void
+    {
+        $property = new ReflectionProperty(FormField::class, 'schemaData');
+        $fields->recursiveWalk(function (FormField $field) use ($property, $showWhenByName) {
+            $showWhen = $showWhenByName[$field->getName()] ?? null;
+            $data = $property->getValue($field)['data'] ?? [];
+            if ($showWhen !== null && !isset($data['showWhen'])) {
+                $field->setSchemaData(['data' => $data + ['showWhen' => $showWhen]]);
+            }
+        });
     }
 
     /**

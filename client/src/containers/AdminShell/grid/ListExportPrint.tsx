@@ -6,6 +6,7 @@ import { _t, inject } from '../../../lib/i18n';
 import type { ListToolbarItem } from './ListBulk';
 import { toErrorMessages } from './listText';
 import { toCellText, type Column } from './ListTable';
+import { setFilterParams } from './useList';
 
 const PRINT_PAGE_SIZE = 100;
 const PRINT_ROW_LIMIT = 1000;
@@ -18,6 +19,7 @@ export type ListExportPrintOptions = {
   columns: Column[];
   sort: string;
   q: string;
+  filter?: Record<string, string>;
 };
 
 const toQuery = (sort: string, q: string): URLSearchParams => {
@@ -46,12 +48,18 @@ const saveFile = (blob: Blob, fileName: string) => {
   URL.revokeObjectURL(url);
 };
 
-/** Reads the list page by page, with its current sort and search, up to the print limit */
-const readPrintedList = async (listUrl: string, sort: string, q: string): Promise<PrintedList> => {
+/** Reads the list page by page, with its current sort, search and filter, up to the print limit */
+const readPrintedList = async (
+  listUrl: string,
+  sort: string,
+  q: string,
+  filter?: Record<string, string>,
+): Promise<PrintedList> => {
   const items: LightItem[] = [];
   let total = 0;
   do {
     const params = toQuery(sort, q);
+    setFilterParams(params, filter);
     params.set('limit', String(PRINT_PAGE_SIZE));
     params.set('offset', String(items.length));
     // Pages are read one after another, so the total is known before the next offset
@@ -141,6 +149,7 @@ export const useListExportPrint = ({
   columns,
   sort,
   q,
+  filter,
 }: ListExportPrintOptions) => {
   const [errors, setErrors] = useState<string[]>([]);
   const [printed, setPrinted] = useState<PrintedList | null>(null);
@@ -151,7 +160,10 @@ export const useListExportPrint = ({
     setErrors([]);
     try {
       const response = await callApi<Response>('POST', `${listUrl}:export`, {
-        body: Object.fromEntries(toQuery(sort, q)),
+        body: {
+          ...Object.fromEntries(toQuery(sort, q)),
+          ...(filter && Object.keys(filter).length > 0 ? { filter } : {}),
+        },
         raw: true,
       });
       if (response !== null) {
@@ -165,7 +177,7 @@ export const useListExportPrint = ({
   const printList = async () => {
     setErrors([]);
     try {
-      setPrinted(await readPrintedList(listUrl, sort, q));
+      setPrinted(await readPrintedList(listUrl, sort, q, filter));
     } catch (failure) {
       setErrors(failure instanceof Error ? toErrorMessages(failure) : []);
     }

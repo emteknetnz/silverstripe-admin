@@ -98,21 +98,20 @@ class TreePickerSchemaTest extends PageApiTestCase
         return $entries[0];
     }
 
-    private function assertTreePicker(array $field, bool $multiple, array $selected): void
+    private function assertTreePicker(array $field, bool $multiple, array $selected, array $extra = []): void
     {
         $this->assertSame('ApiTreePicker', $field['component']);
         $this->assertSame(ComponentRegistry::singleton()->resolveClass(ApiTreePicker::class), $field['componentFile']);
         $picker = $field['data']['picker'];
         ksort($picker);
-        $this->assertSame(
-            [
-                'kind' => 'tree',
-                'list' => TreePickerSchemaTest::PAGE_LIST,
-                'multiple' => $multiple,
-                'selected' => $selected,
-            ],
-            $picker
-        );
+        $expected = [
+            'kind' => 'tree',
+            'list' => TreePickerSchemaTest::PAGE_LIST,
+            'multiple' => $multiple,
+            'selected' => $selected,
+        ] + $extra;
+        ksort($expected);
+        $this->assertSame($expected, $picker);
     }
 
     /**
@@ -223,7 +222,7 @@ class TreePickerSchemaTest extends PageApiTestCase
         $this->assertSame([(int) $open->ID, (int) $hidden->ID], $this->stateEntry($answer, 'LinkedPages')['value']);
     }
 
-    public function testSettingsParentIDOfAPageIsAReadOnlyTreePicker(): void
+    public function testSettingsParentIDOfAPageIsATreePickerOfTheMove(): void
     {
         $parent = $this->createPage('Parent');
         $child = $this->createPage('Child', $parent->ID);
@@ -232,8 +231,8 @@ class TreePickerSchemaTest extends PageApiTestCase
         $this->assertStatus(200, $response);
         $answer = $this->decode($response);
         $field = $this->field($answer, 'ParentID');
-        $this->assertTreePicker($field, false, $this->selectedOf([$parent]));
-        $this->assertTrue($field['readOnly']);
+        $this->assertTreePicker($field, false, $this->selectedOf([$parent]), ['operation' => 'move']);
+        $this->assertFalse($field['readOnly']);
         $this->assertSame((int) $parent->ID, $this->stateEntry($answer, 'ParentID')['value']);
     }
 

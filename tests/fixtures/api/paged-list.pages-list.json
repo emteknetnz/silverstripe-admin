@@ -1,0 +1,183 @@
+{
+  "items": [
+    {
+      "ID": 1,
+      "Title": "About us",
+      "MenuTitle": null,
+      "URLSegment": "about-us",
+      "ParentID": 0,
+      "Sort": 1,
+      "ShowInMenus": true,
+      "LastEdited": "2000-01-01 00:00:00",
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": false,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "duplicate": true,
+          "move": true,
+          "rollback": true,
+          "addChildren": true
+        },
+        "title": "About us",
+        "status": "published",
+        "ownedChanges": false,
+        "extensions": [],
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "typeTitle": "Page",
+        "hasChildren": false
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/1"
+      }
+    },
+    {
+      "ID": 2,
+      "Title": "Contact us",
+      "MenuTitle": null,
+      "URLSegment": "contact",
+      "ParentID": 0,
+      "Sort": 2,
+      "ShowInMenus": true,
+      "LastEdited": "2000-01-01 00:00:00",
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": false,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "duplicate": true,
+          "move": true,
+          "rollback": true,
+          "addChildren": true
+        },
+        "title": "Contact us",
+        "status": "modified",
+        "ownedChanges": true,
+        "extensions": [],
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "typeTitle": "Page",
+        "hasChildren": true
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/2"
+      }
+    },
+    {
+      "ID": 3,
+      "Title": "News",
+      "MenuTitle": null,
+      "URLSegment": "news",
+      "ParentID": 0,
+      "Sort": 3,
+      "ShowInMenus": true,
+      "LastEdited": "2000-01-01 00:00:00",
+      "meta": {
+        "className": "Page",
+        "can": {
+          "edit": true,
+          "delete": false,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "duplicate": true,
+          "move": true,
+          "rollback": true,
+          "addChildren": true
+        },
+        "title": "News",
+        "status": "draft",
+        "ownedChanges": true,
+        "extensions": [],
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "typeTitle": "Page",
+        "hasChildren": false
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/3"
+      }
+    },
+    {
+      "ID": 4,
+      "Title": "Old address",
+      "MenuTitle": null,
+      "URLSegment": "old-address",
+      "ParentID": 0,
+      "Sort": 4,
+      "ShowInMenus": true,
+      "LastEdited": "2000-01-01 00:00:00",
+      "meta": {
+        "className": "SilverStripe\\CMS\\Model\\RedirectorPage",
+        "can": {
+          "edit": true,
+          "delete": false,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "duplicate": true,
+          "move": true,
+          "rollback": true,
+          "addChildren": true
+        },
+        "title": "Old address",
+        "status": "published",
+        "ownedChanges": false,
+        "extensions": [],
+        "access": {
+          "view": {
+            "type": "Anyone",
+            "from": "/admin/api/siteconfig/site-config"
+          },
+          "edit": {
+            "type": "LoggedInUsers",
+            "from": "/admin/api/siteconfig/site-config"
+          }
+        },
+        "typeTitle": "Redirector Page",
+        "hasChildren": false
+      },
+      "links": {
+        "self": "/admin/api/cms/pages/4"
+      }
+    }
+  ],
+  "total": 4,
+  "limit": 20,
+  "offset": 0,
+  "can": {
+    "view": true,
+    "create": true
+  }
+}

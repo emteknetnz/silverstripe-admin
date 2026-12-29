@@ -50,26 +50,17 @@ class CMSEditLinkExtensionTest extends SapphireTest
         $nested = $this->objFromFixture(NestedObject::class, 'one');
         $polymorphic = $this->objFromFixture(PolymorphicNestedObject::class, 'one');
         $rootUrl = "http://localhost/admin/cms-edit-test/belongsHere/EditForm/field/belongsHere/item/$root->ID";
-        $this->assertSame(
-            "$rootUrl/ItemEditForm/field/BasicNested/item/$basicNested->ID",
-            $root->getCMSEditLinkForManagedDataObject($basicNested, 'Parent')
-        );
-        $this->assertSame(
-            "$rootUrl/ItemEditForm/field/Nested/item/$nested->ID",
-            $root->getCMSEditLinkForManagedDataObject($nested, 'Parent')
-        );
-        $this->assertSame(
-            "$rootUrl/ItemEditForm/field/Polymorphic/item/$polymorphic->ID",
-            $root->getCMSEditLinkForManagedDataObject($polymorphic, 'Parent')
-        );
+        $this->assertSame($rootUrl, $root->getCMSEditLinkForManagedDataObject($basicNested, 'Parent'));
+        $this->assertSame($rootUrl, $root->getCMSEditLinkForManagedDataObject($nested, 'Parent'));
+        $this->assertSame($rootUrl, $root->getCMSEditLinkForManagedDataObject($polymorphic, 'Parent'));
     }
 
     public function testGetEditLinkForDataObjectException()
     {
         $root = $this->objFromFixture(ManagedDataObject::class, 'root');
-        $nested = $this->objFromFixture(NestedObject::class, 'redHerringOne');
+        $other = $this->objFromFixture(ManagedDataObject::class, 'redHerringOne');
         $this->expectException(LogicException::class);
-        $this->assertNull($root->getCMSEditLinkForManagedDataObject($nested, 'AnotherOfTheSameClass'));
+        $this->assertNull($root->getCMSEditLinkForManagedDataObject($other, 'AnotherOfTheSameClass'));
     }
 
     public function testGetCMSEditLink()
@@ -80,18 +71,9 @@ class CMSEditLinkExtensionTest extends SapphireTest
         $polymorphic = $this->objFromFixture(PolymorphicNestedObject::class, 'one');
         $rootUrl = "http://localhost/admin/cms-edit-test/belongsHere/EditForm/field/belongsHere/item/$root->ID";
         $this->assertSame($rootUrl, $root->getCMSEditLink());
-        $this->assertSame(
-            "$rootUrl/ItemEditForm/field/BasicNested/item/$basicNested->ID",
-            $basicNested->getCMSEditLink()
-        );
-        $this->assertSame(
-            "$rootUrl/ItemEditForm/field/Nested/item/$nested->ID",
-            $nested->getCMSEditLink()
-        );
-        $this->assertSame(
-            "$rootUrl/ItemEditForm/field/Polymorphic/item/$polymorphic->ID",
-            $polymorphic->getCMSEditLink()
-        );
+        $this->assertSame($rootUrl, $basicNested->getCMSEditLink());
+        $this->assertSame($rootUrl, $nested->getCMSEditLink());
+        $this->assertSame($rootUrl, $polymorphic->getCMSEditLink());
     }
 
     public function testAModelAdminOwnerNeedsItsOwnEditLinkMethod()

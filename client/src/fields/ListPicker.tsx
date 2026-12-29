@@ -64,7 +64,8 @@ export const ListPicker = ({
 }: ListPickerProps) => {
   const picker = readPicker(data);
   const Input = useDescribedInput<PickerOption, boolean>(describedBy);
-  const [known, setKnown] = useState<PickerOption[]>(picker.selected);
+  // Only the choices made here: `selected` changes when the schema is read again
+  const [picked, setPicked] = useState<PickerOption[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [text, setText] = useState('');
   const [searched, setSearched] = useState('');
@@ -90,11 +91,11 @@ export const ListPicker = ({
   });
 
   const choose = (option: PickerOption) =>
-    setKnown((previous) => [...previous.filter((item) => item.ID !== option.ID), option]);
+    setPicked((previous) => [...previous.filter((item) => item.ID !== option.ID), option]);
 
   const ids = readIds(value, multiple);
   const chosen = ids.flatMap((chosenId) => {
-    const option = known.find((item) => item.ID === chosenId);
+    const option = [...picker.selected, ...picked].find((item) => item.ID === chosenId);
     return option ? [option] : [];
   });
 

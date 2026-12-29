@@ -9,6 +9,11 @@ export { callApi, ApiError, getApiUrl } from '../lib/api/api';
 export { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 export { Tree } from '../containers/AdminShell/tree/Tree';
 export { toast, openModal } from '../containers/AdminShell/services';
+export { openConfirm } from '../containers/AdminShell/openConfirm';
+export { useDocumentTitle } from '../containers/AdminShell/useDocumentTitle';
+export { useApiRoot } from '../containers/AdminShell/ApiRootContext';
+export { default as ApiTreePicker } from '../fields/ApiTreePicker';
+export { default as StatusBadge } from '../components/StatusBadge/StatusBadge';
 export { Slot } from '../containers/AdminShell/Slot';
 export { applyExtensions, useExtensions } from '../lib/modules/extensions';
 export { useField, useFieldValue, useFormState, useFormValues } from '../lib/form/hooks';
@@ -22,6 +27,10 @@ export type { FieldProps } from '../fields/types';
 export type { RowAction } from '../containers/AdminShell/grid/ListGridRowActions';
 export type { Extension } from '../lib/modules/extensions';
 export type { FormEditScreenProps } from '../containers/AdminShell/FormEditScreen';
+export type {
+  RecordActionsProps,
+  RecordActionTools,
+} from '../containers/AdminShell/form/recordActions';
 export type { FormState, FormValues, FieldState } from '../lib/form/context';
 export type { UseListOptions } from '../containers/AdminShell/grid/useList';
 export type { Column, ListCellItem, ListTableProps } from '../containers/AdminShell/grid/ListTable';
