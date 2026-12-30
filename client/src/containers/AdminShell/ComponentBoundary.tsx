@@ -5,7 +5,8 @@ import { isSabotaged } from '../../lib/sabotage';
 
 export type ComponentBoundaryProps = {
   fallback: ReactNode;
-  url: string;
+  /** The component's file, forgotten after a failure. None for a component that no file holds */
+  url?: string;
   phpClass?: string;
   children?: ReactNode;
 };
@@ -22,12 +23,15 @@ export class ComponentBoundary extends Component<ComponentBoundaryProps, State> 
   componentDidCatch(error: Error, info: ErrorInfo) {
     const { url, phpClass } = this.props;
     // the boundary no longer renders the rejected lazy, so the next mount can import afresh
-    forgetComponent(url);
+    if (url !== undefined) {
+      forgetComponent(url);
+    }
     const owner = phpClass ? ` of ${phpClass}` : '';
-    logError(`The component file ${url}${owner} failed to render`, error);
+    const subject = url === undefined ? 'A dialog' : `The component file ${url}${owner}`;
+    logError(`${subject} failed to render`, error);
     probe({
       type: 'error-boundary',
-      boundary: url,
+      boundary: url ?? 'dialog',
       message: info.componentStack ?? error.message,
     });
   }

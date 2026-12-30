@@ -4,6 +4,8 @@ export { bootShell } from './bootShell';
 export { default as Button } from '../components/Button/Button';
 export { default as BackButton } from '../components/Button/BackButton';
 export { default as ModalCloseButton } from '../components/Modal/ModalCloseButton';
+export { default as DialogBody } from '../components/Modal/DialogBody';
+export { default as DialogFooter } from '../components/Modal/DialogFooter';
 export { _t, sprintf, inject } from '../lib/i18n';
 export { callApi, ApiError, getApiUrl } from '../lib/api/api';
 export { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';

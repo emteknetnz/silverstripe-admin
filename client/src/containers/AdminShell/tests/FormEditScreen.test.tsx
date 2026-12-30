@@ -30,6 +30,7 @@ import {
   withIds,
   type Answers,
 } from './recordHarness';
+import { inTurn, withTitle } from './recordActionsHarness';
 
 afterEach(() => {
   cleanup();
@@ -126,13 +127,17 @@ test('a save sends PATCH with only the dirty fields and the schema etag in If-Ma
 
 test('the next save sends the etag of the last PATCH response', async () => {
   const { api, titleBox } = await open({
-    [GET_SCHEMA]: answer({ ...EDIT, etag: '"schema-etag"' }),
+    [GET_SCHEMA]: inTurn(
+      answer({ ...EDIT, etag: '"schema-etag"' }),
+      answer({ ...withTitle(EDIT, String(PATCHED.Title)), etag: '"patched-etag"' }),
+    ),
     [GET_RECORD]: answer(withMeta({ etag: '"record-etag"' })),
     [PATCH_RECORD]: answer({ ...PATCHED, meta: { ...PATCHED.meta, etag: '"patched-etag"' } }),
   });
   type(titleBox, 'One');
   fireEvent.click(saveButton());
   await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
+  await waitFor(() => expect(saveButton().getAttribute('aria-busy')).toBeNull());
   await waitFor(() => expect(cannotSave(saveButton())).toBe(true));
   type(titleBox, 'Two');
   fireEvent.click(saveButton());
@@ -146,7 +151,10 @@ test('the next save sends the etag of the last PATCH response', async () => {
 
 test('Save cannot save while a save is in flight', async () => {
   const { pending, release } = defer();
-  const { api, titleBox } = await open({ [PATCH_RECORD]: () => pending });
+  const { api, titleBox } = await open({
+    [GET_SCHEMA]: inTurn(answer(EDIT), answer(withTitle(EDIT, String(PATCHED.Title)))),
+    [PATCH_RECORD]: () => pending,
+  });
   type(titleBox, 'Typed title');
   fireEvent.click(saveButton());
   await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
@@ -160,7 +168,7 @@ test('Save cannot save while a save is in flight', async () => {
     await Promise.resolve();
   });
   await screen.findByText('Saved');
-  expect(titleBox.value).toBe(PATCHED.Title);
+  await waitFor(() => expect(titleBox.value).toBe(PATCHED.Title));
 });
 
 test('a save that changes ClassName refetches the schema', async () => {
@@ -461,6 +469,55 @@ test('the live region is in the save bar and empty before any save, and the next
   await screen.findByText('Saved');
   expect(region!.textContent).toBe('');
   expect(region!.isConnected).toBe(true);
+});
+
+const describedText = (box: HTMLElement) =>
+  (box.getAttribute('aria-describedby') ?? '')
+    .split(' ')
+    .map((id) => document.getElementById(id)?.textContent ?? '')
+    .join(' ');
+
+const refuse = (...items: ReturnType<typeof fieldItem>[]) =>
+  answer({ ...VALIDATION, errors: withIds(items) }, 422);
+
+const TWO_FIELD_ERRORS = [
+  fieldItem('Title', 'Title is wrong'),
+  fieldItem('Description', 'Description is wrong'),
+];
+
+test('two field errors show on their two fields', async () => {
+  const { titleBox } = await open({ [PATCH_RECORD]: refuse(...TWO_FIELD_ERRORS) });
+  const descriptionBox = await screen.findByRole('textbox', { name: DESCRIPTION.title });
+  type(titleBox, 'Typed title');
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(titleBox.getAttribute('aria-invalid')).toBe('true'));
+  await waitFor(() => expect(descriptionBox.getAttribute('aria-invalid')).toBe('true'));
+  expect(describedText(titleBox)).toContain('Title is wrong');
+  expect(describedText(titleBox)).not.toContain('Description is wrong');
+  expect(describedText(descriptionBox)).toContain('Description is wrong');
+  expect(describedText(descriptionBox)).not.toContain('Title is wrong');
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(titleBox.value).toBe('Typed title');
+});
+
+test('a retry after two field errors leaves only the error that is still there', async () => {
+  let patches = 0;
+  const { api, titleBox } = await open({
+    [PATCH_RECORD]: () =>
+      ++patches === 1 ? refuse(...TWO_FIELD_ERRORS)() : refuse(TWO_FIELD_ERRORS[1])(),
+  });
+  const descriptionBox = await screen.findByRole('textbox', { name: DESCRIPTION.title });
+  type(titleBox, 'Typed title');
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(titleBox.getAttribute('aria-invalid')).toBe('true'));
+  await waitFor(() => expect(descriptionBox.getAttribute('aria-invalid')).toBe('true'));
+  type(titleBox, 'Another title');
+  fireEvent.click(saveButton());
+  await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(2));
+  await waitFor(() => expect(cannotSave(saveButton())).toBe(false));
+  await waitFor(() => expect(titleBox.getAttribute('aria-invalid')).toBe('false'));
+  expect(descriptionBox.getAttribute('aria-invalid')).toBe('true');
+  expect(describedText(descriptionBox)).toContain('Description is wrong');
 });
 
 const MEMBER = readFixture<FormSchemaAnswer>('form-schema.security-member');

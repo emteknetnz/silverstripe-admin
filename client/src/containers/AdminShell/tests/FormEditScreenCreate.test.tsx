@@ -126,7 +126,7 @@ test('a successful create clears the dirty flag and calls onSaved with the 201 a
   expect(screen.getByText('registry dirty')).toBeTruthy();
   fireEvent.click(saveButton());
   await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
-  expect(onSaved).toHaveBeenCalledWith(CREATED);
+  expect(onSaved).toHaveBeenCalledWith(CREATED, {});
   expect(screen.getByText('registry clean')).toBeTruthy();
 });
 
@@ -194,7 +194,7 @@ test('create mode reads the given schemaUrl with context[class] and posts to the
   });
   expect(api.callsTo('POST', CREATE_URL)).toHaveLength(0);
   await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
-  expect(onSaved).toHaveBeenCalledWith(CREATED);
+  expect(onSaved).toHaveBeenCalledWith(CREATED, {});
 });
 
 test('create mode with no schemaUrl reads the new schema under createUrl, and no className sends no context[class]', async () => {
@@ -210,7 +210,7 @@ test('create mode with no schemaUrl reads the new schema under createUrl, and no
   await waitFor(() => expect(api.callsTo('POST', CREATE_URL)).toHaveLength(1));
   expect(api.callsTo('POST', CREATE_URL)[0].body).toEqual({});
   await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
-  expect(onSaved).toHaveBeenCalledWith(CREATED);
+  expect(onSaved).toHaveBeenCalledWith(CREATED, {});
 });
 
 test('a create invalidates the list queries of createUrl', async () => {

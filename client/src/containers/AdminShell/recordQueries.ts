@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { ApiRecord, FormSchemaAnswer } from '../../contract/types';
 import { callApi } from '../../lib/api/api';
 
-const fetchBody = async <T>(url: string, signal: AbortSignal): Promise<T> => {
+export const fetchBody = async <T>(url: string, signal?: AbortSignal): Promise<T> => {
   const body = await callApi<T>('GET', url, { signal });
   if (body === null) {
     throw new Error(`The API sent no body for ${url}`);

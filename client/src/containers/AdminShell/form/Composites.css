@@ -28,8 +28,22 @@ fieldset.composite-field {
 .toggle-composite__button {
   background: none;
   border: 0;
+  color: inherit;
   font-weight: bold;
   padding: 0;
+}
+
+.toggle-composite__marker {
+  margin-inline-end: var(--ss-space-2);
+
+  /* The glyphs of tree/Tree.css */
+  &::before {
+    content: '\25B8';
+  }
+}
+
+.toggle-composite__button[aria-expanded='true'] .toggle-composite__marker::before {
+  content: '\25BE';
 }
 
 .selection-group__option {

@@ -24,7 +24,6 @@
         },
         "title": "About us",
         "status": "published",
-        "ownedChanges": false,
         "extensions": [],
         "access": {
           "view": {
@@ -67,7 +66,6 @@
         },
         "title": "Contact us",
         "status": "modified",
-        "ownedChanges": true,
         "extensions": [],
         "access": {
           "view": {
@@ -110,7 +108,6 @@
         },
         "title": "News",
         "status": "draft",
-        "ownedChanges": true,
         "extensions": [],
         "access": {
           "view": {
@@ -153,7 +150,6 @@
         },
         "title": "Old address",
         "status": "published",
-        "ownedChanges": false,
         "extensions": [],
         "access": {
           "view": {

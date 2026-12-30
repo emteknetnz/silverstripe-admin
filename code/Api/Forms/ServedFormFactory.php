@@ -16,6 +16,7 @@ use SilverStripe\Admin\Api\Fields\UnsupportedField;
 use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\Operations\OperationRunner;
 use SilverStripe\Admin\Api\Relations\RelationResolver;
+use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\RequestHandler;
 use SilverStripe\Core\Injector\Injectable;
@@ -86,6 +87,24 @@ class ServedFormFactory
             }
         }
         return $keys;
+    }
+
+    /**
+     * The writable keys of a form that was built for the context. Null when the record has to be asked: another entry
+     * serves its class, or its model has its own getApiWritableFields()
+     *
+     * @param string[] $lockedNames As in findWritableKeys()
+     * @return string[]|null
+     */
+    public function findContextWritableKeys(Form $form, ApiContext $context, array $lockedNames = []): ?array
+    {
+        $record = $context->getRecord();
+        $entry = ResourceRegistry::singleton()->findForClass($record::class);
+        // False for the method of WritableFieldsExtension, so true only when the model defines its own
+        if ($entry?->getClassName() !== $context->getEntry()->getClassName() || method_exists($record, 'getApiWritableFields')) {
+            return null;
+        }
+        return $this->findWritableKeys($form, $lockedNames);
     }
 
     /**

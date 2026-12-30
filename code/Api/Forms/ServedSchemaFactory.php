@@ -234,24 +234,17 @@ class ServedSchemaFactory
 
     /**
      * The writable keys of the served form, so the check builds no second form. Null when the check of the operation
-     * would not build the same form: another variant or entry, or a model with its own getApiWritableFields()
+     * would not build the same form: another variant, or a case of findContextWritableKeys()
      *
      * @return string[]|null
      */
     private function readServedWritableKeys(OperationDefinition $definition, Form $form, ApiContext $context): ?array
     {
-        $record = $context->getRecord();
         $lockedNames = $context->getLockedFieldNames();
-        $entry = ResourceRegistry::singleton()->findForClass($record::class);
-        if ($lockedNames === null
-            || $definition->getVariant() !== $context->getVariant()
-            || $entry?->getClassName() !== $context->getEntry()->getClassName()
-            // False for the method of WritableFieldsExtension, so true only when the model defines its own
-            || method_exists($record, 'getApiWritableFields')
-        ) {
+        if ($lockedNames === null || $definition->getVariant() !== $context->getVariant()) {
             return null;
         }
-        return ServedFormFactory::singleton()->findWritableKeys($form, $lockedNames);
+        return ServedFormFactory::singleton()->findContextWritableKeys($form, $context, $lockedNames);
     }
 
     /**

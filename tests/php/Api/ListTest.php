@@ -741,6 +741,7 @@ class ListTest extends ApiTestCase
 
     public function testListRowsCarryOwnedChangesUnlessConfigLeavesItOut(): void
     {
+        Config::modify()->set(RecordRepresenter::class, 'owned_changes', true);
         $this->createOwner('Clean', false);
         $changed = $this->createOwner('Changed', true);
         $this->actAs('administrator');

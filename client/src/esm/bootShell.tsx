@@ -1,6 +1,15 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, type QueryClientConfig } from '@tanstack/react-query';
 import { createRoot, type Root } from 'react-dom/client';
 import { AdminShell } from '../containers/AdminShell/AdminShell';
+
+// `always` tries a request while the browser reports that it is offline, so it fails and says so. The
+// default would hold it back, show nothing, and send it later by itself.
+export const queryClientConfig: QueryClientConfig = {
+  defaultOptions: {
+    queries: { networkMode: 'always', refetchOnWindowFocus: false, refetchOnReconnect: false },
+    mutations: { networkMode: 'always' },
+  },
+};
 
 let shellRoot: Root | undefined;
 
@@ -29,11 +38,7 @@ export const bootShell = (): void => {
     throw new Error('The shell page has no #shell-root element to mount into');
   }
   const { apiUrl, routerBase } = readBootPayload();
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { refetchOnWindowFocus: false, refetchOnReconnect: false },
-    },
-  });
+  const queryClient = new QueryClient(queryClientConfig);
   const onReady = () => container.setAttribute('data-ss-ready', 'true');
   shellRoot = createRoot(container);
   shellRoot.render(

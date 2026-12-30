@@ -5,18 +5,20 @@ ApiTreePicker: ({ id, name, title, value, data, onChange, onBlur, readOnly, disa
 BackButton: ({ className, noText, icon, children, ...props }: ButtonProps) => Element
 Button: ({ icon, className, noText, children, ...props }: ButtonProps) => Element
 type Column: { name: string; title: string; sortable: boolean; }
+DialogBody: ({ children }: { children: ReactNode; }) => Element
+DialogFooter: ({ children }: { children: ReactNode; }) => Element
 type Extension: { [x: string]: unknown; }
 type FieldProps: Omit<FormField, "source"> & { value: unknown; onChange: (value: unknown) => void; onBlur: () => void; message: string | null; readOnly: boolean; describedBy: string | undefined; record?: string | undefined; }
 type FieldState: { value: unknown; onChange: (value: unknown) => void; onBlur: () => void; error: string | null; isDirty: boolean; }
-FormEditScreen: ({ recordUrl, schemaUrl, createUrl, className, canDelete, omitFieldName, isReadOnly, variant, savedLabel, recordActions, onSaved, onDeleted, }: FormEditScreenProps) => Element
-type FormEditScreenProps: { recordUrl: string | null; schemaUrl?: string | undefined; createUrl?: string | undefined; className?: string | undefined; canDelete?: boolean | undefined; omitFieldName?: string | null | undefined; isReadOnly?: boolean | undefined; variant?: string | undefined; savedLabel?: string | undefined; recordActions?: ComponentType<RecordActionsProps> | undefined; onSaved?: ((record: ApiRecord) => void) | undefined; onDeleted?: (() => void) | undefined; }
+FormEditScreen: ({ recordUrl, schemaUrl, createUrl, className, canDelete, omitFieldName, isReadOnly, variant, initialRecord, savedLabel, recordActions, onSaved, onWritten, onDeleted, }: FormEditScreenProps) => Element
+type FormEditScreenProps: { recordUrl: string | null; schemaUrl?: string | undefined; createUrl?: string | undefined; className?: string | undefined; canDelete?: boolean | undefined; omitFieldName?: string | null | undefined; isReadOnly?: boolean | undefined; variant?: string | undefined; initialRecord?: InitialRecord | undefined; savedLabel?: string | undefined; recordActions?: ComponentType<RecordActionsProps> | undefined; onSaved?: ((record: ApiRecord, edits: FormValues) => void) | undefined; onWritten?: (() => void) | undefined; onDeleted?: (() => void) | undefined; }
 type FormState: { isDirty: boolean; dirtyNames: string[]; isSubmitting: boolean; errors: ErrorItem[]; submit: () => Promise<void>; reset: (values: FormValues) => void; mergeDefaults: (values: FormValues) => void; removeFields: (names: string[]) => void; setErrors: (items: ErrorItem[]) => void; setValues: (values: FormValues) => void; }
 type FormValues: { [x: string]: unknown; }
 type ListBulkAction: { name: string; label: string; onClick: (rows: readonly LightItem[]) => void | Promise<false | void>; disabled?: boolean | undefined; }
 type ListCellItem: { name: string; content: ReactNode; }
 type ListContext: { list: string; query: { q: string; sort: string; }; selection: readonly LightItem[]; refresh: () => Promise<void>; clearSelection: () => void; }
-ListGrid: ({ title, listUrl, columns, editPath, resource, list, filter, bulkActions: coreBulkActions, addPath, renderCell: renderHostCell, }: ListGridProps) => Element
-type ListGridProps: { title: string; listUrl: string; columns: { name: string; title: string; sortable: boolean; }[]; editPath: string; resource: string; list: { can: CollectionCan; columns: { name: string; title: string; sortable: boolean; }[]; operations: string[]; collectionOperations: { name: string; needsBody: boolean; }[]; extensions: string[]; versioned: boolean; }; filter?: Record<string, string> | undefined; bulkActions?: ListBulkAction[] | undefined; addPath?: string | null | undefined; renderCell?: ((item: LightItem, column: { name: string; title: string; sortable: boolean; }, index: number) => ReactNode) | undefined; }
+ListGrid: ({ title, listUrl, columns, editPath, resource, list, filter, bulkActions: coreBulkActions, addPath, renderCell: renderHostCell, hasUnsupportedMarkers, }: ListGridProps) => Element
+type ListGridProps: { title: string; listUrl: string; columns: { name: string; title: string; sortable: boolean; }[]; editPath: string; resource: string; list: { can: CollectionCan; columns: { name: string; title: string; sortable: boolean; }[]; operations: string[]; collectionOperations: { name: string; needsBody: boolean; }[]; extensions: string[]; versioned: boolean; }; filter?: Record<string, string> | undefined; bulkActions?: ListBulkAction[] | undefined; addPath?: string | null | undefined; renderCell?: ((item: LightItem, column: { name: string; title: string; sortable: boolean; }, index: number) => ReactNode) | undefined; hasUnsupportedMarkers?: boolean | undefined; }
 type ListState: { offset: number; sort: string; q: string; setState: (changes: ListChanges) => void; }
 ListTable: ({ title, columns, items, offset, sort, total, pageSize, onPage, onSort, renderCell, renderActions, selection, rowStart, afterRows, captionRef, }: ListTableProps) => Element
 type ListTableProps: { title: string; columns: { name: string; title: string; sortable: boolean; }[]; items: LightItem[]; offset: number; sort: string; total: number; pageSize: number; onPage: (offset: number) => void; onSort: (sort: string) => void; renderCell?: ((item: LightItem, column: { name: string; title: string; sortable: boolean; }, index: number) => ReactNode) | undefined; renderActions: (item: LightItem, index: number) => ReactNode; selection?: ListSelection | undefined; rowStart?: ((item: LightItem) => ListCellItem[]) | undefined; afterRows?: ListCellItem[] | undefined; captionRef?: RefObject<HTMLElement | null> | undefined; }
@@ -44,7 +46,7 @@ getApiUrl: () => string
 inject: (s: string, map: Record<string, string | number>) => string
 keepPreviousData: <T>(previousData: T | undefined) => T | undefined
 openConfirm: ({ title, ...options }: ConfirmOptions) => Promise<boolean>
-openModal: <P extends object>(Component: ComponentType<P & { onClose: () => void; }>, props: P, options: { title: string; }) => Promise<void>
+openModal: <P extends object>(Component: ComponentType<P & { onClose: () => void; }>, props: P, options: ModalOptions) => Promise<void>
 sprintf: (s: string, ...params: (string | number)[]) => string
 toast: (message: string) => void
 useApiRoot: () => ApiRoot
@@ -78,6 +80,7 @@ type FormField: { name: string; id: string; type: string; schemaType: "String" |
 type Helper: { kind: "url-segment" | "password" | "segment"; operation: string; resource?: string | undefined; id?: string | number | undefined; parent?: string | number | undefined; }
 type Html: { html: CastHtml; }
 type Importer: (url: string) => Promise<LoadedModule>
+type InitialRecord: { record: ApiRecord; readAt: number; }
 type JoinFields: { [key: string]: unknown; }
 type LightItem: { ID: number; meta: Meta & { [k: string]: unknown; }; links: Links; join?: JoinFields | undefined; [key: string]: unknown; }
 type Links: { self: string; }
@@ -86,6 +89,7 @@ type ListSelection: { isChecked: (item: LightItem) => boolean; areAllChecked: bo
 type LoadedModule: { default: unknown; }
 type Meta: { className?: string | undefined; title?: string | undefined; can?: { [k: string]: boolean; } | undefined; etag?: string | undefined; status?: "draft" | "modified" | "published" | "not_localised" | undefined; ownedChanges?: boolean | undefined; componentFile?: string | undefined; extensions?: string[] | undefined; slots?: { [k: string]: string[]; } | undefined; confirm?: { [k: string]: string; } | undefined; hasChildren?: boolean | undefined; ancestors?: Ancestor[] | undefined; access?: { view: { type: string; from: string; }; edit: { type: string; from: string; }; } | undefined; typeTitle?: string | undefined; page?: { lastEdited: string; lastPublished: string | null; liveVersion: number | null; previewUrl: string; } | undefined; thumbnail?: string | undefined; locale?: { code: string; localised: boolean; sourceLocale: string | null; } | undefined; }
 type ModalCloseButtonProps: { classNames?: string | undefined; onClosed?: (() => void) | undefined; }
+type ModalOptions: { title: string; size?: "sm" | "lg" | "xl" | undefined; }
 type NullableText: PlainOrHtml | null
 type PagedList: { items: LightItem[]; total: number; limit: number; offset: number; can?: CollectionCan | undefined; meta?: { ancestors?: Ancestor[] | undefined; } | undefined; }
 type RecordLinks: { self: string; schema?: string | undefined; }

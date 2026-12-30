@@ -197,7 +197,8 @@ const EditorBody = ({
       if (!(failure instanceof Error)) {
         throw failure;
       }
-      const failed = failure instanceof ApiError ? failure.errors : [];
+      // A failed connection is about no row, so its message takes no row label
+      const failed = failure instanceof ApiError && failure.status !== 0 ? failure.errors : [];
       if (failed.length === 0) {
         setMessages(toErrorMessages(failure));
       } else {

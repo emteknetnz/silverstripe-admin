@@ -3,6 +3,7 @@ import type { Menu as MenuData } from '../../contract/types';
 import { DirtyRegistryProvider } from '../../lib/form/dirty';
 import ToastsContainer from '../ToastsContainer/ToastsContainer';
 import { Menu } from './Menu';
+import { ModalHost } from './ModalHost';
 import { ShellUser } from './ShellUser';
 import { UnsavedGuard } from './UnsavedGuard';
 
@@ -20,6 +21,7 @@ export const Layout = ({ menu, routerBase }: LayoutProps) => (
       </main>
       <UnsavedGuard />
       <ToastsContainer />
+      <ModalHost />
     </div>
   </DirtyRegistryProvider>
 );

@@ -6,6 +6,7 @@ namespace SilverStripe\Admin\Api;
 
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Control\HTTPResponse_Exception;
+use SilverStripe\Core\Validation\ValidationResult;
 
 /**
  * The error envelope, thrown from any depth. ApiController::handleRequest() turns it into the response. It holds one
@@ -40,6 +41,30 @@ class ApiException extends HTTPResponse_Exception
         $exception->setResponse($response);
         $exception->message = (string) $response->getBody();
         return $exception;
+    }
+
+    /**
+     * The 422 of a refused write, with one error for each message of a ValidationResult, in its order.
+     *
+     * @param array<int|string, array{message: string, messageCast?: string, fieldName?: string|null}> $messages At least one
+     * @param array<string, string> $map API key by form field name
+     */
+    public static function fromMessages(array $messages, array $map = []): ApiException
+    {
+        $errors = [];
+        foreach ($messages as $message) {
+            $text = (string) $message['message'];
+            if (($message['messageCast'] ?? '') === ValidationResult::CAST_HTML) {
+                $text = html_entity_decode(strip_tags($text), ENT_QUOTES);
+            }
+            $error = ['type' => 'error', 'code' => 'validation_failed', 'value' => $text];
+            $field = $message['fieldName'] ?? null;
+            if ($field) {
+                $error['field'] = $map[$field] ?? $field;
+            }
+            $errors[] = $error;
+        }
+        return ApiException::fromErrors(422, $errors);
     }
 
     /**

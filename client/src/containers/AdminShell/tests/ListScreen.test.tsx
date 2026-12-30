@@ -412,3 +412,17 @@ test.each([
   expect(headings).toHaveLength(1);
   expect(headings[0].textContent).toBe(title);
 });
+
+test('a list that fails to load shows its message inside the screen, which stays', async () => {
+  const { shell } = await boot(`${FIELDS.url}${RECORDS}/`, { errorStatus: 500 });
+  await shell.waitForReady();
+  const main = screen.getByRole('main');
+  const alert = await within(main).findByRole('alert');
+  expect(alert.textContent).toContain(VALIDATION.errors[0].value);
+  expect(within(main).getByRole('heading', { level: 1 }).textContent).toBe('Fields Records');
+  expect(screen.queryByRole('table')).toBeNull();
+  const menuLinks = screen
+    .getAllByRole('link')
+    .filter((link) => link.getAttribute('href') === FIELDS.url && !main.contains(link));
+  expect(menuLinks.length).toBeGreaterThan(0);
+});

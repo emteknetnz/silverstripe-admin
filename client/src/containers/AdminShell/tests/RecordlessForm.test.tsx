@@ -235,7 +235,9 @@ test('a lost connection shows in the error list, and a retry works', async () =>
   await findUrl();
   await userEvent.type(textbox('Link description'), 'Docs');
   await userEvent.click(button('Insert link'));
-  expect((await screen.findByRole('alert')).textContent).toContain('Failed to fetch');
+  const alert = await screen.findByRole('alert');
+  expect(alert.textContent).toContain('The server could not be reached. Try again.');
+  expect(alert.textContent).not.toContain('Failed to fetch');
   expect(textbox('Link description').value).toBe('Docs');
   expect(onSubmit).not.toHaveBeenCalled();
   await userEvent.click(button('Insert link'));

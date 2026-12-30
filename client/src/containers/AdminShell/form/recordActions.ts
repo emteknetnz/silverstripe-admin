@@ -3,11 +3,11 @@ import type { Extension } from '../../../lib/modules/extensions';
 
 /** What a record form gives the actions that a host adds to it, see `specs/form-context.md` */
 export type RecordActionTools = {
-  /** Submits the form. True when nothing is left to save, false when the save was refused */
+  /** Submits the form. True when the save was accepted or the form is clean, false when it was refused */
   save: () => Promise<boolean>;
-  /** Reads the record again for its meta and token, and changes no value of the form */
+  /** Reads the record and the schema again, and keeps what the user typed */
   refreshRecord: () => Promise<void>;
-  /** Reads the record and the schema again, so the form resets to what is stored */
+  /** Reads the record and the schema again, and then drops every edit */
   reload: () => Promise<void>;
   /** Marks the form clean, so the host can leave without the unsaved-changes dialog */
   discardChanges: () => void;

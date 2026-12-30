@@ -80,7 +80,7 @@ test('the snapshot has the exact section layout with the routes section last', (
 
 test('every name of esm/library.ts has exactly one line in the exports section', () => {
   const lines = sectionLines(buildSnapshot(), '# exports');
-  expect(lines).toHaveLength(63);
+  expect(lines).toHaveLength(65);
   for (const name of valueNames) {
     expect(lines.filter((line) => line.startsWith(`${name}: `))).toHaveLength(1);
     expect(lines.filter((line) => line.startsWith(`type ${name}: `))).toHaveLength(0);

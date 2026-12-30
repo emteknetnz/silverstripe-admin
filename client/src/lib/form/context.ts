@@ -8,14 +8,21 @@ export type Submission = { values: FormValues; dirtyNames: string[] };
 export type SubmitResult = { errors?: ErrorItem[] } | void;
 
 /**
- * Makes these the saved values of the fields they name and keeps every value and error,
- * for a submit that wrote some of the values and then failed
+ * Makes these the saved values of the fields they name. A field that still holds what the submit sent
+ * takes its saved value, any other keeps what it holds. Every error stays.
  */
 export type MarkSaved = (values: FormValues) => void;
 
+/** The fields whose value now differs from the one that the submit sent, with the value they hold now */
+export type GetTypedSince = () => FormValues;
+
 export type FormStateProviderProps = {
   defaultValues: FormValues;
-  onSubmit: (submission: Submission, markSaved: MarkSaved) => Promise<SubmitResult>;
+  onSubmit: (
+    submission: Submission,
+    markSaved: MarkSaved,
+    getTypedSince: GetTypedSince,
+  ) => Promise<SubmitResult>;
   adapter?: FormAdapterComponent;
   children: ReactNode;
 };

@@ -19,6 +19,7 @@ import {
   settingsAnswers,
   stubUrls,
   withEtag,
+  withTitle,
 } from './recordActionsHarness';
 import {
   CLASS_NAME,
@@ -67,6 +68,12 @@ const open = async (answers: Answers, variant?: string) => {
   return { api, ...view };
 };
 
+/** What the settings schema answers once a save stored the title of the PATCH answer */
+const storedSettings = () => ({
+  ...withTitle(SETTINGS_SCHEMA, String(PATCHED.Title)),
+  etag: '"s2"',
+});
+
 const seedOtherForms = () => {
   const client = makeClient();
   client.setQueryData(['record', RECORD_URL], RECORD);
@@ -79,6 +86,7 @@ test('a variant reads the record and the schema, and saves, at the addresses wit
     {
       ...contentAnswers(),
       ...settingsAnswers(),
+      [`GET ${VARIANT_SCHEMA_URL}`]: inTurn(answer(SETTINGS_SCHEMA), answer(storedSettings())),
       [PATCH_VARIANT]: answer(withEtag(PATCHED, '"s2"')),
     },
     'settings',
@@ -87,11 +95,13 @@ test('a variant reads the record and the schema, and saves, at the addresses wit
   type('Typed title');
   fireEvent.click(button('Save'));
   await screen.findByText('Saved');
+  await waitFor(() => expect(button('Save').getAttribute('aria-busy')).toBeNull());
   type('Second title');
   fireEvent.click(button('Save'));
   await waitFor(() => expect(api.callsTo('PATCH', VARIANT_RECORD_URL)).toHaveLength(2));
+  await waitForTitle(String(PATCHED.Title));
+  await waitFor(() => expect(api.callsTo('GET', VARIANT_SCHEMA_URL)).toHaveLength(3));
   expect(api.callsTo('GET', VARIANT_RECORD_URL)).toHaveLength(1);
-  expect(api.callsTo('GET', VARIANT_SCHEMA_URL)).toHaveLength(1);
   expect(api.callsTo('GET', RECORD_URL)).toHaveLength(0);
   expect(api.callsTo('GET', SCHEMA_URL)).toHaveLength(0);
   const patches = api.calls.filter((call) => call.method === 'PATCH');
@@ -178,7 +188,11 @@ test('a save in the settings form removes the cached content form and keeps its 
   client.setQueryData(['record', `${RECORD_URL}0`], RECORD);
   client.setQueryData(['schema', `${RECORD_URL}0/schema`], EDIT);
   await seedFieldFiles(EDIT);
-  stubUrls({ ...settingsAnswers(), [PATCH_VARIANT]: answer(PATCHED) });
+  stubUrls({
+    ...settingsAnswers(),
+    [`GET ${VARIANT_SCHEMA_URL}`]: inTurn(answer(SETTINGS_SCHEMA), answer(storedSettings())),
+    [PATCH_VARIANT]: answer(PATCHED),
+  });
   renderHeld({ recordUrl: RECORD_URL, variant: 'settings' }, { client });
   await findTitleBox();
   type('Typed title');
@@ -273,7 +287,14 @@ test('another variant that is cached starts with no edit and no conflict alert',
 
 test('with savedLabel Save reads "Saved" while clean and "Save" once edited', async () => {
   await seedFieldFiles(EDIT);
-  stubUrls({ ...contentAnswers(), [PATCH_CONTENT]: answer(PATCHED) });
+  stubUrls({
+    ...contentAnswers(),
+    [`GET ${SCHEMA_URL}`]: inTurn(
+      answer({ ...EDIT, etag: '"c1"' }),
+      answer(withTitle(EDIT, String(PATCHED.Title))),
+    ),
+    [PATCH_CONTENT]: answer(PATCHED),
+  });
   renderHeld({ recordUrl: RECORD_URL, savedLabel: 'Saved' });
   await findTitleBox();
   expect(isUnable('Saved')).toBe(true);

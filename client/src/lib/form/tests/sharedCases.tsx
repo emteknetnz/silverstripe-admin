@@ -166,32 +166,35 @@ export const sharedCases: SharedCase[] = [
     },
   },
   {
-    name: 'a new defaultValues identity resets values, dirtiness and field errors',
+    name: 'a new defaultValues identity gives clean fields their new values and keeps edits and errors',
     run: async (adapter) => {
       const tooShort: ErrorItem = { id: 1, field: 'Description', value: 'Too short' };
       const { rerender } = renderForm({ adapter, onSubmit: submitMock({ errors: [tooShort] }) });
       change('Title', 'New');
       click(SUBMIT);
       await see(DESCRIPTION_ERROR);
-      rerender({ ...DEFAULTS, Title: 'Fresh' });
-      await expectValueSoon('Title', 'Fresh');
-      await see('form clean:');
-      await see('Title clean');
+      rerender({ ...DEFAULTS, Title: 'Fresh', Description: 'Fresh desc' });
+      await expectValueSoon('Description', 'Fresh desc');
       await see('Description clean');
-      await expectGone(DESCRIPTION_ERROR);
-      change('Title', 'Old');
+      expectValue('Title', 'New');
       await see('form dirty:Title');
+      await see(DESCRIPTION_ERROR);
+      change('Title', 'Fresh');
+      await see('form clean:');
+      change('Description', 'Desc');
+      await see('form dirty:Description');
     },
   },
   {
-    name: 'a new identity with equal content still resets',
+    name: 'a new identity with equal content keeps the edit',
     run: async (adapter) => {
       const { rerender } = renderForm({ adapter });
       change('Title', 'New');
       await see('form dirty:Title');
-      rerender({ ...DEFAULTS });
-      await expectValueSoon('Title', 'Old');
-      await see('form clean:');
+      rerender({ ...DEFAULTS }, <p>{RERENDERED}</p>);
+      await see(RERENDERED);
+      expectValue('Title', 'New');
+      await see('form dirty:Title');
     },
   },
   {

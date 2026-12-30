@@ -116,7 +116,8 @@ class RecordResolver
         if (!$entry || $entry->isContextOnly() || $entry->isSingleton()) {
             throw $this->createNotFound();
         }
-        if (!$entry->canCreate($member)) {
+        // With a parent only HierarchyResolver asks canCreate(), because it passes the parent
+        if ($parent ? !$entry->hasPermission($member) : !$entry->canCreate($member)) {
             throw new ApiException(403, 'forbidden', _t(__CLASS__ . '.FORBIDDEN_CREATE', 'You cannot create this record.'));
         }
         $record = $entry->isHierarchy()

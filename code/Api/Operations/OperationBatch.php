@@ -11,6 +11,7 @@ use SilverStripe\Admin\Api\Records\RecordResolver;
 use SilverStripe\Admin\Api\ServedClass;
 use SilverStripe\Admin\Dev\Probe\Probe;
 use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Security\Member;
 use Throwable;
@@ -75,11 +76,13 @@ class OperationBatch
                 $errors[$id] = BatchItemError::fromThrowable($e, null, $id);
             }
         }
+        // Read before any record runs, to tell what this batch did from what was already so
+        $wasDone = array_map(fn (DataObject $record) => $this->isDone($name, $record), $found);
         $items = [];
         $removed = [];
         foreach ($found as $id => $record) {
             try {
-                $isRemoved = $this->runOne($entry, $name, $record, $data, $member);
+                $isRemoved = $this->runOne($entry, $name, $record, $data, $member, $wasDone[$id]);
                 if ($isRemoved) {
                     $removed[$id] = $id;
                 } else {
@@ -103,10 +106,11 @@ class OperationBatch
 
     /**
      * @param array<string, mixed> $data
+     * @param bool $wasDone Whether the record was in the end state of the operation before the batch started
      * @return bool Whether the operation removed the record
      * @throws Throwable
      */
-    private function runOne(ServedClass $entry, string $name, DataObject $record, array $data, Member $member): bool
+    private function runOne(ServedClass $entry, string $name, DataObject $record, array $data, Member $member, bool $wasDone): bool
     {
         $registry = OperationRegistry::singleton();
         $definition = $registry->findRecordOperation($name, $record::class);
@@ -120,7 +124,20 @@ class OperationBatch
         $context = ApiContext::create($member, $entry, $record, false);
         $runner = OperationRunner::singleton();
         $runner->checkRecordAllowed($definition, $context);
-        $runner->runRecordOperation($definition, $context, $data);
+        if ($wasDone || !$this->isDone($name, $record)) {
+            $runner->runRecordOperation($definition, $context, $data);
+        }
         return !DataObject::get_by_id($record->ClassName, $record->ID);
+    }
+
+    /**
+     * False for a handler that cannot tell, so it always runs.
+     */
+    private function isDone(string $name, DataObject $record): bool
+    {
+        $handler = OperationRegistry::singleton()->findRecordOperation($name, $record::class)?->getHandler();
+        return $handler
+            && is_a($handler, RecordOperationEndState::class, true)
+            && Injector::inst()->get($handler)->isDone($record);
     }
 }

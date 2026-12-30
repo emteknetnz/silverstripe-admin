@@ -6,6 +6,7 @@ namespace SilverStripe\Admin\Api\Records;
 
 use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\ApiException;
+use SilverStripe\Admin\Api\Forms\ServedFormFactory;
 use SilverStripe\Admin\Api\LiveTableGuard;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Forms\Form;
@@ -22,10 +23,14 @@ class ClassChanger
     /**
      * @param array<string, mixed> $data The decoded JSON object
      */
-    public function isClassChange(ApiContext $context, array $data): bool
+    public function isClassChange(ApiContext $context, Form $form, array $data): bool
     {
-        return array_key_exists('ClassName', $data)
-            && in_array('ClassName', $context->getRecord()->getApiWritableFields($context->getMember(), $context->getVariant()), true);
+        if (!array_key_exists('ClassName', $data)) {
+            return false;
+        }
+        $writable = ServedFormFactory::singleton()->findContextWritableKeys($form, $context)
+            ?? $context->getRecord()->getApiWritableFields($context->getMember(), $context->getVariant());
+        return in_array('ClassName', $writable, true);
     }
 
     /**

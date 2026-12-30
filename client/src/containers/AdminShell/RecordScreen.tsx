@@ -1,9 +1,11 @@
+import { useLayoutEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MenuResource } from '../../contract/types';
 import { getApiUrl } from '../../lib/api/api';
 import { _t, inject } from '../../lib/i18n';
 import { FormEditScreen } from './FormEditScreen';
+import { handOverEdits } from './form/handedOverEdits';
 import { ResourceTabs } from './ResourceTabs';
 import { recordQueryOptions } from './recordQueries';
 import { useDocumentTitle } from './useDocumentTitle';
@@ -39,6 +41,16 @@ export const RecordScreen = ({
   const { state } = useLocation() as { state: { listSearch?: string } | null };
   const id = mode === 'create' ? null : Number(idParam);
   const createUrl = `${getApiUrl()}/${module}/${resource}`;
+  const queryClient = useQueryClient();
+  // The address of the form on screen, null once the screen is gone
+  const shownUrl = useRef<string | null>(null);
+  const formUrl = id === null ? createUrl : `${createUrl}/${id}`;
+  useLayoutEffect(() => {
+    shownUrl.current = formUrl;
+    return () => {
+      shownUrl.current = null;
+    };
+  }, [formUrl]);
   const { data: record } = useQuery({
     ...recordQueryOptions(`${createUrl}/${id}`),
     enabled: id !== null && Number.isInteger(id),
@@ -69,9 +81,16 @@ export const RecordScreen = ({
       <FormEditScreen
         // Another record starts a form of its own
         key={id}
-        recordUrl={id === null ? null : `${createUrl}/${id}`}
+        recordUrl={id === null ? null : formUrl}
         createUrl={createUrl}
-        onSaved={(saved) => void navigate(`${listPath}/${saved.ID}`)}
+        onSaved={(saved, edits) => {
+          // An edit keeps the address: a move would ask about the text typed during the save.
+          // A create whose form the user left opens nothing
+          if (id === null && shownUrl.current === createUrl) {
+            handOverEdits(queryClient, `${createUrl}/${saved.ID}`, edits);
+            void navigate(`${listPath}/${saved.ID}`);
+          }
+        }}
         onDeleted={() => {
           toast({
             text: inject(

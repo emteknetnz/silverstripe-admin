@@ -4,6 +4,8 @@ export const valueNames = [
   'ApiTreePicker',
   'BackButton',
   'Button',
+  'DialogBody',
+  'DialogFooter',
   'FormEditScreen',
   'ListGrid',
   'ListTable',

@@ -189,6 +189,8 @@ test('the library exports bootShell and the names other modules import', async (
     'ApiTreePicker',
     'BackButton',
     'Button',
+    'DialogBody',
+    'DialogFooter',
     'FormEditScreen',
     'ListGrid',
     'ListTable',

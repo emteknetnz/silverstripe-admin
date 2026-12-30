@@ -19,45 +19,50 @@ class LiveTableGuard
     use Injectable;
 
     /**
-     * Maps each table to the crc32 of the JSON of its rows ordered by ID
+     * The record's own row and the number of rows of each live table of the record
      *
-     * @param string[] $tables
-     * @param string[] $ignoreColumns Columns left out of each row before the checksum
-     * @return array<string, int>
-     */
-    public static function checksum(array $tables, array $ignoreColumns = []): array
-    {
-        $ignore = array_flip($ignoreColumns);
-        $checksums = [];
-        foreach ($tables as $table) {
-            $rows = [];
-            foreach (DB::query('SELECT * FROM "' . str_replace('"', '""', $table) . '" ORDER BY "ID"') as $row) {
-                $rows[] = array_diff_key($row, $ignore);
-            }
-            $checksums[$table] = crc32(json_encode($rows));
-        }
-        return $checksums;
-    }
-
-    /**
-     * @return array<string, int> The checksum of each live table of the record, to give to checkUnchanged()
+     * @return array{id: int|string|null, tables: array<string, array{row: ?array<string, mixed>, count: int}>} To give
+     * to checkUnchanged()
      */
     public function snapshot(DataObject $record): array
     {
-        return LiveTableGuard::checksum($this->findLiveTables($record));
+        // Kept here, because delete() clears the ID of the record
+        $id = $record->isInDB() ? $record->ID : null;
+        $tables = [];
+        foreach ($this->findLiveTables($record) as $table) {
+            $tables[$table] = $this->readState($table, $id);
+        }
+        return ['id' => $id, 'tables' => $tables];
     }
 
     /**
-     * @param array<string, int> $before From snapshot()
+     * @param array{id: int|string|null, tables: array<string, array{row: ?array<string, mixed>, count: int}>} $before
+     * From snapshot()
      * @throws RuntimeException When a live table changed. The controller logs it and answers a generic 500.
      */
     public function checkUnchanged(DataObject $record, array $before): void
     {
-        $changed = array_keys(array_diff_assoc(LiveTableGuard::checksum(array_keys($before)), $before));
-        // Jig sabotage switch, removed before the pull requests (see Sabotage)
-        if ($changed && !Sabotage::isOn('live-guard-off')) {
-            throw new RuntimeException("A draft write of {$record->ClassName} changed the live table $changed[0]");
+        foreach ($before['tables'] as $table => $state) {
+            // Strict, because == reads the strings "10" and "1e1" as equal
+            $isChanged = $this->readState($table, $before['id']) !== $state;
+            // Jig sabotage switch, removed before the pull requests (see Sabotage)
+            if ($isChanged && !Sabotage::isOn('live-guard-off')) {
+                throw new RuntimeException("A draft write of {$record->ClassName} changed the live table $table");
+            }
         }
+    }
+
+    /**
+     * @param int|string|null $id Null for a record that is not saved yet, which has no row of its own
+     * @return array{row: ?array<string, mixed>, count: int}
+     */
+    private function readState(string $table, int|string|null $id): array
+    {
+        $quoted = '"' . str_replace('"', '""', $table) . '"';
+        return [
+            'row' => $id === null ? null : DB::prepared_query("SELECT * FROM $quoted WHERE \"ID\" = ?", [$id])->record(),
+            'count' => (int) DB::query("SELECT COUNT(*) FROM $quoted")->value(),
+        ];
     }
 
     /**

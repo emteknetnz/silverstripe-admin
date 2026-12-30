@@ -97,6 +97,7 @@ export type ListToolbarProps = ListSearchProps &
     /** The items of `updateListToolbar`, after the search form and Add */
     items: ListToolbarItem[];
     context: ListContext;
+    hasUnsupportedMarkers: boolean;
   };
 
 export const ListToolbar = ({
@@ -108,6 +109,7 @@ export const ListToolbar = ({
   resource,
   isVersioned,
   onSearch,
+  hasUnsupportedMarkers,
 }: ListToolbarProps) => (
   <div className="list-screen__toolbar">
     <ListSearch q={q} onSearch={onSearch} />
@@ -117,6 +119,8 @@ export const ListToolbar = ({
       </Link>
     )}
     <ListToolbarItems items={items} context={context} />
-    <UnsupportedMarkers names={selectMarkers(placeholders, { resource, isVersioned })} />
+    {hasUnsupportedMarkers && (
+      <UnsupportedMarkers names={selectMarkers(placeholders, { resource, isVersioned })} />
+    )}
   </div>
 );

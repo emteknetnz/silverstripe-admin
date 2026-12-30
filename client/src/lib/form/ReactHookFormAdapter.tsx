@@ -9,6 +9,7 @@ import {
   type FormValues,
 } from './context';
 import { isSabotaged } from '../sabotage';
+import { copyContent, isSameContent, pickChanged } from './content';
 import { decodeName, encodeName } from './names';
 
 type Internal = { methods: UseFormReturn; state: FormState; changed: Set<string> };
@@ -25,6 +26,16 @@ const useInternal = (): Internal => {
 
 const mapKeys = (values: FormValues, mapName: (name: string) => string): FormValues =>
   Object.fromEntries(Object.entries(values).map(([key, value]) => [mapName(key), value]));
+
+/** Gives the form new saved values, and sets each field that `next` gives another value than it holds */
+const rebase = (methods: UseFormReturn, saved: FormValues, next: FormValues) => {
+  // RHF works the dirty fields out again, against the new saved values
+  methods.reset(saved, { keepValues: true, keepErrors: true });
+  const current = methods.getValues();
+  Object.entries(next)
+    .filter(([name, value]) => !isSameContent(current[name], value))
+    .forEach(([name, value]) => methods.setValue(name, value, { shouldDirty: true }));
+};
 
 const adapter: FormAdapter = {
   useField: (name) => {
@@ -89,10 +100,22 @@ export const ReactHookFormAdapter = ({
       return;
     }
     previousDefaults.current = defaultValues;
-    baseline.current = mapKeys(defaultValues, encodeName);
-    changed.clear();
-    methods.reset(baseline.current);
-    setFormErrors([]);
+    const saved = mapKeys(defaultValues, encodeName);
+    const previous = baseline.current;
+    const current = methods.getValues();
+    const gone = Object.keys(previous).filter((name) => !(name in saved));
+    const next = Object.fromEntries(
+      Object.entries(saved).map(([name, value]) => {
+        const isEdited = name in previous && !isSameContent(current[name], previous[name]);
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
+        const keepsEdit = isEdited && !isSabotaged('save-drops-typed');
+        return [name, keepsEdit ? current[name] : value];
+      }),
+    );
+    gone.forEach((name) => changed.delete(name));
+    methods.unregister(gone, { keepDefaultValue: false });
+    baseline.current = saved;
+    rebase(methods, saved, next);
   }, [defaultValues, methods, changed]);
 
   const setErrors = (items: ErrorItem[]) => {
@@ -131,16 +154,19 @@ export const ReactHookFormAdapter = ({
     methods.reset(baseline.current, { keepDirtyValues: true, keepErrors: true });
   };
 
-  const markSaved = (values: FormValues) => {
+  const markSaved = (values: FormValues, sent: FormValues) => {
     const written = Object.entries(mapKeys(values, encodeName)).filter(
       ([name]) => name in baseline.current,
     );
     if (written.length === 0) {
       return;
     }
+    const current = methods.getValues();
+    const next = Object.fromEntries(
+      written.filter(([name]) => isSameContent(current[name], sent[name])),
+    );
     baseline.current = { ...baseline.current, ...Object.fromEntries(written) };
-    // RHF works the dirty fields out again, against the new saved values
-    methods.reset(baseline.current, { keepValues: true, keepErrors: true });
+    rebase(methods, baseline.current, next);
   };
 
   const removeFields = (names: string[]) => {
@@ -165,12 +191,16 @@ export const ReactHookFormAdapter = ({
     setErrors([]);
     setIsSubmitting(true);
     try {
+      const sent: FormValues = Object.fromEntries(
+        Object.entries(methods.getValues()).map(([name, value]) => [name, copyContent(value)]),
+      );
       const result = await onSubmit(
         {
-          values: mapKeys(methods.getValues(), decodeName),
+          values: mapKeys(sent, decodeName),
           dirtyNames: selectDirtyNames(methods.formState.dirtyFields),
         },
-        markSaved,
+        (values) => markSaved(values, sent),
+        () => mapKeys(pickChanged(methods.getValues(), sent), decodeName),
       );
       setErrors((result && result.errors) || []);
     } finally {

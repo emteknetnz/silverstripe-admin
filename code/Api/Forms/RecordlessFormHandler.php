@@ -78,13 +78,9 @@ class RecordlessFormHandler
             $load[$field->getName()] = $value;
         }
         $form->loadDataFrom($load, Form::MERGE_DEFAULT, array_keys($load));
-        foreach ($form->validate()->getMessages() as $message) {
-            throw new ApiException(
-                422,
-                'validation_failed',
-                strip_tags((string) $message['message']),
-                ($message['fieldName'] ?? '') ?: null
-            );
+        $messages = $form->validate()->getMessages();
+        if ($messages) {
+            throw ApiException::fromMessages($messages);
         }
         $values = [];
         foreach ($fields as $key => $field) {

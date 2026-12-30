@@ -33,6 +33,8 @@ export type ListGridProps = {
   addPath?: string | null;
   /** The content of one cell; `undefined` keeps the grid's own */
   renderCell?: (item: LightItem, column: Column, index: number) => ReactNode | undefined;
+  /** Whether the unsupported markers show */
+  hasUnsupportedMarkers?: boolean;
 };
 
 export const ListGrid = ({
@@ -46,6 +48,7 @@ export const ListGrid = ({
   bulkActions: coreBulkActions = [],
   addPath = `${editPath}/new`,
   renderCell: renderHostCell,
+  hasUnsupportedMarkers = true,
 }: ListGridProps) => {
   const { search: listSearch } = useLocation();
   const state = useUrlListState();
@@ -212,6 +215,7 @@ export const ListGrid = ({
         context={context}
         resource={resource}
         isVersioned={list.versioned}
+        hasUnsupportedMarkers={hasUnsupportedMarkers}
         onSearch={(text) => setState({ offset: 0, q: text })}
       />
       <ListBulkActions actions={bulkActions} rows={selection.rows} context={context} />

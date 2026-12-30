@@ -1,33 +1,33 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
+import { useCallback, useId, useMemo, type ComponentType } from 'react';
 import { flushSync } from 'react-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ApiRecord, FormSchemaAnswer } from '../../contract/types';
-import { ApiError, callApi, getApiUrl } from '../../lib/api/api';
+import { callApi, getApiUrl } from '../../lib/api/api';
 import { useDirtyRegistry } from '../../lib/form/dirty';
+import type { FormValues } from '../../lib/form/context';
 import { FormStateProvider } from '../../lib/form/FormStateProvider';
-import type { FormValues, MarkSaved, SubmitResult, Submission } from '../../lib/form/context';
 import { _t } from '../../lib/i18n';
 import { useExtensions, type Extension } from '../../lib/modules/extensions';
-import { useToasts } from '../ToastsContainer/ToastsContainer';
 import { LayoutEntries } from './form/LayoutEntries';
 import type { RecordActionsProps } from './form/recordActions';
-import { DirtyReporter, FormSlot, SaveBar } from './form/RecordSaveBar';
+import {
+  DirtyReporter,
+  FormSlot,
+  ReadOnlyHandover,
+  SaveBar,
+  TypedEditsHandover,
+} from './form/RecordSaveBar';
 import {
   buildDefaultValues,
   collectLeaves,
   isSendable,
   makeReadOnly,
   omitField,
-  toFormValue,
 } from './form/recordValues';
-import { findOperations, saveRecord } from './form/saveRecord';
 import { SchemaForm } from './form/SchemaForm';
-import {
-  recordQueryOptions,
-  removeOtherVariants,
-  schemaQueryOptions,
-  withVariant,
-} from './recordQueries';
+import { useInitialRecord, type InitialRecord } from './form/useInitialRecord';
+import { useRecordRequests } from './form/useRecordRequests';
+import { recordQueryOptions, schemaQueryOptions, withVariant } from './recordQueries';
 
 export type FormEditScreenProps = {
   /** The absolute address of the record to edit, or null to create one */
@@ -46,21 +46,25 @@ export type FormEditScreenProps = {
   isReadOnly?: boolean;
   /** Edit mode: the form variant to read and save, the default form without it */
   variant?: string;
+  /** Edit mode: an answer that the host has just read for the address that this form reads */
+  initialRecord?: InitialRecord;
   /** Edit mode: the text of Save while the form is clean */
   savedLabel?: string;
   /** Edit mode: actions on the saved record, rendered in the save bar inside the form */
   recordActions?: ComponentType<RecordActionsProps>;
-  onSaved?: (record: ApiRecord) => void;
+  /** `edits` holds the text typed during a create, always `{}` in edit mode */
+  onSaved?: (record: ApiRecord, edits: FormValues) => void;
+  /** Edit mode: called once after each save that wrote at least one step, also when a later step was refused */
+  onWritten?: () => void;
   onDeleted?: () => void;
 };
-
-type SavedValues = { schema: FormSchemaAnswer; values: FormValues };
 
 type RecordFormProps = {
   recordUrl: string | null;
   schemaUrl: string;
   createUrl: string;
   schema: FormSchemaAnswer;
+  shapeSchema: (answer: FormSchemaAnswer) => FormSchemaAnswer;
   record: ApiRecord | null;
   extensions: readonly Extension[];
   className?: string;
@@ -69,7 +73,8 @@ type RecordFormProps = {
   variant?: string;
   savedLabel?: string;
   recordActions?: ComponentType<RecordActionsProps>;
-  onSaved?: (record: ApiRecord) => void;
+  onSaved?: (record: ApiRecord, edits: FormValues) => void;
+  onWritten?: () => void;
   onDeleted?: () => void;
 };
 
@@ -78,6 +83,7 @@ const RecordForm = ({
   schemaUrl,
   createUrl,
   schema,
+  shapeSchema,
   record,
   extensions,
   className,
@@ -87,25 +93,16 @@ const RecordForm = ({
   savedLabel,
   recordActions,
   onSaved,
+  onWritten,
   onDeleted,
 }: RecordFormProps) => {
   const isCreate = record === null;
   const queryClient = useQueryClient();
-  const { toast } = useToasts();
   const { clear } = useDirtyRegistry();
   const dirtyId = useId();
   // The list a save or a delete changes: the record's resource
   const listUrl = recordUrl === null ? createUrl : recordUrl.slice(0, recordUrl.lastIndexOf('/'));
-  const token = useRef(schema.etag ?? null);
-  const isRefused = useRef(false);
-  // A new schema answer brings a new token
-  useLayoutEffect(() => {
-    token.current = schema.etag ?? null;
-  }, [schema]);
-  const [conflict, setConflict] = useState(false);
-  const [saved, setSaved] = useState<SavedValues | null>(null);
-  const baseValues = useMemo(() => buildDefaultValues(schema), [schema]);
-  const defaultValues = saved?.schema === schema ? saved.values : baseValues;
+  const defaultValues = useMemo(() => buildDefaultValues(schema), [schema]);
   const sendable = useMemo(
     () =>
       new Set(
@@ -116,150 +113,23 @@ const RecordForm = ({
     [schema],
   );
   const slots = (isCreate ? schema.meta?.slots : record.meta.slots) ?? {};
-
-  const pickBody = ({ values, dirtyNames }: Submission): FormValues =>
-    Object.fromEntries(
-      dirtyNames.filter((name) => sendable.has(name)).map((name) => [name, values[name]]),
-    );
-
-  // The addresses of the record's other forms, whose cached answers a change makes old
-  const removeOthers = () => {
-    if (recordUrl !== null) {
-      removeOtherVariants(queryClient, recordUrl, variant);
-    }
-  };
-
-  const submitCreate = async (body: FormValues): Promise<SubmitResult> => {
-    const created = await callApi<ApiRecord>('POST', createUrl, {
-      body: {
-        ...(className === undefined ? {} : { ClassName: className }),
-        ...body,
-      },
+  const { conflict, isRefused, onSubmit, takeToken, refreshRecord, reloadRecord } =
+    useRecordRequests({
+      recordUrl,
+      schemaUrl,
+      createUrl,
+      listUrl,
+      schema,
+      shapeSchema,
+      record,
+      defaultValues,
+      variant,
+      className,
+      // The form never resets after a create, and the host moves away from it at once
+      onCreated: () => flushSync(() => clear(dirtyId)),
+      onSaved,
+      onWritten,
     });
-    if (created === null) {
-      return undefined;
-    }
-    void queryClient.invalidateQueries({ queryKey: ['list', listUrl] });
-    // The form never resets after a create, and the host moves away from it at once
-    flushSync(() => clear(dirtyId));
-    onSaved?.(created);
-    return undefined;
-  };
-
-  const submitEdit = async (
-    body: FormValues,
-    current: ApiRecord,
-    editUrl: string,
-    markSaved: MarkSaved,
-  ): Promise<SubmitResult> => {
-    const operations = findOperations(schema.schema.fields);
-    // What the record holds for each key that a step of this save wrote
-    const written: FormValues = {};
-    let newest: ApiRecord | null;
-    try {
-      newest = await saveRecord(
-        {
-          recordUrl: recordUrl ?? '',
-          editUrl,
-          token,
-          onWrite: (values) => Object.assign(written, values),
-          onRecord: (next) => {
-            // The server may store a value in another form than the one that was sent
-            Object.keys(written)
-              .filter((name) => name in next)
-              .forEach((name) => {
-                written[name] = toFormValue(next[name]);
-              });
-            queryClient.setQueryData(recordQueryOptions(editUrl).queryKey, next);
-          },
-        },
-        body,
-        operations,
-      );
-    } catch (error) {
-      // Else a value that is put back to its old saved value counts as clean and is never sent
-      markSaved(written);
-      throw error;
-    } finally {
-      // A save that stops part of the way still changed the record
-      if (Object.keys(written).length > 0) {
-        setConflict(false);
-        removeOthers();
-        void queryClient.invalidateQueries({ queryKey: ['list', listUrl] });
-      }
-    }
-    if (newest === null) {
-      return undefined;
-    }
-    const saved = newest;
-    toast({ text: _t('Admin.SAVED', 'Saved') });
-    // An operation can change more than its own key, and a new class has a different form
-    const isReread =
-      Object.keys(body).some((name) => operations.has(name)) ||
-      saved.meta.className !== current.meta.className;
-    if (isReread) {
-      await queryClient.invalidateQueries({ queryKey: schemaQueryOptions(schemaUrl).queryKey });
-    } else {
-      setSaved({
-        schema,
-        values: Object.fromEntries(
-          Object.entries(defaultValues).map(([name, value]) => [
-            name,
-            name in saved ? toFormValue(saved[name]) : value,
-          ]),
-        ),
-      });
-    }
-    onSaved?.(saved);
-    return undefined;
-  };
-
-  const onSubmit = async (submission: Submission, markSaved: MarkSaved): Promise<SubmitResult> => {
-    isRefused.current = false;
-    try {
-      const body = pickBody(submission);
-      return record === null || recordUrl === null
-        ? await submitCreate(body)
-        : await submitEdit(body, record, withVariant(recordUrl, variant), markSaved);
-    } catch (error) {
-      if (error instanceof ApiError) {
-        isRefused.current = true;
-        // The conflict alert takes the place of the error list for this
-        if (error.status === 412 && error.code === 'edit_conflict') {
-          setConflict(true);
-          return { errors: [] };
-        }
-        return { errors: error.errors };
-      }
-      throw error;
-    }
-  };
-
-  // Read only in edit mode, where `recordUrl` is set
-  const editUrl = withVariant(recordUrl ?? '', variant);
-
-  const reload = async () => {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: schemaQueryOptions(schemaUrl).queryKey }),
-      queryClient.invalidateQueries({ queryKey: recordQueryOptions(editUrl).queryKey }),
-    ]);
-    setConflict(false);
-    removeOthers();
-  };
-
-  // Not through the record query, whose error state would replace the edited form
-  const takeToken = async () => {
-    const fresh = await callApi<ApiRecord>('GET', editUrl);
-    token.current = fresh?.meta.etag ?? null;
-    if (fresh !== null) {
-      queryClient.setQueryData(recordQueryOptions(editUrl).queryKey, fresh);
-    }
-  };
-
-  const refreshRecord = async () => {
-    await takeToken();
-    removeOthers();
-  };
 
   const discardChanges = () => flushSync(() => clear(dirtyId));
 
@@ -273,6 +143,14 @@ const RecordForm = ({
   return (
     <FormStateProvider defaultValues={defaultValues} onSubmit={onSubmit}>
       <DirtyReporter id={dirtyId} />
+      <ReadOnlyHandover defaultValues={defaultValues} sendable={sendable} />
+      {recordUrl !== null && !isReadOnly && (
+        <TypedEditsHandover
+          recordUrl={recordUrl}
+          defaultValues={defaultValues}
+          sendable={sendable}
+        />
+      )}
       <FormSlot name="form-top" urls={slots['form-top']} record={record} />
       <SchemaForm
         schema={{ ...schema, schema: { ...schema.schema, actions: [] } }}
@@ -290,10 +168,10 @@ const RecordForm = ({
           conflict={conflict}
           savedLabel={savedLabel}
           recordActions={recordActions}
-          isRefused={() => isRefused.current}
+          isRefused={isRefused}
           onTakeToken={takeToken}
           onRefresh={refreshRecord}
-          onReload={reload}
+          onReload={reloadRecord}
           onDiscard={discardChanges}
           onDelete={remove}
         />
@@ -316,9 +194,11 @@ export const FormEditScreen = ({
   omitFieldName = null,
   isReadOnly = false,
   variant,
+  initialRecord,
   savedLabel,
   recordActions,
   onSaved,
+  onWritten,
   onDeleted,
 }: FormEditScreenProps) => {
   const isEdit = recordUrl !== null;
@@ -330,16 +210,23 @@ export const FormEditScreen = ({
   const readUrl = isEdit
     ? withVariant(`${recordUrl}/schema`, variant)
     : `${newSchemaUrl}${classQuery}`;
+  const editUrl = withVariant(recordUrl ?? '', variant);
+  const isTaken = useInitialRecord(editUrl, isEdit ? initialRecord : undefined);
   const recordQuery = useQuery({
-    ...recordQueryOptions(withVariant(recordUrl ?? '', variant)),
+    ...recordQueryOptions(editUrl),
     enabled: isEdit,
+    refetchOnMount: !isTaken,
   });
   const schemaQuery = useQuery(schemaQueryOptions(readUrl));
   const answer = schemaQuery.data;
-  const schema = useMemo(() => {
-    const kept = answer && omitFieldName !== null ? omitField(answer, omitFieldName) : answer;
-    return kept && isReadOnly ? makeReadOnly(kept) : kept;
-  }, [answer, omitFieldName, isReadOnly]);
+  const shapeSchema = useCallback(
+    (source: FormSchemaAnswer) => {
+      const kept = omitFieldName === null ? source : omitField(source, omitFieldName);
+      return isReadOnly ? makeReadOnly(kept) : kept;
+    },
+    [omitFieldName, isReadOnly],
+  );
+  const schema = useMemo(() => answer && shapeSchema(answer), [answer, shapeSchema]);
   const record = isEdit ? (recordQuery.data ?? null) : null;
   const meta = isEdit ? recordQuery.data?.meta : schemaQuery.data?.meta;
   const extensions = useExtensions(meta?.extensions ?? []);
@@ -353,12 +240,13 @@ export const FormEditScreen = ({
   }
   return (
     <RecordForm
-      // Another variant is another form, with no edit or alert of the one before
-      key={variant ?? ''}
+      // Another record, schema or variant is another form, with no edit, token or alert of the one before
+      key={readUrl}
       recordUrl={recordUrl}
       schemaUrl={readUrl}
       createUrl={createUrl ?? ''}
       schema={schema}
+      shapeSchema={shapeSchema}
       record={record}
       extensions={extensions}
       className={className}
@@ -368,6 +256,7 @@ export const FormEditScreen = ({
       savedLabel={savedLabel}
       recordActions={recordActions}
       onSaved={onSaved}
+      onWritten={onWritten}
       onDeleted={onDeleted}
     />
   );

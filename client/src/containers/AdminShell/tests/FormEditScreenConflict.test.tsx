@@ -20,6 +20,7 @@ import {
   stubApi,
   type Answers,
 } from './recordHarness';
+import { withTitle } from './recordActionsHarness';
 
 afterEach(() => {
   cleanup();
@@ -144,6 +145,10 @@ test('Overwrite reads the record for its current token and sends the edits again
   const saved = withEtag(PATCHED, '"t10"');
   const { api, onSaved, titleBox } = await open({
     ...tokenAnswers(),
+    [GET_SCHEMA]: inTurn(
+      answer({ ...EDIT, etag: '"t1"' }),
+      answer({ ...withTitle(EDIT, String(PATCHED.Title)), etag: '"t10"' }),
+    ),
     [GET_RECORD]: inTurn(answer(withMeta({ etag: '"t1"' })), answer(withMeta({ etag: '"t9"' }))),
     [PATCH_RECORD]: inTurn(answer(CONFLICT, 412), answer(saved)),
   });
@@ -174,7 +179,7 @@ test('Overwrite reads the record for its current token and sends the edits again
   await waitFor(() => expect(titleBox.value).toBe(PATCHED.Title));
   expect(cannotSave(saveButton())).toBe(true);
   expect(onSaved).toHaveBeenCalledTimes(1);
-  expect(onSaved).toHaveBeenCalledWith(saved);
+  expect(onSaved).toHaveBeenCalledWith(saved, {});
 });
 
 test('Reload refetches the schema and the record, resets the form and takes the new token', async () => {

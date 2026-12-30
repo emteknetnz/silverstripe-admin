@@ -23,24 +23,34 @@ const DirtyActionsContext = createContext<(DirtyActions & { clear: (id: string) 
   null,
 );
 
+/** A provider inside another one is a scope: it answers for its own forms and passes each change on */
 export const DirtyRegistryProvider = ({ children }: { children: ReactNode }) => {
+  const outer = useContext(DirtyActionsContext);
   const [entries, setEntries] = useState<Record<string, boolean>>({});
 
-  const report = useCallback((id: string, isDirty: boolean) => {
-    setEntries((previous) =>
-      previous[id] === isDirty ? previous : { ...previous, [id]: isDirty },
-    );
-  }, []);
-  const remove = useCallback((id: string) => {
-    setEntries((previous) => {
-      if (!(id in previous)) {
-        return previous;
-      }
-      const { [id]: removed, ...rest } = previous;
-      void removed;
-      return rest;
-    });
-  }, []);
+  const report = useCallback(
+    (id: string, isDirty: boolean) => {
+      setEntries((previous) =>
+        previous[id] === isDirty ? previous : { ...previous, [id]: isDirty },
+      );
+      outer?.report(id, isDirty);
+    },
+    [outer],
+  );
+  const remove = useCallback(
+    (id: string) => {
+      setEntries((previous) => {
+        if (!(id in previous)) {
+          return previous;
+        }
+        const { [id]: removed, ...rest } = previous;
+        void removed;
+        return rest;
+      });
+      outer?.remove(id);
+    },
+    [outer],
+  );
   const clear = useCallback((id: string) => report(id, false), [report]);
 
   const actions = useMemo(() => ({ report, remove, clear }), [report, remove, clear]);

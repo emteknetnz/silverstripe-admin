@@ -8,6 +8,7 @@ import {
   type FormStateProviderProps,
   type FormValues,
 } from './context';
+import { copyContent, isSameContent, pickChanged } from './content';
 import { decodeName, encodeName } from './names';
 import { isSabotaged } from '../sabotage';
 
@@ -71,6 +72,19 @@ const clearServerErrors = (form: Form) => {
       errorMap: { ...meta.errorMap, onServer: undefined },
     }));
   });
+};
+
+/** Gives the form new saved values and the values to show, and drops the fields named in `gone` */
+const rebase = (form: Form, saved: FormValues, values: FormValues, gone: string[] = []) => {
+  // The new saved values go in first, so no field is dirty for a render that should not be
+  form.update({ ...form.options, defaultValues: saved });
+  form.baseStore.setState((current) => ({
+    ...current,
+    values,
+    // The derived field meta reuses its last result when each kept entry is the same object, so copyWithout copies them
+    fieldMetaBase:
+      gone.length === 0 ? current.fieldMetaBase : copyWithout(current.fieldMetaBase, gone),
+  }));
 };
 
 const adapter: FormAdapter = {
@@ -137,7 +151,7 @@ export const TanstackFormAdapter = ({
     setFormErrors(unmatched);
   };
 
-  const markSaved = (values: FormValues, target: Form) => {
+  const markSaved = (values: FormValues, sent: FormValues, target: Form) => {
     const written = mapKeys(
       Object.fromEntries(Object.entries(values).filter(([name]) => held.current.has(name))),
       encodeName,
@@ -145,22 +159,25 @@ export const TanstackFormAdapter = ({
     if (Object.keys(written).length === 0) {
       return;
     }
-    const typed = target.state.values;
-    setBaseline((current) => ({ ...current, ...written }));
-    target.update({
-      ...target.options,
-      defaultValues: { ...target.options.defaultValues, ...written },
-    });
-    // The update takes the new defaults as the values of an untouched form
-    target.baseStore.setState((current) => ({ ...current, values: typed }));
+    const current = target.state.values;
+    const taken = Object.entries(written).filter(([name]) =>
+      isSameContent(current[name], sent[name]),
+    );
+    const saved = { ...target.options.defaultValues, ...written };
+    setBaseline(saved);
+    rebase(target, saved, { ...current, ...Object.fromEntries(taken) });
   };
 
   const form: Form = useForm({
     defaultValues: baseline,
     onSubmit: async ({ value, formApi }) => {
+      const sent: FormValues = Object.fromEntries(
+        Object.entries(value).map(([name, item]) => [name, copyContent(item)]),
+      );
       const result = await onSubmit(
-        { values: mapKeys(value, decodeName), dirtyNames: selectDirtyNames(formApi) },
-        (written) => markSaved(written, formApi),
+        { values: mapKeys(sent, decodeName), dirtyNames: selectDirtyNames(formApi) },
+        (written) => markSaved(written, sent, formApi),
+        () => mapKeys(pickChanged(formApi.state.values, sent), decodeName),
       );
       setErrors((result && result.errors) || [], formApi);
     },
@@ -173,11 +190,20 @@ export const TanstackFormAdapter = ({
     }
     previousDefaults.current = defaultValues;
     held.current = new Set(Object.keys(defaultValues));
-    const next = mapKeys(defaultValues, encodeName);
-    setBaseline(next);
-    form.reset(next);
-    setFormErrors([]);
-  }, [defaultValues, form]);
+    const saved = mapKeys(defaultValues, encodeName);
+    // Not `form.options`, which `useForm` copies once and never again
+    const previous = baseline;
+    const current = form.state.values;
+    const gone = Object.keys(previous).filter((name) => !(name in saved));
+    const values = Object.fromEntries(
+      Object.entries(saved).map(([name, value]) => {
+        const isEdited = name in previous && !isSameContent(current[name], previous[name]);
+        return [name, isEdited ? current[name] : value];
+      }),
+    );
+    setBaseline(saved);
+    rebase(form, saved, values, gone);
+  }, [defaultValues, form, baseline]);
 
   const state: FormState = {
     isDirty: dirtyNames.length > 0,

@@ -119,6 +119,12 @@ test('SchemaForm shows the unsupported placeholder for a field with no component
     throw new Error('The fixture has no Title field');
   }
   delete titleField.componentFile;
+  // The other tab holds more text fields, which would ask the importer for TextField too
+  const root = findInTree(answer.schema.fields, 'Root');
+  if (!root?.children) {
+    throw new Error('The fixture has no Root tab set with children');
+  }
+  root.children = root.children.filter((tab) => tab.name === 'Main');
   const importer = vi.fn(fieldImporter);
   renderForm(answer, importer);
   expect(await screen.findByText(/The component here \(.*\) failed to load/)).toBeTruthy();
@@ -392,4 +398,22 @@ test('SchemaForm names a tab and its panel by the form-prefixed IDs', async () =
     expect(panel?.getAttribute('role')).toBe('tabpanel');
     expect(panel?.getAttribute('aria-labelledby')).toBe(tabId);
   });
+});
+
+test('SchemaForm renders a disabled field disabled, with its value', async () => {
+  const answer = structuredClone(readFixture<FormSchemaAnswer>(EDIT));
+  const email = findInTree(answer.schema.fields, 'Email');
+  if (!email) {
+    throw new Error('The fixture has no Email field');
+  }
+  email.disabled = true;
+  email.readOnly = false;
+  const { title, state } = getFixtureField('Email');
+  renderForm(answer);
+  fireEvent.click(await screen.findByRole('tab', { name: 'Kinds' }));
+  const input = await screen.findByRole<HTMLInputElement>('textbox', { name: title });
+  expect(input.disabled).toBe(true);
+  expect(input.readOnly).toBe(false);
+  expect(input.value).toBe(state.value || '');
+  expect(screen.queryByText(PLACEHOLDER)).toBeNull();
 });

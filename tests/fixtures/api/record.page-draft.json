@@ -24,7 +24,7 @@
     "ownedChanges": true,
     "confirm": {
       "unpublish": "Are you sure you want to remove your page from the published site?\n\nThis page will still be available in the sitetree as draft.",
-      "archive": "Warning: This page will be unpublished before being sent to the archive.\n\nAre you sure you want to proceed?"
+      "archive": "This page will be sent to the archive.\n\nAre you sure you want to proceed?"
     },
     "hasChildren": false,
     "ancestors": [],

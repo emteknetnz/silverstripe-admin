@@ -23,7 +23,7 @@ export const SudoPrompt = ({ onConfirmed }: SudoPromptProps) => {
       });
       onConfirmed();
     } catch (error) {
-      if (error instanceof ApiError && error.status === 422) {
+      if (error instanceof ApiError && (error.status === 422 || error.status === 0)) {
         setMessage(error.message);
       } else {
         logError('The sudo mode request failed', error);

@@ -7,6 +7,7 @@ namespace SilverStripe\Admin\Api\Records;
 use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\ApiException;
 use SilverStripe\Admin\Api\Fields\UnsupportedField;
+use SilverStripe\Admin\Api\Forms\ServedFormFactory;
 use SilverStripe\Admin\Api\LiveTableGuard;
 use SilverStripe\Core\Extensible;
 use SilverStripe\Core\Injector\Injectable;
@@ -25,7 +26,7 @@ use Throwable;
 
 /**
  * Writes the sent keys of a PATCH or POST through the record's own form, and deletes a record, each in one transaction.
- * The record's getApiWritableFields() decides what is writable.
+ * The form decides what is writable, or the record's getApiWritableFields() where findContextWritableKeys() says so.
  */
 class RecordWriter
 {
@@ -55,7 +56,7 @@ class RecordWriter
         $keys = array_map('strval', array_keys($data));
         $map = ApiKeyMapper::singleton()->map($form);
         $this->checkSupported($form, $map, $keys);
-        $this->checkWritable($context, $keys);
+        $this->checkWritable($context, $form, $keys);
         $names = [];
         $formData = [];
         foreach ($data as $key => $value) {
@@ -139,14 +140,11 @@ class RecordWriter
         } catch (Throwable $e) {
             $conn->transactionRollback();
             if ($e instanceof ValidationException) {
-                $message = $e->getResult()->getMessages()[0] ?? null;
-                $field = $message['fieldName'] ?? null;
-                throw new ApiException(
-                    422,
-                    'validation_failed',
-                    $message ? $this->createPlainText($message) : $e->getMessage(),
-                    $field ? ($map[$field] ?? $field) : null
-                );
+                $messages = $e->getResult()->getMessages();
+                // The envelope is never empty, so a result with no message gives the text of the exception
+                throw $messages
+                    ? ApiException::fromMessages($messages, $map)
+                    : new ApiException(422, 'validation_failed', $e->getMessage());
             }
             throw $e;
         }
@@ -189,11 +187,12 @@ class RecordWriter
 
     /**
      * @param string[] $keys
-     * @throws ApiException 422 for a key the record's getApiWritableFields() does not return
+     * @throws ApiException 422 for a key that is not writable
      */
-    private function checkWritable(ApiContext $context, array $keys): void
+    private function checkWritable(ApiContext $context, Form $form, array $keys): void
     {
-        $writable = $context->getRecord()->getApiWritableFields($context->getMember(), $context->getVariant());
+        $writable = ServedFormFactory::singleton()->findContextWritableKeys($form, $context)
+            ?? $context->getRecord()->getApiWritableFields($context->getMember(), $context->getVariant());
         foreach ($keys as $key) {
             if (!in_array($key, $writable, true)) {
                 throw $this->createNotWritable($key);
@@ -263,21 +262,12 @@ class RecordWriter
      */
     private function checkValid(Form $form, array $names, array $map, bool $isSaved): void
     {
-        foreach ($form->validate()->getMessages() as $message) {
+        $messages = array_filter($form->validate()->getMessages(), function (array $message) use ($names, $isSaved) {
             $field = $message['fieldName'] ?? null;
-            if ($isSaved && $field && !in_array($field, $names, true)) {
-                continue;
-            }
-            throw new ApiException(422, 'validation_failed', $this->createPlainText($message), $field ? ($map[$field] ?? $field) : null);
+            return !$isSaved || !$field || in_array($field, $names, true);
+        });
+        if ($messages) {
+            throw ApiException::fromMessages($messages, $map);
         }
-    }
-
-    /**
-     * @param array{message: string, messageCast?: string} $message
-     */
-    private function createPlainText(array $message): string
-    {
-        $text = (string) $message['message'];
-        return ($message['messageCast'] ?? '') === 'html' ? html_entity_decode(strip_tags($text), ENT_QUOTES) : $text;
     }
 }

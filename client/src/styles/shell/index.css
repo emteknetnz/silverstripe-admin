@@ -12,6 +12,7 @@
 @import url('../../containers/AdminShell/tree/Tree.css');
 @import url('../../containers/AdminShell/form/Composites.css');
 @import url('../../containers/AdminShell/form/FormFieldHolder.css');
+@import url('../../containers/AdminShell/form/RecordSaveBar.css');
 @import url('../../containers/AdminShell/form/SchemaForm.css');
 @import url('../../fields/CheckboxSetField.css');
 @import url('../../fields/ListboxField.css');

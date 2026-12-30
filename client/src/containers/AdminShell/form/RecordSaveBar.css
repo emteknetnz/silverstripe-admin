@@ -1,0 +1,32 @@
+.record-save-bar {
+  position: sticky;
+  bottom: 0;
+
+  /* Above the fields that scroll behind it */
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ss-space-2);
+  padding: var(--ss-space-2);
+  border-top: 1px solid var(--ss-color-border);
+  background: var(--ss-color-surface);
+
+  & > [role='alert'] {
+    flex-basis: 100%;
+    margin-bottom: 0;
+  }
+}
+
+/* Keeps a field that takes the focus clear of the bar. bundle.css makes `body` the scroller of a page */
+body:has(.record-save-bar) {
+  scroll-padding-bottom: 5rem;
+}
+
+/* bundle.css lets a tall body spill out of `.modal-content`, so the bar would leave the dialog */
+.modal-body:has(.record-save-bar) {
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: 0;
+  scroll-padding-bottom: 5rem;
+}

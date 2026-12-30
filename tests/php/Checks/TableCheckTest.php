@@ -3,11 +3,13 @@
 namespace SilverStripe\Admin\Tests\Checks;
 
 use PHPUnit\Framework\AssertionFailedError;
+use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\Assets\Dev\TestAssetStore;
 use SilverStripe\Assets\File;
 use SilverStripe\Assets\Folder;
 use SilverStripe\Control\Director;
+use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\DB;
 use SilverStripe\Security\SecurityToken;
@@ -114,6 +116,14 @@ class TableCheckTest extends ApiTestCase
 
     public function testNoContentWriteIsStillChecked(): void
     {
+        // The real entry takes no DELETE, and this test needs a 204 write that changes a live table
+        $entries = Config::inst()->get(ResourceRegistry::class, 'served_classes');
+        foreach ($entries as $index => $entry) {
+            if ($entry['class'] === File::class) {
+                $entries[$index]['deletable'] = true;
+            }
+        }
+        Config::modify()->set(ResourceRegistry::class, 'served_classes', $entries);
         $folder = $this->createFolder();
         $url = "admin/api/assets/files/{$folder->ID}";
         try {

@@ -64,6 +64,13 @@ class LiveGuardRecord extends DataObject implements TestOnly
 
     private function changeLiveTable(): void
     {
-        DB::prepared_query('UPDATE "LiveGuardRecord_Live" SET "Title" = ?', ['Changed by hook']);
+        $query = 'SELECT COUNT(*) FROM "LiveGuardRecord_Live" WHERE "ID" = ?';
+        if (DB::prepared_query($query, [$this->ID])->value()) {
+            $update = 'UPDATE "LiveGuardRecord_Live" SET "Title" = ? WHERE "ID" = ?';
+            DB::prepared_query($update, ['Changed by hook', $this->ID]);
+            return;
+        }
+        $insert = 'INSERT INTO "LiveGuardRecord_Live" ("ID", "Title") VALUES (?, ?)';
+        DB::prepared_query($insert, [999999, 'Added by hook']);
     }
 }

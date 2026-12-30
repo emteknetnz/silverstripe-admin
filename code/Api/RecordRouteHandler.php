@@ -118,7 +118,7 @@ class RecordRouteHandler
             unset($data[$sortKey]);
         }
         $form = ServedFormFactory::singleton()->createForm($context, $this->controller);
-        if (ClassChanger::singleton()->isClassChange($context, $data)) {
+        if (ClassChanger::singleton()->isClassChange($context, $form, $data)) {
             ClassChanger::singleton()->change($context, $form, $data);
             return;
         }
@@ -313,13 +313,39 @@ class RecordRouteHandler
     public function getNewSchema(HTTPRequest $request): HTTPResponse
     {
         $query = $request->getVar('context');
+        $hasParent = is_array($query) && array_key_exists('parent', $query);
         $context = RecordResolver::singleton()->resolveNew(
             $request,
             (string) $request->latestParam('Module'),
             (string) $request->latestParam('Resource'),
-            is_array($query) && is_string($query['class'] ?? null) ? $query['class'] : null
+            is_array($query) && is_string($query['class'] ?? null) ? $query['class'] : null,
+            $hasParent ? $this->findNewParent($request, $query['parent']) : null
         );
         return $this->createSchemaResponse($context);
+    }
+
+    /**
+     * The record that `context[parent]` of a new schema names, or null for the root.
+     *
+     * @throws ApiException 400 for a bad value or a resource that is not a hierarchy, 404 for a hidden parent
+     */
+    private function findNewParent(HTTPRequest $request, mixed $id): ?DataObject
+    {
+        $resolver = RecordResolver::singleton();
+        $entry = $resolver->resolveCollection(
+            $request,
+            (string) $request->latestParam('Module'),
+            (string) $request->latestParam('Resource'),
+            false
+        );
+        if (!$entry->isHierarchy() || !is_string($id) || !ctype_digit($id)) {
+            throw new ApiException(
+                400,
+                'invalid_filter',
+                _t(__CLASS__ . '.INVALID_PARENT', 'The parent is not valid for this resource.')
+            );
+        }
+        return $id === '0' ? null : $resolver->findRecord($entry, Security::getCurrentUser(), $id);
     }
 
     private function createSchemaResponse(ApiContext $context): HTTPResponse

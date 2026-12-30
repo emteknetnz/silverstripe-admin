@@ -375,10 +375,7 @@ const RelationTable = ({ relation }: { relation: Relation }) => {
           label={editing.label}
           omitFieldName={relation.foreignKey}
           onClose={closeEdit}
-          onSaved={() => {
-            invalidateList();
-            closeEdit();
-          }}
+          onSaved={invalidateList}
           onDeleted={() => {
             invalidateList();
             setEditing(null);

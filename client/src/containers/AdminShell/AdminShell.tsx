@@ -8,7 +8,6 @@ import { _t } from '../../lib/i18n';
 import { onIdle } from '../../lib/probe';
 import { ToastsProvider } from '../ToastsContainer/ToastsContainer';
 import { ApiRootContext } from './ApiRootContext';
-import { ModalHost } from './ModalHost';
 import { createShellRouter } from './routes';
 import { SudoDialog } from './SudoDialog';
 
@@ -105,7 +104,6 @@ export const AdminShell = ({ apiUrl, routerBase, onReady }: AdminShellProps) => 
     <ApiRootContext.Provider value={rootQuery.data}>
       <ToastsProvider>
         <RouterProvider router={router} future={{ v7_startTransition: true }} />
-        <ModalHost />
         {isAskingSudo && (
           <SudoDialog onConfirmed={() => answerSudo(true)} onCancel={() => answerSudo(false)} />
         )}

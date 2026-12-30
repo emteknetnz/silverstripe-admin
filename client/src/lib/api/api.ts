@@ -50,6 +50,25 @@ const readErrors = async (response: Response): Promise<ErrorItem[]> => {
   ];
 };
 
+// An aborted request is not a failed connection: its caller no longer wants the result
+const fetchOrFail = async (url: string, init: RequestInit): Promise<Response> => {
+  try {
+    return await fetch(url, init);
+  } catch (error) {
+    if (init.signal?.aborted) {
+      throw error;
+    }
+    throw new ApiError(0, [
+      {
+        type: 'error',
+        code: 'connection_failed',
+        value: _t('Admin.CONNECTION_FAILED', 'The server could not be reached. Try again.'),
+        id: 0,
+      },
+    ]);
+  }
+};
+
 export type CallApiOptions = {
   body?: unknown;
   headers?: Record<string, string>;
@@ -85,11 +104,11 @@ const send = (
     headers.set('Content-Type', 'application/json');
     init.body = JSON.stringify(body);
   }
-  return fetch(url, init);
+  return fetchOrFail(url, init);
 };
 
 const refreshCsrfToken = async (): Promise<void> => {
-  const response = await fetch(config.apiUrl, {
+  const response = await fetchOrFail(config.apiUrl, {
     credentials: 'same-origin',
     headers: { Accept: 'application/json' },
   });

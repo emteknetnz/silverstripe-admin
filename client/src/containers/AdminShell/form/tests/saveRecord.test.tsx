@@ -213,7 +213,7 @@ test('a changed page type alone is one PATCH, and the new schema is read', async
   expect(writes().map((call) => call.url)).toEqual([RECORD, RECORD]);
   expect(writes()[0].body).toEqual({ ClassName: REDIRECTOR });
   expect(writes()[0].headers.get('If-Match')).toBe('"s1"');
-  expect(api.callsTo('GET', SCHEMA)).toHaveLength(2);
+  expect(api.callsTo('GET', SCHEMA)).toHaveLength(3);
   expect(writes()[1].body).toEqual({ ShowInMenus: false });
   expect(writes()[1].headers.get('If-Match')).toBe('"s3"');
 });

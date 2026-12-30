@@ -310,7 +310,9 @@ test('the probe counter falls back after an error response', async () => {
 
 test('the probe counter falls back after a network failure', async () => {
   fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
-  await expect(callApi('GET', '/admin/api/x')).rejects.toBeDefined();
+  const error: unknown = await callApi('GET', '/admin/api/x').catch((caught: unknown) => caught);
+  expect(error).toBeInstanceOf(ApiError);
+  expect(error).toMatchObject({ status: 0 });
   expect(inFlight()).toBe(0);
 });
 

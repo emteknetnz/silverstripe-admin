@@ -34,9 +34,9 @@ class RecordRepresenter
     use Injectable;
 
     /**
-     * Set to false to leave meta.ownedChanges out of list rows. The single record always has it.
+     * Set to true to put meta.ownedChanges on list rows. The single record always has it.
      */
-    private static bool $owned_changes = true;
+    private static bool $owned_changes = false;
 
     /**
      * @return array<string, mixed>

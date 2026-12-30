@@ -7,6 +7,7 @@ namespace SilverStripe\Admin\Api;
 use ReflectionClass;
 use SilverStripe\Admin\AdminRootController;
 use SilverStripe\Admin\Api\Records\RecordLister;
+use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\ClassInfo;
@@ -159,6 +160,10 @@ class ServedClass
      */
     public function isDeletable(): bool
     {
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
+        if (Sabotage::isOn('page-delete-allowed')) {
+            return true;
+        }
         return (bool) ($this->config['deletable'] ?? true);
     }
 

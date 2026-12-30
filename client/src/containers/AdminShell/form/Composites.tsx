@@ -74,6 +74,7 @@ export const ToggleComposite = ({ field, ...rest }: CompositeProps) => {
           aria-controls={panelId}
           onClick={() => setIsOpen(!isOpen)}
         >
+          <span className="toggle-composite__marker" aria-hidden="true" />
           {toText(field.title) ?? field.name}
         </button>
       </Heading>

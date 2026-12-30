@@ -55,3 +55,13 @@ test('the recorded group schema names the LiteralField file', () => {
     /\/_resources\/vendor\/silverstripe\/admin\/client\/dist\/esm\/fields\/LiteralField\.js(\?h=0{12})?$/,
   );
 });
+
+test('LiteralField renders an alert that PHP built', () => {
+  renderLiteral({
+    html: '<p class="alert alert-warning">This page type is obsolete</p>' as CastHtml,
+  });
+  const alert = screen.getByText('This page type is obsolete');
+  expect(alert.tagName).toBe('P');
+  expect(alert.className).toBe('alert alert-warning');
+  expect(screen.queryByText(/<p/)).toBeNull();
+});

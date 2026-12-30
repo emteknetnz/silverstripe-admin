@@ -52,6 +52,7 @@ const PasswordField = ({ data, record, onChange }: FieldProps) => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [requireChange, setRequireChange] = useState(false);
   const [strength, setStrength] = useState<Strength | null>(null);
+  const [revealError, setRevealError] = useState<string | null>(null);
   const [isMismatch, setIsMismatch] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [otherError, setOtherError] = useState<string | null>(null);
@@ -103,6 +104,7 @@ const PasswordField = ({ data, record, onChange }: FieldProps) => {
   };
 
   const handleReveal = async () => {
+    setRevealError(null);
     try {
       const sudo = await callApi<{ active: boolean }>('GET', `${getApiUrl()}/framework/sudo-mode`);
       if (sudo?.active !== true) {
@@ -112,7 +114,11 @@ const PasswordField = ({ data, record, onChange }: FieldProps) => {
         }
       }
     } catch (error) {
-      logError('The sudo mode request failed', error);
+      if (error instanceof ApiError && error.status === 0) {
+        setRevealError(error.message);
+      } else {
+        logError('The sudo mode request failed', error);
+      }
       return;
     }
     focusTarget.current = 'inputs';
@@ -175,16 +181,23 @@ const PasswordField = ({ data, record, onChange }: FieldProps) => {
 
   if (!isOpen) {
     return (
-      <button
-        type="button"
-        ref={revealRef}
-        className="btn btn-outline-secondary"
-        onClick={() => void handleReveal()}
-      >
-        {isChange
-          ? _t('Admin.CHANGE_PASSWORD', 'Change password')
-          : _t('Admin.SET_PASSWORD', 'Set password')}
-      </button>
+      <>
+        <button
+          type="button"
+          ref={revealRef}
+          className="btn btn-outline-secondary"
+          onClick={() => void handleReveal()}
+        >
+          {isChange
+            ? _t('Admin.CHANGE_PASSWORD', 'Change password')
+            : _t('Admin.SET_PASSWORD', 'Set password')}
+        </button>
+        {revealError !== null && (
+          <div role="alert" className="invalid-feedback d-block">
+            {revealError}
+          </div>
+        )}
+      </>
     );
   }
 

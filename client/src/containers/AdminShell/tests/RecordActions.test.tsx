@@ -148,7 +148,14 @@ test('save() of a clean form is true and sends nothing', async () => {
 test('save() is true after a good save', async () => {
   const report = vi.fn();
   const onSaved = vi.fn();
-  const api = await open(makeSaveAction(report), { [PATCH_RECORD]: answer(PATCHED) }, { onSaved });
+  const api = await open(
+    makeSaveAction(report),
+    {
+      [GET_SCHEMA]: inTurn(answer(EDIT), answer(withTitle(EDIT, String(PATCHED.Title)))),
+      [PATCH_RECORD]: answer(PATCHED),
+    },
+    { onSaved },
+  );
   type('Typed title');
   click('Run save');
   await waitFor(() => expect(report).toHaveBeenCalledWith(true));
@@ -156,7 +163,7 @@ test('save() is true after a good save', async () => {
   expect(patches.map((call) => call.body)).toEqual([{ Title: 'Typed title' }]);
   expect(await screen.findByText('Saved')).toBeTruthy();
   expect(onSaved).toHaveBeenCalledTimes(1);
-  expect(onSaved).toHaveBeenCalledWith(PATCHED);
+  expect(onSaved).toHaveBeenCalledWith(PATCHED, {});
   await waitFor(() => expect(titleBox().value).toBe(PATCHED.Title));
   expect(cannotSave()).toBe(true);
 });
@@ -214,8 +221,14 @@ test('refreshRecord() keeps a typed value, and the next PATCH sends the new toke
     Description: 'Changed elsewhere',
     meta: { ...RECORD.meta, etag: '"t9"', title: 'Refreshed' },
   };
+  const stored = { ...structuredClone(EDIT), etag: '"t9"' };
+  stored.state.fields.forEach((entry) => {
+    if (entry.name === 'Description') {
+      entry.value = 'Changed elsewhere';
+    }
+  });
   const api = await open(RefreshAction, {
-    [GET_SCHEMA]: answer({ ...EDIT, etag: '"t1"' }),
+    [GET_SCHEMA]: inTurn(answer({ ...EDIT, etag: '"t1"' }), answer(stored)),
     [GET_RECORD]: inTurn(answer(withEtag(RECORD, '"t1"')), answer(refreshed)),
     [PATCH_RECORD]: answer(PATCHED),
   });
@@ -223,12 +236,14 @@ test('refreshRecord() keeps a typed value, and the next PATCH sends the new toke
   click('Refresh record');
   await screen.findByText('record title Refreshed');
   expect(titleBox().value).toBe('Typed title');
-  expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: DESCRIPTION.title }).value).toBe(
-    'The first record',
+  await waitFor(() =>
+    expect(
+      screen.getByRole<HTMLTextAreaElement>('textbox', { name: DESCRIPTION.title }).value,
+    ).toBe('Changed elsewhere'),
   );
   expect(button('Save').getAttribute('aria-disabled')).toBeNull();
   expect(api.callsTo('GET', RECORD_URL)).toHaveLength(2);
-  expect(api.callsTo('GET', SCHEMA_URL)).toHaveLength(1);
+  expect(api.callsTo('GET', SCHEMA_URL)).toHaveLength(2);
   click('Save');
   await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
   const [patch] = api.callsTo('PATCH', RECORD_URL);
@@ -239,7 +254,11 @@ test('refreshRecord() keeps a typed value, and the next PATCH sends the new toke
 test('one click that saves and then refreshes leaves the refreshed token', async () => {
   const done = vi.fn();
   const api = await open(makeSaveAndRefreshAction(done), {
-    [GET_SCHEMA]: answer({ ...EDIT, etag: '"t1"' }),
+    [GET_SCHEMA]: inTurn(
+      answer({ ...EDIT, etag: '"t1"' }),
+      answer({ ...withTitle(EDIT, String(PATCHED.Title)), etag: '"t2"' }),
+      answer({ ...withTitle(EDIT, String(PATCHED.Title)), etag: '"t3"' }),
+    ),
     [GET_RECORD]: inTurn(answer(withEtag(RECORD, '"t1"')), answer(withEtag(PATCHED, '"t3"'))),
     [PATCH_RECORD]: answer(withEtag(PATCHED, '"t2"')),
   });
@@ -358,7 +377,7 @@ test('run() logs a rejection that is no ApiError', async () => {
 });
 
 test.each([
-  { tool: 'refreshRecord' as const, schemaReads: 1 },
+  { tool: 'refreshRecord' as const, schemaReads: 2 },
   { tool: 'reload' as const, schemaReads: 2 },
 ])(
   '$tool() reads the open variant and removes the cached other forms',

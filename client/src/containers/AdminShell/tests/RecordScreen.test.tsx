@@ -371,3 +371,46 @@ test('a Delete from the edit screen goes to the list and shows the delete toast'
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.queryByText('You have unsaved changes. Leave this page?')).toBeNull();
 });
+
+test('a save keeps the address and asks nothing about text typed during it', async () => {
+  let release: (response: Response) => void = () => {};
+  const held = new Promise<Response>((resolve) => {
+    release = resolve;
+  });
+  const after = structuredClone(EDIT);
+  after.state.fields.forEach((entry) => {
+    if (entry.name === 'Title') {
+      entry.value = 'One';
+    }
+  });
+  let schemaReads = 0;
+  await boot(
+    `${RECORD_PATH}?tab=Root_Main`,
+    {
+      ...editAnswers(),
+      [answerKey('GET', SCHEMA_URL)]: () => answer(schemaReads++ === 0 ? EDIT : after)(),
+      [answerKey('PATCH', RECORD_URL)]: () => held,
+    },
+    EDIT,
+  );
+  const main = await screen.findByRole('main');
+  const titleBox = await within(main).findByRole<HTMLInputElement>('textbox', {
+    name: TITLE.title,
+  });
+  fireEvent.change(titleBox, { target: { value: 'One' } });
+  fireEvent.click(within(main).getByRole('button', { name: 'Save' }));
+  fireEvent.change(titleBox, { target: { value: 'Two' } });
+  await act(async () => {
+    release(await answer({ ...RECORD, Title: 'One' })());
+  });
+  await waitFor(() =>
+    expect(within(main).getByRole('button', { name: 'Save' }).getAttribute('aria-busy')).toBeNull(),
+  );
+  await flush();
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(within(main).getByRole<HTMLInputElement>('textbox', { name: TITLE.title }).value).toBe(
+    'Two',
+  );
+  expect(window.location.search).toBe('?tab=Root_Main');
+  expect(window.location.pathname).toBe(RECORD_PATH);
+});

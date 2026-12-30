@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import type { ApiRecord } from '../../../contract/types';
+import type { FormValues } from '../../../lib/form/context';
 import { useReportDirty } from '../../../lib/form/dirty';
 import { useFormState, useFormValues } from '../../../lib/form/hooks';
 import { _t } from '../../../lib/i18n';
@@ -8,13 +10,55 @@ import { isRowActions, type RowAction } from '../grid/ListGridRowActions';
 import { Slot } from '../Slot';
 import { DeleteDialog } from './DeleteDialog';
 import { ErrorList } from './ErrorList';
+import { takeHandedOverEdits } from './handedOverEdits';
 import type { RecordActionTools, RecordActionsProps } from './recordActions';
 import { useBusyActions } from './useBusyActions';
+import type { StoredForm } from './useRecordRequests';
 import { usePendingSubmit } from './usePendingSubmit';
 
 export const DirtyReporter = ({ id }: { id: string }) => {
   const { isDirty } = useFormState();
   useReportDirty(id, isDirty);
+  return null;
+};
+
+type ReadOnlyHandoverProps = { defaultValues: FormValues; sendable: ReadonlySet<string> };
+
+/** Gives an edited field that a new schema can no longer send its stored value, which no save could store */
+export const ReadOnlyHandover = ({ defaultValues, sendable }: ReadOnlyHandoverProps) => {
+  const { dirtyNames, setValues } = useFormState();
+  // Runs before the adapter takes the new values, because the effects of a child run first
+  useEffect(() => {
+    const stuck = dirtyNames.filter((name) => name in defaultValues && !sendable.has(name));
+    if (stuck.length > 0) {
+      setValues(Object.fromEntries(stuck.map((name) => [name, defaultValues[name]])));
+    }
+    // Only a new schema hands an edit over
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defaultValues]);
+  return null;
+};
+
+type TypedEditsHandoverProps = ReadOnlyHandoverProps & { recordUrl: string };
+
+/** Puts the text typed during the record's create over the stored values, as unsaved edits */
+export const TypedEditsHandover = ({
+  recordUrl,
+  defaultValues,
+  sendable,
+}: TypedEditsHandoverProps) => {
+  const { setValues } = useFormState();
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const edits = Object.entries(takeHandedOverEdits(queryClient, recordUrl)).filter(
+      ([name]) => name in defaultValues && sendable.has(name),
+    );
+    if (edits.length > 0) {
+      setValues(Object.fromEntries(edits));
+    }
+    // Only the first values of the form take the edits
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   return null;
 };
 
@@ -41,7 +85,7 @@ export type SaveBarProps = {
   isRefused: () => boolean;
   onTakeToken: () => Promise<void>;
   onRefresh: () => Promise<void>;
-  onReload: () => Promise<void>;
+  onReload: () => Promise<StoredForm | null>;
   onDiscard: () => void;
   onDelete: () => Promise<void>;
 };
@@ -63,12 +107,12 @@ export const SaveBar = ({
   onDiscard,
   onDelete,
 }: SaveBarProps) => {
-  const { errors, isDirty, isSubmitting, submit, setErrors } = useFormState();
+  const { errors, isDirty, isSubmitting, submit, reset, setErrors } = useFormState();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [announcement, setAnnouncement] = useState('');
   const { run, isBusy, reportFailure } = useBusyActions(setErrors);
-  const statusRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const errorListRef = useRef<HTMLDivElement>(null);
   const { trackSubmit, getPendingSubmit } = usePendingSubmit(isRefused);
   const submitAndReport = async () => {
@@ -83,6 +127,14 @@ export const SaveBar = ({
     }
     return isDirty ? trackSubmit(submitAndReport) : true;
   };
+  // Reads first, so a failed read loses nothing
+  const reload = async () => {
+    const stored = await onReload();
+    if (stored) {
+      reset(stored.values);
+      stored.apply();
+    }
+  };
   // An action may call `save` from an earlier render, which would see an old dirty flag
   const latestSave = useRef(save);
   useLayoutEffect(() => {
@@ -90,11 +142,13 @@ export const SaveBar = ({
   });
   // After a submit has rendered its errors, focus the first problem and announce field errors
   useEffect(() => {
-    if (attempt === 0) {
+    // A save that was accepted moves no focus, also when the read after it failed
+    if (attempt === 0 || !isRefused()) {
       return;
     }
+    // The fields are outside the bar, so the search starts at the element around the whole form
     const firstInvalid =
-      statusRef.current?.parentElement?.querySelector<HTMLElement>('[aria-invalid="true"]');
+      barRef.current?.parentElement?.querySelector<HTMLElement>('[aria-invalid="true"]');
     if (firstInvalid) {
       firstInvalid.focus();
       setAnnouncement(
@@ -126,71 +180,73 @@ export const SaveBar = ({
   const tools: RecordActionTools = {
     save: () => latestSave.current(),
     refreshRecord: onRefresh,
-    reload: onReload,
+    reload,
     discardChanges: onDiscard,
     run,
     isBusy,
   };
   return (
     <>
-      <ErrorList ref={errorListRef} errors={errors} />
-      {conflict && (
-        <div role="alert" className="alert alert-warning">
-          <p>{_t('Admin.EDIT_CONFLICT', 'This record changed since you opened it.')}</p>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => void reportFailure(onReload)}
-          >
-            {_t('Admin.RELOAD', 'Reload')}
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() =>
-              void reportFailure(() =>
-                trackSubmit(async () => {
-                  await onTakeToken();
-                  await submitAndReport();
-                }),
-              )
-            }
-          >
-            {_t('Admin.OVERWRITE', 'Overwrite')}
-          </button>
+      <div ref={barRef} className="record-save-bar">
+        <ErrorList ref={errorListRef} errors={errors} />
+        {conflict && (
+          <div role="alert" className="alert alert-warning">
+            <p>{_t('Admin.EDIT_CONFLICT', 'This record changed since you opened it.')}</p>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => void reportFailure(reload)}
+            >
+              {_t('Admin.RELOAD', 'Reload')}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() =>
+                void reportFailure(() =>
+                  trackSubmit(async () => {
+                    await onTakeToken();
+                    await submitAndReport();
+                  }),
+                )
+              }
+            >
+              {_t('Admin.OVERWRITE', 'Overwrite')}
+            </button>
+          </div>
+        )}
+        {actions.map(({ name, label, onClick, disabled }) => {
+          const isActionBusy = isBusy(name);
+          return (
+            <button
+              key={name}
+              type="button"
+              className="btn btn-primary"
+              aria-disabled={disabled || isActionBusy ? true : undefined}
+              aria-busy={isActionBusy ? true : undefined}
+              onClick={disabled || isActionBusy ? undefined : () => void run(name, onClick)}
+            >
+              {label}
+            </button>
+          );
+        })}
+        {RecordActions && record !== null && (
+          <RecordActions record={record} extensions={extensions} tools={tools} />
+        )}
+        <div role="status" aria-label={_t('Admin.FORM_MESSAGES', 'Form messages')}>
+          {announcement}
         </div>
-      )}
-      {actions.map(({ name, label, onClick, disabled }) => {
-        const isActionBusy = isBusy(name);
-        return (
+        {canDelete && (
           <button
-            key={name}
             type="button"
-            className="btn btn-primary"
-            aria-disabled={disabled || isActionBusy ? true : undefined}
-            aria-busy={isActionBusy ? true : undefined}
-            onClick={disabled || isActionBusy ? undefined : () => void run(name, onClick)}
+            className="btn btn-outline-danger"
+            onClick={() => setConfirmingDelete(true)}
           >
-            {label}
+            {_t('Admin.DELETE', 'Delete')}
           </button>
-        );
-      })}
-      {RecordActions && record !== null && (
-        <RecordActions record={record} extensions={extensions} tools={tools} />
-      )}
-      <div ref={statusRef} role="status" aria-label={_t('Admin.FORM_MESSAGES', 'Form messages')}>
-        {announcement}
+        )}
+        <FormSlot name="actions" urls={actionUrls} record={record} />
       </div>
-      {canDelete && (
-        <button
-          type="button"
-          className="btn btn-outline-danger"
-          onClick={() => setConfirmingDelete(true)}
-        >
-          {_t('Admin.DELETE', 'Delete')}
-        </button>
-      )}
-      <FormSlot name="actions" urls={actionUrls} record={record} />
       {confirmingDelete && (
         <DeleteDialog
           onCancel={() => setConfirmingDelete(false)}

@@ -1,10 +1,11 @@
 import type { ComponentType } from 'react';
 
 type ShowToast = (message: string) => void;
+export type ModalOptions = { title: string; size?: 'sm' | 'lg' | 'xl' };
 type OpenModal = <P extends object>(
   Component: ComponentType<P & { onClose: () => void }>,
   props: P,
-  options: { title: string },
+  options: ModalOptions,
 ) => Promise<void>;
 
 let showToast: ShowToast | null = null;
@@ -26,11 +27,11 @@ export const toast = (message: string): void => {
   showToast(message);
 };
 
-/** Renders `Component` with `props` and an `onClose` in a modal headed by `title`. Resolves when the modal closes */
+/** Renders `Component` with `props` and an `onClose` in a modal headed by `title`, of the width of `size`. Resolves when the modal closes */
 export const openModal = <P extends object>(
   Component: ComponentType<P & { onClose: () => void }>,
   props: P,
-  options: { title: string },
+  options: ModalOptions,
 ): Promise<void> => {
   if (!openInHost) {
     return Promise.reject(
