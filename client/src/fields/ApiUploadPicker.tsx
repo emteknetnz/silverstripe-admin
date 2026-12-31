@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, callApi } from '../lib/api/api';
+import { useSubmitHold } from '../lib/form/hooks';
 import { _t } from '../lib/i18n';
 import { isRecord } from './selectSupport';
 import type { FieldProps } from './types';
@@ -10,14 +11,12 @@ import type { FieldProps } from './types';
 type UploadedFile = { ID: number; Title: string; thumbnail: string };
 
 const readSelectedTitle = (data: FieldProps['data'], value: unknown): string => {
-  const picker = isRecord(data.picker) ? data.picker : {};
-  const selected: unknown[] = Array.isArray(picker.selected) ? picker.selected : [];
-  const match = selected.find((item) => isRecord(item) && item.ID === value);
-  return isRecord(match) && typeof match.Title === 'string' ? match.Title : '';
+  const match = data.picker?.selected.find((item) => item.ID === value);
+  return match?.Title ?? '';
 };
 
-const readList = (data: FieldProps['data']): string =>
-  isRecord(data.picker) && typeof data.picker.list === 'string' ? data.picker.list : '';
+const readUploadAddress = ({ picker }: FieldProps['data']): string =>
+  picker !== undefined && 'upload' in picker ? picker.upload : '';
 
 const toUploadedFile = (record: unknown): UploadedFile | null => {
   if (!isRecord(record) || typeof record.ID !== 'number') {
@@ -31,7 +30,7 @@ const toUploadedFile = (record: unknown): UploadedFile | null => {
   };
 };
 
-/** The client of a picker of kind `upload`: one file, uploaded to the list address as the part `file` */
+/** The client of a picker of kind `upload`: one file, sent to the upload address as the part `file` */
 const ApiUploadPicker = ({
   id,
   data,
@@ -43,9 +42,12 @@ const ApiUploadPicker = ({
   disabled,
   describedBy,
 }: FieldProps) => {
-  const list = readList(data);
+  const list = data.picker?.list ?? '';
+  const uploadAddress = readUploadAddress(data);
   const queryClient = useQueryClient();
   const [uploadError, setUploadError] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
+  const hold = useSubmitHold();
   const fileId = typeof value === 'number' && value > 0 ? value : 0;
   const isLocked = readOnly || disabled;
 
@@ -61,14 +63,17 @@ const ApiUploadPicker = ({
   const upload = async (event: ChangeEvent<HTMLInputElement>) => {
     const input = event.target;
     const chosen = input.files?.[0];
-    if (!chosen) {
+    if (!chosen || isUploading) {
       return;
     }
     setUploadError('');
+    setIsUploading(true);
     const body = new FormData();
     body.append('file', chosen);
     try {
-      const uploaded = toUploadedFile(await callApi<unknown>('POST', list, { body }));
+      const uploaded = toUploadedFile(
+        await hold(callApi<unknown>('POST', uploadAddress, { body })),
+      );
       if (uploaded) {
         queryClient.setQueryData(['file', list, uploaded.ID], uploaded);
         onChange(uploaded.ID);
@@ -81,6 +86,7 @@ const ApiUploadPicker = ({
       );
     }
     input.value = '';
+    setIsUploading(false);
   };
 
   const title = file.data?.Title || readSelectedTitle(data, fileId);
@@ -99,6 +105,7 @@ const ApiUploadPicker = ({
             <button
               type="button"
               className="btn btn-secondary"
+              disabled={isUploading}
               onClick={() => {
                 setUploadError('');
                 onChange(0);
@@ -116,9 +123,13 @@ const ApiUploadPicker = ({
             id={id}
             aria-describedby={describedBy}
             aria-invalid={error !== ''}
+            // Not `disabled`, which would drop the focus of the input
+            aria-disabled={isUploading || undefined}
+            onClick={(event) => isUploading && event.preventDefault()}
             onChange={(event) => void upload(event)}
             onBlur={() => onBlur()}
           />
+          <div role="status">{isUploading ? _t('Admin.UPLOADING', 'Uploading...') : ''}</div>
           <p className="upload-picker__note">
             {_t(
               'Admin.UPLOAD_CHOOSE_EXISTING_UNSUPPORTED',

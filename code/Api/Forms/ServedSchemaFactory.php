@@ -447,12 +447,16 @@ class ServedSchemaFactory
                 continue;
             }
             if ($isUpload) {
+                $uploader = $target->getUploaderClass();
                 $pickers[$keys[$name]] = [
                     'component' => 'ApiUploadPicker',
                     'picker' => [
                         'kind' => 'upload',
                         'multiple' => false,
                         'list' => $target->getLink(),
+                        'upload' => $uploader
+                            ? Injector::inst()->get($uploader)->getFieldUploadLink($target->getLink())
+                            : $target->getLink(),
                         'selected' => $this->readSelected($record, $relation, false),
                     ],
                     'isTag' => false,

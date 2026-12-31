@@ -76,13 +76,23 @@ class OperationBatch
                 $errors[$id] = BatchItemError::fromThrowable($e, null, $id);
             }
         }
-        // Read before any record runs, to tell what this batch did from what was already so
-        $wasDone = array_map(fn (DataObject $record) => $this->isDone($name, $record), $found);
-        $items = [];
-        $removed = [];
+        // Every record is checked before any record runs, as a change to one can turn the check of another
+        $checked = [];
         foreach ($found as $id => $record) {
             try {
-                $isRemoved = $this->runOne($entry, $name, $record, $data, $member, $wasDone[$id]);
+                $checked[$id] = $this->checkRecord($entry, $name, $record, $member);
+            } catch (Throwable $e) {
+                $errors[$id] = BatchItemError::fromThrowable($e, null, $id);
+            }
+        }
+        // Read before any record runs, to tell what this batch did from what was already so
+        $wasDone = array_map(fn (DataObject $record) => $this->isDone($name, $record), array_intersect_key($found, $checked));
+        $items = [];
+        $removed = [];
+        foreach ($checked as $id => [$definition, $context]) {
+            $record = $found[$id];
+            try {
+                $isRemoved = $this->runOne($definition, $context, $name, $data, $wasDone[$id]);
                 if ($isRemoved) {
                     $removed[$id] = $id;
                 } else {
@@ -105,15 +115,12 @@ class OperationBatch
     }
 
     /**
-     * @param array<string, mixed> $data
-     * @param bool $wasDone Whether the record was in the end state of the operation before the batch started
-     * @return bool Whether the operation removed the record
-     * @throws Throwable
+     * @return array{OperationDefinition, ApiContext}
+     * @throws ApiException 422 when the operation does not apply to the record, 403 when the member may not run it
      */
-    private function runOne(ServedClass $entry, string $name, DataObject $record, array $data, Member $member, bool $wasDone): bool
+    private function checkRecord(ServedClass $entry, string $name, DataObject $record, Member $member): array
     {
-        $registry = OperationRegistry::singleton();
-        $definition = $registry->findRecordOperation($name, $record::class);
+        $definition = OperationRegistry::singleton()->findRecordOperation($name, $record::class);
         if (!$definition) {
             throw new ApiException(
                 422,
@@ -122,10 +129,21 @@ class OperationBatch
             );
         }
         $context = ApiContext::create($member, $entry, $record, false);
-        $runner = OperationRunner::singleton();
-        $runner->checkRecordAllowed($definition, $context);
+        OperationRunner::singleton()->checkRecordAllowed($definition, $context);
+        return [$definition, $context];
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     * @param bool $wasDone Whether the record was in the end state of the operation before the batch started
+     * @return bool Whether the operation removed the record
+     * @throws Throwable
+     */
+    private function runOne(OperationDefinition $definition, ApiContext $context, string $name, array $data, bool $wasDone): bool
+    {
+        $record = $context->getRecord();
         if ($wasDone || !$this->isDone($name, $record)) {
-            $runner->runRecordOperation($definition, $context, $data);
+            OperationRunner::singleton()->runRecordOperation($definition, $context, $data);
         }
         return !DataObject::get_by_id($record->ClassName, $record->ID);
     }

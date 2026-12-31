@@ -45,4 +45,4 @@ export type { ListGridProps } from '../containers/AdminShell/grid/ListGrid';
 export type { TreeProps } from '../containers/AdminShell/tree/Tree';
 export type { TreeItem, TreeItemNode } from '../containers/AdminShell/tree/useTreeData';
 export type { MovePosition } from '../containers/AdminShell/tree/dropTarget';
-export type { ApiRecord } from '../contract/types';
+export type { ApiRecord, LinkMenu } from '../contract/types';

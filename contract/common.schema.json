@@ -211,7 +211,7 @@
         "typeTitle": {
           "type": "string"
         },
-        "page": {
+        "versioned": {
           "type": "object",
           "properties": {
             "lastEdited": {
@@ -222,16 +222,54 @@
             },
             "liveVersion": {
               "type": ["integer", "null"]
-            },
+            }
+          },
+          "required": ["lastEdited", "lastPublished", "liveVersion"],
+          "additionalProperties": false
+        },
+        "page": {
+          "type": "object",
+          "properties": {
             "previewUrl": {
               "type": "string"
             }
           },
-          "required": ["lastEdited", "lastPublished", "liveVersion", "previewUrl"],
+          "required": ["previewUrl"],
           "additionalProperties": false
         },
         "thumbnail": {
           "type": "string"
+        },
+        "file": {
+          "type": "object",
+          "properties": {
+            "extension": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "size": {
+              "type": ["integer", "null"]
+            },
+            "url": {
+              "type": ["string", "null"]
+            },
+            "hasRestrictedAccess": {
+              "type": "boolean"
+            },
+            "isTrackedFormUpload": {
+              "type": "boolean"
+            },
+            "width": {
+              "type": ["integer", "null"]
+            },
+            "height": {
+              "type": ["integer", "null"]
+            }
+          },
+          "required": ["hasRestrictedAccess", "isTrackedFormUpload"],
+          "additionalProperties": false
         },
         "locale": {
           "type": "object",

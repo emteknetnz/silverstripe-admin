@@ -19,11 +19,8 @@ export type SaveTarget = {
 export const findOperations = (fields: FormField[]): ReadonlyMap<string, string> =>
   new Map(
     collectLeaves(fields).flatMap(({ name, data }) => {
-      const picker: unknown = data.picker;
-      return typeof picker === 'object' &&
-        picker !== null &&
-        'operation' in picker &&
-        typeof picker.operation === 'string'
+      const { picker } = data;
+      return picker !== undefined && 'operation' in picker && picker.operation !== undefined
         ? [[name, picker.operation] as const]
         : [];
     }),

@@ -36,6 +36,9 @@ export interface ApiRoot {
             name: string;
             needsBody: boolean;
           }[];
+          operationLabels?: {
+            [k: string]: string;
+          };
           extensions: string[];
           versioned: boolean;
         };
@@ -141,13 +144,25 @@ export interface Meta {
     };
   };
   typeTitle?: string;
-  page?: {
+  versioned?: {
     lastEdited: string;
     lastPublished: string | null;
     liveVersion: number | null;
+  };
+  page?: {
     previewUrl: string;
   };
   thumbnail?: string;
+  file?: {
+    extension?: string;
+    category?: string;
+    size?: number | null;
+    url?: string | null;
+    hasRestrictedAccess: boolean;
+    isTrackedFormUpload: boolean;
+    width?: number | null;
+    height?: number | null;
+  };
   locale?: {
     code: string;
     localised: boolean;
@@ -197,12 +212,57 @@ export interface RecordLinks {
   schema?: string;
 }
 
+export interface DeleteQuestion {
+  confirm: string;
+}
+
 export interface ErrorEnvelope {
   status: 'error';
   errors: [ErrorItem, ...ErrorItem[]];
 }
 
+export interface FileContent {
+  value: string;
+  name: string;
+}
+
 export type NullableText = null | PlainOrHtml;
+
+export type Picker =
+  | {
+      kind: 'tree';
+      multiple: boolean;
+      list: string;
+      selected: PickerItem[];
+      operation?: string;
+    }
+  | {
+      kind: 'list';
+      multiple: boolean;
+      list: string;
+      selected: PickerItem[];
+      context: {
+        record: string;
+        variant?: string;
+        relation: string;
+        class?: string;
+        parent?: number;
+      };
+      create?: boolean;
+    }
+  | {
+      kind: 'upload';
+      multiple: false;
+      list: string;
+      selected: PickerItem[];
+      upload: string;
+    };
+
+export type LinkMenu = {
+  name: string;
+  title: string;
+  form: string;
+}[];
 
 export interface FormSchemaAnswer {
   schema: FormSchema;
@@ -265,6 +325,7 @@ export interface FormField {
   };
   data: {
     helper?: Helper;
+    picker?: Picker;
     showWhen?: ShowWhen;
     [k: string]: unknown;
   };
@@ -278,6 +339,11 @@ export interface Helper {
   resource?: string;
   id?: string | number;
   parent?: string | number;
+}
+
+export interface PickerItem {
+  ID: number;
+  Title: string;
 }
 
 export interface ShowWhen {
@@ -304,6 +370,7 @@ export interface FieldState {
   value: AnyValue;
   message: null | FormMessage;
   data: {
+    linkMenu?: LinkMenu;
     [k: string]: unknown;
   };
   source?: StateOption[];

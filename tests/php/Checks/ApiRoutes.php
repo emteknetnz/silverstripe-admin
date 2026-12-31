@@ -94,6 +94,8 @@ class ApiRoutes
         'duplicate' => ['schema' => 'record', 'body' => null],
         'move' => ['schema' => 'record', 'body' => ['ParentID' => 0]],
         'rollback' => ['schema' => 'record', 'body' => ['version' => 6]],
+        // The ID is the sample of {id}@assets/files
+        'delete-question' => ['schema' => 'delete-question', 'body' => ['ids' => [1]]],
     ];
 
     /**
@@ -119,6 +121,13 @@ class ApiRoutes
      */
     private const SUB_RESOURCE_ITEM_SCHEMAS = [
         'versions' => 'form-schema',
+    ];
+
+    /**
+     * The schema of the answer of each sub-resource upload, by sub-resource name
+     */
+    private const SUB_RESOURCE_UPLOAD_SCHEMAS = [
+        'content' => 'file-content',
     ];
 
     /**
@@ -172,7 +181,7 @@ class ApiRoutes
      */
     private const VARIANTS = [
         'cms/pages' => ['variant' => 'settings', 'body' => ['ShowInMenus' => true]],
-        'assets/files' => ['variant' => 'file-editor', 'body' => ['Title' => 'Conformance']],
+        'assets/files' => ['variant' => 'file-editor', 'body' => ['Name' => 'Conformance']],
     ];
 
     /**
@@ -298,6 +307,13 @@ class ApiRoutes
                 $schema = ApiRoutes::SUB_RESOURCE_ITEM_SCHEMAS[$name] ?? throw new LogicException("Sub-resource $name has no entry in ApiRoutes::SUB_RESOURCE_ITEM_SCHEMAS");
                 $routes[] = ApiRoutes::createRoute('GET', "$base/{id}/$name/{child}", $schema);
             }
+            if (isset($handlers['upload']) && Injector::inst()->get($handlers['upload'])->appliesTo($record)) {
+                $schema = ApiRoutes::SUB_RESOURCE_UPLOAD_SCHEMAS[$name] ?? throw new LogicException("Sub-resource $name has no entry in ApiRoutes::SUB_RESOURCE_UPLOAD_SCHEMAS");
+                $routes[] = ApiRoutes::createRoute('POST', "$base/{id}/$name", $schema, 'Conformance', headers: [
+                    'Content-Type' => 'application/octet-stream',
+                    'Content-Disposition' => 'attachment; filename="conformance.txt"',
+                ]);
+            }
         }
         return $routes;
     }
@@ -379,11 +395,12 @@ class ApiRoutes
         string $method,
         string $template,
         string $schema,
-        array|object|null $body = null,
+        array|object|string|null $body = null,
         bool $isList = false,
         bool $writesLive = false,
         ?array $samples = null,
-        ?string $query = null
+        ?string $query = null,
+        ?array $headers = null
     ): array {
         $route = [
             'method' => $method,
@@ -398,6 +415,10 @@ class ApiRoutes
         }
         if ($query !== null) {
             $route['query'] = $query;
+        }
+        // A route with headers sends its body as it is, such as the bytes of an upload
+        if ($headers !== null) {
+            $route['headers'] = $headers;
         }
         return $route;
     }

@@ -162,10 +162,11 @@ class SchemaUploadPickerTest extends ApiTestCase
         $picker = $field['data']['picker'];
         $keys = array_keys($picker);
         sort($keys);
-        $this->assertSame(['kind', 'list', 'multiple', 'selected'], $keys);
+        $this->assertSame(['kind', 'list', 'multiple', 'selected', 'upload'], $keys);
         $this->assertSame('upload', $picker['kind']);
         $this->assertFalse($picker['multiple']);
         $this->assertSame(Director::baseURL() . 'admin/api/assets/files', $picker['list']);
+        $this->assertSame(Director::baseURL() . 'admin/api/assets/files?folder=default', $picker['upload']);
         $this->assertSame([['ID' => (int) $image->ID, 'Title' => 'Upload image']], $picker['selected']);
         $this->assertSame((int) $image->ID, $this->dataEntry($answer, 'ImageID')['value']);
     }

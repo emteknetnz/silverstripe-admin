@@ -55,6 +55,7 @@ class ApiRoutesTest extends SapphireTest
             'GET /admin/api/cms/pages/{id}/children',
             'POST /admin/api/cms/pages/{id}/children',
             'POST /admin/api/cms/pages:suggest-url-segment',
+            'POST /admin/api/assets/files/{id}/content',
             'GET /admin/api/cms/pages/{id}/anchors',
             'POST /admin/api/cms/pages/{id}:publish',
             'POST /admin/api/cms/pages/{id}:unpublish',
@@ -71,6 +72,15 @@ class ApiRoutesTest extends SapphireTest
             'POST /admin/api/cms/pages:archive',
             'POST /admin/api/cms/pages:duplicate',
             'POST /admin/api/cms/pages:move',
+            'POST /admin/api/assets/files/{id}:publish',
+            'POST /admin/api/assets/files/{id}:unpublish',
+            'POST /admin/api/assets/files/{id}:archive',
+            'POST /admin/api/assets/files/{id}:move',
+            'POST /admin/api/assets/files:publish',
+            'POST /admin/api/assets/files:unpublish',
+            'POST /admin/api/assets/files:archive',
+            'POST /admin/api/assets/files:move',
+            'POST /admin/api/assets/files:delete-question',
             'GET /admin/api/reports/reports',
             'GET /admin/api/reports/reports/{id}',
             'GET /admin/api/reports/reports/{id}/rows',
@@ -259,7 +269,7 @@ class ApiRoutesTest extends SapphireTest
             }
             $label = $route['method'] . ' ' . $route['template'];
             $this->assertSame([], array_diff(['method', 'template', 'list', 'writesLive', 'schema', 'body'], array_keys($route)));
-            $this->assertSame([], array_diff(array_keys($route), ['method', 'template', 'list', 'writesLive', 'schema', 'body', 'samples', 'query']));
+            $this->assertSame([], array_diff(array_keys($route), ['method', 'template', 'list', 'writesLive', 'schema', 'body', 'headers', 'samples', 'query']));
             $this->assertIsBool($route['list']);
             $this->assertIsBool($route['writesLive']);
             $this->assertSame(in_array($label, $lists, true), $route['list']);
@@ -297,6 +307,7 @@ class ApiRoutesTest extends SapphireTest
             'GET /admin/api/cms/pages/{id}/children' => 'paged-list',
             'POST /admin/api/cms/pages/{id}/children' => 'record',
             'POST /admin/api/cms/pages:suggest-url-segment' => 'url-segment',
+            'POST /admin/api/assets/files:delete-question' => 'delete-question',
             'GET /admin/api/reports/reports' => 'plain-list',
             'GET /admin/api/reports/reports/{id}' => 'report-detail',
             'GET /admin/api/reports/reports/{id}/rows' => 'report-rows',

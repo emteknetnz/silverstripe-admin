@@ -34,7 +34,7 @@ trait ConformanceCheck
                     DB::get_conn()->transactionStart();
                 }
                 try {
-                    $this->apiRequest($route['method'], $url, $route['schema'], $route['body'], writesLive: $route['writesLive']);
+                    $this->apiRequest($route['method'], $url, $route['schema'], $route['body'], $route['headers'] ?? [], writesLive: $route['writesLive']);
                 } catch (AssertionFailedError $e) {
                     $failures[] = $route['method'] . ' ' . $route['template'] . ' ' . $role . ': ' . $this->flattenConformanceMessage($e->getMessage());
                 } finally {

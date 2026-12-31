@@ -5,6 +5,7 @@ import { vi } from 'vitest';
 import type { FormField, PagedList } from '../../contract/types';
 import { readFixture } from '../../contract/tests/readFixture';
 import { callApi } from '../../lib/api/api';
+import { FormStateProvider } from '../../lib/form/FormStateProvider';
 import type { FieldProps } from '../types';
 import { getFixtureField } from './fixtureField';
 
@@ -27,16 +28,18 @@ export const renderField = (
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={queryClient}>
-      <label htmlFor={field.id}>{title}</label>
-      <Component
-        {...field}
-        value={value}
-        onChange={onChange}
-        onBlur={onBlur}
-        message={null}
-        readOnly={readOnly}
-        describedBy={describedBy}
-      />
+      <FormStateProvider defaultValues={{}} onSubmit={() => Promise.resolve(undefined)}>
+        <label htmlFor={field.id}>{title}</label>
+        <Component
+          {...field}
+          value={value}
+          onChange={onChange}
+          onBlur={onBlur}
+          message={null}
+          readOnly={readOnly}
+          describedBy={describedBy}
+        />
+      </FormStateProvider>
     </QueryClientProvider>,
   );
   return { title, onChange, onBlur };
@@ -81,7 +84,7 @@ export const getMultiField = ({
   const data: Picker = Object.fromEntries(
     Object.entries(field.data).filter(([key]) => key !== 'options'),
   );
-  const picker: Picker = {
+  const picker: FormField['data']['picker'] = {
     kind: 'list',
     multiple: true,
     list: '/admin/api/admin/fields-tags',

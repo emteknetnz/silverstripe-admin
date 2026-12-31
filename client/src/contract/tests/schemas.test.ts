@@ -37,6 +37,8 @@ const schemaNames = [
   'report-rows',
   'form-values',
   'removed-record',
+  'file-content',
+  'delete-question',
 ];
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -199,4 +201,10 @@ test('the form values schema carries the type name', () => {
 
 test('the removed record schema carries the type name', () => {
   expect(readSchema('removed-record.schema.json').title).toBe('RemovedRecord');
+});
+
+test('the picker and link menu defs carry the type names', () => {
+  const defs = readDefs(readSchema('form-schema.schema.json'));
+  expect(readDefTitle(defs, 'picker')).toBe('Picker');
+  expect(readDefTitle(defs, 'linkMenu')).toBe('LinkMenu');
 });

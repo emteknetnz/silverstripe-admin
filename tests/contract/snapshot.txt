@@ -14,11 +14,12 @@ FormEditScreen: ({ recordUrl, schemaUrl, createUrl, className, canDelete, omitFi
 type FormEditScreenProps: { recordUrl: string | null; schemaUrl?: string | undefined; createUrl?: string | undefined; className?: string | undefined; canDelete?: boolean | undefined; omitFieldName?: string | null | undefined; isReadOnly?: boolean | undefined; variant?: string | undefined; initialRecord?: InitialRecord | undefined; savedLabel?: string | undefined; recordActions?: ComponentType<RecordActionsProps> | undefined; onSaved?: ((record: ApiRecord, edits: FormValues) => void) | undefined; onWritten?: (() => void) | undefined; onDeleted?: (() => void) | undefined; }
 type FormState: { isDirty: boolean; dirtyNames: string[]; isSubmitting: boolean; errors: ErrorItem[]; submit: () => Promise<void>; reset: (values: FormValues) => void; mergeDefaults: (values: FormValues) => void; removeFields: (names: string[]) => void; setErrors: (items: ErrorItem[]) => void; setValues: (values: FormValues) => void; }
 type FormValues: { [x: string]: unknown; }
+type LinkMenu: { name: string; title: string; form: string; }[]
 type ListBulkAction: { name: string; label: string; onClick: (rows: readonly LightItem[]) => void | Promise<false | void>; disabled?: boolean | undefined; }
 type ListCellItem: { name: string; content: ReactNode; }
 type ListContext: { list: string; query: { q: string; sort: string; }; selection: readonly LightItem[]; refresh: () => Promise<void>; clearSelection: () => void; }
 ListGrid: ({ title, listUrl, columns, editPath, resource, list, filter, bulkActions: coreBulkActions, addPath, renderCell: renderHostCell, hasUnsupportedMarkers, }: ListGridProps) => Element
-type ListGridProps: { title: string; listUrl: string; columns: { name: string; title: string; sortable: boolean; }[]; editPath: string; resource: string; list: { can: CollectionCan; columns: { name: string; title: string; sortable: boolean; }[]; operations: string[]; collectionOperations: { name: string; needsBody: boolean; }[]; extensions: string[]; versioned: boolean; }; filter?: Record<string, string> | undefined; bulkActions?: ListBulkAction[] | undefined; addPath?: string | null | undefined; renderCell?: ((item: LightItem, column: { name: string; title: string; sortable: boolean; }, index: number) => ReactNode) | undefined; hasUnsupportedMarkers?: boolean | undefined; }
+type ListGridProps: { title: string; listUrl: string; columns: { name: string; title: string; sortable: boolean; }[]; editPath: string; resource: string; list: { can: CollectionCan; columns: { name: string; title: string; sortable: boolean; }[]; operations: string[]; collectionOperations: { name: string; needsBody: boolean; }[]; operationLabels?: { [k: string]: string; } | undefined; extensions: string[]; versioned: boolean; }; filter?: Record<string, string> | undefined; bulkActions?: ListBulkAction[] | undefined; addPath?: string | null | undefined; renderCell?: ((item: LightItem, column: { name: string; title: string; sortable: boolean; }, index: number) => ReactNode) | undefined; hasUnsupportedMarkers?: boolean | undefined; }
 type ListState: { offset: number; sort: string; q: string; setState: (changes: ListChanges) => void; }
 ListTable: ({ title, columns, items, offset, sort, total, pageSize, onPage, onSort, renderCell, renderActions, selection, rowStart, afterRows, captionRef, }: ListTableProps) => Element
 type ListTableProps: { title: string; columns: { name: string; title: string; sortable: boolean; }[]; items: LightItem[]; offset: number; sort: string; total: number; pageSize: number; onPage: (offset: number) => void; onSort: (sort: string) => void; renderCell?: ((item: LightItem, column: { name: string; title: string; sortable: boolean; }, index: number) => ReactNode) | undefined; renderActions: (item: LightItem, index: number) => ReactNode; selection?: ListSelection | undefined; rowStart?: ((item: LightItem) => ListCellItem[]) | undefined; afterRows?: ListCellItem[] | undefined; captionRef?: RefObject<HTMLElement | null> | undefined; }
@@ -67,7 +68,7 @@ useUrlListState: () => ListState
 
 # referenced types
 type Ancestor: { ID: number; Title: string; }
-type ApiRoot: { csrfToken: string; version: string; config: { baseUrl: string; absoluteBaseUrl: string; adminUrl: string; environment: string; debugging: boolean; member: { id: number; name: string; }; siteName: string; logoutUrl: string; }; modules: { [k: string]: { resources: { [k: string]: { can: CollectionCan; columns: { name: string; title: string; sortable: boolean; }[]; operations: string[]; collectionOperations: { name: string; needsBody: boolean; }[]; extensions: string[]; versioned: boolean; }; }; }; }; }
+type ApiRoot: { csrfToken: string; version: string; config: { baseUrl: string; absoluteBaseUrl: string; adminUrl: string; environment: string; debugging: boolean; member: { id: number; name: string; }; siteName: string; logoutUrl: string; }; modules: { [k: string]: { resources: { [k: string]: { can: CollectionCan; columns: { name: string; title: string; sortable: boolean; }[]; operations: string[]; collectionOperations: { name: string; needsBody: boolean; }[]; operationLabels?: { [k: string]: string; } | undefined; extensions: string[]; versioned: boolean; }; }; }; }; }
 type ButtonProps: Omit<ButtonProps, "children" | "className"> & { noText?: boolean | undefined; icon?: string | undefined; className?: string | undefined; children?: ReactNode; }
 type CallApiOptions: { body?: unknown; headers?: Record<string, string> | undefined; signal?: AbortSignal | undefined; raw?: boolean | undefined; }
 type CastHtml: string & { readonly __brand: "CastHtml"; }
@@ -76,7 +77,7 @@ type ConfirmOptions: { title: string; message: string; confirmLabel: string; isD
 type DirtyRegistry: { isDirty: boolean; clear: (id: string) => void; }
 type ErrorItem: { type?: "error" | undefined; code?: string | undefined; value?: string | undefined; field?: string | undefined; index?: number | undefined; id: number; row?: number | undefined; }
 type FieldSchema: { [x: string]: unknown; }
-type FormField: { name: string; id: string; type: string; schemaType: "String" | "Hidden" | "Text" | "HTML" | "Integer" | "Decimal" | "MultiSelect" | "SingleSelect" | "Date" | "Datetime" | "Time" | "Boolean" | "Custom" | "Structural" | "StructuralCustom" | null; component: string | null; componentFile?: string | undefined; fieldClass: string; holderId: string; title: NullableText; description: NullableText; rightTitle: NullableText; leftTitle: NullableText; source: null; extraClass: string; readOnly: boolean; disabled: boolean; autoFocus: boolean; attributes: { [k: string]: unknown; }; data: { [k: string]: unknown; helper?: Helper | undefined; showWhen?: ShowWhen | undefined; }; titleTip?: TitleTip | undefined; children?: FormField[] | undefined; }
+type FormField: { name: string; id: string; type: string; schemaType: "String" | "Hidden" | "Text" | "HTML" | "Integer" | "Decimal" | "MultiSelect" | "SingleSelect" | "Date" | "Datetime" | "Time" | "Boolean" | "Custom" | "Structural" | "StructuralCustom" | null; component: string | null; componentFile?: string | undefined; fieldClass: string; holderId: string; title: NullableText; description: NullableText; rightTitle: NullableText; leftTitle: NullableText; source: null; extraClass: string; readOnly: boolean; disabled: boolean; autoFocus: boolean; attributes: { [k: string]: unknown; }; data: { [k: string]: unknown; helper?: Helper | undefined; picker?: Picker | undefined; showWhen?: ShowWhen | undefined; }; titleTip?: TitleTip | undefined; children?: FormField[] | undefined; }
 type Helper: { kind: "url-segment" | "password" | "segment"; operation: string; resource?: string | undefined; id?: string | number | undefined; parent?: string | number | undefined; }
 type Html: { html: CastHtml; }
 type Importer: (url: string) => Promise<LoadedModule>
@@ -87,11 +88,12 @@ type Links: { self: string; }
 type ListChanges: { offset?: number | undefined; sort?: string | undefined; q?: string | undefined; }
 type ListSelection: { isChecked: (item: LightItem) => boolean; areAllChecked: boolean; label: (item: LightItem) => string; onToggle: (item: LightItem) => void; onToggleAll: () => void; }
 type LoadedModule: { default: unknown; }
-type Meta: { className?: string | undefined; title?: string | undefined; can?: { [k: string]: boolean; } | undefined; etag?: string | undefined; status?: "draft" | "modified" | "published" | "not_localised" | undefined; ownedChanges?: boolean | undefined; componentFile?: string | undefined; extensions?: string[] | undefined; slots?: { [k: string]: string[]; } | undefined; confirm?: { [k: string]: string; } | undefined; hasChildren?: boolean | undefined; ancestors?: Ancestor[] | undefined; access?: { view: { type: string; from: string; }; edit: { type: string; from: string; }; } | undefined; typeTitle?: string | undefined; page?: { lastEdited: string; lastPublished: string | null; liveVersion: number | null; previewUrl: string; } | undefined; thumbnail?: string | undefined; locale?: { code: string; localised: boolean; sourceLocale: string | null; } | undefined; }
+type Meta: { className?: string | undefined; title?: string | undefined; can?: { [k: string]: boolean; } | undefined; etag?: string | undefined; status?: "draft" | "modified" | "published" | "not_localised" | undefined; ownedChanges?: boolean | undefined; componentFile?: string | undefined; extensions?: string[] | undefined; slots?: { [k: string]: string[]; } | undefined; confirm?: { [k: string]: string; } | undefined; hasChildren?: boolean | undefined; ancestors?: Ancestor[] | undefined; access?: { view: { type: string; from: string; }; edit: { type: string; from: string; }; } | undefined; typeTitle?: string | undefined; versioned?: { lastEdited: string; lastPublished: string | null; liveVersion: number | null; } | undefined; page?: { previewUrl: string; } | undefined; thumbnail?: string | undefined; file?: { extension?: string | undefined; category?: string | undefined; size?: number | null | undefined; url?: string | null | undefined; hasRestrictedAccess: boolean; isTrackedFormUpload: boolean; width?: number | null | undefined; height?: number | null | undefined; } | undefined; locale?: { code: string; localised: boolean; sourceLocale: string | null; } | undefined; }
 type ModalCloseButtonProps: { classNames?: string | undefined; onClosed?: (() => void) | undefined; }
 type ModalOptions: { title: string; size?: "sm" | "lg" | "xl" | undefined; }
 type NullableText: PlainOrHtml | null
 type PagedList: { items: LightItem[]; total: number; limit: number; offset: number; can?: CollectionCan | undefined; meta?: { ancestors?: Ancestor[] | undefined; } | undefined; }
+type PickerItem: { ID: number; Title: string; }
 type RecordLinks: { self: string; schema?: string | undefined; }
 type ShowWhen: { field: string; values: string[]; }
 type SlotProps: { urls: string[]; slotProps: Record<string, unknown>; importer?: Importer | undefined; }
@@ -254,11 +256,21 @@ POST /admin/api/admin/forms/editor-internal-link:validate
 POST /admin/api/admin/forms/editor-phone-link:validate
 POST /admin/api/assets/files
 POST /admin/api/assets/files/{id}/children
+POST /admin/api/assets/files/{id}/content
 POST /admin/api/assets/files/{id}/editor-groups?variant=file-editor
 POST /admin/api/assets/files/{id}/editor-members?variant=file-editor
 POST /admin/api/assets/files/{id}/viewer-groups?variant=file-editor
 POST /admin/api/assets/files/{id}/viewer-members?variant=file-editor
+POST /admin/api/assets/files/{id}:archive
+POST /admin/api/assets/files/{id}:move
+POST /admin/api/assets/files/{id}:publish
+POST /admin/api/assets/files/{id}:unpublish
+POST /admin/api/assets/files:archive
+POST /admin/api/assets/files:delete-question
 POST /admin/api/assets/files:export
+POST /admin/api/assets/files:move
+POST /admin/api/assets/files:publish
+POST /admin/api/assets/files:unpublish
 POST /admin/api/cms/pages
 POST /admin/api/cms/pages/{id}/children
 POST /admin/api/cms/pages/{id}/editor-groups?variant=settings

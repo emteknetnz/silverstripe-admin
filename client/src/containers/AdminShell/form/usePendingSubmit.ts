@@ -3,10 +3,10 @@ import { useRef } from 'react';
 /** The submit in flight, which `save` waits for, because a second one would send the old token */
 export const usePendingSubmit = (isRefused: () => boolean) => {
   const pendingRef = useRef<Promise<boolean> | null>(null);
-  // Resolves to false when the API refused the submit that `work` made
-  const trackSubmit = (work: () => Promise<void>) => {
+  // Resolves to false when `work` sent nothing, or the API refused what it sent
+  const trackSubmit = (work: () => Promise<boolean>) => {
     const pending: Promise<boolean> = work()
-      .then(() => !isRefused())
+      .then((isSent) => isSent && !isRefused())
       .finally(() => {
         if (pendingRef.current === pending) {
           pendingRef.current = null;

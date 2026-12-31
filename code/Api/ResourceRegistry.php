@@ -146,6 +146,8 @@ class ResourceRegistry
             if ($entry->isHierarchy() && $entry->getGroupField() === null) {
                 throw new LogicException("Served class $className is a hierarchy, so its entry needs a group field");
             }
+            $entry->checkVariants();
+            $entry->checkListKeys();
             $address = $entry->getAddress();
             if (in_array($entry->getResourceName(), ResourceRegistry::RESERVED_NAMES[$entry->getModule()] ?? [], true)) {
                 throw new LogicException("Served class $className uses the name {$entry->getResourceName()}, which is reserved in the segment {$entry->getModule()}");

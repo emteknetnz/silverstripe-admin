@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace SilverStripe\Admin\Api;
 
+use LogicException;
 use ReflectionClass;
 use SilverStripe\Admin\AdminRootController;
+use SilverStripe\Admin\Api\Records\ListFilter;
 use SilverStripe\Admin\Api\Records\RecordLister;
 use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\Forms\FormFactory;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\HiddenClass;
 use SilverStripe\Security\Member;
@@ -39,8 +42,10 @@ class ServedClass
      *     group?: string,
      *     hierarchy?: bool,
      *     relations?: array<string, array{sort?: string, link_existing?: bool, remove?: string, editable_columns?: string[]}>,
-     *     variants?: array<string, array{method?: string, factory?: class-string, read_only?: string[]}>,
-     *     uploader?: class-string<UploadHandler>
+     *     variants?: array<string, array{method?: string, factory?: class-string, factories?: array<class-string, class-string>, read_only?: string[]}>,
+     *     uploader?: class-string<UploadHandler>,
+     *     filters?: array<string, class-string<ListFilter>>,
+     *     first_class?: class-string<DataObject>
      * } $config
      */
     public function __construct(private array $config, private string $module, private string $resourceName)
@@ -268,7 +273,7 @@ class ServedClass
     }
 
     /**
-     * @return array<string, array{method?: string, factory?: class-string, read_only?: string[]}>
+     * @return array<string, array{method?: string, factory?: class-string, factories?: array<class-string, class-string>, read_only?: string[]}>
      */
     public function getVariants(): array
     {
@@ -276,13 +281,65 @@ class ServedClass
     }
 
     /**
-     * A variant names a model method that builds its fields, or a form factory that builds its form.
+     * A variant names a model method that builds its fields, or a form factory that builds its form, or a factory by class.
      *
-     * @return array{method?: string, factory?: class-string, read_only?: string[]}|null
+     * @return array{method?: string, factory?: class-string, factories?: array<class-string, class-string>, read_only?: string[]}|null
      */
     public function getVariant(string $name): ?array
     {
         return $this->config['variants'][$name] ?? null;
+    }
+
+    /**
+     * The form factory of a variant for a record class, the key of factories nearest to the class winning. Null when the variant names no factory.
+     *
+     * @return class-string<FormFactory>|null
+     * @throws LogicException When factories has no key for the class or a parent of it
+     */
+    public function findFactoryClass(string $variant, string $className): ?string
+    {
+        $config = $this->getVariant($variant);
+        if (!isset($config['factories'])) {
+            return $config['factory'] ?? null;
+        }
+        for ($class = $className; $class; $class = get_parent_class($class)) {
+            if (isset($config['factories'][$class])) {
+                return $config['factories'][$class];
+            }
+        }
+        throw new LogicException("The variant \"$variant\" of {$this->getClassName()} has no form factory for $className");
+    }
+
+    /**
+     * @throws LogicException When a variant does not name exactly one usable source of its form
+     */
+    public function checkVariants(): void
+    {
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
+        if (Sabotage::isOn('variant-check-skipped')) {
+            return;
+        }
+        foreach ($this->getVariants() as $name => $variant) {
+            $prefix = "The variant \"$name\" of {$this->getClassName()}";
+            if (count(array_intersect_key($variant, array_flip(['method', 'factory', 'factories']))) !== 1) {
+                throw new LogicException("$prefix must have exactly one of method, factory and factories");
+            }
+            if (isset($variant['method'])) {
+                continue;
+            }
+            $factories = $variant['factories'] ?? [$this->getClassName() => $variant['factory']];
+            if ($factories === []) {
+                throw new LogicException("$prefix has an empty factories");
+            }
+            foreach ($factories as $className => $factory) {
+                if (!is_a($className, $this->getClassName(), true)) {
+                    throw new LogicException("$prefix has a factory for $className, which is not of the class of the entry");
+                }
+                if (!is_a($factory, FormFactory::class, true)) {
+                    throw new LogicException("$prefix names $factory, which is not a form factory");
+                }
+            }
+        }
     }
 
     /**
@@ -293,6 +350,51 @@ class ServedClass
     public function getUploaderClass(): ?string
     {
         return $this->config['uploader'] ?? null;
+    }
+
+    /**
+     * The filters of the list beside its database fields, by the name that "filter[<name>]" gives.
+     *
+     * @return array<string, class-string<ListFilter>>
+     */
+    public function getFilters(): array
+    {
+        return $this->config['filters'] ?? [];
+    }
+
+    /**
+     * The class whose records lead the list of the resource, null when the entry has none.
+     *
+     * @return class-string<DataObject>|null
+     */
+    public function getFirstClass(): ?string
+    {
+        return $this->config['first_class'] ?? null;
+    }
+
+    /**
+     * @throws LogicException When a filter or the first_class of the entry cannot work
+     */
+    public function checkListKeys(): void
+    {
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
+        if (Sabotage::isOn('list-keys-check-skipped')) {
+            return;
+        }
+        $className = $this->getClassName();
+        $fields = DataObject::getSchema()->databaseFields($className);
+        foreach ($this->getFilters() as $name => $filter) {
+            if (isset($fields[$name])) {
+                throw new LogicException("The filter \"$name\" of $className has the name of a database field");
+            }
+            if (!is_a($filter, ListFilter::class, true)) {
+                throw new LogicException("The filter \"$name\" of $className names $filter, which is not a ListFilter");
+            }
+        }
+        $firstClass = $this->getFirstClass();
+        if ($firstClass !== null && !is_a($firstClass, $className, true)) {
+            throw new LogicException("The first_class $firstClass is not $className or a subclass of it");
+        }
     }
 
     /**

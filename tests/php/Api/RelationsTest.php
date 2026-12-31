@@ -14,6 +14,7 @@ use SilverStripe\Admin\Tests\Api\RelationsTest\RelationMembership;
 use SilverStripe\Admin\Tests\Api\RelationsTest\RelationNote;
 use SilverStripe\Admin\Tests\Api\RelationsTest\RelationParent;
 use SilverStripe\Admin\Tests\Api\RelationsTest\RelationTag;
+use SilverStripe\Admin\Tests\Api\RelationsTest\RelationUploadHandler;
 use SilverStripe\Admin\Tests\Api\RelationsTest\RelationVersionedNote;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
 use SilverStripe\Control\HTTPResponse;
@@ -549,6 +550,24 @@ class RelationsTest extends ApiTestCase
         $this->assertStatus(200, $response);
         $this->assertStringContainsString('private', $response->getHeader('Cache-Control'));
         $this->assertSame(['items' => [['from' => 'handler']]], $this->decode($response));
+    }
+
+    public function testUploadRoleWinsOverARelationOfTheSameSegment(): void
+    {
+        Config::modify()->set(ApiController::class, 'sub_resources', [['name' => 'tags', 'upload' => RelationUploadHandler::class]]);
+        $parent = $this->createParent();
+        $refused = RelationParent::create(['Title' => 'Refused']);
+        $refused->write();
+        $this->actAs('administrator');
+        $response = $this->send('POST', $this->url($parent, 'tags'), ['Title' => 'X'], 'removed-record');
+        $this->assertStatus(200, $response);
+        $this->assertSame(['id' => (int) $parent->ID], $this->decode($response));
+        $this->assertStringContainsString('no-store', $response->getHeader('Cache-Control'));
+        $this->actAs('editor');
+        $this->assertSingleError(403, 'forbidden', $this->send('POST', $this->url($parent, 'tags'), ['Title' => 'X']));
+        $this->actAs('administrator');
+        $this->assertSingleError(404, 'not_found', $this->send('POST', $this->url($refused, 'tags'), ['Title' => 'X']));
+        $this->assertSame(0, RelationTag::get()->count());
     }
 
     private function addChildren(RelationParent $parent, string $segment, int $count): void

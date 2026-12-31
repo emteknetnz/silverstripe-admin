@@ -328,6 +328,7 @@
                     "kind": "upload",
                     "multiple": false,
                     "list": "/admin/api/assets/files",
+                    "upload": "/admin/api/assets/files?folder=default",
                     "selected": []
                   }
                 },

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.silverstripe.org/admin/contract/file-content.schema.json",
+  "title": "FileContent",
+  "type": "object",
+  "properties": {
+    "value": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    }
+  },
+  "required": ["value", "name"],
+  "additionalProperties": false
+}

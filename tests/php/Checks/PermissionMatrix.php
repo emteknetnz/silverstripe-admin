@@ -82,7 +82,7 @@ trait PermissionMatrix
                         $url,
                         $route['schema'],
                         $route['body'],
-                        ['X-SecurityID' => 'jig-token'],
+                        ($route['headers'] ?? []) + ['X-SecurityID' => 'jig-token'],
                         writesLive: $route['writesLive']
                     );
                 } finally {

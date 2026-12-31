@@ -61,7 +61,7 @@ class OptionsResolver
         if (!$candidates) {
             throw $this->createForbidden();
         }
-        return RecordLister::create()->listCandidates($request, $target, $candidates, $this->readLabels($record, $field, $relation));
+        return RecordLister::create()->listCandidates($request, $target, $candidates, $member, $this->readLabels($record, $field, $relation));
     }
 
     /**

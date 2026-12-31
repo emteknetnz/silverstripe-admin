@@ -22,6 +22,11 @@
     "title": "News",
     "status": "draft",
     "ownedChanges": true,
+    "versioned": {
+      "lastEdited": "2000-01-01 00:00:00",
+      "lastPublished": null,
+      "liveVersion": null
+    },
     "confirm": {
       "unpublish": "Are you sure you want to remove your page from the published site?\n\nThis page will still be available in the sitetree as draft.",
       "archive": "This page will be sent to the archive.\n\nAre you sure you want to proceed?"
@@ -48,9 +53,6 @@
     },
     "typeTitle": "Page",
     "page": {
-      "lastEdited": "2000-01-01 00:00:00",
-      "lastPublished": null,
-      "liveVersion": null,
       "previewUrl": "http://localhost/news?stage=Stage&CMSPreview=1"
     },
     "etag": "<etag>"

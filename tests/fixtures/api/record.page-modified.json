@@ -22,6 +22,11 @@
     "title": "Contact us",
     "status": "modified",
     "ownedChanges": true,
+    "versioned": {
+      "lastEdited": "2000-01-01 00:00:00",
+      "lastPublished": "2000-01-01 00:00:00",
+      "liveVersion": 2
+    },
     "confirm": {
       "unpublish": "Are you sure you want to remove your page from the published site?\n\nThis page will still be available in the sitetree as draft.",
       "archive": "Warning: This page and all of its child pages will be unpublished before being sent to the archive.\n\nAre you sure you want to proceed?"
@@ -48,9 +53,6 @@
     },
     "typeTitle": "Page",
     "page": {
-      "lastEdited": "2000-01-01 00:00:00",
-      "lastPublished": "2000-01-01 00:00:00",
-      "liveVersion": 2,
       "previewUrl": "http://localhost/contact?stage=Stage&CMSPreview=1"
     },
     "etag": "<etag>"

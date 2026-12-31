@@ -174,6 +174,9 @@ class RecordRepresenter
             if ((!$isListRow || $this->config()->get('owned_changes')) && $this->isOwner($record)) {
                 $meta['ownedChanges'] = $record->stagesDifferRecursive();
             }
+            if (!$isListRow && $record->exists()) {
+                $meta['versioned'] = $this->createVersionedMeta($record);
+            }
         }
         $member = $context->getMember();
         if (!$isListRow && !$context->isLive()) {
@@ -196,9 +199,24 @@ class RecordRepresenter
         if (!$isListRow) {
             $meta['slots'] = $registry->resolveSlots($record::class) ?: new stdClass();
         }
-        // A record's extensions add their own keys
-        $record->extend('updateApiMeta', $meta, $member);
+        // A record's extensions add their own keys, and may give a row less than a record
+        $record->extend('updateApiMeta', $meta, $member, $isListRow);
         return $meta;
+    }
+
+    /**
+     * @return array{lastEdited: string, lastPublished: ?string, liveVersion: ?int}
+     */
+    private function createVersionedMeta(DataObject $record): array
+    {
+        // By the base class, because the live row may still have the class that the draft had before
+        $baseClass = DataObject::getSchema()->baseDataClass($record);
+        $live = Versioned::get_by_stage($baseClass, Versioned::LIVE)->byID($record->ID);
+        return [
+            'lastEdited' => (string) $record->LastEdited,
+            'lastPublished' => $live ? (string) $live->LastEdited : null,
+            'liveVersion' => $live ? (int) $live->Version : null,
+        ];
     }
 
     /**

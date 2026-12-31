@@ -67,9 +67,10 @@ test('ApiUploadPicker reads the record of a linked file once and shows its thumb
 
 test('ApiUploadPicker with no linked file reads nothing and shows no file', async () => {
   const recorded = getImageField();
+  const { picker } = recorded.data;
   const field = {
     ...recorded,
-    data: { ...recorded.data, picker: { ...(recorded.data.picker as object), selected: [] } },
+    data: { ...recorded.data, picker: picker && { ...picker, selected: [] } },
   };
   renderField(ApiUploadPicker, field, { value: 0 });
   expect((await screen.findByLabelText<HTMLInputElement>('Image')).type).toBe('file');

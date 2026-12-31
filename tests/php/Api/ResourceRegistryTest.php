@@ -26,6 +26,7 @@ use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestOwner;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestParent;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestResourceHandler;
 use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTest_Underscored;
+use SilverStripe\Admin\Tests\Api\ResourceRegistryTest\RegistryTestUploadHandler;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\SapphireTest;
 use SilverStripe\ORM\DataObject;
@@ -399,6 +400,39 @@ class ResourceRegistryTest extends SapphireTest
         );
     }
 
+    public function testSubResourceUploadRoleMergesWithAListRole(): void
+    {
+        $this->setSubResources([
+            ['name' => 'versions', 'list' => RegistryTestListHandler::class],
+            ['name' => 'versions', 'upload' => RegistryTestUploadHandler::class],
+        ]);
+        $this->assertEqualsCanonicalizing(
+            ['list' => RegistryTestListHandler::class, 'upload' => RegistryTestUploadHandler::class],
+            ModuleRouteRegistry::singleton()->getSubResources()['versions']
+        );
+    }
+
+    public function testSubResourceUploadRoleFilledTwiceStopsTheRegistry(): void
+    {
+        $this->setSubResources([
+            ['name' => 'versions', 'upload' => RegistryTestUploadHandler::class],
+            ['name' => 'versions', 'upload' => RegistryTestListHandler::class],
+        ]);
+        $this->assertLogicExceptionContaining(
+            fn() => ModuleRouteRegistry::singleton()->getSubResources(),
+            ['versions', RegistryTestUploadHandler::class, RegistryTestListHandler::class]
+        );
+    }
+
+    public function testRouteWordSubResourceWithOnlyAnUploadRoleStopsTheRegistry(): void
+    {
+        $this->setSubResources([['name' => 'children', 'upload' => RegistryTestUploadHandler::class]]);
+        $this->assertLogicExceptionContaining(
+            fn() => ModuleRouteRegistry::singleton()->getSubResources(),
+            ['children', RegistryTestUploadHandler::class]
+        );
+    }
+
     public static function provideRouteWordSubResourceStopsTheRegistry(): array
     {
         return [
@@ -534,7 +568,7 @@ class ResourceRegistryTest extends SapphireTest
     {
         $names = array_column(ApiController::config()->get('sub_resources'), 'name');
         sort($names);
-        $this->assertSame(['anchors', 'usage', 'versions'], $names);
+        $this->assertSame(['anchors', 'content', 'usage', 'versions'], $names);
         $this->assertSame(['reports/reports', 'session-manager/login-sessions', 'versioned/archive'], array_map(
             fn (array $handler) => $handler['module'] . '/' . $handler['name'],
             ApiController::config()->get('resource_handlers')
@@ -542,7 +576,7 @@ class ResourceRegistryTest extends SapphireTest
         $registry = ModuleRouteRegistry::singleton();
         $keys = array_keys($registry->getSubResources());
         sort($keys);
-        $this->assertSame(['anchors', 'usage', 'versions'], $keys);
+        $this->assertSame(['anchors', 'content', 'usage', 'versions'], $keys);
         $this->assertSame(['reports/reports', 'session-manager/login-sessions', 'versioned/archive'], array_keys($registry->getResourceHandlers()));
     }
 

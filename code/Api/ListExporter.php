@@ -43,7 +43,7 @@ class ListExporter
         // RecordLister reads the values from a request, so a bad value is answered as the list answers it
         $request = new HTTPRequest('GET', '', $body);
         $lister = RecordLister::singleton();
-        $list = $lister->createFilteredList($request, $entry);
+        $list = $lister->createFilteredList($request, $entry, $member);
         // Jig sabotage switch, removed before the pull requests (see Sabotage)
         $ids = Sabotage::isOn('export-skips-view-check')
             ? array_map('intval', $list->column('ID'))

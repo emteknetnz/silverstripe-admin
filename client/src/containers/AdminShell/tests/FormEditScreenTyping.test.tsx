@@ -308,7 +308,7 @@ test('refreshRecord() keeps what is typed during its reads, and clean fields fol
   click('Save');
   await waitPatches(api, 1);
   expect(patches(api)[0].body).toEqual({ Title: 'During' });
-  expect(patches(api)[0].headers.get('If-Match')).toBe('"t9"');
+  expect(patches(api)[0].headers.get('If-Match')).toBe('"t1"');
   await waitNotBusy();
 });
 

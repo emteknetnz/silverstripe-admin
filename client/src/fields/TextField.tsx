@@ -19,6 +19,7 @@ const TextField = ({
   onBlur,
   message,
   readOnly,
+  disabled,
   describedBy,
   source,
 }: TextFieldProps) => (
@@ -29,6 +30,7 @@ const TextField = ({
     className="form-control"
     value={toText(value, source ?? [])}
     readOnly={readOnly}
+    disabled={disabled}
     aria-invalid={message !== null}
     aria-describedby={describedBy}
     onChange={(event) => onChange(event.target.value)}

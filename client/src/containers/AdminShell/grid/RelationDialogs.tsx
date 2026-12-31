@@ -15,7 +15,7 @@ export type RelationEditDialogProps = {
   label: string;
   omitFieldName: string | null;
   onClose: () => void;
-  /** After each save, also one that leaves the dialog open */
+  /** After each save that wrote something, also one that leaves the dialog open */
   onSaved: () => void;
   onDeleted: () => void;
 };
@@ -50,10 +50,9 @@ const EditForm = ({ recordUrl, omitFieldName, onClose, onSaved, onDeleted }: Edi
     <FormEditScreen
       recordUrl={recordUrl}
       omitFieldName={omitFieldName}
-      onSaved={() => {
-        onSaved();
-        setSaves((count) => count + 1);
-      }}
+      onSaved={() => setSaves((count) => count + 1)}
+      // Also a save that stops part of the way changed the row
+      onWritten={onSaved}
       onDeleted={onDeleted}
     />
   );

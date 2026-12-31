@@ -21,4 +21,9 @@ interface UploadHandler
      * @throws ApiException 403 when the member may not create there, 422 with the field "file" when the upload is refused
      */
     public function upload(HTTPRequest $request, ServedClass $entry, Member $member, ?DataObject $parent): ApiContext;
+
+    /**
+     * The address that an upload field over this resource posts to, from the address of the resource's list.
+     */
+    public function getFieldUploadLink(string $listLink): string;
 }

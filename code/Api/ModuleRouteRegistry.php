@@ -16,10 +16,10 @@ class ModuleRouteRegistry
 
     public const ROUTE_WORDS = ['schema', 'children', 'new', 'types', 'archive'];
 
-    private const ROLES = ['list', 'item'];
+    private const ROLES = ['list', 'item', 'upload'];
 
     /**
-     * @return array<string, array{list?: string, item?: string}> Handler class names by sub-resource name
+     * @return array<string, array{list?: string, item?: string, upload?: string}> Handler class names by sub-resource name
      * @throws LogicException When the list has a clash
      */
     public function getSubResources(): array

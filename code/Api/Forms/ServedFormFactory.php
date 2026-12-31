@@ -34,8 +34,8 @@ use SilverStripe\Security\PermissionCheckboxSetField;
 
 /**
  * Builds the record's own form (content, or a variant such as settings) for the current user. A variant names a model
- * method that builds the fields, or a form factory whose form is used with its own fields and validator but not its
- * actions. A variant's read_only lists the fields that its form serves read-only, and a record's
+ * method that builds the fields, or a form factory, one for all classes or one by class, whose form is used with its own
+ * fields and validator but not its actions. A variant's read_only lists the fields that its form serves read-only, and a record's
  * updateApiFormFields() hook may change the fields.
  */
 class ServedFormFactory
@@ -238,7 +238,7 @@ class ServedFormFactory
      */
     private function createFactoryForm(ApiContext $context, RequestHandler $requestHandler): ?Form
     {
-        $factory = $context->getEntry()->getVariant($context->getVariant())['factory'] ?? null;
+        $factory = $context->getEntry()->findFactoryClass($context->getVariant(), $context->getRecord()::class);
         if ($factory === null) {
             return null;
         }

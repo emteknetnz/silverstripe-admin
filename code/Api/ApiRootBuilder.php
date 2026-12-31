@@ -46,7 +46,7 @@ class ApiRootBuilder
             if ($entry->isContextOnly() || $entry->isSingleton() || !$entry->canViewCollection($member)) {
                 continue;
             }
-            $modules[$entry->getModule()]['resources'][$entry->getResourceName()] = [
+            $resource = [
                 'can' => ['view' => true, 'create' => $entry->canCreate($member)],
                 'columns' => $entry->createColumns(),
                 'operations' => $this->createOperationNames($entry),
@@ -54,6 +54,11 @@ class ApiRootBuilder
                 'extensions' => $registry->resolveExtensions($entry->getClassName()),
                 'versioned' => $entry->getClassName()::has_extension(Versioned::class),
             ];
+            $labels = $this->createOperationLabels($entry);
+            if ($labels) {
+                $resource['operationLabels'] = $labels;
+            }
+            $modules[$entry->getModule()]['resources'][$entry->getResourceName()] = $resource;
         }
         $config = [
             'baseUrl' => Director::baseURL(),
@@ -94,6 +99,23 @@ class ApiRootBuilder
     {
         $definitions = OperationRegistry::singleton()->findForResource($entry->getClassName(), false);
         return array_values(array_unique(array_map(fn (OperationDefinition $definition) => $definition->getName(), $definitions)));
+    }
+
+    /**
+     * @return array<string, string> By operation name, for the record operations that declare a label
+     */
+    private function createOperationLabels(ServedClass $entry): array
+    {
+        $registry = OperationRegistry::singleton();
+        $labels = [];
+        foreach ($registry->findForResource($entry->getClassName(), false) as $definition) {
+            $label = $definition->getLabel();
+            if ($label !== null) {
+                $class = $registry->findRelatedClass($definition, $entry->getClassName());
+                $labels[$definition->getName()] = (string) $class::singleton()->$label();
+            }
+        }
+        return $labels;
     }
 
     /**

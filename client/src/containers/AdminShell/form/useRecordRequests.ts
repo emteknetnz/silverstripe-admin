@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useQueryClient, type QueryKey } from '@tanstack/react-query';
 import type { ApiRecord, ErrorItem, FormSchemaAnswer } from '../../../contract/types';
 import { ApiError, callApi } from '../../../lib/api/api';
@@ -18,7 +18,8 @@ import {
   schemaQueryOptions,
   withVariant,
 } from '../recordQueries';
-import { buildDefaultValues, collectLeaves, isSendable, toFormValue } from './recordValues';
+import { createRecordToken } from './recordToken';
+import { buildDefaultValues, findSendableNames, toFormValue } from './recordValues';
 import { findOperations, saveRecord } from './saveRecord';
 
 export type RecordRequestOptions = {
@@ -78,15 +79,19 @@ export const useRecordRequests = ({
 }: RecordRequestOptions) => {
   const queryClient = useQueryClient();
   const { toast } = useToasts();
-  const token = useRef(schema.etag ?? null);
+  const [token] = useState(() => createRecordToken(schema.etag ?? null, defaultValues));
   const isRefused = useRef(false);
   // Counts the reads and writes, so an answer to a read that a newer one overtook is dropped
   const readCount = useRef(0);
   const [conflict, setConflict] = useState(false);
-  // A new schema answer brings a new token
+  // A new schema answer brings its token, also one that reaches the form through the cache
   useLayoutEffect(() => {
-    token.current = schema.etag ?? null;
-  }, [schema]);
+    token.takeSchema(schema);
+  }, [token, schema]);
+  const setEditedNames = useCallback(
+    (names: readonly string[]) => token.setEditedNames(names),
+    [token],
+  );
 
   // Read only in edit mode, where `recordUrl` is set
   const editUrl = withVariant(recordUrl ?? '', variant);
@@ -111,7 +116,7 @@ export const useRecordRequests = ({
   };
 
   const takeSchema = (answer: FormSchemaAnswer) => {
-    token.current = answer.etag ?? null;
+    token.takeSchema(shapeSchema(answer));
     queryClient.setQueryData(schemaKey, answer);
   };
 
@@ -157,6 +162,8 @@ export const useRecordRequests = ({
       stored && {
         ...stored,
         apply: () => {
+          // Reload drops the edits, so no change is left to protect
+          token.forget();
           stored.apply();
           setConflict(false);
         },
@@ -167,7 +174,7 @@ export const useRecordRequests = ({
   // Not through the record query, whose error state would replace the edited form
   const takeToken = async () => {
     const fresh = await callApi<ApiRecord>('GET', editUrl);
-    token.current = fresh?.meta.etag ?? null;
+    token.takeRecord(fresh, Object.keys(defaultValues));
     if (fresh !== null) {
       queryClient.setQueryData(recordKey, fresh);
     }
@@ -214,6 +221,7 @@ export const useRecordRequests = ({
               .forEach((name) => {
                 written[name] = toFormValue(next[name]);
               });
+            token.takeRecord(next, Object.keys(defaultValues));
             queryClient.setQueryData(recordKey, next);
           },
         },
@@ -253,11 +261,7 @@ export const useRecordRequests = ({
   };
 
   const pickBody = ({ values, dirtyNames }: Submission): FormValues => {
-    const sendable = new Set(
-      collectLeaves(schema.schema.fields)
-        .filter(isSendable)
-        .map((field) => field.name),
-    );
+    const sendable = findSendableNames(schema);
     return Object.fromEntries(
       dirtyNames.filter((name) => sendable.has(name)).map((name) => [name, values[name]]),
     );
@@ -295,5 +299,6 @@ export const useRecordRequests = ({
     takeToken,
     refreshRecord,
     reloadRecord,
+    setEditedNames,
   };
 };

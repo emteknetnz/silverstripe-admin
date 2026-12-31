@@ -78,7 +78,7 @@ class SchemaFormBuildTest extends PageApiTestCase
     {
         $operations = Config::inst()->get(OperationRegistry::class, 'operations');
         foreach ($operations as $index => $operation) {
-            if ($operation['name'] === 'move') {
+            if ($operation['name'] === 'move' && in_array(SiteTree::class, $operation['classes'], true)) {
                 $operations[$index] = array_merge($operation, $changes);
             }
         }

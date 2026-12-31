@@ -44,6 +44,14 @@ export const isSendable = (field: FormField): boolean =>
   field.name !== 'SecurityID' &&
   !field.name.startsWith('action_');
 
+/** The names of the fields of the answer that a save can send */
+export const findSendableNames = (answer: FormSchemaAnswer): ReadonlySet<string> =>
+  new Set(
+    collectLeaves(answer.schema.fields)
+      .filter(isSendable)
+      .map((field) => field.name),
+  );
+
 export const toFormValue = (value: unknown): unknown =>
   value === null || value === undefined ? '' : value;
 

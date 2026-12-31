@@ -1,11 +1,12 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, expect, test, vi } from 'vitest';
 import TextField from '../TextField';
 import { getFixtureField } from './fixtureField';
 
 afterEach(cleanup);
 
-const renderField = (readOnly = false) => {
+const renderField = (readOnly = false, isDisabled = false) => {
   const { field, state, title } = getFixtureField('Title');
   const onChange = vi.fn();
   const onBlur = vi.fn();
@@ -19,6 +20,7 @@ const renderField = (readOnly = false) => {
         onBlur={onBlur}
         message={null}
         readOnly={readOnly}
+        disabled={isDisabled}
         describedBy={undefined}
       />
     </>,
@@ -144,4 +146,13 @@ test.each([
     </>,
   );
   expect(screen.getByRole<HTMLInputElement>('textbox', { name: title }).value).toBe(shown);
+});
+
+test('a disabled TextField cannot be typed in', async () => {
+  const { state, title, onChange } = renderField(false, true);
+  const input = screen.getByRole<HTMLInputElement>('textbox', { name: title });
+  await userEvent.type(input, 'x');
+  expect(input.disabled).toBe(true);
+  expect(onChange).not.toHaveBeenCalled();
+  expect(input.value).toBe(state.value);
 });

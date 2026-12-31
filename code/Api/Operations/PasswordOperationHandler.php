@@ -70,13 +70,14 @@ abstract class PasswordOperationHandler implements RecordOperationHandler, Recor
     {
         $result = $target->changePassword($data['new']);
         if (!$result->isValid()) {
-            $message = $result->getMessages()[0] ?? null;
-            throw new ApiException(
-                422,
-                'validation_failed',
-                $message ? html_entity_decode(strip_tags((string) $message['message']), ENT_QUOTES) : _t(__CLASS__ . '.NEW_INVALID', 'The new password is not valid.'),
-                'new'
-            );
+            // Every message goes on the new password, whatever field the validator names
+            $messages = array_values($result->getMessages());
+            $messages = array_map(fn (array $message) => ['fieldName' => 'new'] + $message, $messages);
+            if ($messages) {
+                throw ApiException::fromMessages($messages);
+            }
+            $invalid = _t(__CLASS__ . '.NEW_INVALID', 'The new password is not valid.');
+            throw new ApiException(422, 'validation_failed', $invalid, 'new');
         }
     }
 }

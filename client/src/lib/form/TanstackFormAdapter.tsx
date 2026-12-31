@@ -9,6 +9,7 @@ import {
   type FormValues,
 } from './context';
 import { copyContent, isSameContent, pickChanged } from './content';
+import { useSubmitHolds } from './hooks';
 import { decodeName, encodeName } from './names';
 import { isSabotaged } from '../sabotage';
 
@@ -131,6 +132,7 @@ export const TanstackFormAdapter = ({
   const [formErrors, setFormErrors] = useState<ErrorItem[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const previousDefaults = useRef(defaultValues);
+  const holds = useSubmitHolds();
   // The names the form holds: those of the last reset and those merged since
   const held = useRef(new Set(Object.keys(defaultValues)));
   // useForm applies its defaultValues option on every render, so it must hold the values of the last reset
@@ -214,6 +216,9 @@ export const TanstackFormAdapter = ({
       setErrors([], form);
       setIsSubmitting(true);
       try {
+        if (holds.isHeld() && !(await holds.wait())) {
+          return;
+        }
         await form.handleSubmit();
       } finally {
         setIsSubmitting(false);

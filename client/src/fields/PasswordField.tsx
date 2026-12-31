@@ -160,7 +160,9 @@ const PasswordField = ({ data, record, onChange }: FieldProps) => {
         const next: FieldErrors = {};
         for (const item of error.errors) {
           if ((item.field === 'current' || item.field === 'new') && item.value !== undefined) {
-            next[item.field] = item.value;
+            // One line for each message of the field
+            const previous = next[item.field];
+            next[item.field] = previous ? `${previous}\n${item.value}` : item.value;
           }
         }
         if (Object.keys(next).length > 0) {

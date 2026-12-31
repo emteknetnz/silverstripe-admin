@@ -12,6 +12,7 @@ use SilverStripe\Admin\Api\Records\RecordWriter;
 use SilverStripe\Admin\Api\Relations\RelationBatch;
 use SilverStripe\Admin\Api\Relations\RelationResolver;
 use SilverStripe\Admin\Api\Relations\RelationWriter;
+use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Injector\Injectable;
@@ -126,10 +127,15 @@ class RelationRouteHandler
 
 
     /**
-     * POST /<resource>/<id>/<relation>: creates a child below the parent, and links it to a many_many
+     * POST /<resource>/<id>/<name>: the upload of a sub-resource, which wins over a relation of the same segment, or
+     * a new child below the parent, linked to a many_many
      */
     public function createChild(HTTPRequest $request): HTTPResponse
     {
+        $subResource = ModuleRouteRegistry::singleton()->getSubResources()[(string) $request->latestParam('Relation')] ?? null;
+        if (isset($subResource['upload'])) {
+            return $this->uploadSubResource($request, Injector::inst()->get($subResource['upload']));
+        }
         [$parent, $name, $kind, , $childEntry] = $this->resolveRelationWrite($request);
         $this->controller->checkIfMatch($request, $parent);
         $sent = json_decode((string) $request->getBody(), true);
@@ -150,6 +156,21 @@ class RelationRouteHandler
         });
         return $this->controller->createWrittenResponse(201, $context)
             ->addHeader('Location', $childEntry->getRecordLink($record));
+    }
+
+    private function uploadSubResource(HTTPRequest $request, SubResourceUploadHandler $handler): HTTPResponse
+    {
+        $parent = $this->controller->resolveRelationParent($request);
+        if (!$handler->appliesTo($parent->getRecord())) {
+            throw $this->controller->createNotFound();
+        }
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
+        if (!Sabotage::isOn('upload-skips-edit-check') && !$parent->canEdit()) {
+            throw new ApiException(403, 'forbidden', _t(__CLASS__ . '.FORBIDDEN_EDIT', 'You cannot edit this record.'));
+        }
+        $this->controller->checkSudoMode($request, $parent->getRecord());
+        return $this->controller->createJsonResponse(200, $handler->uploadSubResource($request, $parent))
+            ->addHeader('Cache-Control', 'no-store');
     }
 
     /**

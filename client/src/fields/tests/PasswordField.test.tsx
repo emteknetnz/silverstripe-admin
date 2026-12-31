@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- every case of the password field, in one file */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -406,4 +407,30 @@ test('inside the member form, a typed password never makes the form dirty or ent
   fireEvent.click(screen.getByRole('button', { name: 'Save' }));
   await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
   expect(api.callsTo('PATCH', RECORD_URL)[0].body).toEqual({ FirstName: 'Pata' });
+});
+
+test('a 422 with two messages on new shows both on the new password', async () => {
+  const messages = ['The first rule is broken', 'The second rule is broken'];
+  const refused = {
+    ...SET_INVALID,
+    errors: messages.map((value, index) => ({
+      type: 'error',
+      code: 'validation_failed',
+      field: 'new',
+      value,
+      id: index,
+    })),
+  };
+  renderField(MEMBER, { ...strengthAnswers(), [POST_SET]: answer(refused, 422) });
+  await reveal('Set password', 'New password');
+  change('New password', NEW);
+  change('Confirm new password', NEW);
+  fireEvent.click(screen.getByRole('button', { name: 'Save password' }));
+  await waitFor(() => {
+    const described = describedByIds('New password')
+      .map((id) => document.getElementById(id)?.textContent ?? '')
+      .join(' ');
+    expect(described).toContain(messages[0]);
+    expect(described).toContain(messages[1]);
+  });
 });

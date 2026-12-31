@@ -114,6 +114,12 @@
                     "additionalProperties": false
                   }
                 },
+                "operationLabels": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
                 "extensions": {
                   "type": "array",
                   "items": {

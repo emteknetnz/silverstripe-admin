@@ -94,10 +94,10 @@ class PageScreenFixturesTest extends PageApiTestCase
         $this->assertSame($hasChildren, $meta['hasChildren']);
         $this->assertArrayHasKey('page', $meta);
         if (!$isPublished) {
-            $this->assertNull($meta['page']['liveVersion']);
+            $this->assertNull($meta['versioned']['liveVersion']);
             return;
         }
-        $this->assertIsInt($meta['page']['liveVersion']);
+        $this->assertIsInt($meta['versioned']['liveVersion']);
         $this->assertArrayHasKey('unpublish', $meta['confirm'] ?? []);
         $this->assertArrayHasKey('archive', $meta['confirm'] ?? []);
         if ($hasChildren) {

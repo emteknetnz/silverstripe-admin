@@ -111,6 +111,7 @@
           "type": "object",
           "properties": {
             "helper": { "$ref": "#/$defs/helper" },
+            "picker": { "$ref": "#/$defs/picker" },
             "showWhen": { "$ref": "#/$defs/showWhen" }
           }
         },
@@ -136,6 +137,77 @@
                 "required": ["component"]
               },
               "then": { "properties": { "data": { "$ref": "#/$defs/passwordData" } } }
+            },
+            {
+              "if": {
+                "properties": { "component": { "const": "ApiTreePicker" } },
+                "required": ["component"]
+              },
+              "then": {
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "picker": { "type": "object", "properties": { "kind": { "const": "tree" } } }
+                    },
+                    "required": ["picker"]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": { "component": { "const": "ApiSinglePicker" } },
+                "required": ["component"]
+              },
+              "then": {
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "picker": { "type": "object", "properties": { "kind": { "const": "list" } } }
+                    },
+                    "required": ["picker"]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": { "component": { "const": "ApiMultiPicker" } },
+                "required": ["component"]
+              },
+              "then": {
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "picker": { "type": "object", "properties": { "kind": { "const": "list" } } }
+                    },
+                    "required": ["picker"]
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": { "component": { "const": "ApiUploadPicker" } },
+                "required": ["component"]
+              },
+              "then": {
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "picker": {
+                        "type": "object",
+                        "properties": { "kind": { "const": "upload" } }
+                      }
+                    },
+                    "required": ["picker"]
+                  }
+                }
+              }
             }
           ]
         }
@@ -276,6 +348,80 @@
       "required": ["password", "helper"],
       "additionalProperties": false
     },
+    "pickerItem": {
+      "title": "PickerItem",
+      "type": "object",
+      "properties": { "ID": { "type": "integer" }, "Title": { "type": "string" } },
+      "required": ["ID", "Title"],
+      "additionalProperties": false
+    },
+    "picker": {
+      "title": "Picker",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "const": "tree" },
+            "multiple": { "type": "boolean" },
+            "list": { "type": "string" },
+            "selected": { "type": "array", "items": { "$ref": "#/$defs/pickerItem" } },
+            "operation": { "type": "string" }
+          },
+          "required": ["kind", "multiple", "list", "selected"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "const": "list" },
+            "multiple": { "type": "boolean" },
+            "list": { "type": "string" },
+            "selected": { "type": "array", "items": { "$ref": "#/$defs/pickerItem" } },
+            "context": {
+              "type": "object",
+              "properties": {
+                "record": { "type": "string" },
+                "variant": { "type": "string" },
+                "relation": { "type": "string" },
+                "class": { "type": "string" },
+                "parent": { "type": "integer" }
+              },
+              "required": ["record", "relation"],
+              "additionalProperties": false
+            },
+            "create": { "type": "boolean" }
+          },
+          "required": ["kind", "multiple", "list", "selected", "context"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "const": "upload" },
+            "multiple": { "const": false },
+            "list": { "type": "string" },
+            "selected": { "type": "array", "items": { "$ref": "#/$defs/pickerItem" } },
+            "upload": { "type": "string" }
+          },
+          "required": ["kind", "multiple", "list", "selected", "upload"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "linkMenu": {
+      "title": "LinkMenu",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "title": { "type": "string" },
+          "form": { "type": "string" }
+        },
+        "required": ["name", "title", "form"],
+        "additionalProperties": false
+      }
+    },
     "formMessage": {
       "title": "FormMessage",
       "type": "object",
@@ -307,7 +453,10 @@
         "message": {
           "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/formMessage" }]
         },
-        "data": { "type": "object" },
+        "data": {
+          "type": "object",
+          "properties": { "linkMenu": { "$ref": "#/$defs/linkMenu" } }
+        },
         "source": {
           "type": "array",
           "items": { "$ref": "#/$defs/stateOption" }

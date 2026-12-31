@@ -1,9 +1,16 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type RefObject,
+} from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ApiRecord } from '../../../contract/types';
 import type { FormValues } from '../../../lib/form/context';
 import { useReportDirty } from '../../../lib/form/dirty';
-import { useFormState, useFormValues } from '../../../lib/form/hooks';
+import { useFormState, useFormValues, useSubmitHolds } from '../../../lib/form/hooks';
 import { _t } from '../../../lib/i18n';
 import { applyExtensions, type Extension } from '../../../lib/modules/extensions';
 import { isRowActions, type RowAction } from '../grid/ListGridRowActions';
@@ -16,9 +23,13 @@ import { useBusyActions } from './useBusyActions';
 import type { StoredForm } from './useRecordRequests';
 import { usePendingSubmit } from './usePendingSubmit';
 
-export const DirtyReporter = ({ id }: { id: string }) => {
-  const { isDirty } = useFormState();
+type DirtyReporterProps = { id: string; onDirtyNames: (names: readonly string[]) => void };
+
+export const DirtyReporter = ({ id, onDirtyNames }: DirtyReporterProps) => {
+  const { isDirty, dirtyNames } = useFormState();
   useReportDirty(id, isDirty);
+  // A layout effect, so the names are there before the form around this one takes a new schema
+  useLayoutEffect(() => onDirtyNames(dirtyNames));
   return null;
 };
 
@@ -71,6 +82,26 @@ export const FormSlot = ({ name, urls, record }: FormSlotProps) => {
   return <Slot key={name} urls={urls ?? []} slotProps={{ record, values, dirty: isDirty }} />;
 };
 
+/** Gives the element that scrolls behind the bar the bar's height, for its scroll padding */
+const useBarHeight = (barRef: RefObject<HTMLDivElement | null>) => {
+  useEffect(() => {
+    const bar = barRef.current;
+    // jsdom has no ResizeObserver
+    if (!bar || typeof ResizeObserver === 'undefined') {
+      return undefined;
+    }
+    const scroller = bar.closest<HTMLElement>('.modal-body') ?? document.body;
+    const observer = new ResizeObserver(() => {
+      scroller.style.setProperty('--record-save-bar-height', `${bar.offsetHeight}px`);
+    });
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      scroller.style.removeProperty('--record-save-bar-height');
+    };
+  }, [barRef]);
+};
+
 export type SaveBarProps = {
   extensions: readonly Extension[];
   record: ApiRecord | null;
@@ -113,17 +144,29 @@ export const SaveBar = ({
   const [announcement, setAnnouncement] = useState('');
   const { run, isBusy, reportFailure } = useBusyActions(setErrors);
   const barRef = useRef<HTMLDivElement>(null);
+  useBarHeight(barRef);
   const errorListRef = useRef<HTMLDivElement>(null);
   const { trackSubmit, getPendingSubmit } = usePendingSubmit(isRefused);
+  const holds = useSubmitHolds();
   const submitAndReport = async () => {
     setAnnouncement('');
+    // The submit waits for the same promises, and sends nothing when one rejects
+    const accepted = holds.isHeld() ? holds.wait() : true;
     await submit();
-    setAttempt((count) => count + 1);
+    const isSent = await accepted;
+    if (isSent) {
+      setAttempt((count) => count + 1);
+    }
+    return isSent;
   };
-  const save = async () => {
+  const save = async (): Promise<boolean> => {
     const pending = getPendingSubmit();
     if (pending) {
       return pending;
+    }
+    // A running request is a change, so only after it can the form be called clean
+    if (holds.isHeld()) {
+      return (await holds.wait()) && latestSave.current();
     }
     return isDirty ? trackSubmit(submitAndReport) : true;
   };
@@ -206,7 +249,7 @@ export const SaveBar = ({
                 void reportFailure(() =>
                   trackSubmit(async () => {
                     await onTakeToken();
-                    await submitAndReport();
+                    return submitAndReport();
                   }),
                 )
               }

@@ -20,7 +20,7 @@
 
 /* Keeps a field that takes the focus clear of the bar. bundle.css makes `body` the scroller of a page */
 body:has(.record-save-bar) {
-  scroll-padding-bottom: 5rem;
+  scroll-padding-bottom: calc(var(--record-save-bar-height, 5rem) + var(--ss-space-2));
 }
 
 /* bundle.css lets a tall body spill out of `.modal-content`, so the bar would leave the dialog */
@@ -28,5 +28,5 @@ body:has(.record-save-bar) {
   min-height: 0;
   overflow-y: auto;
   padding-bottom: 0;
-  scroll-padding-bottom: 5rem;
+  scroll-padding-bottom: calc(var(--record-save-bar-height, 5rem) + var(--ss-space-2));
 }

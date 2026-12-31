@@ -130,7 +130,9 @@ abstract class ApiTestCase extends FunctionalTest
         if ($this->role !== '') {
             $headers['X-Jig-Role'] = $this->role;
         }
-        $json = $body === null ? null : json_encode($body);
+        // A string body with another content type is sent as it is, such as the bytes of an upload
+        $isRaw = is_string($body) && $headers['Content-Type'] !== 'application/json';
+        $json = $body === null || $isRaw ? $body : json_encode($body);
         $checkTables = !in_array($method, ['GET', 'HEAD'], true) && !Sabotage::isOn('table-check');
         $liveBefore = $checkTables ? TableChecksums::of(TableChecksums::liveTables()) : [];
         $response = $this->mainSession->sendRequest($method, $url, [], $headers, null, $json);

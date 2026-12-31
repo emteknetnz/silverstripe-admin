@@ -52,6 +52,7 @@ export const typeNames = [
   'FormEditScreenProps',
   'FormState',
   'FormValues',
+  'LinkMenu',
   'ListBulkAction',
   'ListCellItem',
   'ListContext',

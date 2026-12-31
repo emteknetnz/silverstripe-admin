@@ -10,7 +10,9 @@ use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Core\ClassInfo;
 use SilverStripe\Core\Config\Config;
+use SilverStripe\Core\Convert;
 use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\DataList;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\DataQuery;
@@ -62,9 +64,10 @@ class RecordLister
         $at = $this->readAt($request);
         $className = $entry->getClassName();
         $list = $source ?? DataObject::get($className);
-        $list = $this->applyFilter($list, $request, $className);
+        $list = $this->applyFilter($list, $request, $entry, $member);
         $list = $this->applySearch($list, $request, $entry);
-        $list = $this->applySort($list, $request, $className, $defaultOrder);
+        // A relation list and a children list keep their own order
+        $list = $this->applySort($list, $request, $className, $defaultOrder, $source ? null : $entry->getFirstClass());
         $visibleIDs = $this->findVisibleIDs($list, $entry, $member);
         if ($at !== null) {
             $position = array_search($at, $visibleIDs, true);
@@ -115,8 +118,13 @@ class RecordLister
      * @return array{items: array<array{ID: int, Title: string}>, total: int, limit: int, offset: int}
      * @throws ApiException 400 for a bad limit, offset, filter, sort or q
      */
-    public function listCandidates(HTTPRequest $request, ServedClass $entry, DataList $candidates, array $labels = []): array
-    {
+    public function listCandidates(
+        HTTPRequest $request,
+        ServedClass $entry,
+        DataList $candidates,
+        Member $member,
+        array $labels = []
+    ): array {
         [$limit, $offset] = $this->readPaging($request);
         $className = $entry->getClassName();
         $served = array_values(array_filter(
@@ -125,7 +133,7 @@ class RecordLister
         ));
         $list = $candidates->filter('ClassName', $served);
         $list = $this->filterOwnerExists($list, $entry);
-        $list = $this->applyFilter($list, $request, $className);
+        $list = $this->applyFilter($list, $request, $entry, $member);
         $list = $this->applySearch($list, $request, $entry);
         $list = $this->applySort($list, $request, $className);
         $items = [];
@@ -197,15 +205,14 @@ class RecordLister
     /**
      * The list of the request with its filter, search and sort applied, before any record is checked for view.
      *
-     * @param array<string, string> $defaultOrder Column and direction used when the request has no sort
      * @throws ApiException 400 for a bad filter, sort or q
      */
-    public function createFilteredList(HTTPRequest $request, ServedClass $entry, array $defaultOrder = []): DataList
+    public function createFilteredList(HTTPRequest $request, ServedClass $entry, Member $member): DataList
     {
         $className = $entry->getClassName();
-        $list = $this->applyFilter(DataObject::get($className), $request, $className);
+        $list = $this->applyFilter(DataObject::get($className), $request, $entry, $member);
         $list = $this->applySearch($list, $request, $entry);
-        return $this->applySort($list, $request, $className, $defaultOrder);
+        return $this->applySort($list, $request, $className, [], $entry->getFirstClass());
     }
 
     /**
@@ -270,9 +277,9 @@ class RecordLister
     }
 
     /**
-     * Reads filter[Field], filter[Field:SearchFilter] and filter[Field:SearchFilter:not].
+     * Reads filter[Field], filter[Field:SearchFilter], filter[Field:SearchFilter:not] and the filters of the entry.
      */
-    private function applyFilter(DataList $list, HTTPRequest $request, string $className): DataList
+    private function applyFilter(DataList $list, HTTPRequest $request, ServedClass $entry, Member $member): DataList
     {
         $filters = $request->getVar('filter');
         if ($filters === null) {
@@ -281,8 +288,14 @@ class RecordLister
         if (!is_array($filters)) {
             throw $this->createInvalidFilter();
         }
+        $className = $entry->getClassName();
         $fields = DataObject::getSchema()->databaseFields($className);
+        $entryFilters = $entry->getFilters();
         foreach ($filters as $key => $value) {
+            if (isset($entryFilters[$key]) && is_scalar($value)) {
+                $list = Injector::inst()->get($entryFilters[$key])->apply($list, (string) $value, $member);
+                continue;
+            }
             $parts = explode(':', (string) $key);
             $modifier = $parts[1] ?? 'ExactMatch';
             $isValid = isset($fields[$parts[0]])
@@ -328,8 +341,13 @@ class RecordLister
     /**
      * @param array<string, string> $defaultOrder Column and direction used when the request has no sort
      */
-    private function applySort(DataList $list, HTTPRequest $request, string $className, array $defaultOrder = []): DataList
-    {
+    private function applySort(
+        DataList $list,
+        HTTPRequest $request,
+        string $className,
+        array $defaultOrder = [],
+        ?string $firstClass = null
+    ): DataList {
         $sort = $request->getVar('sort');
         $items = [];
         if ($sort !== null) {
@@ -347,6 +365,9 @@ class RecordLister
             }
             $order[$name] = str_starts_with($item, '-') ? 'DESC' : 'ASC';
         }
+        if ($firstClass !== null) {
+            return $this->sortFirstClass($list, $firstClass, $order);
+        }
         // A list with no sort and no order of its own keeps the order the query already has: the class's default_sort
         if (!$order) {
             // A last sort on ID keeps pages stable
@@ -358,6 +379,34 @@ class RecordLister
         // A last sort on ID keeps pages stable
         $order['ID'] ??= 'ASC';
         return $list->sort($order);
+    }
+
+    /**
+     * Puts the records of a class and its subclasses before the others, then applies the order.
+     *
+     * @param array<string, string> $order Column and direction, empty for the default_sort of the list's class
+     */
+    private function sortFirstClass(DataList $list, string $firstClass, array $order): DataList
+    {
+        $names = array_map(
+            fn (string $name) => Convert::raw2sql($name, true),
+            array_values(ClassInfo::subclassesFor($firstClass))
+        );
+        $table = DataObject::getSchema()->baseDataTable($list->dataClass());
+        $rank = "CASE WHEN \"$table\".\"ClassName\" IN (" . implode(',', $names) . ') THEN 0 ELSE 1 END';
+        return $list->alterDataQuery(function (DataQuery $query, DataList $list) use ($rank, $order) {
+            // The first sort replaces the order of the query, so the default_sort is applied again after it
+            $query->sort($rank, 'ASC');
+            if (!$order) {
+                $query->sort(Config::inst()->get($list->dataClass(), 'default_sort'), null, false);
+                $list->applyRelation('ID', $column, true);
+                $query->sort($column, 'ASC', false);
+                return;
+            }
+            foreach ($order as $column => $direction) {
+                $query->sort($column, $direction, false);
+            }
+        });
     }
 
     /**

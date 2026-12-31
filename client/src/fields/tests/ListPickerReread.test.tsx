@@ -5,6 +5,7 @@ import type { ComponentType } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import type { FormField } from '../../contract/types';
 import { callApi } from '../../lib/api/api';
+import { FormStateProvider } from '../../lib/form/FormStateProvider';
 import ApiMultiPicker from '../ApiMultiPicker';
 import ApiSinglePicker from '../ApiSinglePicker';
 import type { FieldProps } from '../types';
@@ -25,6 +26,7 @@ afterEach(cleanup);
 
 type Selected = Array<{ ID: number; Title: string }>;
 
+const NO_VALUES = {};
 const CHOSEN = { items: [{ ID: 8, Title: 'Chosen record' }], total: 1, limit: 20, offset: 0 };
 
 const withSelected = (field: FormField, selected: Selected): FormField => {
@@ -46,16 +48,18 @@ const renderPicker = (
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const createTree = (nextSelected: Selected, nextValue: unknown) => (
     <QueryClientProvider client={queryClient}>
-      <label htmlFor={field.id}>{title}</label>
-      <Component
-        {...withSelected(field, nextSelected)}
-        value={nextValue}
-        onChange={onChange}
-        onBlur={vi.fn()}
-        message={null}
-        readOnly={false}
-        describedBy={undefined}
-      />
+      <FormStateProvider defaultValues={NO_VALUES} onSubmit={() => Promise.resolve(undefined)}>
+        <label htmlFor={field.id}>{title}</label>
+        <Component
+          {...withSelected(field, nextSelected)}
+          value={nextValue}
+          onChange={onChange}
+          onBlur={vi.fn()}
+          message={null}
+          readOnly={false}
+          describedBy={undefined}
+        />
+      </FormStateProvider>
     </QueryClientProvider>
   );
   const view = render(createTree(selected, value));

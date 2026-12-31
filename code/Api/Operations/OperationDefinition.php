@@ -16,7 +16,7 @@ class OperationDefinition
     use Injectable;
 
     /**
-     * @param array{name?: string, classes?: string[], can?: string, permission?: string, handler?: string, fields?: string[], needs_body?: bool, collection?: bool, writes_live?: bool, batch?: bool, confirm?: string, variant?: string} $config
+     * @param array{name?: string, classes?: string[], can?: string, permission?: string, handler?: string, fields?: string[], needs_body?: bool, collection?: bool, writes_live?: bool, batch?: bool, confirm?: string, label?: string, variant?: string} $config
      * @throws LogicException When the entry is not valid
      */
     public function __construct(private array $config)
@@ -60,6 +60,10 @@ class OperationDefinition
         if ($confirm !== null && (!is_string($confirm) || $confirm === '')) {
             throw new LogicException("Operation $name declares a confirm method that is not a name");
         }
+        $label = $config['label'] ?? null;
+        if ($label !== null && (!is_string($label) || $label === '')) {
+            throw new LogicException("Operation $name declares a label method that is not a name");
+        }
         $variant = $config['variant'] ?? null;
         if ($variant !== null && (!is_string($variant) || $variant === '')) {
             throw new LogicException("Operation $name declares a variant that is not a name");
@@ -73,6 +77,9 @@ class OperationDefinition
             }
             if ($confirm !== null && !$class::singleton()->hasMethod($confirm)) {
                 throw new LogicException("Operation $name needs the method $confirm() that $class does not have");
+            }
+            if ($label !== null && !$class::singleton()->hasMethod($label)) {
+                throw new LogicException("Operation $name needs the method $label() that $class does not have");
             }
         }
     }
@@ -122,6 +129,14 @@ class OperationDefinition
     public function getConfirm(): ?string
     {
         return $this->config['confirm'] ?? null;
+    }
+
+    /**
+     * @return string|null The model method that gives the translated name, called on a singleton of a declared class
+     */
+    public function getLabel(): ?string
+    {
+        return $this->config['label'] ?? null;
     }
 
     /**

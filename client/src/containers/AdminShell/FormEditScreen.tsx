@@ -19,8 +19,7 @@ import {
 } from './form/RecordSaveBar';
 import {
   buildDefaultValues,
-  collectLeaves,
-  isSendable,
+  findSendableNames,
   makeReadOnly,
   omitField,
 } from './form/recordValues';
@@ -103,17 +102,9 @@ const RecordForm = ({
   // The list a save or a delete changes: the record's resource
   const listUrl = recordUrl === null ? createUrl : recordUrl.slice(0, recordUrl.lastIndexOf('/'));
   const defaultValues = useMemo(() => buildDefaultValues(schema), [schema]);
-  const sendable = useMemo(
-    () =>
-      new Set(
-        collectLeaves(schema.schema.fields)
-          .filter(isSendable)
-          .map((field) => field.name),
-      ),
-    [schema],
-  );
+  const sendable = useMemo(() => findSendableNames(schema), [schema]);
   const slots = (isCreate ? schema.meta?.slots : record.meta.slots) ?? {};
-  const { conflict, isRefused, onSubmit, takeToken, refreshRecord, reloadRecord } =
+  const { conflict, isRefused, onSubmit, takeToken, refreshRecord, reloadRecord, setEditedNames } =
     useRecordRequests({
       recordUrl,
       schemaUrl,
@@ -142,7 +133,7 @@ const RecordForm = ({
 
   return (
     <FormStateProvider defaultValues={defaultValues} onSubmit={onSubmit}>
-      <DirtyReporter id={dirtyId} />
+      <DirtyReporter id={dirtyId} onDirtyNames={setEditedNames} />
       <ReadOnlyHandover defaultValues={defaultValues} sendable={sendable} />
       {recordUrl !== null && !isReadOnly && (
         <TypedEditsHandover

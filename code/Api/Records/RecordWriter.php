@@ -7,6 +7,7 @@ namespace SilverStripe\Admin\Api\Records;
 use SilverStripe\Admin\Api\ApiContext;
 use SilverStripe\Admin\Api\ApiException;
 use SilverStripe\Admin\Api\Fields\UnsupportedField;
+use SilverStripe\Admin\Api\Forms\ChangesRecordClass;
 use SilverStripe\Admin\Api\Forms\ServedFormFactory;
 use SilverStripe\Admin\Api\LiveTableGuard;
 use SilverStripe\Core\Extensible;
@@ -92,20 +93,34 @@ class RecordWriter
                     $idNames[] = $name;
                 }
             }
-            $plainNames = array_values(array_diff($names, $idNames));
+            $classNames = [];
+            $target = $record;
+            foreach ($isSaved ? $names : [] as $name) {
+                $field = $form->Fields()->dataFieldByName($name);
+                if ($field instanceof ChangesRecordClass) {
+                    $classNames[] = $name;
+                    $newClass = $field->findNewClass($record, $formData[$name]);
+                    $target = $newClass ? $record->newClassInstance($newClass) : $target;
+                }
+            }
+            // Before the other fields, so that a sent value wins over what such a field sets, such as a file's name
+            foreach ($classNames as $name) {
+                $form->Fields()->dataFieldByName($name)->saveInto($target);
+            }
+            $plainNames = array_values(array_diff($names, $idNames, $classNames));
             // An empty field list means every field to Form::saveInto()
             if ($plainNames) {
-                $form->saveInto($record, $plainNames);
+                $form->saveInto($target, $plainNames);
             }
             foreach ($idNames as $name) {
-                $form->Fields()->dataFieldByName($name)->saveApiIDs($record, array_values(array_filter((array) $formData[$name])));
+                $form->Fields()->dataFieldByName($name)->saveApiIDs($target, array_values(array_filter((array) $formData[$name])));
             }
             if ($isSaved) {
-                $record->setApiKeptValues($this->readUnsentHtml($record, $names));
+                $target->setApiKeptValues($this->readUnsentHtml($target, $names));
             }
-            $record->write();
-            $guard->checkUnchanged($record, $liveBefore);
-            $this->extend('onAfterWriteInTransaction', $record, $keys);
+            $target->write();
+            $guard->checkUnchanged($target, $liveBefore);
+            $this->extend('onAfterWriteInTransaction', $target, $keys);
         }, $map);
     }
 

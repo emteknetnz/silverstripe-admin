@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useController, useForm, useWatch, type UseFormReturn } from 'react-hook-form';
 import type { ErrorItem } from '../../contract/types';
 import {
@@ -10,6 +18,7 @@ import {
 } from './context';
 import { isSabotaged } from '../sabotage';
 import { copyContent, isSameContent, pickChanged } from './content';
+import { useSubmitHolds } from './hooks';
 import { decodeName, encodeName } from './names';
 
 type Internal = { methods: UseFormReturn; state: FormState; changed: Set<string> };
@@ -77,6 +86,12 @@ export const ReactHookFormAdapter = ({
   const [formErrors, setFormErrors] = useState<ErrorItem[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const previousDefaults = useRef(defaultValues);
+  const holds = useSubmitHolds();
+  // A submit that waited for a held request calls the handler of the newest render
+  const latestOnSubmit = useRef(onSubmit);
+  useLayoutEffect(() => {
+    latestOnSubmit.current = onSubmit;
+  });
   // The values of the last reset plus those merged since: the form's saved values and the names it holds
   const baseline = useRef(mapKeys(defaultValues, encodeName));
   // Reading both subscribes this component to them
@@ -191,10 +206,13 @@ export const ReactHookFormAdapter = ({
     setErrors([]);
     setIsSubmitting(true);
     try {
+      if (holds.isHeld() && !(await holds.wait())) {
+        return;
+      }
       const sent: FormValues = Object.fromEntries(
         Object.entries(methods.getValues()).map(([name, value]) => [name, copyContent(value)]),
       );
-      const result = await onSubmit(
+      const result = await latestOnSubmit.current(
         {
           values: mapKeys(sent, decodeName),
           dirtyNames: selectDirtyNames(methods.formState.dirtyFields),

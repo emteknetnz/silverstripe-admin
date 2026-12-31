@@ -102,8 +102,24 @@ class OperationRegistry
         return array_values(array_filter(
             $this->getOperations(),
             fn (OperationDefinition $definition) => $definition->isCollection() === $isCollection
-                && ($isCollection ? $definition->covers($className) : $this->isRelatedToClass($definition, $className))
+                && ($isCollection
+                    ? $definition->covers($className)
+                    : $this->findRelatedClass($definition, $className) !== '')
         ));
+    }
+
+    /**
+     * The first declared class of the operation that is the class, a parent of it or a subclass of it.
+     * Called only for a definition of findForResource() on the same class.
+     */
+    public function findRelatedClass(OperationDefinition $definition, string $className): string
+    {
+        foreach ($definition->getClasses() as $class) {
+            if ($this->isRelatedClass($className, $class)) {
+                return $class;
+            }
+        }
+        return '';
     }
 
     /**
@@ -133,16 +149,6 @@ class OperationRegistry
             $definitions[] = $definition;
         }
         return $definitions;
-    }
-
-    private function isRelatedToClass(OperationDefinition $definition, string $className): bool
-    {
-        foreach ($definition->getClasses() as $class) {
-            if ($this->isRelatedClass($className, $class)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private function isServed(string $className): bool

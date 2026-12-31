@@ -41,9 +41,7 @@ class HierarchyResolver
      */
     public function createNewRecord(ServedClass $entry, Member $member, ?DataObject $parent, ?string $class): DataObject
     {
-        if ($parent && !$parent->canAddChildren($member)) {
-            throw $this->createForbidden();
-        }
+        $this->checkMayAddChildren($parent, $member);
         if ($class === null || $class === '' || !$entry->isServedClassName($class)) {
             throw new ApiException(
                 422,
@@ -60,9 +58,7 @@ class HierarchyResolver
                 'ClassName'
             );
         }
-        if (!$class::singleton()->canCreate($member, $this->createContext($parent))) {
-            throw $this->createForbidden();
-        }
+        $this->checkMayCreate($class, $parent, $member);
         /** @var class-string<DataObject> $class */
         $record = $class::create();
         // The defaults a CMS 6 controller gave a new record, such as the title of a new page
@@ -71,6 +67,19 @@ class HierarchyResolver
             $record->setField($entry->getGroupField(), (string) $parent->ID);
         }
         return $record;
+    }
+
+    /**
+     * The check of a create below the parent, or at the root when there is no parent. A move to there makes it too.
+     *
+     * @throws ApiException 403
+     */
+    public function checkMayCreate(string $class, ?DataObject $parent, Member $member): void
+    {
+        $this->checkMayAddChildren($parent, $member);
+        if (!$class::singleton()->canCreate($member, $this->createContext($parent))) {
+            throw $this->createForbidden();
+        }
     }
 
     /**
@@ -156,6 +165,13 @@ class HierarchyResolver
             return array_values(array_filter($classes, fn (string $className) => in_array($className, $allowed, true)));
         }
         return array_values(array_filter($classes, fn (string $className) => $className::config()->get('can_be_root')));
+    }
+
+    private function checkMayAddChildren(?DataObject $parent, Member $member): void
+    {
+        if ($parent && !$parent->canAddChildren($member)) {
+            throw $this->createForbidden();
+        }
     }
 
     /**

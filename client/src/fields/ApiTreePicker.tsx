@@ -2,17 +2,16 @@ import { useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { Tree } from '../containers/AdminShell/tree/Tree';
 import { _t, inject } from '../lib/i18n';
-import { isPickerOption, isRecord, readIds } from './selectSupport';
+import { readIds } from './selectSupport';
 import type { PickerOption } from './selectSupport';
 import type { FieldProps } from './types';
 
 const readPicker = (data: FieldProps['data']) => {
-  const picker: Record<string, unknown> = isRecord(data.picker) ? data.picker : {};
-  const { list, selected, multiple } = picker;
+  const { picker } = data;
   return {
-    list: typeof list === 'string' ? list : '',
-    selected: Array.isArray(selected) ? selected.filter(isPickerOption) : [],
-    isMultiple: multiple === true,
+    list: picker?.list ?? '',
+    selected: picker?.selected ?? [],
+    isMultiple: picker?.multiple === true,
   };
 };
 
