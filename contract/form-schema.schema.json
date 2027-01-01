@@ -365,7 +365,8 @@
             "multiple": { "type": "boolean" },
             "list": { "type": "string" },
             "selected": { "type": "array", "items": { "$ref": "#/$defs/pickerItem" } },
-            "operation": { "type": "string" }
+            "operation": { "type": "string" },
+            "filter": { "type": "object", "additionalProperties": { "type": "string" } }
           },
           "required": ["kind", "multiple", "list", "selected"],
           "additionalProperties": false

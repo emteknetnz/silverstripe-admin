@@ -1,0 +1,54 @@
+{
+  "ID": 1,
+  "Name": "Reports-2026",
+  "ParentID": 2,
+  "CanViewType": "Inherit",
+  "ViewerGroups": [],
+  "ViewerMembers": [],
+  "CanEditType": "Inherit",
+  "EditorGroups": [],
+  "EditorMembers": [],
+  "meta": {
+    "className": "SilverStripe\\Assets\\Folder",
+    "can": {
+      "edit": true,
+      "delete": false,
+      "publish": false,
+      "unpublish": false,
+      "archive": true,
+      "move": true
+    },
+    "title": "Reports-2026",
+    "status": "draft",
+    "versioned": {
+      "lastEdited": "2000-01-01 00:00:00",
+      "lastPublished": null,
+      "liveVersion": null
+    },
+    "hasChildren": true,
+    "ancestors": [
+      {
+        "ID": 2,
+        "Title": "Documents"
+      }
+    ],
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    },
+    "thumbnail": "/_resources/vendor/silverstripe/framework/client/images/app_icons/folder_icon_large.png?m=1797067167",
+    "file": {
+      "hasRestrictedAccess": false,
+      "isTrackedFormUpload": false
+    },
+    "etag": "<etag>"
+  },
+  "links": {
+    "self": "/admin/api/assets/files/1?variant=file-editor",
+    "schema": "/admin/api/assets/files/1/schema?variant=file-editor"
+  }
+}

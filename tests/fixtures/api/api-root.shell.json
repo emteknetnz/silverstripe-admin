@@ -173,7 +173,35 @@
           "operations": [],
           "collectionOperations": [],
           "extensions": [],
-          "versioned": true
+          "versioned": true,
+          "filterOptions": {
+            "FileType": [
+              {
+                "value": "archive",
+                "title": "Archive"
+              },
+              {
+                "value": "audio",
+                "title": "Audio"
+              },
+              {
+                "value": "document",
+                "title": "Document"
+              },
+              {
+                "value": "image",
+                "title": "Image"
+              },
+              {
+                "value": "flash",
+                "title": "Flash"
+              },
+              {
+                "value": "video",
+                "title": "Video"
+              }
+            ]
+          }
         }
       }
     },

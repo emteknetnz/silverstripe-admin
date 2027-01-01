@@ -43,7 +43,7 @@ export type FormEditScreenProps = {
   omitFieldName?: string | null;
   /** Renders every field read-only and gives the save bar no actions */
   isReadOnly?: boolean;
-  /** Edit mode: the form variant to read and save, the default form without it */
+  /** The form variant to read and save or create, the default form without it */
   variant?: string;
   /** Edit mode: an answer that the host has just read for the address that this form reads */
   initialRecord?: InitialRecord;
@@ -53,8 +53,16 @@ export type FormEditScreenProps = {
   recordActions?: ComponentType<RecordActionsProps>;
   /** `edits` holds the text typed during a create, always `{}` in edit mode */
   onSaved?: (record: ApiRecord, edits: FormValues) => void;
-  /** Edit mode: called once after each save that wrote at least one step, also when a later step was refused */
-  onWritten?: () => void;
+  /**
+   * Edit mode: called once after each save that wrote at least one step, also when a later step was refused.
+   * `record` is the newest that the save got, of the form's variant.
+   */
+  onWritten?: (record: ApiRecord | null) => void;
+  /**
+   * Edit mode: called when the form takes over a record that it read again, as after Reload.
+   * `startedAt` is when that read began.
+   */
+  onReread?: (record: ApiRecord, startedAt: number) => void;
   onDeleted?: () => void;
 };
 
@@ -73,7 +81,8 @@ type RecordFormProps = {
   savedLabel?: string;
   recordActions?: ComponentType<RecordActionsProps>;
   onSaved?: (record: ApiRecord, edits: FormValues) => void;
-  onWritten?: () => void;
+  onWritten?: (record: ApiRecord | null) => void;
+  onReread?: (record: ApiRecord, startedAt: number) => void;
   onDeleted?: () => void;
 };
 
@@ -93,6 +102,7 @@ const RecordForm = ({
   recordActions,
   onSaved,
   onWritten,
+  onReread,
   onDeleted,
 }: RecordFormProps) => {
   const isCreate = record === null;
@@ -120,6 +130,7 @@ const RecordForm = ({
       onCreated: () => flushSync(() => clear(dirtyId)),
       onSaved,
       onWritten,
+      onReread,
     });
 
   const discardChanges = () => flushSync(() => clear(dirtyId));
@@ -190,6 +201,7 @@ export const FormEditScreen = ({
   recordActions,
   onSaved,
   onWritten,
+  onReread,
   onDeleted,
 }: FormEditScreenProps) => {
   const isEdit = recordUrl !== null;
@@ -200,7 +212,7 @@ export const FormEditScreen = ({
       : `${newSchemaUrl.includes('?') ? '&' : '?'}${new URLSearchParams({ 'context[class]': className })}`;
   const readUrl = isEdit
     ? withVariant(`${recordUrl}/schema`, variant)
-    : `${newSchemaUrl}${classQuery}`;
+    : withVariant(`${newSchemaUrl}${classQuery}`, variant);
   const editUrl = withVariant(recordUrl ?? '', variant);
   const isTaken = useInitialRecord(editUrl, isEdit ? initialRecord : undefined);
   const recordQuery = useQuery({
@@ -248,6 +260,7 @@ export const FormEditScreen = ({
       recordActions={recordActions}
       onSaved={onSaved}
       onWritten={onWritten}
+      onReread={onReread}
       onDeleted={onDeleted}
     />
   );

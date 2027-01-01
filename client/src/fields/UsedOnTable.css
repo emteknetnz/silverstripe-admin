@@ -1,0 +1,12 @@
+.used-on-table {
+  width: 100%;
+}
+
+.used-on-table th,
+.used-on-table td {
+  padding: var(--ss-space-2);
+  padding-left: 0;
+  border-bottom: 1px solid var(--ss-color-border);
+  text-align: left;
+  vertical-align: top;
+}

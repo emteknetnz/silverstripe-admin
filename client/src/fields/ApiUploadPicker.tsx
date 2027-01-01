@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, callApi } from '../lib/api/api';
+import { uploadFile } from '../lib/api/uploadFile';
 import { useSubmitHold } from '../lib/form/hooks';
 import { _t } from '../lib/i18n';
 import { isRecord } from './selectSupport';
@@ -68,12 +69,8 @@ const ApiUploadPicker = ({
     }
     setUploadError('');
     setIsUploading(true);
-    const body = new FormData();
-    body.append('file', chosen);
     try {
-      const uploaded = toUploadedFile(
-        await hold(callApi<unknown>('POST', uploadAddress, { body })),
-      );
+      const uploaded = toUploadedFile(await hold(uploadFile<unknown>(uploadAddress, chosen)));
       if (uploaded) {
         queryClient.setQueryData(['file', list, uploaded.ID], uploaded);
         onChange(uploaded.ID);

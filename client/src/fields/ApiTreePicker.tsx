@@ -10,6 +10,7 @@ const readPicker = (data: FieldProps['data']) => {
   const { picker } = data;
   return {
     list: picker?.list ?? '',
+    filter: picker?.kind === 'tree' ? picker.filter : undefined,
     selected: picker?.selected ?? [],
     isMultiple: picker?.multiple === true,
   };
@@ -29,7 +30,7 @@ const ApiTreePicker = ({
   describedBy,
   message,
 }: FieldProps) => {
-  const { list, selected, isMultiple } = readPicker(data);
+  const { list, filter, selected, isMultiple } = readPicker(data);
   // Only the choices made here: `selected` changes when the schema is read again
   const [chosen, setChosen] = useState<PickerOption[]>([]);
   const [isOpen, setIsOpen] = useState(false);
@@ -102,6 +103,7 @@ const ApiTreePicker = ({
             listUrl={list}
             label={label}
             queryKeyPrefix={['treepicker', list]}
+            filter={filter}
             selectionMode={isMultiple ? 'multiple' : 'single'}
             selectedIds={ids}
             onSelectionChange={(next, item) => {

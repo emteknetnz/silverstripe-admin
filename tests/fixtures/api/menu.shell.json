@@ -19,6 +19,7 @@
       "code": "SilverStripe-AssetAdmin-Controller-AssetAdmin",
       "title": "Files",
       "url": "/admin/assets/",
+      "componentFile": "/_resources/vendor/silverstripe/asset-admin/client/dist/esm/sections/FilesSection.js?h=000000000000",
       "type": "placeholder",
       "resources": [
         {

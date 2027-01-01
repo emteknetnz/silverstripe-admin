@@ -64,6 +64,13 @@ class UsedOnTableTest extends SapphireTest
         $this->assertSame($innerObjTitle, $usage[0]['ancestors'][0]['title']);
     }
 
+    public function testReadonlyTransformationKeepsTheTable(): void
+    {
+        $readonly = (new UsedOnTable("Used On"))->performReadonlyTransformation();
+        $this->assertInstanceOf(UsedOnTable::class, $readonly);
+        $this->assertTrue($readonly->isReadonly());
+    }
+
     private function getUsage(DataObject $record)
     {
         // Using DataObject for $record, not just File, because the function is actually agnostic

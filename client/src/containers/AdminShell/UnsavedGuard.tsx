@@ -1,18 +1,25 @@
 import { useEffect } from 'react';
-import { useBlocker } from 'react-router-dom';
+import { NavigationType, useBlocker } from 'react-router-dom';
 import { ModalBody, ModalFooter } from 'reactstrap';
 import Modal from '../../components/Modal/Modal';
 import { useDirtyRegistry } from '../../lib/form/dirty';
 import { _t } from '../../lib/i18n';
 
+/** A screen that keeps its form, or drops a form with nothing to save to, replaces the entry with this */
+const skipsGuard = (state: unknown): boolean =>
+  typeof state === 'object' && state !== null && 'skipsUnsavedGuard' in state;
+
 export const UnsavedGuard = () => {
   const { isDirty } = useDirtyRegistry();
 
   const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
+    ({ currentLocation, nextLocation, historyAction }) =>
       isDirty &&
+      !(historyAction === NavigationType.Replace && skipsGuard(nextLocation.state)) &&
       (currentLocation.pathname !== nextLocation.pathname ||
-        currentLocation.search !== nextLocation.search),
+        // A replaced query is the state of a list beside the form, which stays
+        (historyAction !== NavigationType.Replace &&
+          currentLocation.search !== nextLocation.search)),
   );
 
   useEffect(() => {

@@ -9,12 +9,14 @@ use LogicException;
 use SilverStripe\Admin\AdminRootController;
 use SilverStripe\Admin\Api\Operations\OperationDefinition;
 use SilverStripe\Admin\Api\Operations\OperationRegistry;
+use SilverStripe\Admin\Api\Records\ListFilterOptions;
 use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Extensible;
 use SilverStripe\Core\Injector\Injectable;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Security\Member;
 use SilverStripe\Security\Security;
 use SilverStripe\Security\SecurityToken;
@@ -57,6 +59,10 @@ class ApiRootBuilder
             $labels = $this->createOperationLabels($entry);
             if ($labels) {
                 $resource['operationLabels'] = $labels;
+            }
+            $options = $this->createFilterOptions($entry);
+            if ($options) {
+                $resource['filterOptions'] = $options;
             }
             $modules[$entry->getModule()]['resources'][$entry->getResourceName()] = $resource;
         }
@@ -116,6 +122,24 @@ class ApiRootBuilder
             }
         }
         return $labels;
+    }
+
+    /**
+     * @return array<string, array<int, array{value: string, title: string}>> By filter name, for the filters with options
+     */
+    private function createFilterOptions(ServedClass $entry): array
+    {
+        $options = [];
+        foreach ($entry->getFilters() as $name => $class) {
+            if (!is_a($class, ListFilterOptions::class, true)) {
+                continue;
+            }
+            $values = Injector::inst()->get($class)->getOptions();
+            if ($values) {
+                $options[$name] = $values;
+            }
+        }
+        return $options;
     }
 
     /**

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
+import { Fragment, useMemo, type ReactNode, type RefObject } from 'react';
 import {
   getCoreRowModel,
   useReactTable,
@@ -6,7 +6,8 @@ import {
   type SortingState,
 } from '@tanstack/react-table';
 import type { ApiRoot, LightItem } from '../../../contract/types';
-import { _t, inject } from '../../../lib/i18n';
+import { _t } from '../../../lib/i18n';
+import { ListPager } from './ListPager';
 
 /** One item of a table point: `name` lets an extension find it, `content` is what renders */
 export type ListCellItem = { name: string; content: ReactNode };
@@ -36,8 +37,8 @@ export type ListTableProps = {
   onSort: (sort: string) => void;
   /** The content of one cell, in place of its text; the first column's link is made here */
   renderCell?: (item: LightItem, column: Column, index: number) => ReactNode;
-  /** The content of the actions cell of one row */
-  renderActions: (item: LightItem, index: number) => ReactNode;
+  /** The content of the actions cell of one row; no actions column without it */
+  renderActions?: (item: LightItem, index: number) => ReactNode;
   /** Shows the selection column when given */
   selection?: ListSelection;
   /** The items of `updateListRowStart` for a row; a leading cell shows when any row has one */
@@ -77,21 +78,10 @@ export const ListTable = ({
   afterRows = [],
   captionRef,
 }: ListTableProps) => {
-  const pagingFocus = useRef<'previous' | 'next' | null>(null);
-  const previousRef = useRef<HTMLButtonElement>(null);
-  const nextRef = useRef<HTMLButtonElement>(null);
   const sorting = useMemo<SortingState>(
     () => (sort === '' ? [] : [{ id: sort.replace(/^-/, ''), desc: sort.startsWith('-') }]),
     [sort],
   );
-
-  // A clicked paging button that becomes disabled drops focus to the page body: hand it to the other one
-  useEffect(() => {
-    if (pagingFocus.current !== null) {
-      (pagingFocus.current === 'next' ? nextRef : previousRef).current?.focus();
-      pagingFocus.current = null;
-    }
-  });
 
   const columnDefs = useMemo<ColumnDef<LightItem>[]>(
     () =>
@@ -124,7 +114,8 @@ export const ListTable = ({
   const rows = table.getRowModel().rows;
   const startCells = rows.map((row) => (rowStart ? rowStart(row.original) : []));
   const hasStart = startCells.some((cells) => cells.length > 0);
-  const columnCount = columns.length + 1 + (selection ? 1 : 0) + (hasStart ? 1 : 0);
+  const columnCount =
+    columns.length + (renderActions ? 1 : 0) + (selection ? 1 : 0) + (hasStart ? 1 : 0);
   return (
     <>
       <table className="list-grid__table">
@@ -173,7 +164,7 @@ export const ListTable = ({
                 );
               })}
               {/* eslint-disable-next-line jsx-a11y/control-has-associated-label -- the actions header is empty by spec */}
-              <th scope="col" />
+              {renderActions && <th scope="col" />}
             </tr>
           ))}
         </thead>
@@ -210,7 +201,7 @@ export const ListTable = ({
                       : toCellText(row.original[column.name])}
                   </td>
                 ))}
-                <td>{renderActions(row.original, index)}</td>
+                {renderActions && <td>{renderActions(row.original, index)}</td>}
               </tr>
             ))
           )}
@@ -221,45 +212,13 @@ export const ListTable = ({
           ))}
         </tbody>
       </table>
-      <div className="list-screen__paging">
-        <button
-          ref={previousRef}
-          type="button"
-          className="btn btn-secondary"
-          disabled={offset === 0}
-          onClick={() => {
-            if (offset - pageSize <= 0) {
-              pagingFocus.current = 'next';
-            }
-            onPage(Math.max(0, offset - pageSize));
-          }}
-        >
-          {_t('SilverStripe\\Forms\\GridField\\GridFieldPaginator.Previous', 'Previous')}
-        </button>
-        <button
-          ref={nextRef}
-          type="button"
-          className="btn btn-secondary"
-          disabled={offset + pageSize >= total}
-          onClick={() => {
-            if (offset + 2 * pageSize >= total) {
-              pagingFocus.current = 'previous';
-            }
-            onPage(offset + pageSize);
-          }}
-        >
-          {_t('SilverStripe\\Forms\\GridField\\GridFieldPaginator.Next', 'Next')}
-        </button>
-        {rows.length > 0 && (
-          <p className="list-screen__total">
-            {inject(_t('ListGrid.SHOWING', 'Showing {from} to {to} of {total}'), {
-              from: String(offset + 1),
-              to: String(offset + rows.length),
-              total: String(total),
-            })}
-          </p>
-        )}
-      </div>
+      <ListPager
+        offset={offset}
+        total={total}
+        pageSize={pageSize}
+        itemCount={rows.length}
+        onPage={onPage}
+      />
     </>
   );
 };

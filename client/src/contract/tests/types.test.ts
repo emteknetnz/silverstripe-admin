@@ -120,6 +120,9 @@ test('the API root resource entry and the batch result carry the operation names
   expectTypeOf<ResourceEntry['operationLabels']>().toEqualTypeOf<
     { [k: string]: string } | undefined
   >();
+  expectTypeOf<ResourceEntry['filterOptions']>().toEqualTypeOf<
+    { [k: string]: { value: string; title: string }[] } | undefined
+  >();
   expectTypeOf<ResourceEntry['extensions']>().toEqualTypeOf<string[]>();
   expectTypeOf<ResourceEntry['versioned']>().toEqualTypeOf<boolean>();
   expectTypeOf<keyof ResourceEntry>().toEqualTypeOf<
@@ -128,6 +131,7 @@ test('the API root resource entry and the batch result carry the operation names
     | 'operations'
     | 'collectionOperations'
     | 'operationLabels'
+    | 'filterOptions'
     | 'extensions'
     | 'versioned'
   >();

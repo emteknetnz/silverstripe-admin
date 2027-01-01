@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "ID": 1,
+      "className": "Page",
+      "title": "Linking",
+      "type": "Page",
+      "links": {
+        "self": "/admin/api/cms/pages/1",
+        "edit": "http://localhost/admin/pages/edit/2"
+      }
+    }
+  ],
+  "total": 1
+}

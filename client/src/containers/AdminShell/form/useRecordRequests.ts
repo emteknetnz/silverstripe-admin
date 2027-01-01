@@ -39,7 +39,8 @@ export type RecordRequestOptions = {
   /** Marks the form of a created record clean */
   onCreated: () => void;
   onSaved?: (record: ApiRecord, edits: FormValues) => void;
-  onWritten?: () => void;
+  onWritten?: (record: ApiRecord | null) => void;
+  onReread?: (record: ApiRecord, startedAt: number) => void;
 };
 
 /** The record and the schema that a read gave, for the form to take over */
@@ -76,6 +77,7 @@ export const useRecordRequests = ({
   onCreated,
   onSaved,
   onWritten,
+  onReread,
 }: RecordRequestOptions) => {
   const queryClient = useQueryClient();
   const { toast } = useToasts();
@@ -134,6 +136,7 @@ export const useRecordRequests = ({
   };
 
   const readStored = async (): Promise<StoredForm | null> => {
+    const startedAt = Date.now();
     const answers = await readNewest(
       () => Promise.all([fetchBody<ApiRecord>(editUrl), fetchBody<FormSchemaAnswer>(schemaUrl)]),
       [recordKey, schemaKey],
@@ -148,6 +151,9 @@ export const useRecordRequests = ({
         queryClient.setQueryData(recordKey, fresh);
         takeSchema(answer);
         removeOthers();
+        if (fresh !== null) {
+          onReread?.(fresh, startedAt);
+        }
       },
     };
   };
@@ -173,10 +179,12 @@ export const useRecordRequests = ({
 
   // Not through the record query, whose error state would replace the edited form
   const takeToken = async () => {
+    const startedAt = Date.now();
     const fresh = await callApi<ApiRecord>('GET', editUrl);
     token.takeRecord(fresh, Object.keys(defaultValues));
     if (fresh !== null) {
       queryClient.setQueryData(recordKey, fresh);
+      onReread?.(fresh, startedAt);
     }
   };
 
@@ -184,7 +192,7 @@ export const useRecordRequests = ({
     body: FormValues,
     getTypedSince: GetTypedSince,
   ): Promise<SubmitResult> => {
-    const created = await callApi<ApiRecord>('POST', createUrl, {
+    const created = await callApi<ApiRecord>('POST', withVariant(createUrl, variant), {
       body: {
         ...(className === undefined ? {} : { ClassName: className }),
         ...body,
@@ -199,11 +207,17 @@ export const useRecordRequests = ({
     return undefined;
   };
 
-  const submitEdit = async (body: FormValues, markSaved: MarkSaved): Promise<SubmitResult> => {
+  const submitEdit = async (
+    body: FormValues,
+    markSaved: MarkSaved,
+    getTypedSince: GetTypedSince,
+  ): Promise<SubmitResult> => {
     const operations = findOperations(schema.schema.fields);
     // What the record holds for each key that a step of this save wrote
     const written: FormValues = {};
     let newest: ApiRecord | null;
+    // Also set by a save that a later step refuses
+    let latest: ApiRecord | null = null;
     try {
       newest = await saveRecord(
         {
@@ -214,15 +228,23 @@ export const useRecordRequests = ({
             readCount.current += 1;
             Object.assign(written, values);
           },
-          onRecord: (next) => {
+          onRecord: (next, operation) => {
             // The server may store a value in another form than the one that was sent
             Object.keys(written)
               .filter((name) => name in next)
               .forEach((name) => {
                 written[name] = toFormValue(next[name]);
               });
-            token.takeRecord(next, Object.keys(defaultValues));
+            const names = Object.keys(defaultValues);
+            if (operation === undefined) {
+              token.takeRecord(next, names);
+            } else {
+              // The key that this operation sent is never compared
+              const typed = Object.keys(getTypedSince()).filter((name) => name !== operation);
+              token.takeReread(next, names, Object.keys(written), typed);
+            }
             queryClient.setQueryData(recordKey, next);
+            latest = next;
           },
         },
         body,
@@ -238,7 +260,7 @@ export const useRecordRequests = ({
         setConflict(false);
         removeOthers();
         void queryClient.invalidateQueries({ queryKey: ['list', listUrl] });
-        onWritten?.();
+        onWritten?.(latest);
       }
     }
     if (newest === null) {
@@ -277,7 +299,7 @@ export const useRecordRequests = ({
       const body = pickBody(submission);
       return record === null || recordUrl === null
         ? await submitCreate(body, getTypedSince)
-        : await submitEdit(body, markSaved);
+        : await submitEdit(body, markSaved, getTypedSince);
     } catch (error) {
       if (error instanceof ApiError) {
         isRefused.current = true;

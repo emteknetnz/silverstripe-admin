@@ -27,6 +27,9 @@
             "properties": {
               "self": {
                 "type": "string"
+              },
+              "edit": {
+                "type": "string"
               }
             },
             "additionalProperties": false

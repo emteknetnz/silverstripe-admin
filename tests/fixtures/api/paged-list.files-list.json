@@ -1,0 +1,112 @@
+{
+  "items": [
+    {
+      "ID": 1,
+      "Title": "Drafts",
+      "Name": "Drafts",
+      "ParentID": 2,
+      "Created": "2000-01-01 00:00:00",
+      "LastEdited": "2000-01-01 00:00:00",
+      "meta": {
+        "className": "SilverStripe\\Assets\\Folder",
+        "can": {
+          "edit": true,
+          "delete": false,
+          "publish": false,
+          "unpublish": false,
+          "archive": true,
+          "move": true
+        },
+        "title": "Drafts",
+        "status": "draft",
+        "extensions": [],
+        "thumbnail": "/_resources/vendor/silverstripe/framework/client/images/app_icons/folder_icon_large.png?m=1797067167",
+        "file": {
+          "hasRestrictedAccess": false,
+          "isTrackedFormUpload": false
+        },
+        "hasChildren": false
+      },
+      "links": {
+        "self": "/admin/api/assets/files/1"
+      }
+    },
+    {
+      "ID": 3,
+      "Title": "Lost",
+      "Name": "lost.txt",
+      "ParentID": 2,
+      "Created": "2000-01-01 00:00:00",
+      "LastEdited": "2000-01-01 00:00:00",
+      "meta": {
+        "className": "SilverStripe\\Assets\\File",
+        "can": {
+          "edit": true,
+          "delete": false,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "move": true
+        },
+        "title": "Lost",
+        "status": "draft",
+        "extensions": [],
+        "thumbnail": "/_resources/vendor/silverstripe/framework/client/images/app_icons/document_92.png?m=1797067167",
+        "file": {
+          "extension": "txt",
+          "category": "document",
+          "size": null,
+          "url": null,
+          "hasRestrictedAccess": false,
+          "isTrackedFormUpload": false
+        },
+        "hasChildren": false
+      },
+      "links": {
+        "self": "/admin/api/assets/files/3"
+      }
+    },
+    {
+      "ID": 4,
+      "Title": "Price list",
+      "Name": "price-list.txt",
+      "ParentID": 2,
+      "Created": "2000-01-01 00:00:00",
+      "LastEdited": "2000-01-01 00:00:00",
+      "meta": {
+        "className": "SilverStripe\\Assets\\File",
+        "can": {
+          "edit": true,
+          "delete": false,
+          "publish": true,
+          "unpublish": true,
+          "archive": true,
+          "move": true
+        },
+        "title": "Price list",
+        "status": "draft",
+        "extensions": [],
+        "thumbnail": "/_resources/vendor/silverstripe/framework/client/images/app_icons/document_92.png?m=1797067167",
+        "file": {
+          "extension": "txt",
+          "category": "document",
+          "size": 10,
+          "url": "/assets/Documents/Reports-2026/0465f9bdfd/price-list.txt",
+          "hasRestrictedAccess": false,
+          "isTrackedFormUpload": false
+        },
+        "hasChildren": false
+      },
+      "links": {
+        "self": "/admin/api/assets/files/4"
+      }
+    }
+  ],
+  "total": 3,
+  "limit": 50,
+  "offset": 0,
+  "can": {
+    "view": true,
+    "create": true
+  }
+}

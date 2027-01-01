@@ -55,11 +55,11 @@ class ServedFormFactory
             $factoryForm ? $factoryForm->getValidator() : $record->getCMSCompositeValidator()
         );
         $form->disableSecurityToken();
-        $form->setFormAction($record->exists() ? $entry->getRecordLink($record) : $entry->getLink());
+        $form->setFormAction($record->isInDB() ? $entry->getRecordLink($record) : $entry->getLink());
         $form->loadDataFrom($record);
         $this->loadHasOneIDs($form, $record);
         // A new record has passed canCreate(), so its form is always editable
-        if ($record->exists() && !$context->canEdit()) {
+        if ($record->isInDB() && !$context->canEdit()) {
             $showWhen = $this->readShowWhen($form->Fields());
             $form->makeReadonly();
             // No field of this form is writable, whatever the read_only list locked
@@ -113,7 +113,7 @@ class ServedFormFactory
     public function createFormName(ApiContext $context): string
     {
         $record = $context->getRecord();
-        return 'ApiForm_' . $context->getEntry()->getResourceName() . '_' . ($record->exists() ? $record->ID : 'new');
+        return 'ApiForm_' . $context->getEntry()->getResourceName() . '_' . ($record->isInDB() ? $record->ID : 'new');
     }
 
     /**
@@ -256,7 +256,7 @@ class ServedFormFactory
     private function replaceMemberPasswordField(FieldList $fields, ApiContext $context): void
     {
         $record = $context->getRecord();
-        if (!$record instanceof Member || !$record->exists() || !$context->canEdit()) {
+        if (!$record instanceof Member || !$record->isInDB() || !$context->canEdit()) {
             return;
         }
         $member = $context->getMember();
@@ -351,7 +351,7 @@ class ServedFormFactory
     private function replaceRelationGrids(FieldList $fields, ApiContext $context): void
     {
         $record = $context->getRecord();
-        if (!$record->exists()) {
+        if (!$record->isInDB()) {
             return;
         }
         foreach ($this->collectFields($fields, fn (FormField $field) => $field instanceof GridField) as $grid) {

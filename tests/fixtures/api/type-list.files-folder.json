@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "className": "SilverStripe\\Assets\\File",
+      "title": "File"
+    },
+    {
+      "className": "SilverStripe\\Assets\\Folder",
+      "title": "Folder"
+    },
+    {
+      "className": "SilverStripe\\Assets\\Image",
+      "title": "Image"
+    }
+  ],
+  "total": 3
+}

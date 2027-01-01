@@ -81,7 +81,7 @@ class RecordWriter
     {
         ['keys' => $keys, 'map' => $map, 'names' => $names, 'formData' => $formData] = $prepared;
         $record = $context->getRecord();
-        $isSaved = $record->exists();
+        $isSaved = $record->isInDB();
         $this->inTransaction(function () use ($form, $record, $isSaved, $names, $formData, $map, $keys) {
             $guard = LiveTableGuard::singleton();
             $liveBefore = $guard->snapshot($record);

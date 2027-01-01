@@ -189,3 +189,88 @@ test('the library exports the shell own record-less form and its props type', as
   expect(typeLines[0]).not.toBe('type RecordlessFormProps: RecordlessFormProps');
   expect(typeLines[0]).toContain('submitLabel: string');
 }, 60_000);
+
+const RECORD_ACTIONS = '../../containers/AdminShell/recordActions';
+
+test.each([
+  {
+    name: 'RecordActionButtons',
+    modulePath: `${RECORD_ACTIONS}/RecordActionButtons`,
+    exported: 'default',
+  },
+  { name: 'MoreOptions', modulePath: `${RECORD_ACTIONS}/MoreOptions`, exported: 'default' },
+  { name: 'RecordDates', modulePath: `${RECORD_ACTIONS}/RecordDates`, exported: 'default' },
+  {
+    name: 'isRecordScreenActions',
+    modulePath: `${RECORD_ACTIONS}/RecordScreenAction`,
+    exported: 'isRecordScreenActions',
+  },
+  {
+    name: 'useRecordOperations',
+    modulePath: `${RECORD_ACTIONS}/useRecordOperations`,
+    exported: 'useRecordOperations',
+  },
+  {
+    name: 'useFollowRecord',
+    modulePath: `${RECORD_ACTIONS}/useFollowRecord`,
+    exported: 'useFollowRecord',
+  },
+  { name: 'formatDateTime', modulePath: '../../lib/formatDateTime', exported: 'formatDateTime' },
+  { name: 'sectionRoute', modulePath: '../../lib/sectionRoute', exported: 'sectionRoute' },
+  {
+    name: 'handOverEdits',
+    modulePath: '../../containers/AdminShell/form/handedOverEdits',
+    exported: 'handOverEdits',
+  },
+  { name: 'useSubmitHold', modulePath: '../../lib/form/hooks', exported: 'useSubmitHold' },
+  {
+    name: 'ListPager',
+    modulePath: '../../containers/AdminShell/grid/ListPager',
+    exported: 'ListPager',
+  },
+  {
+    name: 'useBatchActions',
+    modulePath: '../../containers/AdminShell/grid/useBatchActions',
+    exported: 'useBatchActions',
+  },
+  {
+    name: 'sendBatch',
+    modulePath: '../../containers/AdminShell/grid/useBatchActions',
+    exported: 'sendBatch',
+  },
+  {
+    name: 'useSelection',
+    modulePath: '../../containers/AdminShell/grid/ListBulk',
+    exported: 'useSelection',
+  },
+  {
+    name: 'useListPoints',
+    modulePath: '../../containers/AdminShell/grid/ListBulk',
+    exported: 'useListPoints',
+  },
+  {
+    name: 'ListBulkActions',
+    modulePath: '../../containers/AdminShell/grid/ListBulk',
+    exported: 'ListBulkActions',
+  },
+  {
+    name: 'ListToolbarItems',
+    modulePath: '../../containers/AdminShell/grid/ListBulk',
+    exported: 'ListToolbarItems',
+  },
+  {
+    name: 'useListContext',
+    modulePath: '../../containers/AdminShell/grid/ListContext',
+    exported: 'useListContext',
+  },
+  { name: 'uploadFile', modulePath: '../../lib/api/uploadFile', exported: 'uploadFile' },
+  {
+    name: 'RecordStatusBadge',
+    modulePath: '../../components/StatusBadge/RecordStatusBadge',
+    exported: 'default',
+  },
+])('the library exports the shell own $name', async ({ name, modulePath, exported }) => {
+  const loaded: unknown = await import(/* @vite-ignore */ modulePath);
+  expect(typeof Reflect.get(library, name)).toBe('function');
+  expect(Reflect.get(library, name)).toBe(Reflect.get(Object(loaded), exported));
+});

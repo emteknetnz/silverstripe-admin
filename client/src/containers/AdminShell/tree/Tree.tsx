@@ -14,6 +14,8 @@ export type TreeProps = {
   listUrl: string;
   label: string;
   queryKeyPrefix?: string[];
+  /** Filter name to value, sent with every read */
+  filter?: Record<string, string>;
   activeId?: number | null;
   /** The IDs from the root down to the parent of `activeId` */
   ancestors?: number[];
@@ -51,6 +53,7 @@ export const Tree = ({
   listUrl,
   label,
   queryKeyPrefix,
+  filter,
   activeId = null,
   ancestors,
   onAction,
@@ -63,6 +66,7 @@ export const Tree = ({
   const { nodes, expand, collapse, loadMore, isLoading, error } = useTreeData({
     listUrl,
     queryKeyPrefix,
+    filter,
     activeId,
     ancestors,
   });

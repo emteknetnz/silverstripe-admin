@@ -96,7 +96,7 @@ class ServedSchemaFactory
             $state['fields'][$index]['data'] = $entry['data'] ?: new stdClass();
         }
         $answer = ['schema' => $this->castEmptyObjects($schema), 'state' => $state];
-        if ($record->exists()) {
+        if ($record->isInDB()) {
             $answer['etag'] = RecordRepresenter::singleton()->createEtag($record, $values);
         }
         $registry = ComponentRegistry::singleton();
@@ -183,6 +183,10 @@ class ServedSchemaFactory
                 ],
                 'isTag' => false,
             ];
+            // A list over a hierarchy holds every class of it, such as the files beside the folders
+            if ($field->getSourceObject() !== $target->getClassName()) {
+                $picker['picker']['filter'] = ['ClassName' => $field->getSourceObject()];
+            }
             // The field's own state value is a word when empty, and a record-less form has no representation
             if ($isMultiple) {
                 $picker['value'] = $ids;
@@ -203,7 +207,7 @@ class ServedSchemaFactory
     {
         $record = $context->getRecord();
         $isStoredVersion = $record->getSourceQueryParam('Versioned.mode') === 'version';
-        if (!$pickers || !$record->exists() || $context->isLive() || $isStoredVersion) {
+        if (!$pickers || !$record->isInDB() || $context->isLive() || $isStoredVersion) {
             return $pickers;
         }
         foreach (OperationRegistry::singleton()->findRecordOperationsFor($record::class) as $definition) {
@@ -414,7 +418,7 @@ class ServedSchemaFactory
     {
         $record = $context->getRecord();
         $entry = $context->getEntry();
-        $address = $entry->getAddress() . ($entry->isSingleton() ? '' : '/' . ($record->exists() ? $record->ID : 'new'));
+        $address = $entry->getAddress() . ($entry->isSingleton() ? '' : '/' . ($record->isInDB() ? $record->ID : 'new'));
         $pickers = [];
         foreach ($form->Fields()->dataFields() as $field) {
             // A version diff's setFailover() makes hasMethod() answer for the wrapped class on every diff field
@@ -467,7 +471,7 @@ class ServedSchemaFactory
             if ($context->getVariant() !== '') {
                 $pickerContext['variant'] = $context->getVariant();
             }
-            if (!$record->exists()) {
+            if (!$record->isInDB()) {
                 $pickerContext['class'] = $record::class;
                 $pickerContext['parent'] = (int) ($record->ParentID ?? 0);
             }
@@ -506,13 +510,13 @@ class ServedSchemaFactory
      */
     private function readSelected(DataObject $record, string $relation, bool $isMultiple): array
     {
-        if (!$record->exists() || !$record->hasMethod($relation)) {
+        if (!$record->isInDB() || !$record->hasMethod($relation)) {
             return [];
         }
         $items = $isMultiple ? $record->$relation() : [$record->$relation()];
         $selected = [];
         foreach ($items as $item) {
-            if ($item->exists()) {
+            if ($item->isInDB()) {
                 $selected[] = ['ID' => (int) $item->ID, 'Title' => (string) $item->getTitle()];
             }
         }

@@ -229,7 +229,7 @@ class OptionsResolver
      */
     private function readHeldIDs(DataObject $record, string $relation, string $kind): array
     {
-        if (!$record->exists()) {
+        if (!$record->isInDB()) {
             return [];
         }
         if ($kind === 'has_one') {

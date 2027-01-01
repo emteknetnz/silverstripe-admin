@@ -174,7 +174,7 @@ class RecordRepresenter
             if ((!$isListRow || $this->config()->get('owned_changes')) && $this->isOwner($record)) {
                 $meta['ownedChanges'] = $record->stagesDifferRecursive();
             }
-            if (!$isListRow && $record->exists()) {
+            if (!$isListRow && $record->isInDB()) {
                 $meta['versioned'] = $this->createVersionedMeta($record);
             }
         }
@@ -185,7 +185,7 @@ class RecordRepresenter
                 $meta['confirm'] = $confirm;
             }
         }
-        if (!$isListRow && $context->getEntry()->isHierarchy() && $record->exists()) {
+        if (!$isListRow && $context->getEntry()->isHierarchy() && $record->isInDB()) {
             $hierarchy = HierarchyResolver::singleton();
             $meta['hasChildren'] = in_array((int) $record->ID, $hierarchy->findParentIDsWithChildren($context->getEntry(), [$record->ID]), true);
             $meta['ancestors'] = $hierarchy->findAncestors($record, $member, false);

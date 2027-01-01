@@ -8,11 +8,14 @@ export type SaveTarget = {
   recordUrl: string;
   /** The address of the form variant that is saved */
   editUrl: string;
-  token: { current: string | null };
+  token: { readonly current: string | null };
   /** Called after each request that changed the record, with the values it sent */
   onWrite: (values: FormValues) => void;
-  /** Called with each newer representation of the record */
-  onRecord: (record: ApiRecord) => void;
+  /**
+   * Called with each newer representation of the record, which sets `token`.
+   * `operation` names the key whose operation the record was read after.
+   */
+  onRecord: (record: ApiRecord, operation?: string) => void;
 };
 
 /** The operation that sends each field that names one, by field name */
@@ -52,10 +55,9 @@ export const saveRecord = async (
   operations: ReadonlyMap<string, string>,
 ): Promise<ApiRecord | null> => {
   let newest: ApiRecord | null = null;
-  const takeRecord = (record: ApiRecord) => {
+  const takeRecord = (record: ApiRecord, operation?: string) => {
     newest = record;
-    token.current = record.meta.etag ?? null;
-    onRecord(record);
+    onRecord(record, operation);
   };
   const patch = async (values: FormValues) => {
     if (Object.keys(values).length === 0) {
@@ -83,7 +85,7 @@ export const saveRecord = async (
     }
     onWrite({ [name]: rest[name] });
     // The answer of the operation has the token of the default form
-    takeRecord(requireRecord(await callApi<ApiRecord>('GET', editUrl), editUrl));
+    takeRecord(requireRecord(await callApi<ApiRecord>('GET', editUrl), editUrl), name);
   }
   // The API refuses any other key beside the class
   await patch('ClassName' in body ? { ClassName: className } : {});

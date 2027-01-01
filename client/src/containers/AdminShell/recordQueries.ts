@@ -32,7 +32,9 @@ export const schemaQueryOptions = (schemaUrl: string) => ({
 
 /** The address of a form variant of a record or its schema, the address itself for the default form */
 export const withVariant = (url: string, variant: string | undefined): string =>
-  variant === undefined ? url : `${url}?${new URLSearchParams({ variant })}`;
+  variant === undefined
+    ? url
+    : `${url}${url.includes('?') ? '&' : '?'}${new URLSearchParams({ variant })}`;
 
 const isFormOf = (url: unknown, formUrl: string): boolean =>
   typeof url === 'string' && (url === formUrl || url.startsWith(`${formUrl}?`));

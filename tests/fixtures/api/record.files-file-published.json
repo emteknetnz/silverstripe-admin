@@ -1,0 +1,70 @@
+{
+  "ID": 1,
+  "Content": "c7def2136e930058e2bf8b6448b2e0cd10a9e493ffab4da8726c96b15abb8565",
+  "Title": "Price list",
+  "Name": "price-list-published.txt",
+  "ParentID": 2,
+  "ShowInSearch": true,
+  "Created": "2000-01-01 00:00:00",
+  "LastEdited": "2000-01-01 00:00:00",
+  "CanViewType": "Inherit",
+  "ViewerGroups": [],
+  "ViewerMembers": [],
+  "CanEditType": "Inherit",
+  "EditorGroups": [],
+  "EditorMembers": [],
+  "meta": {
+    "className": "SilverStripe\\Assets\\File",
+    "can": {
+      "edit": true,
+      "delete": false,
+      "publish": true,
+      "unpublish": true,
+      "archive": true,
+      "move": true
+    },
+    "title": "Price list",
+    "status": "published",
+    "versioned": {
+      "lastEdited": "2000-01-01 00:00:00",
+      "lastPublished": "2000-01-01 00:00:00",
+      "liveVersion": 2
+    },
+    "confirm": {
+      "unpublish": "File \"Price list\" is used in 1 place."
+    },
+    "hasChildren": false,
+    "ancestors": [
+      {
+        "ID": 3,
+        "Title": "Documents"
+      },
+      {
+        "ID": 2,
+        "Title": "Reports-2026"
+      }
+    ],
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    },
+    "thumbnail": "/_resources/vendor/silverstripe/framework/client/images/app_icons/document_92.png?m=1797067167",
+    "file": {
+      "extension": "txt",
+      "category": "document",
+      "size": 10,
+      "url": "/assets/SilverStripe/Admin/Tests/Contract/FilesFixturesTest/Documents/Reports-2026/price-list-published.txt",
+      "hasRestrictedAccess": false,
+      "isTrackedFormUpload": false
+    },
+    "etag": "<etag>"
+  },
+  "links": {
+    "self": "/admin/api/assets/files/1?variant=file-editor",
+    "schema": "/admin/api/assets/files/1/schema?variant=file-editor"
+  }
+}

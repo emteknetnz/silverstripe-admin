@@ -11,6 +11,9 @@ SilverStripe\Admin\ComponentRegistry:
     slots:
       form-top:
         admin-record-status: 'silverstripe/admin:client/dist/esm/slots/RecordStatus.js'
+  SilverStripe\Admin\Forms\UsedOnTable:
+    component: 'silverstripe/admin:client/dist/esm/fields/UsedOnTable.js'
+    exact: true
   SilverStripe\Admin\Api\Fields\UnsupportedField:
     component: 'silverstripe/admin:client/dist/esm/fields/UnsupportedField.js'
     exact: true

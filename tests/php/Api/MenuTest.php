@@ -125,14 +125,14 @@ class MenuTest extends ApiTestCase
         return str_replace('-', '\\', $code);
     }
 
-    public function testEveryEntryHasRootRelativeUrlAndOnlyPagesHasComponentFile(): void
+    public function testEveryEntryHasRootRelativeUrlAndOnlyPagesAndFilesHaveComponentFile(): void
     {
         $body = $this->getMenu('administrator');
         $this->assertNotEmpty($body['items']);
         foreach ($body['items'] as $item) {
             $this->assertStringStartsWith('/', $item['url']);
             $this->assertStringEndsWith('/', $item['url']);
-            if ($item['code'] !== 'SilverStripe-CMS-Controllers-CMSMain') {
+            if (!in_array($item['code'], ['SilverStripe-CMS-Controllers-CMSMain', 'SilverStripe-AssetAdmin-Controller-AssetAdmin'], true)) {
                 $this->assertArrayNotHasKey('componentFile', $item);
             }
             $this->assertIsString($item['title']);
@@ -146,6 +146,9 @@ class MenuTest extends ApiTestCase
             } elseif ($item['code'] === 'SilverStripe-AssetAdmin-Controller-AssetAdmin') {
                 $this->assertSame('placeholder', $item['type']);
                 $this->assertSame([['name' => 'files', 'title' => 'Files', 'singular' => 'File', 'module' => 'assets']], $item['resources']);
+                $file = Director::baseURL() . '_resources/vendor/silverstripe/asset-admin/client/dist/esm/sections/FilesSection.js';
+                $this->assertArrayHasKey('componentFile', $item);
+                $this->assertMatchesRegularExpression('#^' . preg_quote($file, '#') . '(\?h=[0-9a-f]+)?$#', $item['componentFile']);
             } elseif ($item['code'] === 'SilverStripe-VersionedAdmin-ArchiveAdmin') {
                 $this->assertSame('placeholder', $item['type']);
                 $this->assertSame([['name' => 'pages', 'title' => 'Pages', 'singular' => 'Page', 'module' => 'cms']], $item['resources']);

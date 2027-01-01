@@ -135,7 +135,7 @@ class RelationBatch
                 try {
                     $recordWriter->save($context, $form, $prepared);
                 } catch (ApiException $e) {
-                    $errors[$index] = $this->createItemError($e, $index, $context->getRecord()->exists() ? (int) $context->getRecord()->ID : null);
+                    $errors[$index] = $this->createItemError($e, $index, $context->getRecord()->isInDB() ? (int) $context->getRecord()->ID : null);
                 }
                 $ids[$index] = (string) $context->getRecord()->ID;
             }

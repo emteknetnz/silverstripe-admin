@@ -36,13 +36,14 @@ const isCellItems = (value: unknown): value is ListCellItem[] =>
 /**
  * The toolbar items and bulk actions of a list, from the extensions of the listed class.
  * Both are empty until every extension has loaded, so the core list never shows before a changed one.
+ * A list whose host gives no `coreBulkActions` has none, and no extension adds one.
  * The table points apply the list's own extensions too; a read-only grid passes `hasTablePoints` false.
  */
 export const useListPoints = (
   extensionUrls: string[],
   list: unknown,
   context: ListContext,
-  coreBulkActions: ListBulkAction[],
+  coreBulkActions: ListBulkAction[] | undefined,
   coreToolbarItems: ListToolbarItem[] = [],
   hasTablePoints = true,
 ) => {
@@ -77,13 +78,16 @@ export const useListPoints = (
       [list, context],
       isToolbarItems,
     ),
-    bulkActions: applyExtensions(
-      extensions,
-      'updateBulkActions',
-      coreBulkActions,
-      [list, context],
-      isBulkActions,
-    ),
+    bulkActions:
+      coreBulkActions === undefined
+        ? []
+        : applyExtensions(
+            extensions,
+            'updateBulkActions',
+            coreBulkActions,
+            [list, context],
+            isBulkActions,
+          ),
   };
 };
 

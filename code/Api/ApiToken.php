@@ -67,6 +67,6 @@ class ApiToken extends DataObject
             return null;
         }
         $member = $row->Member();
-        return $member->exists() && $member->validateCanLogin()->isValid() ? $member : null;
+        return $member->isInDB() && $member->validateCanLogin()->isValid() ? $member : null;
     }
 }

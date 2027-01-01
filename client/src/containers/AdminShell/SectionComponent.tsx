@@ -14,7 +14,7 @@ export type SectionComponentProps = {
 };
 
 const SectionFile = ({ entry, componentFile, importer }: SectionComponentProps) => {
-  const [view = null, id = null] = (useParams()['*'] ?? '')
+  const [view = null, id = null, ...subPath] = (useParams()['*'] ?? '')
     .split('/')
     .filter((segment) => segment !== '');
   return (
@@ -27,6 +27,7 @@ const SectionFile = ({ entry, componentFile, importer }: SectionComponentProps) 
         sectionPath: entry.url,
         view,
         id,
+        subPath,
       }}
     />
   );

@@ -1,0 +1,10 @@
+{
+  "status": "error",
+  "errors": [
+    {
+      "type": "error",
+      "code": "not_found",
+      "value": "The resource does not exist."
+    }
+  ]
+}

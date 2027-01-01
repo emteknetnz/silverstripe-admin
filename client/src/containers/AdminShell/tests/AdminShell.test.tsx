@@ -367,10 +367,15 @@ test.each([ROUTER_BASE, `${ROUTER_BASE}/`])(
 
 test('a link entry first in the menu is skipped when the router base opens a section', async () => {
   const shell = installShell(ROUTER_BASE);
+  // The second entry gets no component file, so the shell has nothing to import for it
   shell.answerWith(MENU_URL, () =>
     json(200, {
       ...MENU,
-      items: [{ ...MENU.items[0], type: 'link' as const }, ...MENU.items.slice(1)],
+      items: [
+        { ...MENU.items[0], type: 'link' as const },
+        { ...MENU.items[1], componentFile: undefined },
+        ...MENU.items.slice(2),
+      ],
     }),
   );
   const { length } = window.history;

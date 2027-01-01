@@ -58,7 +58,6 @@ class ListExporter
             foreach ($list->byIDs($chunk) as $record) {
                 $records[(int) $record->ID] = $record;
             }
-            $representer->prepareListPage($entry, array_values($records), $member);
             foreach ($chunk as $id) {
                 if (isset($records[$id])) {
                     $this->writeRow($handle, array_map(

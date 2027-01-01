@@ -136,6 +136,7 @@
   "Admin.UPLOAD_REMOVE": "Remove",
   "Admin.USED_ON": "Used on",
   "Admin.USED_ON_NUM": "#",
+  "Admin.USED_ON_TYPE": "Type",
   "Admin.VALIDATIONERROR": "Validation Error",
   "Admin.VALIDATION_ERRORS_IN_TAB": "This tab contains validation errors.",
   "Admin.VALIDATION_ERRORS_IN_TAB_SCREEN_READER": "(Has validation errors)",

@@ -38,6 +38,14 @@ class UsedOnTable extends FormField
      */
     protected $record;
 
+    public function performReadonlyTransformation(): static
+    {
+        // The table only reads, and the base method would replace it with an empty text field
+        $clone = clone $this;
+        $clone->setReadonly(true);
+        return $clone;
+    }
+
     /**
      * @return array
      */

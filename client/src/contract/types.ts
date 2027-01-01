@@ -39,6 +39,12 @@ export interface ApiRoot {
           operationLabels?: {
             [k: string]: string;
           };
+          filterOptions?: {
+            [k: string]: {
+              value: string;
+              title: string;
+            }[];
+          };
           extensions: string[];
           versioned: boolean;
         };
@@ -235,6 +241,9 @@ export type Picker =
       list: string;
       selected: PickerItem[];
       operation?: string;
+      filter?: {
+        [k: string]: string;
+      };
     }
   | {
       kind: 'list';
@@ -634,6 +643,7 @@ export interface UsageList {
     type: string;
     links: {
       self?: string;
+      edit?: string;
     };
   }[];
   total: number;

@@ -120,6 +120,25 @@
                     "type": "string"
                   }
                 },
+                "filterOptions": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["value", "title"],
+                      "additionalProperties": false
+                    }
+                  }
+                },
                 "extensions": {
                   "type": "array",
                   "items": {

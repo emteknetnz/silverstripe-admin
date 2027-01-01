@@ -1,0 +1,69 @@
+{
+  "ID": 1,
+  "Content": "b36512a1d333db73e1d09f2e326e20a66f69885d7898b913c7905715c00daddf",
+  "Title": "Leaflet cover",
+  "Name": "leaflet-cover.png",
+  "ParentID": 2,
+  "ShowInSearch": true,
+  "Created": "2000-01-01 00:00:00",
+  "LastEdited": "2000-01-01 00:00:00",
+  "CanViewType": "Inherit",
+  "ViewerGroups": [],
+  "ViewerMembers": [],
+  "CanEditType": "Inherit",
+  "EditorGroups": [],
+  "EditorMembers": [],
+  "meta": {
+    "className": "SilverStripe\\Assets\\Image",
+    "can": {
+      "edit": true,
+      "delete": false,
+      "publish": true,
+      "unpublish": true,
+      "archive": true,
+      "move": true
+    },
+    "title": "Leaflet cover",
+    "status": "draft",
+    "versioned": {
+      "lastEdited": "2000-01-01 00:00:00",
+      "lastPublished": null,
+      "liveVersion": null
+    },
+    "hasChildren": false,
+    "ancestors": [
+      {
+        "ID": 3,
+        "Title": "Documents"
+      },
+      {
+        "ID": 2,
+        "Title": "Reports-2026"
+      }
+    ],
+    "extensions": [],
+    "slots": {
+      "form-top": [
+        "/_resources/vendor/silverstripe/admin/client/dist/esm/slots/RecordStatus.js?h=000000000000"
+      ],
+      "form-bottom": [],
+      "actions": []
+    },
+    "thumbnail": "/assets/Documents/Reports-2026/906835357d/leaflet-cover__FillWzM1MiwyNjRd.png",
+    "file": {
+      "extension": "png",
+      "category": "image",
+      "size": 981,
+      "url": "/assets/Documents/Reports-2026/906835357d/leaflet-cover.png",
+      "hasRestrictedAccess": false,
+      "isTrackedFormUpload": false,
+      "width": 300,
+      "height": 150
+    },
+    "etag": "<etag>"
+  },
+  "links": {
+    "self": "/admin/api/assets/files/1?variant=file-editor",
+    "schema": "/admin/api/assets/files/1/schema?variant=file-editor"
+  }
+}

@@ -148,11 +148,11 @@ class ServedClass
      */
     public function getPermissionSource(DataObject $record): ?DataObject
     {
-        if ($this->getOwnerRelation() === '' || !$record->exists()) {
+        if ($this->getOwnerRelation() === '' || !$record->isInDB()) {
             return $record;
         }
         $owner = $record->getComponent($this->getOwnerRelation());
-        return $owner->exists() ? $owner : null;
+        return $owner->isInDB() ? $owner : null;
     }
 
     public function isContextOnly(): bool

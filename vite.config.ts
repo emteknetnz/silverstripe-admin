@@ -36,6 +36,7 @@ export default defineConfig(({ mode }) => ({
       'fields/ApiTreePicker': 'client/src/fields/ApiTreePicker.tsx',
       'fields/ApiUploadPicker': 'client/src/fields/ApiUploadPicker.tsx',
       'fields/UnsupportedField': 'client/src/fields/UnsupportedField.tsx',
+      'fields/UsedOnTable': 'client/src/fields/UsedOnTable.tsx',
     },
     cssFileName: 'shell',
     mode,
