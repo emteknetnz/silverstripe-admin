@@ -437,10 +437,22 @@ class ApiRoutesTest extends SapphireTest
 
     public function testTheListHoldsTheSchemaAndValidateRouteOfEachLinkForm(): void
     {
-        $names = ['editor-external-link', 'editor-email-link', 'editor-phone-link', 'editor-internal-link', 'editor-anchor-link'];
+        $names = ['editor-external-link', 'editor-email-link', 'editor-phone-link', 'editor-internal-link', 'editor-anchor-link', 'editor-file-link', 'editor-image', 'editor-embed-url', 'editor-embed'];
+        $fileForms = ['editor-file-link', 'editor-image'];
         $routes = ApiRoutes::routes();
         $formRoutes = array_filter($routes, fn (array $route) => str_starts_with($route['template'], '/admin/api/admin/forms/'));
-        $this->assertCount(10, $formRoutes);
+        $this->assertCount(18, $formRoutes);
+        foreach ($formRoutes as $route) {
+            $isFileForm = (bool) array_filter($fileForms, fn (string $name) => str_contains($route['template'], "/$name/") || str_contains($route['template'], "/$name:"));
+            $isPlacementForm = str_contains($route['template'], '/editor-embed/') || str_contains($route['template'], '/editor-embed:');
+            if ($isFileForm) {
+                $this->assertStringStartsWith('context[fileID]=', $route['query']);
+            } elseif ($isPlacementForm) {
+                $this->assertSame('context[url]=https%3A%2F%2Fembed.example.com%2Fvideo', $route['query']);
+            } else {
+                $this->assertArrayNotHasKey('query', $route);
+            }
+        }
         foreach ($names as $name) {
             $schemaRoutes = array_filter($routes, fn (array $route) => $route['method'] === 'GET' && $route['template'] === "/admin/api/admin/forms/$name/schema");
             $this->assertCount(1, $schemaRoutes);

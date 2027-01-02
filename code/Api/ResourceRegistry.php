@@ -193,6 +193,19 @@ class ResourceRegistry
         return null;
     }
 
+    /**
+     * The first entry that serves the class and has a list of its own, such as one that a picker can read
+     */
+    public function findListableForClass(string $className): ?ServedClass
+    {
+        foreach ($this->getServedClasses() as $entry) {
+            if (!$entry->isContextOnly() && $entry->isServedClassName($className)) {
+                return $entry;
+            }
+        }
+        return null;
+    }
+
     private function findOwnerModuleName(string $className): string
     {
         $module = ClassLoader::inst()->getManifest()->getOwnerModule($className);

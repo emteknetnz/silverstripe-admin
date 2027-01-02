@@ -12,6 +12,7 @@ use SilverStripe\Admin\Api\ServedClass;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\DataObject;
+use SilverStripe\View\Embed\Embeddable;
 use stdClass;
 
 /**
@@ -195,14 +196,41 @@ class ApiRoutes
     ];
 
     /**
-     * A body that each record-less link form accepts, by API name
+     * A body that each record-less form accepts, by API name
      */
-    private const LINK_FORM_BODIES = [
+    private const RECORDLESS_FORM_BODIES = [
         'editor-external-link' => ['Link' => 'https://example.com'],
         'editor-email-link' => ['Link' => 'someone@example.com'],
         'editor-phone-link' => ['Link' => '+64 21 123'],
         'editor-internal-link' => ['PageID' => 1, 'Description' => 'Conformance'],
         'editor-anchor-link' => ['PageID' => 1, 'Description' => 'Conformance'],
+        'editor-file-link' => ['Description' => 'Conformance'],
+        'editor-image' => ['AltText' => 'Conformance'],
+        'editor-embed-url' => ['Url' => 'https://embed.example.com/video'],
+        'editor-embed' => ['CaptionText' => 'Conformance'],
+    ];
+
+    /**
+     * The query of each record-less form whose context is not a file, by API name
+     */
+    private const RECORDLESS_FORM_QUERIES = [
+        'editor-embed' => 'context[url]=https%3A%2F%2Fembed.example.com%2Fvideo',
+    ];
+
+    /**
+     * The sample of the file that each record-less form of a file is asked for, by API name
+     */
+    private const RECORDLESS_FORM_SAMPLES = [
+        'editor-file-link' => '{file}@assets/files',
+        'editor-image' => '{image}@assets/files',
+    ];
+
+    /**
+     * The files that those forms are asked for, by sample key. The sample of the resource is a folder
+     */
+    private const FILE_SAMPLES = [
+        '{file}@assets/files' => ['class' => 'SilverStripe\\Assets\\File', 'fields' => ['Name' => 'sample-document.txt']],
+        '{image}@assets/files' => ['class' => 'SilverStripe\\Assets\\Image', 'fields' => ['Name' => 'sample-image.png']],
     ];
 
     public static function routes(): array
@@ -217,11 +245,15 @@ class ApiRoutes
             ApiRoutes::createRoute('DELETE', '/admin/api/framework/tokens/{id}', 'api-token'),
         ];
         foreach (array_keys(RecordlessFormHandler::singleton()->getFactories()) as $name) {
-            $body = ApiRoutes::LINK_FORM_BODIES[$name] ?? throw new LogicException("Link form $name has no body in ApiRoutes::LINK_FORM_BODIES");
+            $body = ApiRoutes::RECORDLESS_FORM_BODIES[$name] ?? throw new LogicException("Record-less form $name has no body in ApiRoutes::RECORDLESS_FORM_BODIES");
+            $sample = ApiRoutes::RECORDLESS_FORM_SAMPLES[$name] ?? null;
+            $query = $sample === null
+                ? ApiRoutes::RECORDLESS_FORM_QUERIES[$name] ?? null
+                : 'context[fileID]=' . (ApiRoutes::readSamples()[$sample] ?? throw new LogicException("Record-less form $name has no sample ID"));
             array_push(
                 $routes,
-                ApiRoutes::createRoute('GET', "/admin/api/admin/forms/$name/schema", 'form-schema'),
-                ApiRoutes::createRoute('POST', "/admin/api/admin/forms/$name:validate", 'form-values', $body)
+                ApiRoutes::createRoute('GET', "/admin/api/admin/forms/$name/schema", 'form-schema', query: $query),
+                ApiRoutes::createRoute('POST', "/admin/api/admin/forms/$name:validate", 'form-values', $body, query: $query)
             );
         }
         foreach (ResourceRegistry::singleton()->getServedClasses() as $address => $entry) {
@@ -353,9 +385,15 @@ class ApiRoutes
      */
     public static function createSampleRecords(): array
     {
+        // The routes also need this stub for the embed, and every run of the routes calls this method first
+        Injector::inst()->load([Embeddable::class => ['class' => ApiRoutesEmbed::class]]);
         $records = [];
         foreach (ApiRoutes::config()->get('sample_records') as $address => $sample) {
             $records["{id}@$address"] = $sample['class']::create($sample['fields']);
+        }
+        $ids = ApiRoutes::readSamples();
+        foreach (array_intersect_key(ApiRoutes::FILE_SAMPLES, $ids) as $key => $sample) {
+            $records[$key] = $sample['class']::create($sample['fields']);
         }
         return $records;
     }

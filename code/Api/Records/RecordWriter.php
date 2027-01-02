@@ -10,6 +10,7 @@ use SilverStripe\Admin\Api\Fields\UnsupportedField;
 use SilverStripe\Admin\Api\Forms\ChangesRecordClass;
 use SilverStripe\Admin\Api\Forms\ServedFormFactory;
 use SilverStripe\Admin\Api\LiveTableGuard;
+use SilverStripe\Admin\Api\Relations\RelationResolver;
 use SilverStripe\Core\Extensible;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Core\Validation\ValidationException;
@@ -23,6 +24,7 @@ use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\DB;
 use SilverStripe\ORM\FieldType\DBComposite;
 use SilverStripe\ORM\FieldType\DBHTMLText;
+use SilverStripe\View\Parsers\ShortcodeParser;
 use Throwable;
 
 /**
@@ -85,7 +87,8 @@ class RecordWriter
         $this->inTransaction(function () use ($form, $record, $isSaved, $names, $formData, $map, $keys) {
             $guard = LiveTableGuard::singleton();
             $liveBefore = $guard->snapshot($record);
-            $form->loadDataFrom($formData, Form::MERGE_DEFAULT, $names);
+            $this->loadKeepingImageCodes($form, $formData, $names);
+            $this->loadSentFileIDs($record, $form, $formData, $names);
             $this->checkValid($form, $names, $map, $isSaved);
             $idNames = [];
             foreach ($names as $name) {
@@ -166,6 +169,44 @@ class RecordWriter
     }
 
     /**
+     * setValue() drops a file that the user cannot view, so a save would unlink it and the limit would miss it
+     *
+     * @param array<string, mixed> $formData
+     * @param string[] $names
+     */
+    private function loadSentFileIDs(DataObject $record, Form $form, array $formData, array $names): void
+    {
+        foreach ($names as $name) {
+            $field = $form->Fields()->dataFieldByName($name);
+            // Only a relation, whose new IDs checkIDsAllowed() has checked
+            $isChecked = RelationResolver::singleton()->findTarget($record, $name) !== null;
+            if ($isChecked && $field instanceof FileHandleField && $field->hasMethod('setFileIDs')) {
+                $field->setFileIDs($formData[$name]['Files']);
+            }
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $formData
+     * @param string[] $names
+     */
+    private function loadKeepingImageCodes(Form $form, array $formData, array $names): void
+    {
+        // HTMLEditorField::setValue() writes each [image] code again, and the cleaning then breaks one with a "
+        $parser = ShortcodeParser::get('regenerator');
+        $callback = $parser->getRegisteredShortcodes()['image'] ?? null;
+        $parser->unregister('image');
+        try {
+            $form->loadDataFrom($formData, Form::MERGE_DEFAULT, $names);
+        } finally {
+            // The parser is shared by the whole request
+            if ($callback) {
+                $parser->register('image', $callback);
+            }
+        }
+    }
+
+    /**
      * @param string[] $names Form names of the sent fields
      * @return array<string, string>
      */
@@ -230,7 +271,10 @@ class RecordWriter
             }
             return;
         }
-        if ($field->getSchemaDataType() !== FormField::SCHEMA_DATA_TYPE_MULTISELECT && !$field instanceof TreeMultiselectField) {
+        $isList = $field->getSchemaDataType() === FormField::SCHEMA_DATA_TYPE_MULTISELECT
+            || $field instanceof TreeMultiselectField
+            || ($field->hasMethod('getIsMultiUpload') && $field->getIsMultiUpload());
+        if (!$isList) {
             throw new ApiException(
                 422,
                 'field_not_scalar',
@@ -266,7 +310,7 @@ class RecordWriter
         if (!$field instanceof FileHandleField) {
             return $value;
         }
-        return ['Files' => array_values(array_filter([$value]))];
+        return ['Files' => array_values(array_filter((array) $value))];
     }
 
     /**

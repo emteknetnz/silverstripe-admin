@@ -4,10 +4,8 @@ namespace SilverStripe\Admin\Tests\Api;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Admin\Api\Fields\ApiUploadPicker;
-use SilverStripe\Admin\Api\Fields\UnsupportedField;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\ComponentRegistry;
-use SilverStripe\Admin\Tests\Api\SchemaUploadPickerTest\UploadGalleryRecord;
 use SilverStripe\Admin\Tests\Api\SchemaUploadPickerTest\UploadPickerRecord;
 use SilverStripe\Admin\Tests\Api\SchemaUploadPickerTest\UploadTabRecord;
 use SilverStripe\Admin\Tests\Contract\ApiTestCase;
@@ -27,7 +25,6 @@ class SchemaUploadPickerTest extends ApiTestCase
 
     protected static $extra_dataobjects = [
         UploadPickerRecord::class,
-        UploadGalleryRecord::class,
         UploadTabRecord::class,
     ];
 
@@ -38,7 +35,6 @@ class SchemaUploadPickerTest extends ApiTestCase
         $served = Config::inst()->get(ResourceRegistry::class, 'served_classes');
         Config::modify()->set(ResourceRegistry::class, 'served_classes', array_merge($served, [
             ['class' => UploadPickerRecord::class, 'module' => 'upload-test', 'name' => 'records'],
-            ['class' => UploadGalleryRecord::class, 'module' => 'upload-test', 'name' => 'galleries'],
             ['class' => UploadTabRecord::class, 'module' => 'upload-test', 'name' => 'tab-records'],
         ]));
         $this->excludeTestOnlySubclasses(File::class);
@@ -162,11 +158,17 @@ class SchemaUploadPickerTest extends ApiTestCase
         $picker = $field['data']['picker'];
         $keys = array_keys($picker);
         sort($keys);
-        $this->assertSame(['kind', 'list', 'multiple', 'selected', 'upload'], $keys);
+        $this->assertSame(
+            ['canUpload', 'chooser', 'extensions', 'folder', 'kind', 'list', 'maxFiles', 'multiple', 'selected', 'upload'],
+            $keys
+        );
         $this->assertSame('upload', $picker['kind']);
         $this->assertFalse($picker['multiple']);
         $this->assertSame(Director::baseURL() . 'admin/api/assets/files', $picker['list']);
-        $this->assertSame(Director::baseURL() . 'admin/api/assets/files?folder=default', $picker['upload']);
+        [$path, $queryString] = explode('?', $picker['upload'], 2) + [1 => ''];
+        $this->assertSame(Director::baseURL() . 'admin/api/assets/files', $path);
+        parse_str($queryString, $query);
+        $this->assertEquals(['context' => ['record' => 'upload-test/records/' . $record->ID, 'relation' => 'Image']], $query);
         $this->assertSame([['ID' => (int) $image->ID, 'Title' => 'Upload image']], $picker['selected']);
         $this->assertSame((int) $image->ID, $this->dataEntry($answer, 'ImageID')['value']);
     }
@@ -195,24 +197,6 @@ class SchemaUploadPickerTest extends ApiTestCase
         $this->assertSame([], $field['data']['picker']['selected']);
         $this->assertArrayNotHasKey('context', $field['data']['picker']);
         $this->assertSame(0, $this->dataEntry($answer, 'ImageID')['value']);
-    }
-
-    public function testManyFileUploadFieldIsServedAsAnUnsupportedField(): void
-    {
-        $gallery = UploadGalleryRecord::create(['Title' => 'Gallery']);
-        $gallery->write();
-        $this->actAs('administrator');
-        $this->expectProbeLog('warning', '/UploadField/');
-        $answer = $this->readSchema('admin/api/upload-test/galleries/' . $gallery->ID . '/schema');
-        $field = $this->field($answer, 'Gallery');
-        $this->assertSame(UnsupportedField::class, $field['fieldClass']);
-        $this->assertSame('ApiUnsupportedField', $field['component']);
-        $file = ComponentRegistry::singleton()->resolveClass(UnsupportedField::class);
-        $this->assertNotNull($file);
-        $this->assertSame($file, $field['componentFile']);
-        $this->assertTrue($field['readOnly']);
-        $this->assertSame(UploadField::class, $field['data']['unsupported']['className']);
-        $this->assertArrayNotHasKey('picker', $field['data']);
     }
 
     public function testSaveWithTheIDOfAViewableFileOfAnAllowedTypeLinksIt(): void
@@ -273,8 +257,11 @@ class SchemaUploadPickerTest extends ApiTestCase
         }
         $folderCount = Folder::get()->count();
         $answer = $this->readSchema('admin/api/upload-test/tab-records/' . $id . '/schema');
-        $this->assertSame('ApiUploadPicker', $this->field($answer, 'ImageID')['component']);
+        $field = $this->field($answer, 'ImageID');
+        $this->assertSame('ApiUploadPicker', $field['component']);
         $this->assertSame($folderCount, Folder::get()->count());
-        $this->assertSame(0, Folder::get()->filter('Name', 'Schema read')->count());
+        $this->assertSame(0, Folder::get()->filter('Name', 'Schema-read')->count());
+        $this->assertArrayHasKey('folder', $field['data']['picker']);
+        $this->assertSame(0, $field['data']['picker']['folder']);
     }
 }

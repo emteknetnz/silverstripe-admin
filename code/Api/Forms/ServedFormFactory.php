@@ -17,6 +17,7 @@ use SilverStripe\Admin\Api\Operations\OperationRegistry;
 use SilverStripe\Admin\Api\Operations\OperationRunner;
 use SilverStripe\Admin\Api\Relations\RelationResolver;
 use SilverStripe\Admin\Api\ResourceRegistry;
+use SilverStripe\Assets\File;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\RequestHandler;
 use SilverStripe\Core\Injector\Injectable;
@@ -149,7 +150,7 @@ class ServedFormFactory
         $this->replaceRelationGrids($fields, $context);
         $this->replaceLayoutFields($fields, $context);
         $this->prepareUploadFields($fields, $record);
-        $this->replaceUnsupportedFields($fields);
+        $this->replaceUnsupportedFields($fields, $record);
         return $fields;
     }
 
@@ -175,8 +176,6 @@ class ServedFormFactory
             // A hook may call setSchemaData(), which some fields, such as a tree dropdown, answer only with a form
             Form::create(Controller::curr(), $this->createFormName($context), $fields)->setFormAction($context->getEntry()->getLink());
         }
-        // Before the hook too: its setSchemaData() builds the schema, which makes an upload field's folder
-        $this->prepareUploadFields($fields, $record);
         $record->extend('updateApiFormFields', $fields, $member, $variantName);
         $showWhen = $this->readShowWhen($fields);
         $lockedNames = [];
@@ -381,7 +380,7 @@ class ServedFormFactory
     }
 
     /**
-     * Gives each upload field, nested ones included, the record and no folder name.
+     * Gives each upload field, nested ones included, the record.
      */
     private function prepareUploadFields(FieldList $fields, DataObject $record): void
     {
@@ -391,21 +390,19 @@ class ServedFormFactory
             }
             // The field guesses single or many from its record, which a field outside a form does not have
             $field->setRecord($record);
-            // The API serves no upload folder, and the schema of a field with a folder name makes the folder on a read
-            $field->setFolderName('');
         });
     }
 
     /**
-     * A field with a value and no schema form, or a many-file upload field, is served as unsupported. Any other field with no schema form,
+     * A field with a value and no schema form, or a many-file upload field that is no picker, is served as unsupported. Any other field with no schema form,
      * such as a grid with no relation, holds no value and is left out.
      */
-    private function replaceUnsupportedFields(FieldList $fields): void
+    private function replaceUnsupportedFields(FieldList $fields, DataObject $record): void
     {
         $unsupported = $this->collectFields(
             $fields,
             fn (FormField $field) => (!$field->getSchemaDataType() && !$field->getSchemaComponent())
-                || $this->isManyFileUploadField($field)
+                || $this->isManyFileUploadField($field, $record)
         );
         foreach ($unsupported as $field) {
             if ($field instanceof GridField || !$field->hasData()) {
@@ -422,11 +419,15 @@ class ServedFormFactory
     }
 
     /**
-     * An upload field that holds many files, which the API serves as unsupported: only a single-file one is a picker.
+     * An upload field that holds many files and is no picker: only one over a many_many of a served file class is one.
      */
-    private function isManyFileUploadField(FormField $field): bool
+    private function isManyFileUploadField(FormField $field, DataObject $record): bool
     {
-        return $field->hasMethod('getIsMultiUpload') && $field->getIsMultiUpload();
+        if (!$field->hasMethod('getIsMultiUpload') || !$field->getIsMultiUpload()) {
+            return false;
+        }
+        $class = DataObject::getSchema()->manyManyComponent($record::class, $field->getName())['childClass'] ?? null;
+        return !$class || !is_a($class, File::class, true) || !ResourceRegistry::singleton()->findListableForClass($class);
     }
 
     /**

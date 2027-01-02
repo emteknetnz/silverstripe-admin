@@ -4,11 +4,15 @@ namespace SilverStripe\Admin\Tests\Contract;
 
 use Page;
 use PHPUnit\Framework\Attributes\DataProvider;
+use SilverStripe\AssetAdmin\Tests\Api\EmbedFormsTest\CountingEmbed;
 use SilverStripe\Assets\Dev\TestAssetStore;
 use SilverStripe\Assets\File;
 use SilverStripe\Assets\Folder;
 use SilverStripe\Assets\Image;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\ORM\FieldType\DBDatetime;
+use SilverStripe\Security\SecurityToken;
+use SilverStripe\View\Embed\Embeddable;
 
 class FilesFixturesTest extends ApiTestCase
 {
@@ -226,6 +230,102 @@ class FilesFixturesTest extends ApiTestCase
         $classNames = array_column(json_decode((string) $response->getBody(), true)['items'], 'className');
         sort($classNames);
         $this->assertSame([File::class, Folder::class, Image::class], $classNames);
+    }
+
+    public static function provideInsertFormIsRecorded(): array
+    {
+        return [
+            'editor-file-link' => [
+                'form' => 'editor-file-link',
+                'context' => '',
+                'fields' => ['Description', 'TargetBlank'],
+                'fixture' => 'editor-file-link',
+            ],
+            'editor-file-link-text' => [
+                'form' => 'editor-file-link',
+                'context' => '&context[requireLinkText]=1',
+                'fields' => ['Text', 'Description', 'TargetBlank'],
+                'fixture' => 'editor-file-link-text',
+            ],
+            'editor-image' => [
+                'form' => 'editor-image',
+                'context' => '',
+                'fields' => ['Alignment', 'Dimensions', 'Loading', 'Caption', 'AltText', 'TitleTooltip'],
+                'fixture' => 'editor-image',
+            ],
+        ];
+    }
+
+    #[DataProvider('provideInsertFormIsRecorded')]
+    public function testInsertFormIsRecorded(string $form, string $context, array $fields, string $fixture): void
+    {
+        $file = $form === 'editor-image' ? $this->createCoverImage() : $this->priceList;
+        $url = "admin/api/admin/forms/$form/schema?context[fileID]={$file->ID}$context";
+        $response = $this->apiRequest('GET', $url, 'form-schema', fixture: $fixture);
+        $this->assertStatus(200, $response);
+        $body = json_decode((string) $response->getBody(), true);
+        $this->assertSame("ApiForm_forms_$form", $body['schema']['name']);
+        $this->assertSame($fields, array_column($body['schema']['fields'], 'name'));
+        if ($form === 'editor-image') {
+            $data = array_column($body['state']['fields'], null, 'name')['Dimensions']['data'];
+            $this->assertSame(1200, $data['originalWidth']);
+            $this->assertSame(800, $data['originalHeight']);
+            $this->assertSame(600, $data['defaultWidth']);
+        }
+    }
+
+    public function testEmbedFormsAreRecorded(): void
+    {
+        CountingEmbed::reset();
+        Injector::inst()->load([Embeddable::class => ['class' => CountingEmbed::class]]);
+        $this->session()->set(SecurityToken::get_default_name(), 'jig-token');
+        $headers = ['X-SecurityID' => 'jig-token'];
+        $address = 'https://video.example.com/watch?v=1&t=2';
+        $context = [
+            'url' => $address,
+            'thumbnail' => 'https://media.example.com/poster.png',
+            'name' => 'A "video" & more',
+            'width' => '480',
+            'height' => '270',
+        ];
+        $base = 'admin/api/admin/forms/';
+        $query = '?' . http_build_query(['context' => $context]);
+        $response = $this->apiRequest('GET', $base . 'editor-embed-url/schema', 'form-schema', fixture: 'editor-embed-url');
+        $this->assertStatus(200, $response);
+        $this->assertSame(['Url'], array_column(json_decode((string) $response->getBody(), true)['schema']['fields'], 'name'));
+        $response = $this->apiRequest('GET', $base . "editor-embed/schema$query", 'form-schema', fixture: 'editor-embed');
+        $this->assertStatus(200, $response);
+        $this->assertSame(
+            ['UrlPreview', 'CaptionText', 'Placement', 'Dimensions'],
+            array_column(json_decode((string) $response->getBody(), true)['schema']['fields'], 'name')
+        );
+        $url = $base . 'editor-embed-url:validate';
+        $response = $this->apiRequest('POST', $url, 'form-values', ['Url' => $address], $headers, 'editor-embed-url');
+        $this->assertStatus(200, $response);
+        $this->assertSame(
+            ['url', 'thumbnail', 'width', 'height', 'name'],
+            array_keys(json_decode((string) $response->getBody(), true)['attributes'])
+        );
+        $url = $base . "editor-embed:validate$query";
+        $body = ['CaptionText' => 'A caption', 'Placement' => 'center'];
+        $response = $this->apiRequest('POST', $url, 'form-values', $body, $headers, 'editor-embed');
+        $this->assertStatus(200, $response);
+        $this->assertSame(
+            ['url', 'thumbnail', 'class', 'width', 'height', 'caption'],
+            array_keys(json_decode((string) $response->getBody(), true)['attributes'])
+        );
+    }
+
+    private function createCoverImage(): Image
+    {
+        $canvas = imagecreatetruecolor(1200, 800);
+        ob_start();
+        imagepng($canvas);
+        $bytes = ob_get_clean();
+        $image = Image::create(['ParentID' => $this->reports->ID, 'Title' => 'Leaflet cover']);
+        $image->setFromString($bytes, $this->reports->getFilename() . 'leaflet-cover.png');
+        $image->write();
+        return $image;
     }
 
     private function createTextFile(string $name): File

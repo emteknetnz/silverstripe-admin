@@ -5,7 +5,13 @@ import type { Importer } from '../../../lib/modules/moduleLoader';
 import FormAlert from '../../../components/FormAlert/FormAlert';
 import { FieldComponent } from '../FieldComponent';
 import { FormFieldHolder } from './FormFieldHolder';
-import { Composite, FieldGroup, SelectionGroup, ToggleComposite } from './Composites';
+import {
+  Composite,
+  FieldGroup,
+  FileComposite,
+  SelectionGroup,
+  ToggleComposite,
+} from './Composites';
 import { collectLeaves, isStructural } from './recordValues';
 import { ShowWhen } from './ShowWhen';
 import { TabSet } from './TabSet';
@@ -170,7 +176,11 @@ export const Fields = ({ fields, ...rest }: RenderProps & { fields: FormField[] 
         return <SelectionGroup key={field.id} field={field} {...rest} />;
       }
       if (field.children) {
-        return <Fields key={field.id} fields={field.children} {...rest} />;
+        return field.componentFile ? (
+          <FileComposite key={field.id} field={field} {...rest} />
+        ) : (
+          <Fields key={field.id} fields={field.children} {...rest} />
+        );
       }
       return <LeafField key={field.id} field={field} {...rest} />;
     })}

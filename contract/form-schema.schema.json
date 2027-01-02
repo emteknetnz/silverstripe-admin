@@ -399,12 +399,27 @@
           "type": "object",
           "properties": {
             "kind": { "const": "upload" },
-            "multiple": { "const": false },
+            "multiple": { "type": "boolean" },
             "list": { "type": "string" },
             "selected": { "type": "array", "items": { "$ref": "#/$defs/pickerItem" } },
-            "upload": { "type": "string" }
+            "upload": { "type": "string" },
+            "extensions": { "type": "array", "items": { "type": "string" } },
+            "folder": { "type": "integer" },
+            "canUpload": { "type": "boolean" },
+            "maxFiles": { "type": ["integer", "null"] },
+            "chooser": { "type": "string" }
           },
-          "required": ["kind", "multiple", "list", "selected", "upload"],
+          "required": [
+            "kind",
+            "multiple",
+            "list",
+            "selected",
+            "upload",
+            "extensions",
+            "folder",
+            "canUpload",
+            "maxFiles"
+          ],
           "additionalProperties": false
         }
       ]
@@ -417,11 +432,23 @@
         "properties": {
           "name": { "type": "string" },
           "title": { "type": "string" },
-          "form": { "type": "string" }
+          "form": { "type": "string" },
+          "component": { "type": "string" }
         },
-        "required": ["name", "title", "form"],
-        "additionalProperties": false
+        "required": ["name", "title"],
+        "oneOf": [{ "required": ["form"] }, { "required": ["component"] }],
+        "additionalProperties": false,
+        "tsType": "({ name: string; title: string } & ({ form: string; component?: never } | { component: string; form?: never }))"
       }
+    },
+    "insertDialogs": {
+      "title": "InsertDialogs",
+      "type": "object",
+      "properties": {
+        "media": { "type": "string" },
+        "embed": { "type": "string" }
+      },
+      "additionalProperties": false
     },
     "formMessage": {
       "title": "FormMessage",
@@ -456,7 +483,10 @@
         },
         "data": {
           "type": "object",
-          "properties": { "linkMenu": { "$ref": "#/$defs/linkMenu" } }
+          "properties": {
+            "linkMenu": { "$ref": "#/$defs/linkMenu" },
+            "insertDialogs": { "$ref": "#/$defs/insertDialogs" }
+          }
         },
         "source": {
           "type": "array",

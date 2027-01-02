@@ -23,7 +23,15 @@ interface UploadHandler
     public function upload(HTTPRequest $request, ServedClass $entry, Member $member, ?DataObject $parent): ApiContext;
 
     /**
-     * The address that an upload field over this resource posts to, from the address of the resource's list.
+     * The address that an upload field over this resource posts to.
+     *
+     * @param string $listLink The address of the resource's list
+     * @param array<string, string|int> $context The context of the field, as a list picker of its form has it
      */
-    public function getFieldUploadLink(string $listLink): string;
+    public function getFieldUploadLink(string $listLink, array $context): string;
+
+    /**
+     * The class name of the dialog that chooses an existing record for an upload field, null when the member may not.
+     */
+    public function getChooserClass(Member $member): ?string;
 }

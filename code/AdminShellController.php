@@ -7,7 +7,6 @@ use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Manifest\ModuleResourceLoader;
 use SilverStripe\Security\Security;
-use stdClass;
 
 /**
  * Serves the one HTML page that hosts the React shell for every /admin URL.
@@ -73,7 +72,7 @@ class AdminShellController extends AdminController
     {
         $builder = ImportMapBuilder::create();
         $importMap = $this->encodeJson($builder->build());
-        $boot = $this->encodeJson(['apiUrl' => $this->createApiUrl(), 'routerBase' => $this->createRouterBase(), 'registry' => new stdClass()]);
+        $boot = $this->encodeJson(['apiUrl' => $this->createApiUrl(), 'routerBase' => $this->createRouterBase(), 'registry' => (object) ComponentRegistry::create()->getComponentUrls()]);
         $head = '<script type="importmap">' . $importMap . '</script>' . "\n"
             . '<link rel="modulepreload" href="' . htmlspecialchars($builder->getAdminUrl()) . '">' . "\n"
             . $this->createStylesheetLink($this->createResourceUrl('silverstripe/admin:client/static/styles/bundle.css'));

@@ -394,8 +394,17 @@
               "name": "phone",
               "title": "Link to phone number",
               "form": "editor-phone-link"
+            },
+            {
+              "name": "file",
+              "title": "Link to a file",
+              "component": "SilverStripe\\AssetAdmin\\Forms\\FileLinkFormFactory"
             }
-          ]
+          ],
+          "insertDialogs": {
+            "media": "SilverStripe\\AssetAdmin\\Forms\\InsertMediaFormFactory",
+            "embed": "SilverStripe\\AssetAdmin\\Forms\\RemoteFileFormFactory"
+          }
         }
       },
       {

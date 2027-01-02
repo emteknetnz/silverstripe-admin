@@ -20,6 +20,9 @@ export type ListSelection = {
   areAllChecked: boolean;
   /** The accessible name of a row's checkbox */
   label: (item: LightItem) => string;
+  /** A row that answers false has an empty cell */
+  hasCheckbox?: (item: LightItem) => boolean;
+  isDisabled?: (item: LightItem) => boolean;
   onToggle: (item: LightItem) => void;
   onToggleAll: () => void;
 };
@@ -185,12 +188,15 @@ export const ListTable = ({
                 )}
                 {selection && (
                   <td>
-                    <input
-                      type="checkbox"
-                      aria-label={selection.label(row.original)}
-                      checked={selection.isChecked(row.original)}
-                      onChange={() => selection.onToggle(row.original)}
-                    />
+                    {(selection.hasCheckbox?.(row.original) ?? true) && (
+                      <input
+                        type="checkbox"
+                        aria-label={selection.label(row.original)}
+                        checked={selection.isChecked(row.original)}
+                        disabled={selection.isDisabled?.(row.original)}
+                        onChange={() => selection.onToggle(row.original)}
+                      />
+                    )}
                   </td>
                 )}
                 {/* Not flexRender, which mounts a cell function as a component: a new one would replace the cell */}

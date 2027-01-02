@@ -13,6 +13,7 @@ use SilverStripe\Admin\ComponentRegistry;
 use SilverStripe\Core\Config\Configurable;
 use SilverStripe\Core\Injector\Injectable;
 use SilverStripe\Forms\FieldList;
+use SilverStripe\Forms\HTMLEditor\HTMLEditorField;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\FieldType\DBBoolean;
 use SilverStripe\ORM\FieldType\DBComposite;
@@ -44,12 +45,13 @@ class RecordRepresenter
     public function represent(ApiContext $context): array
     {
         $record = $context->getRecord();
-        $values = $this->representValues($record, ServedFormFactory::singleton()->createFields($context));
+        $fields = ServedFormFactory::singleton()->createFields($context);
+        $values = $this->representValues($record, $fields);
         $link = $context->getEntry()->getRecordLink($record);
         $query = $context->getVariant() === '' ? '' : '?variant=' . $context->getVariant();
         $meta = $this->representMeta($context);
         $meta['etag'] = $this->createEtag($record, $values);
-        return ['ID' => (int) $record->ID] + $values + [
+        return ['ID' => (int) $record->ID] + $this->refreshValues($record, $fields, $values) + [
             'meta' => $meta,
             'links' => ['self' => $link . $query, 'schema' => $link . '/schema' . $query],
         ];
@@ -149,6 +151,24 @@ class RecordRepresenter
                 $values[$name . 'ID'] = (int) $record->{$name . 'ID'};
             } elseif ($schema->manyManyComponent($record::class, $name)) {
                 $values[$name] = array_map('intval', $record->$name()->column('ID'));
+            }
+        }
+        return $values;
+    }
+
+    /**
+     * The values to send for those of representValues(), where each image of an HTML editor has its present address.
+     * The etag is made from the stored values, not from these.
+     *
+     * @param array<string, mixed> $values
+     * @return array<string, mixed>
+     */
+    public function refreshValues(DataObject $record, FieldList $fields, array $values): array
+    {
+        foreach ($fields->getDataFields(true) as $field) {
+            $name = $field->getName();
+            if ($field instanceof HTMLEditorField && !$field->isReadonly() && is_string($values[$name] ?? null)) {
+                $values[$name] = ImageSourceRefresher::singleton()->refresh($values[$name]);
             }
         }
         return $values;

@@ -1,0 +1,356 @@
+{
+  "schema": {
+    "name": "ApiForm_forms_editor-image",
+    "id": "Form_ApiForm_forms_editor-image",
+    "action": "/admin/api/admin/forms/editor-image:validate",
+    "method": "POST",
+    "attributes": {
+      "id": "Form_ApiForm_forms_editor-image",
+      "action": "/admin/api/admin/forms/editor-image:validate",
+      "method": "POST",
+      "enctype": "application/x-www-form-urlencoded",
+      "class": ""
+    },
+    "data": {},
+    "fields": [
+      {
+        "name": "Alignment",
+        "id": "Form_ApiForm_forms_editor-image_Alignment",
+        "type": "text",
+        "schemaType": "SingleSelect",
+        "component": "OptionsetField",
+        "holderId": "Form_ApiForm_forms_editor-image_Alignment_Holder",
+        "title": "Alignment",
+        "source": null,
+        "extraClass": "optionset insert-embed-modal__placement",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "optionset insert-embed-modal__placement",
+          "role": "listbox"
+        },
+        "autoFocus": false,
+        "data": {
+          "hasEmptyDefault": false,
+          "emptyString": null
+        },
+        "fieldClass": "SilverStripe\\Forms\\OptionsetField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/OptionsetField.js?h=000000000000"
+      },
+      {
+        "name": "Dimensions",
+        "id": "Form_ApiForm_forms_editor-image_Dimensions",
+        "type": "text",
+        "schemaType": "Structural",
+        "component": "ProportionConstraintField",
+        "holderId": "Form_ApiForm_forms_editor-image_Dimensions_Holder",
+        "title": null,
+        "source": null,
+        "extraClass": "field CompositeField proportionconstraint fieldgroup--fill-width form-group--no-label",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "field CompositeField proportionconstraint fieldgroup--fill-width form-group--no-label"
+        },
+        "autoFocus": false,
+        "data": {
+          "tag": "div",
+          "legend": null,
+          "inherited": {
+            "data": {
+              "fieldholder": "small"
+            }
+          }
+        },
+        "children": [
+          {
+            "name": "Width",
+            "id": "Form_ApiForm_forms_editor-image_Width",
+            "type": "number",
+            "schemaType": "Decimal",
+            "component": null,
+            "holderId": "Form_ApiForm_forms_editor-image_Width_Holder",
+            "title": "Width",
+            "source": null,
+            "extraClass": "numeric text flexbox-area-grow",
+            "description": null,
+            "rightTitle": null,
+            "leftTitle": null,
+            "readOnly": false,
+            "disabled": false,
+            "attributes": {
+              "class": "numeric text flexbox-area-grow",
+              "maxLength": "5",
+              "size": "5"
+            },
+            "autoFocus": false,
+            "data": {
+              "maxlength": 5
+            },
+            "fieldClass": "SilverStripe\\Forms\\NumericField",
+            "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/NumericField.js?h=000000000000"
+          },
+          {
+            "name": "Height",
+            "id": "Form_ApiForm_forms_editor-image_Height",
+            "type": "number",
+            "schemaType": "Decimal",
+            "component": null,
+            "holderId": "Form_ApiForm_forms_editor-image_Height_Holder",
+            "title": "Height",
+            "source": null,
+            "extraClass": "numeric text flexbox-area-grow",
+            "description": null,
+            "rightTitle": null,
+            "leftTitle": null,
+            "readOnly": false,
+            "disabled": false,
+            "attributes": {
+              "class": "numeric text flexbox-area-grow",
+              "maxLength": "5",
+              "size": "5"
+            },
+            "autoFocus": false,
+            "data": {
+              "maxlength": 5
+            },
+            "fieldClass": "SilverStripe\\Forms\\NumericField",
+            "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/NumericField.js?h=000000000000"
+          }
+        ],
+        "fieldClass": "SilverStripe\\AssetAdmin\\Forms\\ProportionConstraintField",
+        "componentFile": "/_resources/vendor/silverstripe/asset-admin/client/dist/esm/fields/ProportionConstraintField.js?h=000000000000"
+      },
+      {
+        "name": "Loading",
+        "id": "Form_ApiForm_forms_editor-image_Loading",
+        "type": "text",
+        "schemaType": "SingleSelect",
+        "component": null,
+        "holderId": "Form_ApiForm_forms_editor-image_Loading_Holder",
+        "title": "Loading",
+        "source": null,
+        "extraClass": "dropdown",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "dropdown"
+        },
+        "autoFocus": false,
+        "data": {
+          "hasEmptyDefault": false,
+          "emptyString": null
+        },
+        "titleTip": {
+          "content": "Lazy loading can increase perceived page performance by slightly delaying media loading. Eager loading will load files as soon as possible and can be used if the image is in view as the page loads (above or near the fold).",
+          "icon": "lamp",
+          "importance": "normal"
+        },
+        "fieldClass": "SilverStripe\\Forms\\DropdownField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/DropdownField.js?h=000000000000"
+      },
+      {
+        "name": "Caption",
+        "id": "Form_ApiForm_forms_editor-image_Caption",
+        "type": "text",
+        "schemaType": "Text",
+        "component": null,
+        "holderId": "Form_ApiForm_forms_editor-image_Caption_Holder",
+        "title": "Caption",
+        "source": null,
+        "extraClass": "text",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "text"
+        },
+        "autoFocus": false,
+        "data": {
+          "maxlength": null
+        },
+        "fieldClass": "SilverStripe\\Forms\\TextField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+      },
+      {
+        "name": "AltText",
+        "id": "Form_ApiForm_forms_editor-image_AltText",
+        "type": "text",
+        "schemaType": "Text",
+        "component": null,
+        "holderId": "Form_ApiForm_forms_editor-image_AltText_Holder",
+        "title": "Alternative text (alt)",
+        "source": null,
+        "extraClass": "text",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "text"
+        },
+        "autoFocus": false,
+        "data": {
+          "tip": {
+            "content": "Description for visitors who are unable to view the image (using screenreaders or image blockers). Recommended for images which provide unique context to the content.",
+            "icon": "lamp",
+            "importance": "high"
+          },
+          "maxlength": null
+        },
+        "fieldClass": "SilverStripe\\Forms\\TextField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+      },
+      {
+        "name": "TitleTooltip",
+        "id": "Form_ApiForm_forms_editor-image_TitleTooltip",
+        "type": "text",
+        "schemaType": "Text",
+        "component": null,
+        "holderId": "Form_ApiForm_forms_editor-image_TitleTooltip_Holder",
+        "title": "Title text (tooltip)",
+        "source": null,
+        "extraClass": "text",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "text"
+        },
+        "autoFocus": false,
+        "data": {
+          "tip": {
+            "content": "Provides a long form explanation if required. Shown on hover.",
+            "icon": "lamp",
+            "importance": "normal"
+          },
+          "maxlength": null
+        },
+        "fieldClass": "SilverStripe\\Forms\\TextField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+      }
+    ],
+    "actions": []
+  },
+  "state": {
+    "id": "Form_ApiForm_forms_editor-image",
+    "fields": [
+      {
+        "name": "Alignment",
+        "id": "Form_ApiForm_forms_editor-image_Alignment",
+        "value": "leftAlone",
+        "message": null,
+        "data": {},
+        "source": [
+          {
+            "value": "leftAlone",
+            "title": "Left",
+            "disabled": false
+          },
+          {
+            "value": "center",
+            "title": "Center",
+            "disabled": false
+          },
+          {
+            "value": "rightAlone",
+            "title": "Right",
+            "disabled": false
+          },
+          {
+            "value": "left",
+            "title": "Left wrap",
+            "disabled": false
+          },
+          {
+            "value": "right",
+            "title": "Right wrap",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "name": "Dimensions",
+        "id": "Form_ApiForm_forms_editor-image_Dimensions",
+        "value": null,
+        "message": null,
+        "data": {
+          "ratio": 1.5,
+          "originalWidth": 1200,
+          "originalHeight": 800,
+          "defaultWidth": 600
+        }
+      },
+      {
+        "name": "Width",
+        "id": "Form_ApiForm_forms_editor-image_Width",
+        "value": 600,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Height",
+        "id": "Form_ApiForm_forms_editor-image_Height",
+        "value": 400,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Loading",
+        "id": "Form_ApiForm_forms_editor-image_Loading",
+        "value": "",
+        "message": null,
+        "data": {},
+        "source": [
+          {
+            "value": "",
+            "title": "Lazy (default)",
+            "disabled": false
+          },
+          {
+            "value": "eager",
+            "title": "Eager",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "name": "Caption",
+        "id": "Form_ApiForm_forms_editor-image_Caption",
+        "value": "",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "AltText",
+        "id": "Form_ApiForm_forms_editor-image_AltText",
+        "value": "",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "TitleTooltip",
+        "id": "Form_ApiForm_forms_editor-image_TitleTooltip",
+        "value": "",
+        "message": null,
+        "data": {}
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  }
+}

@@ -5,7 +5,8 @@ import { apiCallFinished, inFlight } from '../../probe';
 import { ApiError, configureApi } from '../api';
 import { uploadFile } from '../uploadFile';
 
-const ADDRESS = '/admin/api/assets/files?folder=default';
+const ADDRESS =
+  '/admin/api/assets/files?context%5Brecord%5D=admin%2Ffields-records%2F1&context%5Brelation%5D=Image';
 const CREATED = readFixture<ApiRecord>('record.fields-record-created');
 const VALIDATION = readFixture<{ errors: ErrorItem[] }>('error.validation');
 

@@ -12,15 +12,13 @@
   border-radius: var(--ss-radius);
 }
 
-.upload-picker__note,
 .upload-picker__error {
   margin: var(--ss-space-1) 0 0;
-}
-
-.upload-picker__note {
-  color: var(--ss-color-text-muted);
-}
-
-.upload-picker__error {
   color: var(--ss-color-danger);
+}
+
+.upload-picker__files {
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }

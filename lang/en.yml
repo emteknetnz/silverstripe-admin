@@ -10,6 +10,9 @@ en:
     PERMAGAIN: 'You have been logged out of the CMS.'
     PERMALREADY: "I'm sorry, but you can't access that part of the CMS."
     PERMDEFAULT: 'You must be logged in to access the administration area.'
+  SilverStripe\Admin\Api\Forms\RecordlessFormHandler:
+    FORBIDDEN: 'You do not have access to this form.'
+    INVALID_CONTEXT: 'The context is not valid for this form.'
   SilverStripe\Admin\Api\RecordRouteHandler:
     INVALID_PARENT: 'The parent is not valid for this resource.'
   SilverStripe\Admin\CMSProfileController:

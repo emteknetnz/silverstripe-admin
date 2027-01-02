@@ -16,7 +16,7 @@ FormEditScreen: ({ recordUrl, schemaUrl, createUrl, className, canDelete, omitFi
 type FormEditScreenProps: { recordUrl: string | null; schemaUrl?: string | undefined; createUrl?: string | undefined; className?: string | undefined; canDelete?: boolean | undefined; omitFieldName?: string | null | undefined; isReadOnly?: boolean | undefined; variant?: string | undefined; initialRecord?: InitialRecord | undefined; savedLabel?: string | undefined; recordActions?: ComponentType<RecordActionsProps> | undefined; onSaved?: ((record: ApiRecord, edits: FormValues) => void) | undefined; onWritten?: ((record: ApiRecord | null) => void) | undefined; onReread?: ((record: ApiRecord, startedAt: number) => void) | undefined; onDeleted?: (() => void) | undefined; }
 type FormState: { isDirty: boolean; dirtyNames: string[]; isSubmitting: boolean; errors: ErrorItem[]; submit: () => Promise<void>; reset: (values: FormValues) => void; mergeDefaults: (values: FormValues) => void; removeFields: (names: string[]) => void; setErrors: (items: ErrorItem[]) => void; setValues: (values: FormValues) => void; }
 type FormValues: { [x: string]: unknown; }
-type LinkMenu: { name: string; title: string; form: string; }[]
+type LinkMenu: ({ name: string; title: string; } & ({ form: string; component?: undefined; } | { component: string; form?: undefined; }))[]
 type ListBulkAction: { name: string; label: string; onClick: (rows: readonly LightItem[]) => void | Promise<false | void>; disabled?: boolean | undefined; }
 ListBulkActions: ({ actions, rows, context, registerButton, }: ListBulkActionsProps) => Element | null
 type ListCellItem: { name: string; content: ReactNode; }
@@ -40,7 +40,7 @@ RecordDates: ({ versioned }: { versioned: { lastEdited: string; lastPublished: s
 type RecordScreenAction: { name: string; label: string; onClick: () => void | Promise<void>; disabled?: boolean | undefined; group?: "major" | "more" | undefined; }
 RecordStatusBadge: ({ status }: { status: string | undefined; }) => Element | null
 RecordlessForm: ({ name, context, ...props }: RecordlessFormProps) => Element
-type RecordlessFormProps: { name: string; context?: Record<string, string> | undefined; values?: Record<string, unknown> | undefined; fieldData?: Record<string, Record<string, unknown>> | undefined; submitLabel: string; onSubmit: (values: Record<string, unknown>) => void; onCancel: () => void; }
+type RecordlessFormProps: { name: string; context?: Record<string, string> | undefined; values?: Record<string, unknown> | undefined; fieldData?: Record<string, Record<string, unknown>> | undefined; submitLabel: string; onSubmit: (values: Record<string, unknown>, attributes: Record<string, string | number>) => void; onCancel: () => void; }
 RelationGrid: ({ data, readOnly }: FieldProps) => Element
 type RowAction: { name: string; label: string; onClick: () => void | Promise<false | void>; disabled?: boolean | undefined; }
 Slot: ({ urls, slotProps, importer }: SlotProps) => Element
@@ -49,11 +49,16 @@ Tree: ({ listUrl, label, queryKeyPrefix, filter, activeId, ancestors, onAction, 
 type TreeItem: { ID: number; Title: string; meta: { hasChildren: boolean; status?: string | null | undefined; } & Record<string, unknown>; } & Record<string, unknown>
 type TreeItemNode: { id: number; title: string; level: number; hasChildren: boolean; isExpanded: boolean; isLoading: boolean; posInSet: number; setSize: number; parentId: number; item: TreeItem; }
 type TreeProps: { listUrl: string; label: string; queryKeyPrefix?: string[] | undefined; filter?: Record<string, string> | undefined; activeId?: number | null | undefined; ancestors?: number[] | undefined; onAction?: ((item: TreeItem) => void) | undefined; renderLabel?: ((item: TreeItem) => ReactNode) | undefined; selectionMode?: "none" | "single" | "multiple" | undefined; selectedIds?: number[] | undefined; onSelectionChange?: ((ids: number[], item: TreeItem) => void) | undefined; onMove?: ((dragged: TreeItemNode, target: TreeItemNode, position: MovePosition) => void) | undefined; }
+type UploadItem: { key: string; name: string; address: string; status: "failed" | "waiting" | "uploading"; message: string; }
+UploadLines: ({ uploads }: { uploads: UploadLineList; }) => Element
+type UploadQueue: { getItems: () => readonly UploadItem[]; subscribe: (listener: () => void) => () => void; subscribeToFile: (listener: (file: UploadedFile) => void) => () => void; subscribeToEnd: (listener: (last: UploadedFile | null) => void) => () => void; add: (chosen: readonly File[], address: string, done?: () => void) => void; refuse: (name: string, address: string, message: string) => void; cancel: (key: string) => void; remove: (key: string) => void; }
+type UploadedFile: { id: number; title: string; address: string; meta: Meta & { [k: string]: unknown; can: { [k: string]: unknown; }; }; }
 type UseListOptions: { listUrl: string; state: ListState; pageSize: number; filter?: Record<string, string> | undefined; }
 _t: (key: string, fallback: string) => string
 applyExtensions: <T>(extensions: readonly Extension[], method: string, value: T, args: unknown[], isValid?: ((value: unknown) => value is T) | undefined) => T
 bootShell: () => void
 callApi: <T>(method: string, url: string, options?: CallApiOptions) => Promise<T | null>
+createUploadQueue: () => { getItems: () => readonly UploadItem[]; subscribe: (listener: () => void) => () => void; subscribeToFile: (listener: (file: UploadedFile) => void) => () => void; subscribeToEnd: (listener: (last: UploadedFile | null) => void) => () => void; add: (chosen: readonly File[], address: string, done?: () => void) => void; refuse: (name: string, address: string, message: string) => void; cancel: (key: string) => void; remove: (key: string) => void; }
 formatDateTime: (value: string) => string
 getApiUrl: () => string
 handOverEdits: (queryClient: QueryClient, recordUrl: string, edits: FormValues) => void
@@ -62,6 +67,7 @@ isRecordScreenActions: (value: unknown) => value is RecordScreenAction[]
 keepPreviousData: <T>(previousData: T | undefined) => T | undefined
 openConfirm: ({ title, ...options }: ConfirmOptions) => Promise<boolean>
 openModal: <P extends object>(Component: ComponentType<P & { onClose: () => void; }>, props: P, options: ModalOptions) => Promise<void>
+resolveComponent: (className: string) => ComponentType<Record<string, unknown>> | null
 sectionRoute: (sectionPath: string) => string
 sendBatch: ({ listUrl, name, rows, body, result, }: SendBatchOptions) => Promise<BatchOperationResult>
 sprintf: (s: string, ...params: (string | number)[]) => string
@@ -113,7 +119,7 @@ type LightItem: { ID: number; meta: Meta & { [k: string]: unknown; }; links: Lin
 type Links: { self: string; }
 type ListBulkActionsProps: { actions: ListBulkAction[]; rows: readonly LightItem[]; context: ListContext; registerButton?: ((name: string, element: HTMLButtonElement | null) => void) | undefined; }
 type ListPagerProps: { offset: number; total: number; pageSize: number; itemCount: number; onPage: (offset: number) => void; }
-type ListSelection: { isChecked: (item: LightItem) => boolean; areAllChecked: boolean; label: (item: LightItem) => string; onToggle: (item: LightItem) => void; onToggleAll: () => void; }
+type ListSelection: { isChecked: (item: LightItem) => boolean; areAllChecked: boolean; label: (item: LightItem) => string; hasCheckbox?: ((item: LightItem) => boolean) | undefined; isDisabled?: ((item: LightItem) => boolean) | undefined; onToggle: (item: LightItem) => void; onToggleAll: () => void; }
 type LoadedModule: { default: unknown; }
 type Meta: { className?: string | undefined; title?: string | undefined; can?: { [k: string]: boolean; } | undefined; etag?: string | undefined; status?: "draft" | "modified" | "published" | "not_localised" | undefined; ownedChanges?: boolean | undefined; componentFile?: string | undefined; extensions?: string[] | undefined; slots?: { [k: string]: string[]; } | undefined; confirm?: { [k: string]: string; } | undefined; hasChildren?: boolean | undefined; ancestors?: Ancestor[] | undefined; access?: { view: { type: string; from: string; }; edit: { type: string; from: string; }; } | undefined; typeTitle?: string | undefined; versioned?: { lastEdited: string; lastPublished: string | null; liveVersion: number | null; } | undefined; page?: { previewUrl: string; } | undefined; thumbnail?: string | undefined; file?: { extension?: string | undefined; category?: string | undefined; size?: number | null | undefined; url?: string | null | undefined; hasRestrictedAccess: boolean; isTrackedFormUpload: boolean; width?: number | null | undefined; height?: number | null | undefined; } | undefined; locale?: { code: string; localised: boolean; sourceLocale: string | null; } | undefined; }
 type ModalCloseButtonProps: { classNames?: string | undefined; onClosed?: (() => void) | undefined; }
@@ -130,6 +136,7 @@ type ShowWhen: { field: string; values: string[]; }
 type SlotProps: { urls: string[]; slotProps: Record<string, unknown>; importer?: Importer | undefined; }
 type StatusBadgeProps: { status?: "archived" | "draft" | "modified" | undefined; text: ReactNode; title?: string | undefined; }
 type TitleTip: { content: string; icon: string; importance: string; }
+type UploadLineList: Pick<{ getItems: () => readonly UploadItem[]; subscribe: (listener: () => void) => () => void; subscribeToFile: (listener: (file: UploadedFile) => void) => () => void; subscribeToEnd: (listener: (last: UploadedFile | null) => void) => () => void; add: (chosen: readonly File[], address: string, done?: () => void) => void; refuse: (name: string, address: string, message: string) => void; cancel: (key: string) => void; remove: (key: string) => void; }, "cancel" | "remove"> & { items: readonly UploadItem[]; }
 type UseBatchActionsOptions: { listUrl: string; actions: BatchAction[]; texts: { noneApply: string; leftOut: string; }; onChanged: (name: string, answer: BatchOperationResult) => void; listKey?: string | undefined; }
 
 # error codes
@@ -189,7 +196,11 @@ DELETE /admin/api/session-manager/login-sessions/{id}
 GET /admin/api
 GET /admin/api/admin/forms/editor-anchor-link/schema
 GET /admin/api/admin/forms/editor-email-link/schema
+GET /admin/api/admin/forms/editor-embed-url/schema
+GET /admin/api/admin/forms/editor-embed/schema
 GET /admin/api/admin/forms/editor-external-link/schema
+GET /admin/api/admin/forms/editor-file-link/schema
+GET /admin/api/admin/forms/editor-image/schema
 GET /admin/api/admin/forms/editor-internal-link/schema
 GET /admin/api/admin/forms/editor-phone-link/schema
 GET /admin/api/admin/menu
@@ -283,7 +294,11 @@ PATCH /admin/api/framework/permission-roles/{id}
 PATCH /admin/api/siteconfig/site-config
 POST /admin/api/admin/forms/editor-anchor-link:validate
 POST /admin/api/admin/forms/editor-email-link:validate
+POST /admin/api/admin/forms/editor-embed-url:validate
+POST /admin/api/admin/forms/editor-embed:validate
 POST /admin/api/admin/forms/editor-external-link:validate
+POST /admin/api/admin/forms/editor-file-link:validate
+POST /admin/api/admin/forms/editor-image:validate
 POST /admin/api/admin/forms/editor-internal-link:validate
 POST /admin/api/admin/forms/editor-phone-link:validate
 POST /admin/api/assets/files

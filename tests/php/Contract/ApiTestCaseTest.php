@@ -7,6 +7,7 @@ use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\DataProvider;
 use SilverStripe\Control\Director;
 use SilverStripe\Core\Environment;
+use SilverStripe\Forms\TextField;
 use stdClass;
 
 class ApiTestCaseTest extends ApiTestCase
@@ -202,8 +203,10 @@ JSON;
         $path = __DIR__ . '/../../fixtures/api/ss-boot.shell-page.json';
         $this->assertFileExists($path);
         $content = file_get_contents($path);
-        $this->assertSame(self::SS_BOOT_BYTES, $content);
         $this->assertMatchesContract($content, 'ss-boot');
+        $boot = json_decode($content, true);
+        $this->assertSame(['/admin/api', '/admin'], [$boot['apiUrl'], $boot['routerBase']]);
+        $this->assertArrayHasKey(TextField::class, $boot['registry']);
     }
 
     private function getSamplePath(string $schema, string $sample): string

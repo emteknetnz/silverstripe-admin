@@ -1,0 +1,12 @@
+{
+  "values": {
+    "Url": "https://video.example.com/watch?v=1&t=2"
+  },
+  "attributes": {
+    "url": "https://video.example.com/watch?v=1&t=2",
+    "thumbnail": "https://media.example.com/poster.png",
+    "width": 480,
+    "height": 270,
+    "name": "A \"video\" & more"
+  }
+}

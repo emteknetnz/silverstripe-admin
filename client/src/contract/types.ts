@@ -261,17 +261,20 @@ export type Picker =
     }
   | {
       kind: 'upload';
-      multiple: false;
+      multiple: boolean;
       list: string;
       selected: PickerItem[];
       upload: string;
+      extensions: string[];
+      folder: number;
+      canUpload: boolean;
+      maxFiles: number | null;
+      chooser?: string;
     };
 
-export type LinkMenu = {
-  name: string;
-  title: string;
-  form: string;
-}[];
+export type LinkMenu = ({ name: string; title: string } & (
+  { form: string; component?: never } | { component: string; form?: never }
+))[];
 
 export interface FormSchemaAnswer {
   schema: FormSchema;
@@ -380,6 +383,7 @@ export interface FieldState {
   message: null | FormMessage;
   data: {
     linkMenu?: LinkMenu;
+    insertDialogs?: InsertDialogs;
     [k: string]: unknown;
   };
   source?: StateOption[];
@@ -389,6 +393,11 @@ export interface FieldState {
 export interface FormMessage {
   value: PlainOrHtml;
   type: string;
+}
+
+export interface InsertDialogs {
+  media?: string;
+  embed?: string;
 }
 
 export interface StateOption {
@@ -454,6 +463,9 @@ export interface PasswordData {
 export interface FormValues {
   values: {
     [k: string]: unknown;
+  };
+  attributes?: {
+    [k: string]: string | number;
   };
 }
 

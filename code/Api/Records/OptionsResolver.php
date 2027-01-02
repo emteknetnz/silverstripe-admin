@@ -12,6 +12,7 @@ use SilverStripe\Admin\Api\Relations\RelationResolver;
 use SilverStripe\Admin\Api\ResourceRegistry;
 use SilverStripe\Admin\Api\ServedClass;
 use SilverStripe\Admin\Dev\Probe\Probe;
+use SilverStripe\Admin\Dev\Sabotage;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\RequestHandler;
 use SilverStripe\Core\ClassInfo;
@@ -47,21 +48,29 @@ class OptionsResolver
         }
         $context = $this->readContext($request->getVar('context'));
         $isLive = RecordResolver::singleton()->forceStage($request);
-        $apiContext = $this->resolveContextRecord($context, $member, $isLive);
-        $record = $apiContext->getRecord();
-        Probe::addToSummary('class', $record::class);
-        $found = RelationResolver::singleton()->findTarget($record, $context['relation']);
-        if (!$found || !$target->isServedClassName($found[2])) {
-            throw $this->createNotAllowed();
-        }
-        [$relation, $kind, $targetClass] = $found;
-        $form = ServedFormFactory::singleton()->createForm($apiContext, $requestHandler);
-        $field = $this->findRelationField($form, $relation, $kind);
-        $candidates = $field ? $this->findCandidates($record, $field, $relation, $targetClass) : null;
+        [$record, $field, $relation, $targetClass] = $this->resolveContextField($context, $target, $member, $isLive, $requestHandler);
+        $isWritable = $field && $this->isWritable($field);
+        $candidates = $isWritable ? $this->findCandidates($record, $field, $relation, $targetClass) : null;
         if (!$candidates) {
             throw $this->createForbidden();
         }
         return RecordLister::create()->listCandidates($request, $target, $candidates, $member, $this->readLabels($record, $field, $relation));
+    }
+
+    /**
+     * The field that a context names, for a write through it.
+     *
+     * @param mixed $context The context of a request, as list() reads it
+     * @param ServedClass $target The resource whose records the relation of the context must hold
+     * @throws ApiException as list(), and 403 when the form has no such field or the member may not write it
+     */
+    public function findWritableField(mixed $context, ServedClass $target, Member $member, RequestHandler $requestHandler): FormField
+    {
+        $context = $this->readContext($context);
+        [, $field] = $this->resolveContextField($context, $target, $member, false, $requestHandler);
+        // Jig sabotage switch, removed before the pull requests (see Sabotage)
+        $isAllowed = $field && ($this->isWritable($field) || Sabotage::isOn('upload-field-unchecked'));
+        return $isAllowed ? $field : throw $this->createForbidden();
     }
 
     /**
@@ -187,16 +196,54 @@ class OptionsResolver
     }
 
     /**
-     * The field of the form for a relation, as Foo or FooID for a has_one, unless it is read-only or disabled.
+     * @param array<string, string> $context
+     * @return array{DataObject, FormField|null, string, string} The context record, the field of its form, the
+     *     relation and its target class
+     * @throws ApiException
+     */
+    private function resolveContextField(
+        array $context,
+        ServedClass $target,
+        Member $member,
+        bool $isLive,
+        RequestHandler $requestHandler
+    ): array {
+        $apiContext = $this->resolveContextRecord($context, $member, $isLive);
+        $record = $apiContext->getRecord();
+        Probe::addToSummary('class', $record::class);
+        $found = RelationResolver::singleton()->findTarget($record, $context['relation']);
+        if (!$found || !$target->isServedClassName($found[2])) {
+            throw $this->createNotAllowed();
+        }
+        [$relation, $kind, $targetClass] = $found;
+        $form = ServedFormFactory::singleton()->createForm($apiContext, $requestHandler);
+        return [$record, $this->findNamedField($form, $relation, $kind), $relation, $targetClass];
+    }
+
+    /**
+     * The field of the form for a relation, unless it is read-only or disabled.
      */
     private function findRelationField(Form $form, string $relation, string $kind): ?FormField
+    {
+        $field = $this->findNamedField($form, $relation, $kind);
+        return $field && $this->isWritable($field) ? $field : null;
+    }
+
+    private function isWritable(FormField $field): bool
+    {
+        return !$field->isReadonly() && !$field->isDisabled();
+    }
+
+    /**
+     * The field of the form for a relation, as Foo or FooID for a has_one.
+     */
+    private function findNamedField(Form $form, string $relation, string $kind): ?FormField
     {
         $names = $kind === 'has_one' ? [$relation, $relation . 'ID'] : [$relation];
         foreach ($form->Fields()->dataFields() as $field) {
             if (in_array(preg_replace('/\[\]$/', '', $field->getName()), $names, true)) {
                 // A field with no schema form still has its own source
-                $field = $field instanceof UnsupportedField ? ($field->getOriginalField() ?? $field) : $field;
-                return $field->isReadonly() || $field->isDisabled() ? null : $field;
+                return $field instanceof UnsupportedField ? ($field->getOriginalField() ?? $field) : $field;
             }
         }
         return null;

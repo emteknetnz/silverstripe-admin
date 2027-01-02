@@ -249,7 +249,7 @@ class ShellFixturesTest extends ApiTestCase
         $this->assertSame(['etag', 'meta', 'schema', 'state'], $keys);
         $this->assertNotSame('', $answer['etag']);
         $this->assertSame($response->getHeader('ETag'), $answer['etag']);
-        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Finish', 'Grade', 'ImageID', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
+        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Files', 'Finish', 'Grade', 'ImageID', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
         $this->assertIsArray($answer['meta']['extensions']);
         $this->assertCount(1, $answer['meta']['slots']['form-top']);
         $this->assertMatchesRegularExpression('#client/dist/esm/slots/RecordStatus\.js(\?h=[0-9a-f]+)?$#', $answer['meta']['slots']['form-top'][0]);
@@ -266,7 +266,7 @@ class ShellFixturesTest extends ApiTestCase
         $response = $this->apiRequest('GET', $this->firstUrl() . '/schema', 'form-schema', fixture: 'fields-record-readonly');
         $this->assertSame(200, $response->getStatusCode());
         $answer = $this->decode($response);
-        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Finish', 'Grade', 'ImageID', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
+        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Files', 'Finish', 'Grade', 'ImageID', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
         foreach ($this->leafFields($answer) as $field) {
             $this->assertTrue($field['readOnly']);
         }
@@ -281,7 +281,7 @@ class ShellFixturesTest extends ApiTestCase
         sort($keys);
         $this->assertSame(['meta', 'schema', 'state'], $keys);
         $this->assertSame(Director::baseURL() . 'admin/api/admin/fields-records', $answer['schema']['action']);
-        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Finish', 'Grade', 'ImageID', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
+        $this->assertSame(['Category', 'Code', 'Colour', 'Cost', 'Description', 'Email', 'FeaturedTag', 'Files', 'Finish', 'Grade', 'ImageID', 'IsAvailable', 'KindsHeader', 'KindsNote', 'LastChecked', 'ListPrice', 'OpensAt', 'PickupStore', 'PostCode', 'Preview', 'Region', 'ReleaseDate', 'Shipping', 'Stock', 'Supplier', 'Title', 'Warranty', 'Website'], $this->leafNames($answer));
     }
 
     public function testFormSchemaFieldsRecordServesTheImageAsAnUploadPickerWithTheFileSelected(): void
@@ -311,6 +311,27 @@ class ShellFixturesTest extends ApiTestCase
         $this->assertSame('Fields image', $selected[0]['Title']);
         $entries = array_values(array_filter($answer['state']['fields'], fn (array $entry) => $entry['name'] === 'ImageID'));
         $this->assertSame($imageID, (string) $entries[0]['value']);
+    }
+
+    public function testFormSchemaFieldsRecordServesTheFilesAsAnUploadPickerOfManyFiles(): void
+    {
+        $response = $this->apiRequest('GET', $this->firstUrl() . '/schema', 'form-schema');
+        $this->assertSame(200, $response->getStatusCode());
+        $answer = $this->decode($response);
+        $kinds = array_values(array_filter(
+            $this->allFields($answer['schema']['fields']),
+            fn (array $field) => $field['id'] === 'Root_Kinds'
+        ));
+        $this->assertCount(1, $kinds);
+        $files = array_values(array_filter(
+            $this->allFields($kinds[0]['children']),
+            fn (array $field) => ($field['name'] ?? null) === 'Files'
+        ));
+        $this->assertCount(1, $files);
+        $this->assertSame('ApiUploadPicker', $files[0]['component']);
+        $this->assertTrue($files[0]['data']['picker']['multiple']);
+        $entries = array_values(array_filter($answer['state']['fields'], fn (array $entry) => $entry['name'] === 'Files'));
+        $this->assertSame(array_column($files[0]['data']['picker']['selected'], 'ID'), $entries[0]['value']);
     }
 
     public function testFormSchemaFieldsRecordKindsTab(): void

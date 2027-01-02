@@ -127,7 +127,7 @@ class AdminShellControllerTest extends FunctionalTest
         $this->assertSame('/admin/api', $payload->apiUrl);
         $this->assertSame('/admin', $payload->routerBase);
         $this->assertInstanceOf(stdClass::class, $payload->registry);
-        $this->assertSame([], get_object_vars($payload->registry));
+        $this->assertNotEmpty(get_object_vars($payload->registry));
     }
 
     public function testBootPayloadMatchesItsSchema(): void

@@ -32,6 +32,7 @@ use SilverStripe\Forms\FormField;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorField_Readonly;
 use SilverStripe\Forms\HTMLReadonlyField;
 use SilverStripe\Forms\LiteralField;
+use SilverStripe\Forms\NumericField;
 use SilverStripe\Forms\Schema\FormSchema;
 use SilverStripe\Forms\SearchableDropdownField;
 use SilverStripe\Forms\SearchableMultiDropdownField;
@@ -87,7 +88,8 @@ class ServedSchemaFactory
         $formFields = $this->indexFields($form);
         $schema['fields'] = $this->prepareFields($schema['fields'], $keys, $clashes, $keysByID, $formFields, $record);
         $schema['actions'] = $this->prepareFields($schema['actions'], [], [], $keysByID, $formFields);
-        $state['fields'] = $this->prepareStates($state['fields'], $keysByID, $clashes, $values, $form);
+        $sentValues = RecordRepresenter::singleton()->refreshValues($record, $form->Fields(), $values);
+        $state['fields'] = $this->prepareStates($state['fields'], $keysByID, $clashes, $sentValues, $form);
         $pickers = $this->readListPickers($form, $context, $keys)
             + $this->markOperations($this->readTreePickers($form, $keys), $form, $context);
         $schema['fields'] = $this->markListPickers($schema['fields'], $pickers);
@@ -129,10 +131,26 @@ class ServedSchemaFactory
         $pickers = $this->readTreePickers($form);
         $schema['fields'] = $this->markListPickers($schema['fields'], $pickers);
         $state['fields'] = $this->cleanPickerStates($state['fields'], $pickers);
+        $state['fields'] = $this->castNumberStates($state['fields'], $form);
         foreach ($state['fields'] as $index => $entry) {
             $state['fields'][$index]['data'] = $entry['data'] ?: new stdClass();
         }
         return ['schema' => $this->castEmptyObjects($schema), 'state' => $state];
+    }
+
+    /**
+     * A numeric field's own value is text in the number format of the locale, such as "1,800"
+     */
+    private function castNumberStates(array $states, Form $form): array
+    {
+        foreach ($states as $index => $entry) {
+            $field = $form->Fields()->dataFieldByName($entry['name']);
+            if ($field instanceof NumericField) {
+                $value = $field->dataValue();
+                $states[$index]['value'] = is_numeric($value) ? $value + 0 : null;
+            }
+        }
+        return $states;
     }
 
     /**
@@ -154,7 +172,7 @@ class ServedSchemaFactory
             if ($isMultiple && is_a($field->getSourceObject(), Group::class, true)) {
                 continue;
             }
-            $target = $this->findEntryForClass($field->getSourceObject());
+            $target = ResourceRegistry::singleton()->findListableForClass($field->getSourceObject());
             if (!$target || !$target->isHierarchy()) {
                 continue;
             }
@@ -427,15 +445,15 @@ class ServedSchemaFactory
             }
             $name = preg_replace('/\[\]$/', '', $field->getName());
             $isTag = $field->hasMethod('saveApiIDs') && $field->hasMethod('getOptionSource');
-            // A many-file upload field is already replaced by an unsupported field
+            // A many-file upload field that is no picker is already replaced by an unsupported field
             $isUpload = $field->hasMethod('getIsMultiUpload');
             if ($isUpload) {
                 [$relation, $targetClass] = $this->findRelationTarget($record, $name);
-                $target = $targetClass ? $this->findEntryForClass($targetClass) : null;
-                $isMultiple = false;
+                $target = $targetClass ? ResourceRegistry::singleton()->findListableForClass($targetClass) : null;
+                $isMultiple = $field->getIsMultiUpload();
             } elseif ($isTag) {
                 $source = $field->getOptionSource();
-                $target = $source instanceof DataList ? $this->findEntryForClass($source->dataClass()) : null;
+                $target = $source instanceof DataList ? ResourceRegistry::singleton()->findListableForClass($source->dataClass()) : null;
                 $relation = $name;
                 $isMultiple = true;
             } else {
@@ -445,36 +463,20 @@ class ServedSchemaFactory
                     continue;
                 }
                 [$relation, $targetClass] = $this->findRelationTarget($record, $name);
-                $target = $targetClass ? $this->findEntryForClass($targetClass) : null;
+                $target = $targetClass ? ResourceRegistry::singleton()->findListableForClass($targetClass) : null;
             }
             if (!$target || !isset($keys[$name])) {
                 continue;
             }
             if ($isUpload) {
-                $uploader = $target->getUploaderClass();
                 $pickers[$keys[$name]] = [
                     'component' => 'ApiUploadPicker',
-                    'picker' => [
-                        'kind' => 'upload',
-                        'multiple' => false,
-                        'list' => $target->getLink(),
-                        'upload' => $uploader
-                            ? Injector::inst()->get($uploader)->getFieldUploadLink($target->getLink())
-                            : $target->getLink(),
-                        'selected' => $this->readSelected($record, $relation, false),
-                    ],
+                    'picker' => $this->createUploadPicker($field, $context, $target, $address, $relation, $isMultiple),
                     'isTag' => false,
                 ];
                 continue;
             }
-            $pickerContext = ['record' => $address, 'relation' => $relation];
-            if ($context->getVariant() !== '') {
-                $pickerContext['variant'] = $context->getVariant();
-            }
-            if (!$record->isInDB()) {
-                $pickerContext['class'] = $record::class;
-                $pickerContext['parent'] = (int) ($record->ParentID ?? 0);
-            }
+            $pickerContext = $this->createPickerContext($context, $address, $relation);
             $picker = [
                 'kind' => 'list',
                 'multiple' => $isMultiple,
@@ -495,6 +497,66 @@ class ServedSchemaFactory
     }
 
     /**
+     * What a list read or an upload sends to name the form of the record and the relation.
+     *
+     * @return array<string, string|int>
+     */
+    private function createPickerContext(ApiContext $context, string $address, string $relation): array
+    {
+        $record = $context->getRecord();
+        $pickerContext = ['record' => $address, 'relation' => $relation];
+        if ($context->getVariant() !== '') {
+            $pickerContext['variant'] = $context->getVariant();
+        }
+        if (!$record->isInDB()) {
+            $pickerContext['class'] = $record::class;
+            $pickerContext['parent'] = (int) ($record->ParentID ?? 0);
+        }
+        return $pickerContext;
+    }
+
+    /**
+     * The data.picker of an upload field. A field that does not say one of its own limits has none.
+     *
+     * @return array<string, mixed>
+     */
+    private function createUploadPicker(
+        FormField $field,
+        ApiContext $context,
+        ServedClass $target,
+        string $address,
+        string $relation,
+        bool $isMultiple
+    ): array {
+        $uploaderClass = $target->getUploaderClass();
+        $uploader = $uploaderClass ? Injector::inst()->get($uploaderClass) : null;
+        $extensions = $field->hasMethod('getAllowedExtensions') ? $field->getAllowedExtensions() : [];
+        $folder = $field->hasMethod('findUploadFolder') ? $field->findUploadFolder() : null;
+        $maxFiles = $field->hasMethod('getAllowedMaxFileNumber') ? (int) $field->getAllowedMaxFileNumber() : 0;
+        $picker = [
+            'kind' => 'upload',
+            'multiple' => $isMultiple,
+            'list' => $target->getLink(),
+            'upload' => $uploader
+                ? $uploader->getFieldUploadLink($target->getLink(), $this->createPickerContext($context, $address, $relation))
+                : $target->getLink(),
+            // array_values(), because a list with a gap is a JSON object
+            'extensions' => array_values(array_map('strtolower', $extensions)),
+            'folder' => $folder ? (int) $folder->ID : 0,
+            'canUpload' => !$field->hasMethod('getUploadEnabled') || $field->getUploadEnabled(),
+            // The field's validation reads 0 as no limit
+            'maxFiles' => $maxFiles ?: null,
+            'selected' => $this->readSelected($context->getRecord(), $relation, $isMultiple, $isMultiple),
+        ];
+        $isAttachable = !$field->hasMethod('getAttachEnabled') || $field->getAttachEnabled();
+        $chooser = $isAttachable ? $uploader?->getChooserClass($context->getMember()) : null;
+        if ($chooser !== null) {
+            $picker['chooser'] = $chooser;
+        }
+        return $picker;
+    }
+
+    /**
      * The relation a field is named after, as Foo or FooID, and its target class.
      *
      * @return array{string, string|null}
@@ -508,7 +570,7 @@ class ServedSchemaFactory
     /**
      * @return array<array{ID: int, Title: string}>
      */
-    private function readSelected(DataObject $record, string $relation, bool $isMultiple): array
+    private function readSelected(DataObject $record, string $relation, bool $isMultiple, bool $isViewableOnly = false): array
     {
         if (!$record->isInDB() || !$record->hasMethod($relation)) {
             return [];
@@ -516,21 +578,11 @@ class ServedSchemaFactory
         $items = $isMultiple ? $record->$relation() : [$record->$relation()];
         $selected = [];
         foreach ($items as $item) {
-            if ($item->isInDB()) {
+            if ($item->isInDB() && (!$isViewableOnly || $item->canView())) {
                 $selected[] = ['ID' => (int) $item->ID, 'Title' => (string) $item->getTitle()];
             }
         }
         return $selected;
-    }
-
-    private function findEntryForClass(string $className): ?ServedClass
-    {
-        foreach (ResourceRegistry::singleton()->getServedClasses() as $entry) {
-            if (!$entry->isContextOnly() && $entry->isServedClassName($className)) {
-                return $entry;
-            }
-        }
-        return null;
     }
 
     /**
@@ -570,6 +622,10 @@ class ServedSchemaFactory
             }
             if ($picker['isTag']) {
                 unset($state['data']['options'], $state['data']['optionUrl'], $state['data']['creatable']);
+            }
+            if ($picker['component'] === 'ApiUploadPicker') {
+                // The client reads what it shows of a file from the file resource
+                unset($state['data']['files']);
             }
             if ($picker['component'] === 'ApiTreePicker') {
                 unset($state['data']['valueObject'], $state['data']['valueObjects']);

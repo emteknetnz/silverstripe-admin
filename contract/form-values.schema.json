@@ -6,6 +6,12 @@
   "properties": {
     "values": {
       "type": "object"
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": ["string", "number"]
+      }
     }
   },
   "required": ["values"],

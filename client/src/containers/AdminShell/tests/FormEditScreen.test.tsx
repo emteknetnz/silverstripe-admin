@@ -71,16 +71,20 @@ const type = (box: HTMLElement, value: string) => fireEvent.change(box, { target
 test('edit mode reads the record and its schema once each and shows the schema state values', async () => {
   const { api, titleBox } = await open();
   expect(titleBox.value).toBe('First record');
-  expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: DESCRIPTION.title }).value).toBe(
-    String(DESCRIPTION.state.value),
-  );
-  expect(screen.getByRole<HTMLInputElement>('checkbox', { name: AVAILABLE.title }).checked).toBe(
-    true,
-  );
-  expect(screen.getByRole<HTMLSelectElement>('combobox', { name: CATEGORY.title }).value).toBe(
-    'Beta',
-  );
-  expect(screen.getByRole<HTMLInputElement>('spinbutton', { name: STOCK.title }).value).toBe('5');
+  const description = await screen.findByRole<HTMLTextAreaElement>('textbox', {
+    name: DESCRIPTION.title,
+  });
+  expect(description.value).toBe(String(DESCRIPTION.state.value));
+  const available = await screen.findByRole<HTMLInputElement>('checkbox', {
+    name: AVAILABLE.title,
+  });
+  expect(available.checked).toBe(true);
+  const category = await screen.findByRole<HTMLSelectElement>('combobox', {
+    name: CATEGORY.title,
+  });
+  expect(category.value).toBe('Beta');
+  const stock = await screen.findByRole<HTMLInputElement>('spinbutton', { name: STOCK.title });
+  expect(stock.value).toBe('5');
   await waitFor(() => expect(api.calls).toHaveLength(3));
   expect(api.calls.every((call) => call.method === 'GET')).toBe(true);
   expect(api.calls.filter((call) => call.path.startsWith('/admin/api/assets/files/'))).toHaveLength(
@@ -345,8 +349,9 @@ test('a read-only field is never sent', async () => {
     [GET_SCHEMA]: answer(schema),
     [PATCH_RECORD]: answer(PATCHED),
   });
+  const descriptionBox = await screen.findByRole('textbox', { name: DESCRIPTION.title });
   type(titleBox, 'Typed title');
-  type(screen.getByRole('textbox', { name: DESCRIPTION.title }), 'Changed description');
+  type(descriptionBox, 'Changed description');
   fireEvent.click(saveButton());
   await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
   expect(api.callsTo('PATCH', RECORD_URL)[0].body).toEqual({ Title: 'Typed title' });
@@ -444,12 +449,11 @@ test('with field errors on Description and Title, focus goes to the first invali
   const { titleBox } = await open({
     [PATCH_RECORD]: answer({ ...VALIDATION, errors: withIds(items) }, 422),
   });
+  const descriptionBox = await screen.findByRole('textbox', { name: DESCRIPTION.title });
   type(titleBox, 'Typed title');
   fireEvent.click(saveButton());
   await waitFor(() => expect(document.activeElement).toBe(titleBox));
-  expect(
-    screen.getByRole('textbox', { name: DESCRIPTION.title }).getAttribute('aria-invalid'),
-  ).toBe('true');
+  expect(descriptionBox.getAttribute('aria-invalid')).toBe('true');
   expect(screen.getByText(NEEDS_ATTENTION).closest('[role="status"]')).not.toBeNull();
 });
 
@@ -536,7 +540,7 @@ const openMember = async () => {
 
 test('a member save that did not touch Groups sends no Groups key', async () => {
   const { api } = await openMember();
-  type(screen.getByRole('textbox', { name: 'First Name' }), 'Pata');
+  type(await screen.findByRole('textbox', { name: 'First Name' }), 'Pata');
   fireEvent.click(saveButton());
   await waitFor(() => expect(api.callsTo('PATCH', RECORD_URL)).toHaveLength(1));
   const body = api.callsTo('PATCH', RECORD_URL)[0].body;

@@ -17,7 +17,7 @@ afterEach(() => {
 });
 
 const FILES_URL = '/admin/api/assets/files';
-const DEFAULT_FOLDER_URL = `${FILES_URL}?folder=default`;
+const FIELD_URL = `${FILES_URL}?context%5Brecord%5D=admin%2Ffields-records%2F1&context%5Brelation%5D=Image`;
 const FILE = { ID: 2, Title: 'Fields image', meta: { thumbnail: '' } };
 const UPLOADED = { ID: 9, Title: 'new-image', meta: { thumbnail: '' } };
 const REFUSAL = 'Extension is not allowed';
@@ -103,7 +103,7 @@ const send = async (onSubmit: ReturnType<typeof renderImage>['onSubmit']) => {
 };
 
 test.each([
-  { address: 'an address with a query', upload: DEFAULT_FOLDER_URL },
+  { address: 'an address with a query', upload: FIELD_URL },
   { address: 'the list address', upload: FILES_URL },
 ])(
   'the upload picker posts to $address and reads the file at the list address',
@@ -123,7 +123,7 @@ test.each([
 );
 
 test('a second upload after a failed one goes to the same address and works', async () => {
-  const { onSubmit, urlsOf } = renderImage(DEFAULT_FOLDER_URL, inTurn(refused, uploaded));
+  const { onSubmit, urlsOf } = renderImage(FIELD_URL, inTurn(refused, uploaded));
   await screen.findByText('Fields image');
   await chooseFile();
   await screen.findByText(REFUSAL);
@@ -131,7 +131,7 @@ test('a second upload after a failed one goes to the same address and works', as
   await chooseFile();
   await screen.findByText('new-image');
   await send(onSubmit);
-  expect(urlsOf('POST')).toEqual([DEFAULT_FOLDER_URL, DEFAULT_FOLDER_URL]);
+  expect(urlsOf('POST')).toEqual([FIELD_URL, FIELD_URL]);
   expect(screen.queryByText(REFUSAL)).toBeNull();
   expect(onSubmit.mock.calls.map(([submission]) => submission.values.ImageID)).toEqual([9]);
 });

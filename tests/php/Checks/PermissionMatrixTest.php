@@ -270,15 +270,17 @@ class PermissionMatrixTest extends ApiTestCase
         $visible = $samples['{id}@cms/pages'];
         $hiddenPage = $samples['{hidden}@cms/pages'];
         $visibleFile = $samples['{id}@assets/files'];
+        // The files that the record-less forms are asked for stand at the top level beside the sample folder
+        $formFiles = "{$samples['{image}@assets/files']},{$samples['{file}@assets/files']}";
         $hiddenFolder = $samples['{hidden}@assets/files'];
         $this->assertSame(['20', '3'], [$hiddenPage, $hiddenFolder]);
         $hiddenLines = [
             "GET /admin/api/cms/pages administrator 200 ids=$visible,$hiddenPage",
             "GET /admin/api/cms/pages editor 200 ids=$visible",
             "GET /admin/api/cms/pages viewer 200 ids=$visible",
-            "GET /admin/api/assets/files administrator 200 ids=$visibleFile,$hiddenFolder",
-            "GET /admin/api/assets/files editor 200 ids=$visibleFile",
-            "GET /admin/api/assets/files viewer 200 ids=$visibleFile",
+            "GET /admin/api/assets/files administrator 200 ids=$visibleFile,$hiddenFolder,$formFiles",
+            "GET /admin/api/assets/files editor 200 ids=$visibleFile,$formFiles",
+            "GET /admin/api/assets/files viewer 200 ids=$visibleFile,$formFiles",
             'GET /admin/api/app/products administrator 200 ids=1',
             'GET /admin/api/app/products editor 200 ids=1',
             'GET /admin/api/app/products viewer 200 ids=1',

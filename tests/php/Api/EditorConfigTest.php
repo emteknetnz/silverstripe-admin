@@ -152,6 +152,11 @@ class EditorConfigTest extends PageApiTestCase
             ['name' => 'anchor', 'title' => 'Anchor on a page', 'form' => 'editor-anchor-link'],
             ['name' => 'email', 'title' => 'Link to email address', 'form' => 'editor-email-link'],
             ['name' => 'phone', 'title' => 'Link to phone number', 'form' => 'editor-phone-link'],
+            [
+                'name' => 'file',
+                'title' => 'Link to a file',
+                'component' => 'SilverStripe\AssetAdmin\Forms\FileLinkFormFactory',
+            ],
         ], $data['linkMenu']);
         $this->assertSame('Page on this site', _t(TinyMCEConfig::class . '.LINK_INTERNAL', 'missing'));
         $this->assertSame('Link to external URL', _t(TinyMCEConfig::class . '.LINK_EXTERNAL', 'missing'));
@@ -167,13 +172,13 @@ class EditorConfigTest extends PageApiTestCase
         $page = $this->createPage('Home', 0, \Page::class, ['Content' => '<p>Hello</p>']);
         $data = $this->contentState($this->schemaOf($page))['data'];
         $this->assertArrayHasKey('linkMenu', $data);
-        $this->assertCount(6, $data['linkMenu']);
+        $this->assertCount(7, $data['linkMenu']);
         $this->assertSame(
-            ['internal', 'external', 'anchor', 'email', 'phone', 'custom'],
+            ['internal', 'external', 'anchor', 'email', 'phone', 'file', 'custom'],
             array_column($data['linkMenu'], 'name')
         );
-        $this->assertSame(['name' => 'custom', 'title' => 'Custom link', 'form' => 'my-custom-link'], $data['linkMenu'][5]);
-        $this->assertCount(5, (new TinyMCEConfig())->getLinkMenu());
+        $this->assertSame(['name' => 'custom', 'title' => 'Custom link', 'form' => 'my-custom-link'], $data['linkMenu'][6]);
+        $this->assertNotContains('custom', array_column((new TinyMCEConfig())->getLinkMenu(), 'name'));
     }
 
     public static function provideApiUsesTheConfigOfTheUsersGroup(): array

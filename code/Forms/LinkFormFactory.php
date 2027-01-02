@@ -15,7 +15,7 @@ use SilverStripe\Forms\FormFactory;
 /**
  * Abstract form builder for insert link form
  */
-abstract class LinkFormFactory implements FormFactory
+abstract class LinkFormFactory implements RecordlessFormFactory
 {
     use Extensible;
     use Injectable;
@@ -69,5 +69,18 @@ abstract class LinkFormFactory implements FormFactory
     public function getRequiredContext()
     {
         return [ 'RequireLinkText' ];
+    }
+
+    public function getContextKeys(): array
+    {
+        return [
+            'requireLinkText' => ['name' => 'RequireLinkText', 'type' => 'bool'],
+            'itemID' => ['name' => 'ItemID', 'type' => 'int'],
+        ];
+    }
+
+    public function getRequiredPermission(): string
+    {
+        return 'CMS_ACCESS';
     }
 }

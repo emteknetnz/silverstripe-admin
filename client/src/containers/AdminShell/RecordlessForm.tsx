@@ -22,9 +22,14 @@ export type RecordlessFormProps = {
   /** Extra keys for the data of a field, by field name */
   fieldData?: Record<string, Record<string, unknown>>;
   submitLabel: string;
-  /** Gets the values that :validate answered. The caller closes the dialog */
-  onSubmit: (values: Record<string, unknown>) => void;
+  /** Gets what :validate answered, with `{}` for no attributes. The caller closes the dialog */
+  onSubmit: (values: Record<string, unknown>, attributes: Record<string, string | number>) => void;
   onCancel: () => void;
+};
+
+type ValidateAnswer = {
+  values: Record<string, unknown>;
+  attributes?: Record<string, string | number>;
 };
 
 type ContentProps = Omit<RecordlessFormProps, 'name' | 'context'> & {
@@ -142,20 +147,18 @@ const LoadedForm = ({
         .filter((field) => Object.hasOwn(submission.values, field.name))
         .map((field) => [field.name, submission.values[field.name]]),
     );
-    let accepted: Record<string, unknown>;
+    let accepted: ValidateAnswer;
     try {
-      const answer = await callApi<{ values: Record<string, unknown> }>('POST', validateUrl, {
-        body,
-      });
+      const answer = await callApi<ValidateAnswer>('POST', validateUrl, { body });
       if (answer === null) {
         throw new Error(`The API sent no body for ${validateUrl}`);
       }
-      accepted = answer.values;
+      accepted = answer;
     } catch (error) {
       return { errors: error instanceof ApiError ? error.errors : [toErrorItem(error)] };
     }
     if (isMountedRef.current) {
-      onSubmit(accepted);
+      onSubmit(accepted.values, accepted.attributes ?? {});
     }
     return undefined;
   };

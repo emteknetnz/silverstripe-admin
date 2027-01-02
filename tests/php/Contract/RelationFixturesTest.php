@@ -12,6 +12,7 @@ use SilverStripe\Admin\Tests\Contract\ShellFixturesTest\FieldsSubRow;
 use SilverStripe\Admin\Tests\Contract\ShellFixturesTest\FieldsTag;
 use SilverStripe\Admin\Tests\Contract\ShellFixturesTest\FieldsTouchHandler;
 use SilverStripe\Control\HTTPResponse;
+use SilverStripe\Assets\File;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\ORM\FieldType\DBDatetime;
 use SilverStripe\Security\Group;
@@ -50,7 +51,13 @@ class RelationFixturesTest extends ApiTestCase
         Config::modify()->set(OperationRegistry::class, 'operations', [
             ['name' => 'touch', 'classes' => [FieldsRecord::class], 'can' => 'canEdit', 'handler' => FieldsTouchHandler::class],
         ]);
+        // Without the files resource the record's Files field is unsupported, which logs a warning
+        $files = array_values(array_filter(
+            Config::inst()->get(ResourceRegistry::class, 'served_classes'),
+            fn (array $entry) => ($entry['class'] ?? null) === File::class
+        ));
         Config::modify()->set(ResourceRegistry::class, 'served_classes', [
+            ...$files,
             [
                 'class' => FieldsRecord::class,
                 'module' => 'admin',

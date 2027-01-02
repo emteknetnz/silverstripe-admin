@@ -120,6 +120,20 @@ class ComponentRegistry
     }
 
     /**
+     * @return array<string, string> The component URL of each class whose own entry has one
+     */
+    public function getComponentUrls(): array
+    {
+        $urls = [];
+        foreach ($this->getEntries() as $class => $entry) {
+            if (isset($entry['component'])) {
+                $urls[$class] = $this->urlFor($entry['component']);
+            }
+        }
+        return $urls;
+    }
+
+    /**
      * @return string|null The URL of the editor file for a relation of a record class, from the nearest class in its chain
      */
     public function resolveRelation(string $class, string $relation): ?string

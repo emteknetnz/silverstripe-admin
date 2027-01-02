@@ -4,6 +4,7 @@ namespace SilverStripe\Admin\Tests\Contract\ShellFixturesTest;
 
 use SilverStripe\Admin\Forms\DependentCompositeField;
 use SilverStripe\AssetAdmin\Forms\UploadField;
+use SilverStripe\Assets\File;
 use SilverStripe\Assets\Image;
 use SilverStripe\Core\Validation\ValidationResult;
 use SilverStripe\Dev\TestOnly;
@@ -63,6 +64,7 @@ use SilverStripe\Security\Permission;
  * @method Image Image()
  * @method HasManyList<FieldsRow> Rows()
  * @method ManyManyList<FieldsTag> Tags()
+ * @method ManyManyList<File> Files()
  */
 class FieldsRecord extends DataObject implements TestOnly
 {
@@ -105,12 +107,13 @@ class FieldsRecord extends DataObject implements TestOnly
 
     private static array $many_many = [
         'Tags' => FieldsTag::class,
+        'Files' => File::class,
     ];
 
     public function getCMSFields()
     {
         $fields = parent::getCMSFields();
-        $fields->removeByName(['Image', 'ImageID', 'Rows', 'Tags', 'Code', 'Supplier', 'Delivery', 'PostCode', 'PickupStore', 'Warranty', 'Colour', 'Finish', 'Email', 'Website', 'Cost', 'ListPrice', 'Grade', 'Shipping', 'Region', 'ReleaseDate', 'OpensAt', 'LastChecked', 'FeaturedTag']);
+        $fields->removeByName(['Image', 'ImageID', 'Files', 'Rows', 'Tags', 'Code', 'Supplier', 'Delivery', 'PostCode', 'PickupStore', 'Warranty', 'Colour', 'Finish', 'Email', 'Website', 'Cost', 'ListPrice', 'Grade', 'Shipping', 'Region', 'ReleaseDate', 'OpensAt', 'LastChecked', 'FeaturedTag']);
         $fields->addFieldsToTab('Root.Main', [
             GridField::create('Rows', 'Rows', $this->Rows()),
             GridField::create('Tags', 'Tags', $this->Tags()),
@@ -145,6 +148,7 @@ class FieldsRecord extends DataObject implements TestOnly
             DatetimeField::create('LastChecked', 'Last checked'),
             SearchableDropdownField::create('FeaturedTag', 'Featured tag', FieldsTag::get()),
             UploadField::create('Image', 'Image')->setIsMultiUpload(false),
+            UploadField::create('Files', 'Files')->setFolderName('product-files'),
             HeaderField::create('KindsHeader', 'Other kinds', 3),
             LabelField::create('KindsNote', 'Every other kind of field'),
             HTMLReadonlyField::create('Preview', 'Preview', '<p>Ships <strong>fast</strong></p>'),

@@ -92,7 +92,7 @@ class StubCount
             if ($record instanceof Folder) {
                 $record->publishSingle();
             }
-            $ids[substr($key, strlen('{id}@'))] = [$samples[$key]];
+            $ids[substr($key, strpos($key, '@') + 1)][] = $samples[$key];
         }
         // The sample of the files is a folder, and the forms of a file and of an image have fields of their own
         $png = base64_decode(

@@ -1,39 +1,29 @@
 /* eslint-disable jsx-a11y/control-has-associated-label -- FormFieldHolder labels the file input through its id */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { openModal } from '../containers/AdminShell/services';
 import { ApiError, callApi } from '../lib/api/api';
 import { uploadFile } from '../lib/api/uploadFile';
 import { useSubmitHold } from '../lib/form/hooks';
-import { _t } from '../lib/i18n';
-import { isRecord } from './selectSupport';
+import { _t, inject } from '../lib/i18n';
+import { resolveComponent } from '../lib/modules/resolveComponent';
+import ManyFilesPicker from './ManyFilesPicker';
+import {
+  ChooserDialog,
+  readPicker,
+  readSelectedTitle,
+  readUploadAddress,
+  toUploadedFile,
+  type ChooserDialogProps,
+} from './uploadPickerSupport';
 import type { FieldProps } from './types';
 
-type UploadedFile = { ID: number; Title: string; thumbnail: string };
-
-const readSelectedTitle = (data: FieldProps['data'], value: unknown): string => {
-  const match = data.picker?.selected.find((item) => item.ID === value);
-  return match?.Title ?? '';
-};
-
-const readUploadAddress = ({ picker }: FieldProps['data']): string =>
-  picker !== undefined && 'upload' in picker ? picker.upload : '';
-
-const toUploadedFile = (record: unknown): UploadedFile | null => {
-  if (!isRecord(record) || typeof record.ID !== 'number') {
-    return null;
-  }
-  const thumbnail = isRecord(record.meta) ? record.meta.thumbnail : '';
-  return {
-    ID: record.ID,
-    Title: typeof record.Title === 'string' ? record.Title : '',
-    thumbnail: typeof thumbnail === 'string' ? thumbnail : '',
-  };
-};
-
-/** The client of a picker of kind `upload`: one file, sent to the upload address as the part `file` */
-const ApiUploadPicker = ({
+/** A picker of one file, uploaded or chosen in the dialog of `chooser` */
+const OneFilePicker = ({
   id,
+  name,
+  title: fieldTitle,
   data,
   value,
   onChange,
@@ -49,6 +39,12 @@ const ApiUploadPicker = ({
   const [uploadError, setUploadError] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const hold = useSubmitHold();
+  // The titles that the dialog gave, which show until and without a read of the record
+  const [chosenTitles, setChosenTitles] = useState<Record<number, string>>({});
+  const chooseRef = useRef<HTMLButtonElement>(null);
+  const picker = readPicker(data);
+  const canUpload = picker?.canUpload !== false;
+  const Chooser = picker?.chooser === undefined ? null : resolveComponent(picker.chooser);
   const fileId = typeof value === 'number' && value > 0 ? value : 0;
   const isLocked = readOnly || disabled;
 
@@ -86,7 +82,35 @@ const ApiUploadPicker = ({
     setIsUploading(false);
   };
 
-  const title = file.data?.Title || readSelectedTitle(data, fileId);
+  const choose = (files: { ID: number; Title: string }[]) => {
+    const [chosen] = files;
+    if (chosen) {
+      setUploadError('');
+      setChosenTitles((titles) => ({ ...titles, [chosen.ID]: chosen.Title }));
+      onChange(chosen.ID);
+    }
+  };
+
+  const openChooser = async () => {
+    if (!Chooser || isUploading) {
+      return;
+    }
+    const label = _t('Admin.UPLOAD_CHOOSE_EXISTING', 'Choose existing');
+    const props: ChooserDialogProps = {
+      component: Chooser,
+      folderId: file.data?.parentId ?? picker?.folder ?? 0,
+      isMultiple: false,
+      extensions: picker?.extensions ?? [],
+      maxFiles: null,
+      chosenIds: fileId > 0 ? [fileId] : [],
+      onChoose: choose,
+    };
+    await openModal(ChooserDialog, props, { title: label, size: 'xl' });
+    chooseRef.current?.focus();
+    onBlur();
+  };
+
+  const title = file.data?.Title || chosenTitles[fileId] || readSelectedTitle(data, fileId);
   const thumbnail = file.data?.thumbnail ?? '';
   const error = uploadError || message || '';
 
@@ -113,7 +137,7 @@ const ApiUploadPicker = ({
           )}
         </div>
       )}
-      {!isLocked && (
+      {!isLocked && canUpload && (
         <>
           <input
             type="file"
@@ -127,13 +151,25 @@ const ApiUploadPicker = ({
             onBlur={() => onBlur()}
           />
           <div role="status">{isUploading ? _t('Admin.UPLOADING', 'Uploading...') : ''}</div>
-          <p className="upload-picker__note">
-            {_t(
-              'Admin.UPLOAD_CHOOSE_EXISTING_UNSUPPORTED',
-              'Choosing an existing file is not supported yet',
-            )}
-          </p>
         </>
+      )}
+      {!isLocked && Chooser && (
+        // With no file input this button is the control of the field, which a refused save focuses
+        <button
+          type="button"
+          ref={chooseRef}
+          id={canUpload ? undefined : id}
+          className="btn btn-secondary"
+          aria-label={inject(_t('Admin.UPLOAD_CHOOSE_EXISTING_FIELD', 'Choose existing: {title}'), {
+            title: typeof fieldTitle === 'string' ? fieldTitle : name,
+          })}
+          aria-describedby={canUpload ? undefined : describedBy}
+          aria-invalid={canUpload ? undefined : error !== ''}
+          aria-disabled={isUploading || undefined}
+          onClick={() => void openChooser()}
+        >
+          {_t('Admin.UPLOAD_CHOOSE_EXISTING', 'Choose existing')}
+        </button>
       )}
       {uploadError !== '' && (
         <p className="upload-picker__error" role="alert">
@@ -143,5 +179,13 @@ const ApiUploadPicker = ({
     </div>
   );
 };
+
+/** The client of a picker of kind `upload` */
+const ApiUploadPicker = (props: FieldProps) =>
+  readPicker(props.data)?.multiple === true ? (
+    <ManyFilesPicker {...props} />
+  ) : (
+    <OneFilePicker {...props} />
+  );
 
 export default ApiUploadPicker;

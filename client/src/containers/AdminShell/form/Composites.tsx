@@ -1,6 +1,8 @@
-import { createElement, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { createElement, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { FormField } from '../../../contract/types';
 import { useField } from '../../../lib/form/hooks';
+import { LoadedFile } from '../../../lib/modules/LoadedFile';
+import { ComponentBoundary } from '../ComponentBoundary';
 import { collectLeaves, isStructural } from './recordValues';
 import { Fields, toText, type RenderProps } from './SchemaForm';
 
@@ -29,6 +31,24 @@ export const FieldGroup = ({ field, ...rest }: CompositeProps) => {
         <Fields fields={field.children ?? []} {...rest} />
       </div>
     </fieldset>
+  );
+};
+
+/** A container whose file decides what stands around its fields, which show alone without it */
+export const FileComposite = ({ field, ...rest }: CompositeProps) => {
+  const children = <Fields fields={field.children ?? []} {...rest} />;
+  const entry = rest.states.find((state) => state.id === field.id);
+  const url = field.componentFile ?? '';
+  return (
+    <ComponentBoundary url={url} phpClass={field.fieldClass} fallback={children}>
+      <Suspense fallback={children}>
+        <LoadedFile
+          url={url}
+          importer={rest.importer}
+          fileProps={{ ...field, data: { ...field.data, ...entry?.data }, children }}
+        />
+      </Suspense>
+    </ComponentBoundary>
   );
 };
 

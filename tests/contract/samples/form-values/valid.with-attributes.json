@@ -1,0 +1,4 @@
+{
+  "values": { "Name": "Hello" },
+  "attributes": { "src": "/assets/a.png", "width": 600, "ratio": 1.5 }
+}

@@ -1,0 +1,261 @@
+{
+  "schema": {
+    "name": "ApiForm_forms_editor-embed",
+    "id": "Form_ApiForm_forms_editor-embed",
+    "action": "/admin/api/admin/forms/editor-embed:validate",
+    "method": "POST",
+    "attributes": {
+      "id": "Form_ApiForm_forms_editor-embed",
+      "action": "/admin/api/admin/forms/editor-embed:validate",
+      "method": "POST",
+      "enctype": "application/x-www-form-urlencoded",
+      "class": ""
+    },
+    "data": {},
+    "fields": [
+      {
+        "name": "UrlPreview",
+        "id": "Form_ApiForm_forms_editor-embed_UrlPreview",
+        "type": "text",
+        "schemaType": "Text",
+        "component": null,
+        "holderId": "Form_ApiForm_forms_editor-embed_UrlPreview_Holder",
+        "title": "A \"video\" & more",
+        "source": null,
+        "extraClass": "text",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": true,
+        "disabled": false,
+        "attributes": {
+          "class": "text"
+        },
+        "autoFocus": false,
+        "data": {
+          "maxlength": null
+        },
+        "fieldClass": "SilverStripe\\Forms\\TextField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+      },
+      {
+        "name": "CaptionText",
+        "id": "Form_ApiForm_forms_editor-embed_CaptionText",
+        "type": "text",
+        "schemaType": "Text",
+        "component": null,
+        "holderId": "Form_ApiForm_forms_editor-embed_CaptionText_Holder",
+        "title": "Caption",
+        "source": null,
+        "extraClass": "text",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "text"
+        },
+        "autoFocus": false,
+        "data": {
+          "maxlength": null
+        },
+        "fieldClass": "SilverStripe\\Forms\\TextField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+      },
+      {
+        "name": "Placement",
+        "id": "Form_ApiForm_forms_editor-embed_Placement",
+        "type": "text",
+        "schemaType": "SingleSelect",
+        "component": "OptionsetField",
+        "holderId": "Form_ApiForm_forms_editor-embed_Placement_Holder",
+        "title": "Placement",
+        "source": null,
+        "extraClass": "optionset insert-embed-modal__placement",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "optionset insert-embed-modal__placement",
+          "role": "listbox"
+        },
+        "autoFocus": false,
+        "data": {
+          "hasEmptyDefault": false,
+          "emptyString": null
+        },
+        "fieldClass": "SilverStripe\\Forms\\OptionsetField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/OptionsetField.js?h=000000000000"
+      },
+      {
+        "name": "Dimensions",
+        "id": "Form_ApiForm_forms_editor-embed_Dimensions",
+        "type": "text",
+        "schemaType": "Structural",
+        "component": "ProportionConstraintField",
+        "holderId": "Form_ApiForm_forms_editor-embed_Dimensions_Holder",
+        "title": null,
+        "source": null,
+        "extraClass": "field CompositeField fieldgroup fieldgroup--fill-width form-group--no-label",
+        "description": null,
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "field CompositeField fieldgroup fieldgroup--fill-width form-group--no-label"
+        },
+        "autoFocus": false,
+        "data": {
+          "tag": "div",
+          "legend": null,
+          "inherited": {
+            "data": {
+              "fieldholder": "small"
+            }
+          }
+        },
+        "children": [
+          {
+            "name": "Width",
+            "id": "Form_ApiForm_forms_editor-embed_Width",
+            "type": "number",
+            "schemaType": "Decimal",
+            "component": null,
+            "holderId": "Form_ApiForm_forms_editor-embed_Width_Holder",
+            "title": "Width",
+            "source": null,
+            "extraClass": "numeric text flexbox-area-grow",
+            "description": null,
+            "rightTitle": null,
+            "leftTitle": null,
+            "readOnly": false,
+            "disabled": false,
+            "attributes": {
+              "class": "numeric text flexbox-area-grow",
+              "maxLength": "5",
+              "size": "5"
+            },
+            "autoFocus": false,
+            "data": {
+              "maxlength": 5
+            },
+            "fieldClass": "SilverStripe\\Forms\\NumericField",
+            "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/NumericField.js?h=000000000000"
+          },
+          {
+            "name": "Height",
+            "id": "Form_ApiForm_forms_editor-embed_Height",
+            "type": "number",
+            "schemaType": "Decimal",
+            "component": null,
+            "holderId": "Form_ApiForm_forms_editor-embed_Height_Holder",
+            "title": "Height",
+            "source": null,
+            "extraClass": "numeric text flexbox-area-grow",
+            "description": null,
+            "rightTitle": null,
+            "leftTitle": null,
+            "readOnly": false,
+            "disabled": false,
+            "attributes": {
+              "class": "numeric text flexbox-area-grow",
+              "maxLength": "5",
+              "size": "5"
+            },
+            "autoFocus": false,
+            "data": {
+              "maxlength": 5
+            },
+            "fieldClass": "SilverStripe\\Forms\\NumericField",
+            "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/NumericField.js?h=000000000000"
+          }
+        ],
+        "fieldClass": "SilverStripe\\Forms\\FieldGroup",
+        "componentFile": "/_resources/vendor/silverstripe/asset-admin/client/dist/esm/fields/ProportionConstraintField.js?h=000000000000"
+      }
+    ],
+    "actions": []
+  },
+  "state": {
+    "id": "Form_ApiForm_forms_editor-embed",
+    "fields": [
+      {
+        "name": "UrlPreview",
+        "id": "Form_ApiForm_forms_editor-embed_UrlPreview",
+        "value": "https://video.example.com/watch?v=1&t=2",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "CaptionText",
+        "id": "Form_ApiForm_forms_editor-embed_CaptionText",
+        "value": "",
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Placement",
+        "id": "Form_ApiForm_forms_editor-embed_Placement",
+        "value": "leftAlone",
+        "message": null,
+        "data": {},
+        "source": [
+          {
+            "value": "leftAlone",
+            "title": "Left",
+            "disabled": false
+          },
+          {
+            "value": "center",
+            "title": "Center",
+            "disabled": false
+          },
+          {
+            "value": "rightAlone",
+            "title": "Right",
+            "disabled": false
+          },
+          {
+            "value": "left",
+            "title": "Left wrap",
+            "disabled": false
+          },
+          {
+            "value": "right",
+            "title": "Right wrap",
+            "disabled": false
+          }
+        ]
+      },
+      {
+        "name": "Dimensions",
+        "id": "Form_ApiForm_forms_editor-embed_Dimensions",
+        "value": null,
+        "message": null,
+        "data": {
+          "ratio": 1.7777777777777777
+        }
+      },
+      {
+        "name": "Width",
+        "id": "Form_ApiForm_forms_editor-embed_Width",
+        "value": 480,
+        "message": null,
+        "data": {}
+      },
+      {
+        "name": "Height",
+        "id": "Form_ApiForm_forms_editor-embed_Height",
+        "value": 270,
+        "message": null,
+        "data": {}
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  }
+}

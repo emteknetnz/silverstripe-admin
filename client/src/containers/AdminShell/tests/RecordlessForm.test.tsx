@@ -72,7 +72,7 @@ test('values win over the schema values, and submit sends every field', async ()
     Anchor: '',
     TargetBlank: true,
   });
-  expect(onSubmit.mock.calls[0]).toEqual([sent]);
+  expect(onSubmit.mock.calls[0]).toEqual([sent, {}]);
   expect(onCancel).not.toHaveBeenCalled();
 });
 
@@ -190,7 +190,7 @@ test('a refusal shows on its field, and a corrected retry is accepted', async ()
   await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
   expect(sent()).toHaveLength(2);
   expect(sent()[1].body).toMatchObject({ Link: 'a@example.com' });
-  expect(onSubmit.mock.calls[0]).toEqual([accepted]);
+  expect(onSubmit.mock.calls[0]).toEqual([accepted, {}]);
 });
 
 test.each([

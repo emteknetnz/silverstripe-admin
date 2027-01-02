@@ -269,6 +269,17 @@ test.each([
     modulePath: '../../components/StatusBadge/RecordStatusBadge',
     exported: 'default',
   },
+  {
+    name: 'resolveComponent',
+    modulePath: '../../lib/modules/resolveComponent',
+    exported: 'resolveComponent',
+  },
+  {
+    name: 'createUploadQueue',
+    modulePath: '../../lib/upload/uploadQueue',
+    exported: 'createUploadQueue',
+  },
+  { name: 'UploadLines', modulePath: '../../lib/upload/UploadLines', exported: 'default' },
 ])('the library exports the shell own $name', async ({ name, modulePath, exported }) => {
   const loaded: unknown = await import(/* @vite-ignore */ modulePath);
   expect(typeof Reflect.get(library, name)).toBe('function');

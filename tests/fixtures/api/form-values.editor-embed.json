@@ -1,0 +1,17 @@
+{
+  "values": {
+    "UrlPreview": "https://video.example.com/watch?v=1&t=2",
+    "CaptionText": "A caption",
+    "Placement": "center",
+    "Width": "480",
+    "Height": "270"
+  },
+  "attributes": {
+    "url": "https://video.example.com/watch?v=1&t=2",
+    "thumbnail": "https://media.example.com/poster.png",
+    "class": "center ss-htmleditorfield-file embed",
+    "width": 480,
+    "height": 270,
+    "caption": "A caption"
+  }
+}

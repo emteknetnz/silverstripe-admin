@@ -1,0 +1,60 @@
+{
+  "schema": {
+    "name": "ApiForm_forms_editor-embed-url",
+    "id": "Form_ApiForm_forms_editor-embed-url",
+    "action": "/admin/api/admin/forms/editor-embed-url:validate",
+    "method": "POST",
+    "attributes": {
+      "id": "Form_ApiForm_forms_editor-embed-url",
+      "action": "/admin/api/admin/forms/editor-embed-url:validate",
+      "method": "POST",
+      "enctype": "application/x-www-form-urlencoded",
+      "class": ""
+    },
+    "data": {},
+    "fields": [
+      {
+        "name": "Url",
+        "id": "Form_ApiForm_forms_editor-embed-url_Url",
+        "type": "url",
+        "schemaType": "Text",
+        "component": null,
+        "holderId": "Form_ApiForm_forms_editor-embed-url_Url_Holder",
+        "title": "Embed URL",
+        "source": null,
+        "extraClass": "text",
+        "description": "Embed Youtube and Vimeo videos, images and other media directly from the web.",
+        "rightTitle": null,
+        "leftTitle": null,
+        "readOnly": false,
+        "disabled": false,
+        "attributes": {
+          "class": "text",
+          "required": "required",
+          "aria-required": "true"
+        },
+        "autoFocus": false,
+        "data": {
+          "maxlength": null
+        },
+        "fieldClass": "SilverStripe\\Forms\\TextField",
+        "componentFile": "/_resources/vendor/silverstripe/admin/client/dist/esm/fields/TextField.js?h=000000000000"
+      }
+    ],
+    "actions": []
+  },
+  "state": {
+    "id": "Form_ApiForm_forms_editor-embed-url",
+    "fields": [
+      {
+        "name": "Url",
+        "id": "Form_ApiForm_forms_editor-embed-url_Url",
+        "value": "",
+        "message": null,
+        "data": {}
+      }
+    ],
+    "messages": [],
+    "notifyUnsavedChanges": false
+  }
+}

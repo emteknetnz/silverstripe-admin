@@ -23,7 +23,6 @@ const UPLOADED = {
   meta: { thumbnail: '/assets/_resampled/new-image-thumb.png' },
 };
 const THUMBNAIL = '/assets/_resampled/fields-image-thumb.png';
-const NOTE = 'Choosing an existing file is not supported yet';
 
 const answerFiles = () =>
   answerApi((method, url) =>
@@ -139,9 +138,3 @@ test.each([
     expect(readCalls().filter((call) => call.method !== 'GET')).toEqual([]);
   },
 );
-
-test('ApiUploadPicker in an edit form shows the note for choosing an existing file', async () => {
-  renderField(ApiUploadPicker, getImageField(), { value: 2, readOnly: false });
-  expect(await screen.findByText(NOTE)).toBeTruthy();
-  expect(screen.queryByRole('button', { name: NOTE })).toBeNull();
-});
